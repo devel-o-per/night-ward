@@ -27,4 +27,13 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 - Release removes the file (check with `existsSync`), is safe twice, and does not delete a lock that now belongs to another process.
 - No temporary or moved-aside files are left behind.
 
+## Continue from the partial work
+An earlier session was cut off. Its code is in the worktree and passes the typecheck. Keep it, finish it, and fix these:
+- A corrupt lock file is retried five times and never replaced. Keep its raw text and treat it as stale, as in step 4. JSON that parses but has no whole-number `pid` and `startTicks` is also corrupt.
+- When a moved-aside lock belongs to someone else, the error names the old pid. Name the pid in the file that was moved.
+- `node --test test/lock.test.ts` never finishes: it was stopped after 120 seconds. Find the cause and fix it. Every wait needs a time limit of at most 10 seconds that is cleared when the wait ends, every child is killed in a `finally` block, and the whole file must finish in under 30 seconds.
+- `acquireLock` is too long. Split it into small named functions. Use `dirname` for the directory.
+- Where `/proc` does not exist, taking the lock must still work: leave `startTicks` as `null` and rely on the pid check.
+- `src/workflow.ts` now imports `stepKey` from `./lib/journal.ts`. That one-line change is right; change nothing else there.
+
 Finish with `npm run typecheck` and `node --test test/lock.test.ts`. Both must pass. Report failures honestly.

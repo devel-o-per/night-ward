@@ -28,4 +28,13 @@ Keep the existing cases that are still right, and add:
 - A handler that returns a malformed result makes the patient `failed`.
 - A failed patient is tried again on the next start, without repeating its finished stages.
 
+## Continue from the partial work
+An earlier session was cut off. Its `src/workflow.ts` is in the worktree and passes the typecheck; the tests were not updated. Keep what is right and fix these:
+- `start` and `finish` are logged after the whole patient is done, so their times are false. Log them inside the step handler, immediately before and immediately after the stage handler is awaited, as design point 2 says. Add a test with a slow handler and an injected clock, or a recording log, that proves the order: `triage start`, handler runs, `triage finish`, `pin start`.
+- `resumedLogged` is a variable at module level, so a second ward in the same process never logs `RESUMED`. Remove it; log the line once before the patient loop.
+- The skipped note must name the stage that was parked, not the stage being skipped.
+- The code that works out an outcome appears twice. Use one function. An unrecognised journaled result throws; it is not ignored.
+- `runWard` is far too long. Split it into small named functions.
+- Remove the index signature from `StageResult`. Convert to `JsonValue` by building a plain object in one place.
+
 Finish with `npm run typecheck` and `node --test test/workflow.test.ts`. Both must pass. Report failures honestly.

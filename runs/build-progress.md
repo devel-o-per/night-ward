@@ -112,6 +112,8 @@ foreman's recommended options.
 | 2026-12-22 02:57 | 2 merged | done | - | 50d3adf on main: CI green (run 50902916488), gate OK, coverage 93.5%, 102/102 tests; 1 smell (S8786) in cleanup list |
 | 2026-12-22 03:00 | 04a-pinner | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0261, all builds $0.3216 of $4.50 |
 | 2026-12-22 03:01 | 04a pinner | done | haiku | 10/10 tests, 108/108 suite, typecheck clean; $0.026. Review found the Surgeon could rewrite the pin test unseen: follow-up spec 04a2 |
+| 2026-12-22 03:02 | 04a2-pin-guard | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0071, all builds $0.3287 of $4.50 |
+| 2026-12-22 03:03 | 04a2 pin guard | done | haiku | 9/9 surgeon tests, 111/111 suite, typecheck clean |
 
 ## Gemini usage (builds)
 

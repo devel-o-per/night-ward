@@ -13,3 +13,4 @@
 {"at":"2026-12-21T21:17:41+00:00","task":"03d-sonar-and-triage","model":"anthropic:claude-haiku-5-5","usd":0.017374,"input":328311,"cached":293493,"cache_write":34784,"output":20208,"requests":10,"source":"tirion-result"}
 {"at":"2026-12-21T21:22:34+00:00","task":"03e-surgeon-one-patient","model":"anthropic:claude-haiku-5-5","usd":0.039787,"input":677046,"cached":587830,"cache_write":89186,"output":45542,"requests":10,"source":"tirion-result"}
 {"at":"2026-12-21T21:30:48+00:00","task":"04a-pinner","model":"anthropic:claude-haiku-5-5","usd":0.02606,"input":482084,"cached":422460,"cache_write":59594,"output":28795,"requests":9,"source":"tirion-result"}
+{"at":"2026-12-21T21:32:44+00:00","task":"04a2-pin-guard","model":"anthropic:claude-haiku-5-5","usd":0.007062,"input":70047,"cached":49307,"cache_write":20728,"output":7962,"requests":3,"source":"tirion-result"}

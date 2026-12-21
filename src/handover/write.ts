@@ -20,7 +20,7 @@ function errorMessage(err: unknown): string {
 
 /** Writes night.json, handover.md and handover.html, then the GitHub issue; an issue failure is logged and keeps the files. */
 export async function writeHandover({ nightDir, date, github, log = console.error }: WriteHandoverOptions): Promise<void> {
-    const night: Night = JSON.parse(readFileSync(writeNightJson(nightDir), "utf8"));
+    const night: Night = JSON.parse(readFileSync(await writeNightJson(nightDir), "utf8"));
     const markdown = renderMarkdown(night);
     writeFileSync(join(nightDir, "handover.md"), markdown);
     writeFileSync(join(nightDir, "handover.html"), renderHtml(night));

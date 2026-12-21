@@ -8,6 +8,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | 2026-12-21 17:57 | 1 skeleton fixes: 01d workflow | failed | Ultra | NVIDIA reported Ultra DEGRADED (HTTP 400), twice |
 | 2026-12-21 18:25 | 1 skeleton fixes: 01d workflow | failed | Kimi | no response for 28 min, twice; nothing written |
 | 2026-12-21 19:43 | 1 skeleton fixes: 01d workflow | failed | Laguna | 45-min timeout; 15 reads, no edits |
+| 2026-12-21 20:26 | 1 ranking | done | - | tonight's real Tirion task: Laguna passed (154 s); Ultra DEGRADED; Kimi, step-5, glm timed out at 7 min; Gemini flash-lite passed (9 s) but stays last. New order: Laguna, Ultra, Kimi, step-5, glm, Gemini |
 
 ## Gemini usage (builds)
 

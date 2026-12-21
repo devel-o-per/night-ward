@@ -5,10 +5,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { TirionRunner } from "../src/agents/surgeon.ts";
+import type { TestRunner } from "../src/agents/pinner.ts";
+import type { SkepticDeps } from "../src/agents/skeptic.ts";
 import { healthCheckFor, runOnePatient, summaryLine, type OnePatientOptions } from "../src/ward.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
-import type { Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
+import type { GateStatus, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
 
 const SILENT: NightLog = { event() {} };
@@ -65,17 +67,64 @@ function receipt(ok: boolean): TirionReceipt {
     return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
 }
 
+const PIN_TEST = "import { x } from \"../../src/x.ts\";\n\ntest(\"x is 1 today\", () => {\n    expect(x).toBe(1);\n});\n";
+const PASSING: TestRunner = async () => ({ passed: true, output: "" });
+
+/** Writes the pin test for the pin stage and the source fix for the fix stage. */
 function editing(): TirionRunner {
     return async (call) => {
-        const target = join(call.cwd, "src", "x.ts");
+        const pinning = call.stage === "pin";
+        const target = join(call.cwd, pinning ? "test/night-ward/AXQ7kz2a.test.ts" : "src/x.ts");
         mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, "export const x = 2;\n");
+        writeFileSync(target, pinning ? PIN_TEST : "export const x = 2;\n");
         return receipt(true);
     };
 }
 
-function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[] = [ISSUE]): OnePatientOptions {
-    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion };
+interface FakeSkeptic {
+    readonly deps: SkepticDeps;
+    readonly counts: { commits: number; pushes: number; prs: number };
+    readonly messages: string[];
+}
+
+/** Like editing(), but the pin run and the fix run get different session ids. */
+function sessionedEditing(): TirionRunner {
+    const edit = editing();
+    return async (call) => ({ ...(await edit(call)), sessionId: call.stage === "pin" ? "sess-pin" : "sess-fix" });
+}
+
+/** Git, GitHub and Sonar fakes for verify: nothing reaches the network, git push or gh. */
+function fakeSkeptic(gate: GateStatus = "OK"): FakeSkeptic {
+    const counts = { commits: 0, pushes: 0, prs: 0 };
+    const messages: string[] = [];
+    const deps: SkepticDeps = {
+        git: {
+            commit: async (_worktree, message) => {
+                counts.commits++;
+                messages.push(message);
+                return "";
+            },
+            push: async () => {
+                counts.pushes++;
+            },
+        },
+        github: {
+            openPr: async () => {
+                counts.prs++;
+                return { number: 1, url: "https://github.example/pull/1" };
+            },
+            editBody: async () => {},
+        },
+        sonar: {
+            gateStatus: async () => ({ status: gate, conditions: [] }),
+            prIssues: async () => [],
+        },
+    };
+    return { deps, counts, messages };
+}
+
+function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[], skeptic: SkepticDeps): OnePatientOptions {
+    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion, runTests: PASSING, skeptic };
 }
 
 function succeededResults(stateDir: string): Record<string, unknown> {
@@ -89,34 +138,48 @@ function succeededResults(stateDir: string): Record<string, unknown> {
 }
 
 describe("runOnePatient", () => {
-    test("one patient goes through triage and fix; pin, verify and discharge are skipped", async () => {
+    test("one patient goes through triage, pin and fix; verify and discharge are skipped", async () => {
         const state = tempDir("ward-state-");
-        const result = await runOnePatient(options(makeTarget(), state, editing()));
+        const fake = fakeSkeptic();
+        const result = await runOnePatient(options(makeTarget(), state, sessionedEditing(), [ISSUE], fake.deps));
         assert.equal(result.outcome, "discharged");
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-pin"));
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
         assert.equal(result.surgery?.ok, true);
         const results = succeededResults(state);
-        assert.deepEqual(results.pin, { status: "skipped", note: "not built until step 3" });
-        assert.deepEqual(results.verify, { status: "skipped", note: "not built until step 3" });
+        assert.deepEqual(results.pin, { status: "done", note: "pin test/night-ward/AXQ7kz2a.test.ts" });
+        assert.deepEqual(results.verify, { status: "done", note: "PR https://github.example/pull/1, gate OK" });
         assert.deepEqual(results.discharge, { status: "skipped", note: "not built until step 3" });
-        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-1 on claude-haiku-5-5");
+        assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
+        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: partial: discharge not built yet, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-fix on claude-haiku-5-5");
     });
 
     test("a second run does not repeat finished stages", async () => {
         const repo = makeTarget();
         const state = tempDir("ward-state-");
+        const fake = fakeSkeptic();
         let calls = 0;
         const counting: TirionRunner = async (call) => {
             calls++;
             return editing()(call);
         };
-        await runOnePatient(options(repo, state, counting));
-        const again = await runOnePatient(options(repo, state, counting));
-        assert.equal(calls, 1);
+        await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps));
+        const again = await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps));
+        assert.equal(calls, 2);
+        assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
         assert.equal(again.outcome, "discharged");
     });
 
+    test("a gate that stays ERROR after one revision parks the patient at verify", async () => {
+        const skeptic = fakeSkeptic("ERROR");
+        const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), editing(), [ISSUE], skeptic.deps));
+        assert.equal(result.outcome, "parked");
+        assert.match(summaryLine(result), /: parked, /);
+        assert.doesNotMatch(summaryLine(result), /discharged/);
+    });
+
     test("no open issue gives outcome none", async () => {
-        const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), editing(), []));
+        const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), editing(), [], fakeSkeptic().deps));
         assert.equal(result.outcome, "none");
     });
 });

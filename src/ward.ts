@@ -1,6 +1,16 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { operate, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
+import {
+    createPrIssues,
+    realGit,
+    realGithub,
+    verify,
+    type Session,
+    type SkepticDeps,
+    type SkepticSurgeon,
+} from "./agents/skeptic.ts";
 import { triage, writeWardPlan, type Patient, type TriageMemory, type WardPlan } from "./agents/triage.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
@@ -9,6 +19,7 @@ import {
     anthropicSpent,
     runTirion,
     type HealthCheck,
+    type TirionReceipt,
 } from "./lib/tirion.ts";
 import {
     createRateGuard,
@@ -37,14 +48,25 @@ export interface OnePatientOptions {
     readonly sonar: SonarClient;
     readonly log: NightLog;
     readonly runTirion?: TirionRunner;
+    readonly runTests?: TestRunner;
     readonly ping?: PingFn;
+    readonly skeptic?: SkepticDeps;
+}
+
+interface PatientState {
+    pin?: PinReceipt;
+    surgery?: SurgeryReceipt;
 }
 
 export interface OnePatientResult {
     readonly outcome: Outcome | "none";
     readonly patient?: string;
     readonly surgery?: SurgeryReceipt;
+    readonly partial?: readonly string[];
 }
+
+// Stages whose handler is still a placeholder; a patient that finishes with one of them is only partial.
+const UNBUILT_STAGES: readonly Stage[] = ["discharge"];
 
 export function budgetUsd(env: Env): number {
     return Number(env.NIGHT_WARD_ANTHROPIC_BUDGET_USD ?? "1.50");
@@ -101,7 +123,7 @@ async function fixStage(
     options: OnePatientOptions,
     patient: Patient,
     runner: TirionRunner,
-    state: { surgery?: SurgeryReceipt },
+    state: PatientState,
 ): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
@@ -117,30 +139,47 @@ async function fixStage(
     return { status: "parked", note: surgery.reason ?? "fix failed" };
 }
 
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState): Promise<StageResult> {
+    const rule = await options.sonar.rule(patient.rule);
+    const receipt = await pin({
+        targetRepo: options.targetRepo,
+        worktree: worktreePath(options.stateDir, patient),
+        stateDir: options.stateDir,
+        patient,
+        rule,
+        runTirion: runner,
+        runTests: options.runTests,
+        log: options.log,
+    });
+    state.pin = receipt;
+    if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}` };
+    return { status: "parked", note: receipt.reason ?? "pin failed" };
+}
+
 function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
-    state: { surgery?: SurgeryReceipt },
+    state: PatientState,
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
     return {
         triage: async () => ({ status: "done", note: patient.reason }),
-        pin: skipped,
+        pin: async () => pinStage(options, patient, runner, state),
         fix: async () => fixStage(options, patient, runner, state),
-        verify: skipped,
+        verify: async () => verifyStage(options, patient, runner, state),
         discharge: skipped,
     };
 }
 
 async function runPatient(options: OnePatientOptions, patient: Patient): Promise<OnePatientResult> {
-    const state: { surgery?: SurgeryReceipt } = {};
+    const state: PatientState = {};
     const summary = await runWard({
         patients: [{ issueKey: patient.issueKey, ruleKey: patient.rule, title: patient.message }],
         handlers: stageHandlers(options, patient, state),
         journal: new FsyncJournalStore(join(options.stateDir, "journal.jsonl")),
         log: options.log,
     });
-    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery };
+    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES };
 }
 
 async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult> {
@@ -173,7 +212,63 @@ export function summaryLine(result: OnePatientResult): string {
     const files = surgery === undefined ? "?" : String(surgery.changedFiles.length);
     const session = surgery?.tirion.sessionId ?? "none";
     const model = surgery?.tirion.model ?? "none";
-    return `patient ${result.patient}: ${result.outcome}, branch ${branch}, ${files} files changed, Tirion session ${session} on ${model}`;
+    return `patient ${result.patient}: ${verdictOf(result)}, branch ${branch}, ${files} files changed, Tirion session ${session} on ${model}`;
+}
+
+function verdictOf(result: OnePatientResult): string {
+    if (result.outcome !== "discharged" || result.partial === undefined || result.partial.length === 0) return result.outcome;
+    return `partial: ${result.partial.join(", ")} not built yet`;
+}
+
+function sessionOf(tirion: TirionReceipt | undefined): Session[] {
+    return tirion === undefined ? [] : [{ id: tirion.sessionId ?? "none", model: tirion.model ?? "none" }];
+}
+
+/** Pin session first, then the fix's, so the commit and PR name every Tirion run before any revision. */
+function sessionsOf(state: PatientState): Session[] {
+    return [...sessionOf(state.pin?.tirion), ...sessionOf(state.surgery?.tirion)];
+}
+
+function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
+    return {
+        revise: async (chart) => {
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log });
+            return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
+        },
+    };
+}
+
+function skepticDeps(options: OnePatientOptions): SkepticDeps {
+    if (options.skeptic !== undefined) return options.skeptic;
+    return {
+        git: realGit,
+        github: realGithub,
+        sonar: { gateStatus: (target) => options.sonar.gateStatus(target), prIssues: createPrIssues(options.env.SONAR_TOKEN ?? "", PROJECT) },
+    };
+}
+
+async function verifyStage(
+    options: OnePatientOptions,
+    patient: Patient,
+    runner: TirionRunner,
+    state: PatientState,
+): Promise<StageResult> {
+    const worktree = worktreePath(options.stateDir, patient);
+    const deps = skepticDeps(options);
+    const receipt = await verify({
+        ...deps,
+        worktree,
+        patient,
+        branch: branchName(patient.rule, patient.issueKey),
+        pinFile: pinTestFile(patient),
+        projectKey: PROJECT,
+        sessions: sessionsOf(state),
+        runTests: options.runTests ?? runJest,
+        surgeon: surgeonFor(options, runner, patient, worktree, state.surgery?.base ?? "HEAD"),
+        log: options.log,
+    });
+    if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK` };
+    return { status: "parked", note: receipt.reason ?? "verify failed" };
 }
 
 function requireEnv(env: Env, name: string): string {

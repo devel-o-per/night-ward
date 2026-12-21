@@ -1,0 +1,364 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import type { NightLog } from "../lib/log.ts";
+import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
+import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
+import type { Patient } from "./triage.ts";
+
+const execFileAsync = promisify(execFile);
+const SONAR_API = "https://sonarcloud.io/api";
+const RUNS_PER_SUITE = 3;
+const SUBJECT_MAX = 60;
+const DEFAULT_POLL_MS = 30000;
+const DEFAULT_MAX_WAIT_MS = 1200000;
+
+export interface Session {
+    readonly id: string;
+    readonly model: string;
+}
+
+export interface PrIssue {
+    readonly key: string;
+    readonly rule: string;
+    readonly message: string;
+    readonly path: string;
+    readonly line?: number;
+}
+
+export interface GateRecord {
+    readonly status: GateStatus;
+    readonly conditions: readonly GateCondition[];
+    readonly issues: readonly PrIssue[];
+}
+
+export interface TestRunRecord {
+    readonly name: string;
+    readonly passed: boolean;
+}
+
+export interface PrRef {
+    readonly number: number;
+    readonly url: string;
+}
+
+export interface VerifyReceipt {
+    readonly ok: boolean;
+    readonly prNumber?: number;
+    readonly prUrl?: string;
+    readonly gates: readonly GateRecord[];
+    readonly testRuns: readonly TestRunRecord[];
+    readonly reason?: string;
+}
+
+export interface SkepticGit {
+    changedFiles?(worktree: string): Promise<string[]>;
+    commit(worktree: string, message: string): Promise<string>;
+    push(worktree: string, branch: string): Promise<void>;
+}
+
+export interface SkepticGithub {
+    openPr(worktree: string, branch: string, title: string, body: string): Promise<PrRef>;
+    editBody(worktree: string, pullRequest: number, body: string): Promise<void>;
+}
+
+export interface SkepticSonar {
+    gateStatus(target: GateTarget): Promise<GateResult>;
+    prIssues(pullRequest: number): Promise<PrIssue[]>;
+}
+
+export interface ReviseResult {
+    readonly ok: boolean;
+    readonly session: Session;
+}
+
+export interface SkepticSurgeon {
+    revise(chart: string): Promise<ReviseResult>;
+}
+
+export interface SkepticDeps {
+    readonly git: SkepticGit;
+    readonly github: SkepticGithub;
+    readonly sonar: SkepticSonar;
+}
+
+export interface VerifyOptions extends SkepticDeps {
+    readonly worktree: string;
+    readonly patient: Patient;
+    readonly branch: string;
+    readonly pinFile: string;
+    readonly projectKey: string;
+    readonly sessions: readonly Session[];
+    readonly runTests: TestRunner;
+    readonly runLint?: LintRunner;
+    readonly surgeon: SkepticSurgeon;
+    readonly log: NightLog;
+    readonly pollMs?: number;
+    readonly maxWaitMs?: number;
+}
+
+interface RunState {
+    readonly testRuns: TestRunRecord[];
+    readonly gates: GateRecord[];
+    readonly sessions: Session[];
+    stat: string;
+    pr?: PrRef;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function suitesOf(pinFile: string): Array<{ name: string; files: string[] }> {
+    return [
+        { name: "pin test", files: [pinFile] },
+        { name: "full suite", files: [] },
+    ];
+}
+
+async function runSuites(options: VerifyOptions): Promise<TestRunRecord[]> {
+    const records: TestRunRecord[] = [];
+    for (let run = 1; run <= RUNS_PER_SUITE; run++) {
+        for (const suite of suitesOf(options.pinFile)) {
+            const result = await options.runTests(options.worktree, suite.files);
+            records.push({ name: `${suite.name} run ${run}`, passed: result.passed });
+        }
+    }
+    return records;
+}
+
+function testProblem(records: readonly TestRunRecord[]): string | undefined {
+    const failed = records.filter((record) => !record.passed).map((record) => record.name);
+    if (failed.length === 0) return undefined;
+    const kind = failed.length === records.length ? "tests failed" : "flaky";
+    return `${kind}: ${failed.join(", ")}`;
+}
+
+export function commitSubject(patient: Patient): string {
+    return `fix(${patient.rule}): ${patient.message.slice(0, SUBJECT_MAX)}`;
+}
+
+function sessionIds(sessions: readonly Session[]): string {
+    return sessions.length === 0 ? "none" : sessions.map((session) => session.id).join(", ");
+}
+
+function commitBody(options: VerifyOptions, sessions: readonly Session[]): string {
+    const lines = [
+        `Fixes ${options.patient.issueKey}.`,
+        `Pin test: ${options.pinFile}`,
+        `Tirion sessions: ${sessionIds(sessions)}`,
+        "",
+        "Built-by: Night Ward",
+    ];
+    for (const session of sessions) lines.push(`Tirion-session: ${session.id}`, `Model: ${session.model}`);
+    return lines.join("\n");
+}
+
+function prBody(options: VerifyOptions, state: RunState, pr: PrRef): string {
+    return [
+        `Issue ${options.patient.issueKey}: ${options.patient.message}`,
+        `Pin test: ${options.pinFile}`,
+        "",
+        "Diff stat:",
+        "```",
+        state.stat,
+        "```",
+        "",
+        `Tirion sessions: ${sessionIds(state.sessions)}`,
+        `SonarQube PR: https://sonarcloud.io/summary/new_code?id=${options.projectKey}&pullRequest=${pr.number}`,
+    ].join("\n");
+}
+
+const LINTED = /\.(?:ts|js)$/;
+
+/** Lints every changed .ts/.js file; a failure means nothing is committed or pushed. */
+async function lintProblem(options: VerifyOptions): Promise<string | undefined> {
+    const changed = (await options.git.changedFiles?.(options.worktree)) ?? [];
+    const files = changed.filter((file) => LINTED.test(file));
+    const run = await (options.runLint ?? runLint)(options.worktree, files);
+    return run.passed ? undefined : `lint failed:\n${run.output}`;
+}
+
+async function publish(options: VerifyOptions, state: RunState): Promise<PrRef> {
+    const subject = commitSubject(options.patient);
+    const stat = await options.git.commit(options.worktree, `${subject}\n\n${commitBody(options, state.sessions)}`);
+    if (stat !== "") state.stat = stat;
+    await options.git.push(options.worktree, options.branch);
+    const pr = state.pr ?? (await options.github.openPr(options.worktree, options.branch, subject, commitBody(options, state.sessions)));
+    state.pr = pr;
+    await options.github.editBody(options.worktree, pr.number, prBody(options, state, pr));
+    return pr;
+}
+
+async function awaitGate(options: VerifyOptions, pullRequest: number): Promise<GateResult> {
+    const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
+    const deadline = Date.now() + (options.maxWaitMs ?? DEFAULT_MAX_WAIT_MS);
+    for (;;) {
+        const gate = await options.sonar.gateStatus({ pullRequest: String(pullRequest) });
+        if (gate.status === "OK" || gate.status === "ERROR") return gate;
+        if (Date.now() + pollMs > deadline) return gate;
+        await sleep(pollMs);
+    }
+}
+
+function conditionText(condition: GateCondition): string {
+    return `${condition.metricKey} ${condition.status} (actual ${condition.actualValue ?? "?"})`;
+}
+
+function failingText(record: GateRecord): string {
+    const failing = record.conditions.filter((condition) => condition.status === "ERROR").map(conditionText);
+    return failing.length > 0 ? failing.join("; ") : "no condition listed";
+}
+
+async function gateRecord(options: VerifyOptions, gate: GateResult, pullRequest: number): Promise<GateRecord> {
+    const issues = gate.status === "ERROR" ? await options.sonar.prIssues(pullRequest) : [];
+    return { status: gate.status, conditions: gate.conditions, issues };
+}
+
+export function followUpChart(patient: Patient, record: GateRecord): string {
+    return [
+        `# Revise ${patient.issueKey}`,
+        "",
+        "## Red gate",
+        ...record.conditions.filter((condition) => condition.status === "ERROR").map((condition) => `- ${conditionText(condition)}`),
+        "",
+        "## New issues on the PR",
+        ...record.issues.map((issue) => `- ${issue.key} ${issue.path}:${issue.line ?? "?"} ${issue.message}`),
+        "",
+        "## Instructions",
+        "- Fix only the findings above in the source. Do not change tests.",
+        "- Report what you changed and the test result.",
+        "",
+    ].join("\n");
+}
+
+function receiptOf(state: RunState, ok: boolean, reason?: string): VerifyReceipt {
+    return { ok, prNumber: state.pr?.number, prUrl: state.pr?.url, gates: state.gates, testRuns: state.testRuns, reason };
+}
+
+function parked(options: VerifyOptions, state: RunState, reason: string): VerifyReceipt {
+    options.log.event("skeptic", `patient ${options.patient.issueKey} verify park: ${reason}`);
+    return receiptOf(state, false, reason);
+}
+
+/** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, with one revision. */
+export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
+    const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "" };
+    let revised = false;
+    for (;;) {
+        const records = await runSuites(options);
+        state.testRuns.push(...records);
+        const failure = testProblem(records);
+        if (failure !== undefined) return parked(options, state, failure);
+        const lint = await lintProblem(options);
+        if (lint !== undefined) return parked(options, state, lint);
+        const pr = await publish(options, state);
+        const gate = await awaitGate(options, pr.number);
+        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, "no gate result");
+        const record = await gateRecord(options, gate, pr.number);
+        state.gates.push(record);
+        if (gate.status === "OK") return receiptOf(state, true);
+        if (revised) return parked(options, state, `gate ERROR after one revision: ${failingText(record)}`);
+        revised = true;
+        const revision = await options.surgeon.revise(followUpChart(options.patient, record));
+        state.sessions.push(revision.session);
+        if (!revision.ok) return parked(options, state, "Surgeon could not revise after the red gate");
+    }
+}
+
+/** Runs one command in cwd and returns its trimmed stdout; tests inject a fake. */
+export type CommandRunner = (program: string, args: readonly string[], cwd: string) => Promise<string>;
+
+const execCommand: CommandRunner = async (program, args, cwd) => {
+    const { stdout } = await execFileAsync(program, [...args], { cwd });
+    return stdout.trim();
+};
+
+async function git(run: CommandRunner, cwd: string, args: readonly string[]): Promise<string> {
+    return run("git", ["-C", cwd, ...args], cwd);
+}
+
+/** The remote's default branch, falling back to origin/main when origin/HEAD is not set. */
+async function defaultBranchRef(run: CommandRunner, worktree: string): Promise<string> {
+    try {
+        return await git(run, worktree, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]);
+    } catch {
+        return "origin/main";
+    }
+}
+
+async function mergeBaseOf(run: CommandRunner, worktree: string): Promise<string> {
+    const base = await defaultBranchRef(run, worktree);
+    return git(run, worktree, ["merge-base", "HEAD", base]);
+}
+
+/** The diff stat of the branch against its merge base with the default branch. */
+async function branchStat(run: CommandRunner, worktree: string): Promise<string> {
+    const mergeBase = await mergeBaseOf(run, worktree);
+    return git(run, worktree, ["diff", "--stat", mergeBase, "HEAD"]);
+}
+
+export function createRealGit(run: CommandRunner = execCommand): SkepticGit {
+    return {
+        async changedFiles(worktree) {
+            const mergeBase = await mergeBaseOf(run, worktree);
+            const tracked = await git(run, worktree, ["diff", "--name-only", mergeBase]);
+            const untracked = await git(run, worktree, ["ls-files", "--others", "--exclude-standard"]);
+            return [...tracked.split("\n"), ...untracked.split("\n")].filter((file) => file !== "");
+        },
+        async commit(worktree, message) {
+            await git(run, worktree, ["add", "-A"]);
+            const staged = await git(run, worktree, ["diff", "--cached", "--stat"]);
+            if (staged === "") return branchStat(run, worktree);
+            await git(run, worktree, ["commit", "-q", "-m", message]);
+            return staged;
+        },
+        async push(worktree, branch) {
+            await git(run, worktree, ["push", "origin", branch]);
+        },
+    };
+}
+
+export const realGit: SkepticGit = createRealGit();
+
+function prNumberOf(url: string): number {
+    const number = /\/pull\/(\d+)/.exec(url)?.[1];
+    if (number === undefined) throw new Error(`gh printed no pull request number: ${url}`);
+    return Number(number);
+}
+
+export function createRealGithub(run: CommandRunner = execCommand): SkepticGithub {
+    return {
+        async openPr(worktree, branch, title, body) {
+            const existing = await openPrFor(run, worktree, branch);
+            if (existing !== undefined) return existing;
+            const url = (await run("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"], worktree)).split("\n").pop() ?? "";
+            return { number: prNumberOf(url), url };
+        },
+        async editBody(worktree, pullRequest, body) {
+            // The REST API: `gh pr edit` fails on gh 2.45 through the deprecated Projects (classic) GraphQL field.
+            await run("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree);
+        },
+    };
+}
+
+/** An open PR already on the branch, so a resumed or retried verify reuses it. */
+async function openPrFor(run: CommandRunner, worktree: string, branch: string): Promise<PrRef | undefined> {
+    const out = await run("gh", ["pr", "list", "--head", branch, "--state", "open", "--json", "number,url"], worktree);
+    const prs = JSON.parse(out) as PrRef[];
+    return prs.length > 0 ? prs[0] : undefined;
+}
+
+export const realGithub: SkepticGithub = createRealGithub();
+
+/** SonarQube's open issues on one pull request, through the Web API. */
+export function createPrIssues(token: string, projectKey: string, fetchJson: typeof fetch = fetch): SkepticSonar["prIssues"] {
+    return async (pullRequest) => {
+        const query = new URLSearchParams({ pullRequest: String(pullRequest), componentKeys: projectKey });
+        const res = await fetchJson(`${SONAR_API}/issues/search?${query}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`SonarQube API ${res.status} on /issues/search`);
+        const body = (await res.json()) as { issues: Array<{ key: string; rule: string; message: string; component: string; line?: number }> };
+        return body.issues.map((issue) => ({ key: issue.key, rule: issue.rule, message: issue.message, path: componentPath(issue.component), line: issue.line }));
+    };
+}

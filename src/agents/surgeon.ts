@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
@@ -32,6 +33,7 @@ export interface SurgeryReceipt {
     readonly ok: boolean;
     readonly reason?: string;
     readonly branch: string;
+    readonly base: string;
     readonly worktree: string;
     readonly chart: string;
     readonly changedFiles: readonly string[];
@@ -46,6 +48,11 @@ export function plainText(html: string): string {
     const untagged = html.replace(/<[^>]*>/g, " ");
     const decoded = Object.entries(ENTITIES).reduce((text, [entity, char]) => text.split(entity).join(char), untagged);
     return decoded.replace(/\s+/g, " ").trim();
+}
+
+/** The worktree a patient's Tirion runs use, shared by the Pinner and the Surgeon. */
+export function worktreePath(stateDir: string, patient: Patient): string {
+    return join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
 }
 
 export function branchName(rule: string, issueKey: string): string {
@@ -70,12 +77,13 @@ export function chartText(patient: Patient, rule: RuleInfo): string {
         "- Do not change tests.",
         "- Do not add dependencies.",
         "- Run the target's tests for the changed file.",
+        "- The changed files must pass the target's eslint (run node_modules/.bin/eslint on them).",
         "- Report what you changed and the test result.",
         "",
     ].join("\n");
 }
 
-async function git(cwd: string, args: readonly string[]): Promise<string> {
+export async function git(cwd: string, args: readonly string[]): Promise<string> {
     const { stdout } = await execFileAsync("git", ["-C", cwd, ...args]);
     return stdout.trim();
 }
@@ -116,7 +124,8 @@ async function linkNodeModules(targetRepo: string, worktree: string): Promise<vo
     await execFileAsync("cp", ["-al", source, destination]);
 }
 
-async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
+/** Creates the patient's worktree on its ward branch if it is missing, then links node_modules into it. */
+export async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
     if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch);
     await linkNodeModules(targetRepo, worktree);
 }
@@ -128,15 +137,33 @@ function writeChart(stateDir: string, patient: Patient, rule: RuleInfo): string 
     return chart;
 }
 
-async function changedFiles(worktree: string, base: string): Promise<string[]> {
+export async function changedFiles(worktree: string, base: string): Promise<string[]> {
     const tracked = (await git(worktree, ["diff", "--name-only", base])).split("\n");
     const untracked = (await git(worktree, ["ls-files", "--others", "--exclude-standard"])).split("\n");
     const files = new Set([...tracked, ...untracked]);
     return [...files].filter((file) => file !== "" && !NOISE_PREFIXES.some((prefix) => file.startsWith(prefix)));
 }
 
-function problemOf(tirion: TirionReceipt, files: readonly string[]): string | undefined {
+/** SHA-256 per file; a missing file maps to undefined, so a deletion counts as a change. */
+function hashFiles(worktree: string, files: readonly string[]): Map<string, string | undefined> {
+    return new Map(files.map((file) => [file, hashOf(join(worktree, file))]));
+}
+
+function hashOf(path: string): string | undefined {
+    if (!existsSync(path)) return undefined;
+    return createHash("sha256").update(readFileSync(path)).digest("hex");
+}
+
+function changedPin(worktree: string, before: ReadonlyMap<string, string | undefined>): string | undefined {
+    for (const [file, hash] of before) {
+        if (hashOf(join(worktree, file)) !== hash) return file;
+    }
+    return undefined;
+}
+
+function problemOf(tirion: TirionReceipt, files: readonly string[], pinFile: string | undefined): string | undefined {
     if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
+    if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
     if (files.length === 0) return "Tirion changed no file";
     const testFile = files.find((file) => file.startsWith("test/"));
     return testFile === undefined ? undefined : `Tirion changed a test file: ${testFile}`;
@@ -146,15 +173,71 @@ function problemOf(tirion: TirionReceipt, files: readonly string[]): string | un
 export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
     const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
     const branch = branchName(patient.rule, patient.issueKey);
-    const worktree = join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
+    const worktree = worktreePath(stateDir, patient);
     await prepareWorktree(targetRepo, worktree, branch);
     const chart = writeChart(stateDir, patient, rule);
     const base = await git(worktree, ["rev-parse", "HEAD"]);
+    const alreadyChanged = await changedFiles(worktree, base);
+    const pinHashes = hashFiles(worktree, alreadyChanged);
     log.event("surgeon", `patient ${patient.issueKey} fix start on ${branch}`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix" });
-    const files = await changedFiles(worktree, base);
+    const pinFile = changedPin(worktree, pinHashes);
+    const files = (await changedFiles(worktree, base)).filter((file) => !alreadyChanged.includes(file));
     const diffStat = await git(worktree, ["diff", "--stat", base]);
-    const reason = problemOf(tirion, files);
+    const reason = problemOf(tirion, files, pinFile);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
-    return { ok: reason === undefined, reason, branch, worktree, chart, changedFiles: files, diffStat, tirion };
+    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: files, diffStat, tirion };
+}
+
+export interface ReviseOptions {
+    readonly worktree: string;
+    readonly stateDir: string;
+    readonly patient: Patient;
+    readonly base: string;
+    readonly chart: string;
+    readonly runTirion: TirionRunner;
+    readonly log: NightLog;
+}
+
+function writeRevisionChart(stateDir: string, patient: Patient, text: string): string {
+    const chart = join(stateDir, "charts", `${patient.n}-revise.md`);
+    mkdirSync(dirname(chart), { recursive: true });
+    writeFileSync(chart, text);
+    return chart;
+}
+
+/** Files changed in this run: new files, and files of the first fix whose content moved again. */
+function revisedFiles(worktree: string, current: readonly string[], alreadyChanged: readonly string[], before: ReadonlyMap<string, string | undefined>): string[] {
+    return current.filter((file) => !alreadyChanged.includes(file) || hashOf(join(worktree, file)) !== before.get(file));
+}
+
+/** Only test files are protected: the pin test is the one already-changed test file. */
+function pinHashesOf(before: ReadonlyMap<string, string | undefined>): Map<string, string | undefined> {
+    return new Map([...before].filter(([file]) => file.startsWith("test/")));
+}
+
+function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFile: string | undefined, addedTest: string | undefined): string | undefined {
+    if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
+    if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
+    if (touched.length === 0) return "Tirion changed no file";
+    return addedTest === undefined ? undefined : `Tirion changed a test file: ${addedTest}`;
+}
+
+/** Runs Tirion once more on the red gate's findings in the same worktree, under the same checks as operate. */
+export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
+    const { worktree, stateDir, patient, base, runTirion, log } = options;
+    const branch = branchName(patient.rule, patient.issueKey);
+    const chart = writeRevisionChart(stateDir, patient, options.chart);
+    const alreadyChanged = await changedFiles(worktree, base);
+    const before = hashFiles(worktree, alreadyChanged);
+    log.event("surgeon", `patient ${patient.issueKey} revise start on ${branch}`);
+    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "revise" });
+    const current = await changedFiles(worktree, base);
+    const pinFile = changedPin(worktree, pinHashesOf(before));
+    const touched = revisedFiles(worktree, current, alreadyChanged, before);
+    const addedTest = current.find((file) => file.startsWith("test/") && !alreadyChanged.includes(file));
+    const diffStat = await git(worktree, ["diff", "--stat", base]);
+    const reason = reviseProblem(tirion, touched, pinFile, addedTest);
+    log.event("surgeon", `patient ${patient.issueKey} revise finish: ${reason ?? "changed " + touched.join(", ")}`);
+    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: touched, diffStat, tirion };
 }

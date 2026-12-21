@@ -1,5 +1,6 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { createLessons } from "../lib/lessons.ts";
 import { totalsFor, type ReviewPatient } from "./review-time.ts";
 
 export interface Unknown {
@@ -274,12 +275,20 @@ function geminiOf(text: string | undefined, date: string): Json | Unknown {
     return { requests, inputTokens: rows.reduce((t, r) => t + Number(r.input_tokens ?? 0), 0), outputTokens: rows.reduce((t, r) => t + Number(r.output_tokens ?? 0), 0) };
 }
 
-function lessonsOf(memoryDir: string): string[] | Unknown {
-    if (!existsSync(memoryDir)) return unknown("state/memory/ not found");
-    return readdirSync(memoryDir).sort((a, b) => a.localeCompare(b));
+function nightStartOf(text: string | undefined): string | Unknown {
+    if (text === undefined) return unknown("state/night-start.json not found");
+    return stringField(JSON.parse(text), "startedAt") ?? unknown("state/night-start.json has no startedAt");
 }
 
-export function buildNightJson(nightDir: string): Json {
+/** The lessons the Omega store under memoryDir recorded since the night started. */
+async function lessonsOf(memoryDir: string, startText: string | undefined): Promise<string[] | Unknown> {
+    if (!existsSync(memoryDir)) return unknown("state/memory/ not found");
+    const startedAt = nightStartOf(startText);
+    if (isUnknown(startedAt)) return startedAt;
+    return createLessons({ dir: memoryDir }).listSince(startedAt);
+}
+
+export async function buildNightJson(nightDir: string): Promise<Json> {
     const state = join(nightDir, "state");
     const logText = readText(join(nightDir, "night.log"));
     const journalText = readText(join(state, "journal.jsonl"));
@@ -296,15 +305,15 @@ export function buildNightJson(nightDir: string): Json {
         logLines: real.length,
         sessions: sessionIds(events),
         ledger: ledgerOf(readText(join(state, "trust-ledger.json"))),
-        lessonsSaved: lessonsOf(join(state, "memory")),
+        lessonsSaved: await lessonsOf(join(state, "memory"), readText(join(state, "night-start.json"))),
         spend: spendOf(readText(join(state, "anthropic-spend.jsonl"))),
         gemini: geminiOf(readText(join(dirname(nightDir), "gemini-usage.jsonl")), basename(nightDir)),
         reviewTime: review,
     };
 }
 
-export function writeNightJson(nightDir: string): string {
+export async function writeNightJson(nightDir: string): Promise<string> {
     const path = join(nightDir, "night.json");
-    writeFileSync(path, `${JSON.stringify(buildNightJson(nightDir), null, 2)}\n`);
+    writeFileSync(path, `${JSON.stringify(await buildNightJson(nightDir), null, 2)}\n`);
     return path;
 }

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildNightJson, writeNightJson, type PatientRecord } from "../src/handover/build.ts";
+import { createLessons } from "../src/lib/lessons.ts";
 
 const cleanups: Array<() => void> = [];
 const DATE = "2026-12-21";
@@ -11,6 +12,10 @@ const DATE = "2026-12-21";
 afterEach(() => {
     while (cleanups.length > 0) cleanups.pop()?.();
 });
+
+function delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function journalLine(taskId: string, stepId: string, status: string, result?: unknown): string {
     return JSON.stringify({ taskId, stepId, status, result: result ?? null });
@@ -92,8 +97,8 @@ function patientsOf(night: Record<string, unknown>): PatientRecord[] {
 }
 
 describe("buildNightJson", () => {
-    test("counts two healed, one parked and one failed patient", () => {
-        const night = buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }));
+    test("counts two healed, one parked and one failed patient", async () => {
+        const night = await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }));
         const byKey = new Map(patientsOf(night).map((p) => [p.key, p.outcome]));
         assert.equal(byKey.get("H1"), "healed");
         assert.equal(byKey.get("H2"), "healed");
@@ -102,56 +107,69 @@ describe("buildNightJson", () => {
         assert.equal(byKey.size, 4);
     });
 
-    test("the red-gate retry is flagged on its patient only", () => {
-        const patients = patientsOf(buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) })));
+    test("the red-gate retry is flagged on its patient only", async () => {
+        const patients = patientsOf(await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) })));
         assert.equal(patients.find((p) => p.key === "H1")?.redGateRetry, true);
         assert.equal(patients.find((p) => p.key === "H2")?.redGateRetry, false);
     });
 
-    test("changed lines come from the diff stat and the parked reason is kept", () => {
-        const patients = patientsOf(buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) })));
+    test("changed lines come from the diff stat and the parked reason is kept", async () => {
+        const patients = patientsOf(await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) })));
         assert.equal(patients.find((p) => p.key === "H1")?.changedLines, 50);
         assert.equal(patients.find((p) => p.key === "P1")?.parkedReason, "needs a human decision on the API");
     });
 
-    test("the diff-stat parse counts insertions and deletions on their own", () => {
-        const changedFor = (diffStat: string) => {
+    test("the diff-stat parse counts insertions and deletions on their own", async () => {
+        const changedFor = async (diffStat: string) => {
             const journal = [
                 journalLine("D", "fix", "succeeded", { status: "done", note: "fixed", receipt: { diffStat } }),
                 journalLine("D", "discharge", "succeeded", { status: "done", note: "merged" }),
             ];
-            const patients = patientsOf(buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) })));
+            const patients = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) })));
             return patients.find((p) => p.key === "D")?.changedLines;
         };
-        assert.equal(changedFor(" 2 files changed, 3 insertions(+), 2 deletions(-)"), 5);
-        assert.equal(changedFor(" 1 file changed, 1 insertion(+)"), 1);
-        assert.equal(changedFor(" 1 file changed, 4 deletions(-)"), 4);
+        assert.equal(await changedFor(" 2 files changed, 3 insertions(+), 2 deletions(-)"), 5);
+        assert.equal(await changedFor(" 1 file changed, 1 insertion(+)"), 1);
+        assert.equal(await changedFor(" 1 file changed, 4 deletions(-)"), 4);
     });
 
-    test("RESUMED and a model switch are incidents; DRILL lines are apart and not counted", () => {
-        const night = buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }));
+    test("RESUMED and a model switch are incidents; DRILL lines are apart and not counted", async () => {
+        const night = await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }));
         const kinds = (night.incidents as Array<{ kind: string }>).map((i) => i.kind);
         assert.deepEqual(kinds, ["resumed", "model-switch"]);
         assert.equal((night.drills as string[]).length, 2);
         assert.ok(!patientsOf(night).some((p) => p.key.startsWith("DRILL")));
     });
 
-    test("Haiku spend counts only Haiku lines", () => {
-        const spend = buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) })).spend as Record<string, unknown>;
+    test("Haiku spend counts only Haiku lines", async () => {
+        const spend = (await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }))).spend as Record<string, unknown>;
         assert.equal(spend.calls, 2);
         assert.equal(spend.usd, 0.75);
         assert.equal(spend.budgetUsd, 1.5);
     });
 
-    test("a missing trust-ledger.json gives unknown with a reason", () => {
-        const ledger = buildNightJson(makeNight({})).ledger as { value: string; why: string };
+    test("a missing trust-ledger.json gives unknown with a reason", async () => {
+        const ledger = (await buildNightJson(makeNight({}))).ledger as { value: string; why: string };
         assert.equal(ledger.value, "unknown");
         assert.match(ledger.why, /trust-ledger\.json not found/);
     });
 
-    test("writeNightJson writes night.json beside the night folder's logs", () => {
+    test("lessonsSaved holds the lessons saved after the night started, in save order", async () => {
         const night = makeNight({ ledger: JSON.stringify({ rules: {} }) });
-        const path = writeNightJson(night);
+        const lessons = createLessons({ dir: join(night, "state", "memory") });
+        await lessons.save({ rule: "R", outcome: "healed", lesson: "saved before the night", issueKey: "X0" });
+        await delay(5);
+        writeFileSync(join(night, "state", "night-start.json"), JSON.stringify({ startedAt: new Date().toISOString() }));
+        await delay(5);
+        await lessons.save({ rule: "R", outcome: "healed", lesson: "first lesson tonight", issueKey: "X1" });
+        await delay(5);
+        await lessons.save({ rule: "R", outcome: "parked", lesson: "second lesson tonight", issueKey: "X2" });
+        assert.deepEqual((await buildNightJson(night)).lessonsSaved, ["first lesson tonight", "second lesson tonight"]);
+    });
+
+    test("writeNightJson writes night.json beside the night folder's logs", async () => {
+        const night = makeNight({ ledger: JSON.stringify({ rules: {} }) });
+        const path = await writeNightJson(night);
         assert.equal(path, join(night, "night.json"));
         const written = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
         assert.equal(written.date, DATE);

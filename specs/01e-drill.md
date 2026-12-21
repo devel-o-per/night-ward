@@ -17,6 +17,15 @@ Real processes, `process.execPath`, no `--experimental-strip-types`, `--step-ms 
 - Check: exactly one `RESUMED at` line; its `skipped <m>` equals the number of succeeded keys at the kill; each of those keys appears exactly once in `effects.log`; the final journal has 15 succeeded steps; at most one key appears twice, and it was not in the succeeded set at the kill.
 - A second drill on the same state directory while the first is running exits 1 and leaves `drill.log` without any line from the refused process.
 
+## `npm run plug-drill`, the judges' command
+The foreman has added `"plug-drill": "node src/main.ts --plug-drill"` to `package.json`. It must need no keys and no network.
+- Use a fresh temporary state directory, and print its path.
+- Start the drill as a child process with `--step-ms 300`. Once `effects.log` has at least 4 lines, kill the child with `SIGKILL`, and print which steps were finished in the journal at that moment.
+- Start the drill again and let it finish. Print its `RESUMED at` line.
+- Check, and print one line per check: exactly one `RESUMED at` line; no step finished before the kill ran again; all 15 steps are finished; at most the single in-flight step ran twice.
+- Print `PLUG DRILL PASSED` and exit 0, or `PLUG DRILL FAILED: <reason>` and exit 1.
+- Keep the logic in an exported function so `test/plug.test.ts` can run the same checks.
+
 ## Other tests
 - `test/main.test.ts`: every `parseArgs` case above, including `5abc`, `-1` and missing values.
 - `test/journal.test.ts`: save, get, list and prune work through the wrapper in a nested directory that is not the current one.

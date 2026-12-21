@@ -37,18 +37,19 @@ Short and plain. Read `src/` first and describe only what exists today.
 - In the plan paragraph, also say that the morning handover will give each pull request a receipt pack (pin test, diff stat, Tirion session id, SonarQube gate link) with an estimated review time and an estimate of the review time saved. Call it planned and an estimate. Give no example numbers.
 - "What works today": the durable skeleton, described accurately. Say that the drill touches no repository.
 - "Run it": Node 22.18 or newer, `npm ci`, `npm test`, `npm run drill`.
-- "Pull the plug yourself": run the drill, kill it with `kill -9` from another terminal, run it again, and look for the `RESUMED at` line in `state/drill/drill.log`.
+- "Pull the plug yourself", near the top: one command, `npm run plug-drill`, which needs no keys and no network. Say what it does: it starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, prints the `RESUMED at` line, and checks that no finished step ran twice. Then give the manual way: run `npm run drill`, kill it with `kill -9` from another terminal, run it again, and look for the `RESUMED at` line in `state/drill/drill.log`.
 - A Mermaid flowchart of the planned crew: SonarQube issues and CI failures go to Triage Nurse, then Pinner, Surgeon, Skeptic, Charge Nurse, Handover. Pinner goes to Parked when it cannot pin. Skeptic goes back to Surgeon once on a red gate, and to Parked on a second failure.
 - "Other tools used": Tirion writes the source code. Claude Code acts as foreman: it writes the specs, reviews, runs checks and makes small configuration edits.
 - "Who wrote what", a short section on reading the commit history:
   - Commits of Tirion-written code end with four trailers: `Built-by` is the Tirion version, `Tirion-session` is the id of the headless session that wrote the code, `Model` is the model Tirion used, and `Spec` is the prompt file it was given. If more than one session worked on a commit, each session is followed by its model.
   - Show the command `git log --format='%h %s%n%(trailers)'`.
-  - Commit `af40023` is the exception. Tirion made that commit itself, before the trailers were introduced, and it is kept unchanged. It was session `sess_d2559bf9635ffd9e`, model `nvidia/nemotron-3-ultra-550b-a55b`, spec `specs/01-durable-skeleton.md`.
-  - Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the findings back to Tirion as new specs, such as `specs/01b-skeleton-fixes.md`. Commits without the Tirion trailers, other than `af40023`, are specs, configuration and logs.
+  - Commit `9f67bcb` is the exception. Tirion made that commit itself, before the trailers were introduced. Its content, message, date and author name are unchanged. The only change: before the first push, its author and committer email were replaced with a GitHub no-reply address, as were those of every other commit. It was session `sess_d2559bf9635ffd9e`, model `nvidia/nemotron-3-ultra-550b-a55b`, spec `specs/01-durable-skeleton.md`.
+  - Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the findings back to Tirion as new specs, such as `specs/01b-skeleton-fixes.md`. Commits without the Tirion trailers, other than `9f67bcb`, are specs, configuration and logs.
 - "Honest limits", as a short list:
   - Only the durable skeleton exists today. No agent treats a real repository yet.
   - If the process is killed during a step, that one step can run twice. Finished steps are not repeated.
   - It has been run only on Linux under WSL2.
+  - Vortex (Tirion's SonarQube checks): FOREMAN_FILLS_IN_VORTEX_RESULT
   - By design a model will write the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
 - "Built during the hackathon": the event opened on 17 December 2026 at 00:01 IST. Give the date and time of the first commit in IST, taken from `git log --reverse`. Say that planning was done beforehand in a written brief, that all code was written after the start, and that the Tirion trailers show which session wrote what.
 - "License": MIT.

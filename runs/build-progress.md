@@ -7,8 +7,11 @@
 > - **Builder:** Claude Haiku 5.5 (`claude-haiku-5-5`) through Tirion's Anthropic profile, first in the chain; Gemini,
 >   then the NVIDIA models stay as fallbacks. Tested: a small real fix worked for $0.0024, with the prompt cache hit.
 > - **Cost:** fresh session per spec, small specs; Tirion compacts at 80K tokens so every request stays under the 100K
->   price step; prompt caching on (5-minute). Hard cap $6 for all builds, tracked from Tirion's usage in
->   `runs/anthropic-spend.jsonl` and the build log; a build that reaches $1.50 stops the runner for the owner.
+>   price step; prompt caching on (5-minute). Anthropic total $6 (owner, Dec 22): **$4.50 for builds** (runner cap),
+>   **$1.50 kept for the official run's Tirion calls** (Surgeon and Pinner; free models are fallbacks when it is used up).
+>   Tracked from Tirion's usage in `runs/anthropic-spend.jsonl` (builds) and `state/anthropic-spend.jsonl` (run); a build
+>   that reaches $1.50 stops the runner for the owner. After step 2's real patient: measure one patient's end-to-end
+>   Haiku cost and put the 6-hour estimate here. The real balance is checked by the owner on console.anthropic.com.
 > - **Reviews:** block only on correctness (hangs, wrong behaviour, crash tests that do not simulate a crash,
 >   forbidden file changes). Style issues go in `runs/cleanup-list.md` for one cleanup spec before the official run.
 > - **Official run (mandatory, 6 hours):** starts with whatever is merged by 22:00 IST Dec 22, and no later than
@@ -52,6 +55,9 @@ foreman's recommended options.
 | 2026-12-22 00:20 | 01d1a-workflow-tests-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0138, all builds $0.0162 of $6.00 |
 | 2026-12-22 00:21 | 1 skeleton: 01d1a test fixes | done | Haiku | 80 s, $0.014; 12 pass, 1 todo (the failed-retry bug, fixed in 01d2); crash tests resume from a journal copy taken at the crash point; src untouched; committed 1d123f4 on build/workflow |
 | 2026-12-22 00:21 | 1 skeleton: 01d2 workflow split + failed-retry fix | running | Haiku |  |
+| 2026-12-22 00:23 | 01d2-workflow-split | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0240, all builds $0.0402 of $6.00 |
+| 2026-12-22 00:25 | 1 skeleton: 01d2 workflow split + failed-retry fix | merged | Haiku | $0.024; 13/13 workflow tests, 28/28 all, acceptance passes; failed stage retried under a new idempotency key; merged dc63634 |
+| 2026-12-22 00:25 | config | done | - | owner: Anthropic $4.50 builds / $1.50 official run (Surgeon, Pinner); specs 03a and 03c updated with the Haiku route, night budget and spend file |
 
 ## Gemini usage (builds)
 

@@ -10,19 +10,22 @@ Read `BUILD_BRIEF.md` section 4, "Models" and "Model router: health check and st
 `model-retry.d.ts`. Do not write your own HTTP client for model calls.
 
 ## What to build
-1. `MODEL_CHAIN`: the ordered routes, each `{ id, provider: "nvidia" | "google" | "groq", model, pingLimitMs, use: "all" | "small" }`.
-   Order: `poolside/laguna-xs-2.1`, `nvidia/nemotron-3-ultra-550b-a55b`, `moonshotai/kimi-k3.1-pro`,
+1. `MODEL_CHAIN`: the ordered routes, each `{ id, provider: "anthropic" | "nvidia" | "google" | "groq", model, pingLimitMs, use: "all" | "small" | "large" }`.
+   Order: `claude-haiku-5-5` (anthropic, `use: "large"`: only for Tirion calls, never for the crew's small Omega calls), `poolside/laguna-xs-2.1`, `nvidia/nemotron-3-ultra-550b-a55b`, `moonshotai/kimi-k3.1-pro`,
    `stepfun-ai/step-5-preview` (ping 150 s), `z-ai/glm-5.3-flash` (ping 150 s), `gemini-3.5-flash-lite` (google),
    then `openai/gpt-oss-120b` (groq, `use: "small"`). Every other ping limit is 30 s. Base URLs:
    NVIDIA `https://integrate.api.nvidia.com/v1`, Gemini `https://generativelanguage.googleapis.com/v1beta/openai`,
-   Groq `https://api.groq.com/openai/v1`. Keys come from `NVIDIA_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` in the
-   environment. A route whose key is missing is left out. Never log or return a key.
+   Groq `https://api.groq.com/openai/v1`. The Anthropic route is pinged with a 16-token request to
+   `https://api.anthropic.com/v1/messages` (headers `x-api-key`, `anthropic-version: 2023-06-01`). Keys come from
+   `ANTHROPIC_API_KEY`, `NVIDIA_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` in the environment. A route whose key is missing is left out. Never log or return a key.
 2. `createRateGuard({ perMinute, clock?, sleep? })`: a sliding one-minute window shared by every request and every ping.
    `acquire()` waits until a slot is free. Default 30 per minute. Inject `clock` and `sleep` so tests need no real waiting.
 3. `healthCheck(routes, { size, ping, guard, log })`: ping each route in order and return the first that answers. `ping` is
    injected; the default sends `Reply with the single word: ok` with 16 max tokens through the route's provider with the
    route's limit. A reply that mentions `DEGRADED`, an error, or no reply in time is a skip. Routes with `use: "small"` are
-   skipped when `size` is `"large"`. Every skip is logged as a model event (below). Returns `undefined` if none answer.
+   skipped when `size` is `"large"`, and routes with `use: "large"` when `size` is `"small"`. The Anthropic route is also
+   skipped (logged with reason `night Anthropic budget used: $X of $Y`) once `anthropicSpent()` (injected; see 03c) is at or
+   over `NIGHT_WARD_ANTHROPIC_BUDGET_USD` (default 1.50). Every skip is logged as a model event (below). Returns `undefined` if none answer.
 4. `createCrewModel({ size, guard, log, ping?, makeProvider? })`: returns an Omega `ModelProvider` built with `modelRouter`
    over the chain, in order, each route wrapped by `createRetryingModelProvider` (backoff on 429 and 5xx). Before each
    `generate`/`stream`, `select` runs the health check and starts at the first healthy route. Every request goes through the

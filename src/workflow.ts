@@ -20,9 +20,12 @@ export interface Patient {
     title: string;
 }
 
+export type Receipt = Record<string, JsonValue>;
+
 export interface StageResult {
     status: "done" | "parked" | "skipped";
     note: string;
+    receipt?: Receipt;
 }
 
 export type StageHandler = (
@@ -50,11 +53,18 @@ function isStageResult(value: unknown): value is StageResult {
     const obj = value as Record<string, unknown>;
     if (obj.status !== "done" && obj.status !== "parked" && obj.status !== "skipped") return false;
     if (typeof obj.note !== "string") return false;
+    if (obj.receipt !== undefined && !isJsonObject(obj.receipt)) return false;
     return true;
 }
 
+function isJsonObject(value: unknown): value is Receipt {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function stageResultToJson(result: StageResult): JsonValue {
-    return { status: result.status, note: result.note };
+    const json: Record<string, JsonValue> = { status: result.status, note: result.note };
+    if (result.receipt !== undefined) json.receipt = result.receipt;
+    return json;
 }
 
 function checkedStageJson(stage: Stage, value: unknown): JsonValue {

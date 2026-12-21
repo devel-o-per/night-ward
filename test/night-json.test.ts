@@ -19,13 +19,13 @@ function journalLine(taskId: string, stepId: string, status: string, result?: un
 function healedSteps(taskId: string, lines: number, gateNote: string): string[] {
     return [
         journalLine(taskId, "triage", "succeeded", { status: "done", note: "triaged" }),
-        journalLine(taskId, "pin", "succeeded", { status: "done", note: "pin ok", passedOnOldCode: true }),
+        journalLine(taskId, "pin", "succeeded", { status: "done", note: "pin ok", receipt: { passedOnOldCode: true } }),
         journalLine(taskId, "fix", "succeeded", {
             status: "done",
             note: "fixed",
-            diffStat: `2 files changed, ${lines} insertions(+), 0 deletions(-)`,
+            receipt: { diffStat: `2 files changed, ${lines} insertions(+), 0 deletions(-)` },
         }),
-        journalLine(taskId, "verify", "succeeded", { status: "done", note: gateNote, gateGreen: true }),
+        journalLine(taskId, "verify", "succeeded", { status: "done", note: gateNote, receipt: { gateGreen: true } }),
         journalLine(taskId, "discharge", "succeeded", { status: "done", note: "merged" }),
     ];
 }
@@ -34,9 +34,13 @@ const JOURNAL: string[] = [
     ...healedSteps("H1", 50, "gate green on retry"),
     ...healedSteps("H2", 20, "gate green"),
     journalLine("P1", "triage", "succeeded", { status: "done", note: "triaged" }),
-    journalLine("P1", "pin", "succeeded", { status: "done", note: "pin ok", passedOnOldCode: true }),
-    journalLine("P1", "fix", "succeeded", { status: "done", note: "fixed", diffStat: "1 file changed, 5 insertions(+), 1 deletion(-)" }),
-    journalLine("P1", "verify", "succeeded", { status: "parked", note: "needs a human decision on the API" }),
+    journalLine("P1", "pin", "succeeded", { status: "done", note: "pin ok", receipt: { passedOnOldCode: true } }),
+    journalLine("P1", "fix", "succeeded", {
+        status: "done",
+        note: "fixed",
+        receipt: { diffStat: "1 file changed, 5 insertions(+), 1 deletion(-)" },
+    }),
+    journalLine("P1", "verify", "succeeded", { status: "parked", note: "needs a human decision on the API", receipt: { gateGreen: false } }),
     journalLine("F1", "triage", "succeeded", { status: "done", note: "triaged" }),
     journalLine("F1", "fix", "failed"),
     journalLine("DRILL-1", "triage", "succeeded", { status: "done", note: "drill" }),

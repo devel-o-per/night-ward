@@ -141,8 +141,14 @@ function succeededStep(records: readonly JournalRecord[], taskId: string, stepId
     return records.filter((r) => r.taskId === taskId && r.stepId === stepId && r.status === "succeeded").at(-1);
 }
 
+/** A stage's receipt, which the handler saved beside its result in the journal. */
+function receiptOf(record: JournalRecord | undefined): unknown {
+    const result = record?.result;
+    return isJson(result) ? result.receipt : undefined;
+}
+
 function changedLinesOf(fix: JournalRecord | undefined): number | Unknown {
-    const stat = stringField(fix?.result, "diffStat");
+    const stat = stringField(receiptOf(fix), "diffStat");
     if (stat === undefined) return unknown("the fix stage recorded no diff stat");
     const ins = /(\d+) insertions?\(\+\)/.exec(stat);
     const del = /(\d+) deletions?\(-\)/.exec(stat);
@@ -150,7 +156,7 @@ function changedLinesOf(fix: JournalRecord | undefined): number | Unknown {
 }
 
 function receiptFlag(record: JournalRecord | undefined, field: string, label: string): boolean | Unknown {
-    const flag = booleanField(record?.result, field);
+    const flag = booleanField(receiptOf(record), field);
     return flag ?? unknown(`${label} receipt does not record ${field}`);
 }
 

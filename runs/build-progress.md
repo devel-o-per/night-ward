@@ -185,6 +185,8 @@ foreman's recommended options.
 | 2026-12-22 04:28 | 5 merged | done | - | steps 4-5 merged; main's gate was red ~15 min (S2871 in build.ts, merge run 50918292599), fixed by 06d: 1bbb1d2 CI green (run 50919647108), gate OK, 187/187 tests |
 | 2026-12-22 04:29 | 06e-handover-lessons | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0147, all builds $0.9610 of $4.50 |
 | 2026-12-22 04:30 | 06e handover lessons | done | haiku | 188/188 suite; $0.015 |
+| 2026-12-22 04:34 | 06f-skip-open-prs | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0146, all builds $0.9756 of $4.50 |
+| 2026-12-22 04:34 | 06f skip open PRs | done | haiku | 190/190 suite; $0.015; real call lists PR 2's branch |
 
 ## Gemini usage (builds)
 

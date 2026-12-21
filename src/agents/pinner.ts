@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { promisify } from "node:util";
+import type { Lessons } from "../lib/lessons.ts";
+import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
@@ -43,6 +45,7 @@ export interface PinOptions {
     readonly runTests?: TestRunner;
     readonly runLint?: LintRunner;
     readonly log: NightLog;
+    readonly lessons?: Lessons;
 }
 
 export function pinTestFile(patient: Patient): string {
@@ -53,7 +56,7 @@ function importPath(testFile: string, modulePath: string): string {
     return posix.relative(posix.dirname(testFile), modulePath.replace(/\.ts$/, ""));
 }
 
-function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): string {
+function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[]): string {
     return [
         `# Pin ${patient.issueKey}`,
         "",
@@ -66,6 +69,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): strin
         "## Rule",
         plainText(rule.htmlDesc),
         "",
+        ...lessonSection(lessons),
         "## Instructions",
         `- Write ONE new test file: ${testFile}.`,
         `- It pins the CURRENT behaviour of the code at ${patient.path}:${patient.line}: inputs and outputs as they are today, not as they should be.`,
@@ -77,10 +81,10 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): strin
     ].join("\n");
 }
 
-function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string): string {
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[]): string {
     const chart = join(stateDir, "charts", `${patient.n}-pin.md`);
     mkdirSync(dirname(chart), { recursive: true });
-    writeFileSync(chart, pinChartText(patient, rule, testFile));
+    writeFileSync(chart, pinChartText(patient, rule, testFile, lessons));
     return chart;
 }
 
@@ -184,7 +188,7 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     const lint = options.runLint ?? runLint;
     const testFile = pinTestFile(patient);
     await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey));
-    const chart = writeChart(stateDir, patient, rule, testFile);
+    const chart = writeChart(stateDir, patient, rule, testFile, await lessonLines(options.lessons, patient.rule));
     const base = await git(worktree, ["rev-parse", "HEAD"]);
     log.event("pinner", `patient ${patient.issueKey} pin start`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin" });

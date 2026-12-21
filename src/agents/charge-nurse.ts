@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
 import type { LedgerEvent, RevertSource, RuleRecord, TrustLedger } from "../lib/ledger.ts";
+import type { LessonInput, Lessons } from "../lib/lessons.ts";
 import type { VerifyReceipt } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
@@ -20,6 +21,7 @@ export interface DischargeInput {
     readonly ledger: TrustLedger;
     readonly github: ChargeGithub;
     readonly log: NightLog;
+    readonly lessons?: Lessons;
 }
 
 export interface DischargeResult {
@@ -104,8 +106,25 @@ async function goodOutcome(input: DischargeInput, pr: number): Promise<Discharge
     return leaveOpen(input, pr, streakAfter);
 }
 
-/** The Charge Nurse: merges a promoted rule's green PR, leaves the others open, and records the ledger change. */
+function lessonOf(input: DischargeInput, result: DischargeResult): LessonInput {
+    const { patient, verifyReceipt } = input;
+    return {
+        rule: patient.rule,
+        outcome: result.action,
+        lesson: `${patient.rule} in ${patient.path}: ${result.note}`,
+        prNumber: verifyReceipt.prNumber,
+        issueKey: patient.issueKey,
+    };
+}
+
+/** The Charge Nurse: merges a promoted rule's green PR, leaves the others open, and records the ledger change and a lesson. */
 export async function discharge(input: DischargeInput): Promise<DischargeResult> {
+    const result = await decide(input);
+    await input.lessons?.save(lessonOf(input, result));
+    return result;
+}
+
+async function decide(input: DischargeInput): Promise<DischargeResult> {
     const { verifyReceipt } = input;
     if (!verifyReceipt.ok) {
         const event: LedgerEvent = verifyReceipt.prNumber === undefined ? "failed" : "parked";

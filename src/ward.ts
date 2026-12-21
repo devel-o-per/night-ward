@@ -17,6 +17,7 @@ import { discharge, realChargeGithub, realRevertSource, type ChargeGithub } from
 import { openLedger, type RevertSource, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
+import { createLessons, type Lessons } from "./lib/lessons.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import {
     anthropicSpent,
@@ -125,6 +126,7 @@ async function fixStage(
     patient: Patient,
     runner: TirionRunner,
     state: PatientState,
+    lessons: Lessons,
 ): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
@@ -134,13 +136,14 @@ async function fixStage(
         rule,
         runTirion: runner,
         log: options.log,
+        lessons,
     });
     state.surgery = surgery;
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed` };
     return { status: "parked", note: surgery.reason ?? "fix failed" };
 }
 
-async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState): Promise<StageResult> {
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const receipt = await pin({
         targetRepo: options.targetRepo,
@@ -151,6 +154,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         runTirion: runner,
         runTests: options.runTests,
         log: options.log,
+        lessons,
     });
     state.pin = receipt;
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}` };
@@ -164,12 +168,13 @@ function stageHandlers(
     ledger: TrustLedger,
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
+    const lessons = createLessons({ dir: join(options.stateDir, "memory") });
     return {
         triage: async () => ({ status: "done", note: patient.reason }),
-        pin: async () => pinStage(options, patient, runner, state),
-        fix: async () => fixStage(options, patient, runner, state),
+        pin: async () => pinStage(options, patient, runner, state, lessons),
+        fix: async () => fixStage(options, patient, runner, state, lessons),
         verify: async () => verifyStage(options, patient, runner, state),
-        discharge: async () => dischargeStage(options, patient, state, ledger),
+        discharge: async () => dischargeStage(options, patient, state, ledger, lessons),
     };
 }
 
@@ -286,10 +291,10 @@ async function verifyStage(
     return { status: "parked", note: receipt.reason ?? "verify failed" };
 }
 
-async function dischargeStage(options: OnePatientOptions, patient: Patient, state: PatientState, ledger: TrustLedger): Promise<StageResult> {
+async function dischargeStage(options: OnePatientOptions, patient: Patient, state: PatientState, ledger: TrustLedger, lessons: Lessons): Promise<StageResult> {
     if (state.verify === undefined) return { status: "parked", note: "no verify receipt in this run" };
     const github = options.chargeGithub ?? realChargeGithub(options.targetRepo);
-    return discharge({ patient, verifyReceipt: state.verify, ledger, github, log: options.log });
+    return discharge({ patient, verifyReceipt: state.verify, ledger, github, log: options.log, lessons });
 }
 
 function requireEnv(env: Env, name: string): string {

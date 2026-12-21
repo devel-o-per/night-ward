@@ -9,6 +9,8 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | 2026-12-21 18:25 | 1 skeleton fixes: 01d workflow | failed | Kimi | no response for 28 min, twice; nothing written |
 | 2026-12-21 19:43 | 1 skeleton fixes: 01d workflow | failed | Laguna | 45-min timeout; 15 reads, no edits |
 | 2026-12-21 20:26 | 1 ranking | done | - | tonight's real Tirion task: Laguna passed (154 s); Ultra DEGRADED; Kimi, step-5, glm timed out at 7 min; Gemini flash-lite passed (9 s) but stays last. New order: Laguna, Ultra, Kimi, step-5, glm, Gemini |
+| 2026-12-21 20:28 | 1 skeleton: 01d1 workflow tests | running | Laguna first | split from 01d; tests only |
+| 2026-12-21 21:30 | config | done | - | tonight until 13:00 IST Dec 22: Gemini flash-lite first, up to 95% of today's Gemini quota (assumed 200/day until the owner gives the real figure); then Gemini last, 20% cap on Dec 22 |
 
 ## Gemini usage (builds)
 
@@ -19,3 +21,4 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 
 | Time (IST) | Pacific day | Task | Requests | Input tokens | Output tokens | Day total / build cap |
 |---|---|---|---|---|---|---|
+| 2026-12-21 21:24 | 2026-12-21 | 01d1-workflow-tests | 82 | 1720659 | 18037 | 83/180 (cap 180 of 200) |

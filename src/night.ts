@@ -9,7 +9,17 @@ import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/tri
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub } from "./handover/issue.ts";
 import { writeHandover } from "./handover/write.ts";
-import { ORG, PROJECT, checkRevertsSafely, stageHandlers, type Env, type OnePatientOptions } from "./ward.ts";
+import {
+    addSkipped,
+    ORG,
+    PROJECT,
+    checkRevertsSafely,
+    skipOpenWardPrs,
+    stageHandlers,
+    type Env,
+    type OnePatientOptions,
+    type OpenWardBranches,
+} from "./ward.ts";
 import { runWard, STAGES, type Outcome, type Stage, type StageHandler } from "./workflow.ts";
 
 export interface NightArgs {
@@ -29,6 +39,7 @@ export interface NightDeps {
     readonly sonar: SonarClient;
     readonly now: () => Date;
     readonly ward?: WardOverrides;
+    readonly openWardBranches?: OpenWardBranches;
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
@@ -158,12 +169,13 @@ async function planRound(n: Night): Promise<WardPlan> {
     await checkRevertsSafely(n.options, n.ledger);
     const issues: Issue[] = await n.deps.sonar.openIssues();
     const done = await finishedKeys(n.journal);
-    const plan = triage({
-        issues: withoutExhausted(n, issues.filter((issue) => !done.has(issue.key))),
+    const open = await skipOpenWardPrs(n.options, issues);
+    const plan = addSkipped(triage({
+        issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,
         cap: n.args.cap,
         budgetMinutes: Math.floor(msLeft(n) / 60_000),
-    });
+    }), open.skipped);
     writeWardPlan(join(n.dir, "ward.json"), plan);
     n.log.event("triage", `round ${n.rounds}: ${plan.patients.length} patients planned`);
     return plan;
@@ -231,7 +243,7 @@ function finish(n: Night, start: number): NightSummary {
 async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, state: string): Promise<NightSummary> {
     const log = createNightLog(join(dir, "night.log"));
     const start = startTime(join(state, "night-start.json"), deps.now());
-    const options: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward };
+    const options: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardBranches: deps.openWardBranches };
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {
         args,

@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
@@ -11,7 +12,7 @@ import {
     type SkepticDeps,
     type SkepticSurgeon,
 } from "./agents/skeptic.ts";
-import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
+import { triage, writeWardPlan, type Patient, type Skipped, type WardPlan } from "./agents/triage.ts";
 import type { VerifyReceipt } from "./agents/skeptic.ts";
 import { discharge, realChargeGithub, realRevertSource, type ChargeGithub } from "./agents/charge-nurse.ts";
 import { openLedger, type RevertSource, type TrustLedger } from "./lib/ledger.ts";
@@ -34,8 +35,9 @@ import {
     type ModelRoute,
     type PingFn,
 } from "./lib/models.ts";
-import { createSonarClient, type SonarClient } from "./lib/sonar.ts";
+import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
 import { runWard, type Outcome, type Receipt, type Stage, type StageHandler, type StageResult } from "./workflow.ts";
+import { promisify } from "node:util";
 
 type Previous = Partial<Record<Stage, StageResult>>;
 
@@ -57,6 +59,7 @@ export interface OnePatientOptions {
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
     readonly revertSource?: RevertSource;
+    readonly openWardBranches?: OpenWardBranches;
 }
 
 export interface PatientState {
@@ -209,11 +212,60 @@ export async function checkRevertsSafely(options: OnePatientOptions, ledger: Tru
     }
 }
 
+export type OpenWardBranches = () => Promise<string[]>;
+
+const execFileAsync = promisify(execFile);
+const WARD_LABEL = "night-ward";
+
+interface PullRecord {
+    readonly head: { readonly ref: string };
+    readonly labels: readonly { readonly name: string }[];
+}
+
+/** Head branches of the open PRs labelled night-ward, listed in the target repo. */
+export function realOpenWardBranches(targetRepo: string): OpenWardBranches {
+    return async () => {
+        const { stdout } = await execFileAsync("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], { cwd: targetRepo });
+        const pulls: PullRecord[] = JSON.parse(stdout);
+        return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map((pull) => pull.head.ref);
+    };
+}
+
+/** Splits out the issues whose Night Ward PR is still open; a failed listing is logged and nothing is skipped. */
+export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
+    let branches: string[];
+    try {
+        branches = await (options.openWardBranches ?? realOpenWardBranches(options.targetRepo))();
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        options.log.event("ward", `open PR check failed: ${message}`);
+        return { kept: [...issues], skipped: [] };
+    }
+    const kept: Issue[] = [];
+    const skipped: Skipped[] = [];
+    for (const issue of issues) {
+        const branch = branchName(issue.rule, issue.key);
+        if (!branches.includes(branch)) {
+            kept.push(issue);
+            continue;
+        }
+        const reason = `open Night Ward PR waiting for review: ${branch}`;
+        options.log.event("ward", `patient ${issue.key} skipped: ${reason}`);
+        skipped.push({ issueKey: issue.key, rule: issue.rule, path: issue.path, line: issue.line, reason });
+    }
+    return { kept, skipped };
+}
+
+export function addSkipped(plan: WardPlan, extra: readonly Skipped[]): WardPlan {
+    return { ...plan, skipped: [...plan.skipped, ...extra] };
+}
+
 async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult> {
     const issues = await options.sonar.openIssues();
     const ledger = openLedger(join(options.stateDir, "trust-ledger.json"));
     await checkRevertsSafely(options, ledger);
-    const plan: WardPlan = triage({ issues, memory: ledger, budgetMinutes: BUDGET_MINUTES });
+    const open = await skipOpenWardPrs(options, issues);
+    const plan: WardPlan = addSkipped(triage({ issues: open.kept, memory: ledger, budgetMinutes: BUDGET_MINUTES }), open.skipped);
     writeWardPlan(join(options.stateDir, "ward.json"), plan);
     const patient = plan.patients[0];
     if (patient === undefined) {

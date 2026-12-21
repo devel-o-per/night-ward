@@ -179,6 +179,9 @@ foreman's recommended options.
 | 2026-12-22 04:15 | 06b handover render | done | haiku | 178/178 suite; $0.016 |
 | 2026-12-22 04:16 | 06c-handover-issue-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0202, all builds $0.9161 of $4.50 |
 | 2026-12-22 04:17 | 06c handover issue + wiring | done | haiku | 184/184 suite; $0.020; issues were disabled on the fork: enabled (gh repo edit --enable-issues) |
+| 2026-12-22 04:21 | 5 merge | gate red | - | merge 2b..: CI red, new_reliability_rating 4 (S2871 sort without compare in build.ts); fixing in 06d |
+| 2026-12-22 04:23 | 06d-sonar-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0181, all builds $0.9342 of $4.50 |
+| 2026-12-22 04:24 | 06d-sonar-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0120, all builds $0.9463 of $4.50 |
 
 ## Gemini usage (builds)
 

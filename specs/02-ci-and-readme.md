@@ -49,7 +49,7 @@ Short and plain. Read `src/` first and describe only what exists today.
   - Only the durable skeleton exists today. No agent treats a real repository yet.
   - If the process is killed during a step, that one step can run twice. Finished steps are not repeated.
   - It has been run only on Linux under WSL2.
-  - Vortex (Tirion's SonarQube checks): FOREMAN_FILLS_IN_VORTEX_RESULT
+  - Vortex (Tirion's SonarQube checks): not used. On 21 December 2026 (19:30 IST) `tirion vortex setup --cloud eu` was tried for both projects and failed with `Vortex is not enabled for the organization "devel-o-per" · nothing was saved`. Sonar's docs say Vortex is a separate subscription on top of a Team (annual) or Enterprise plan, and this project uses the free plan. So the merge gate is the SonarQube Cloud quality gate on each pull request, which the Skeptic reads through the Web API. Write it in exactly these words.
   - By design a model will write the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
 - "Built during the hackathon": the event opened on 17 December 2026 at 00:01 IST. Give the date and time of the first commit in IST, taken from `git log --reverse`. Say that planning was done beforehand in a written brief, that all code was written after the start, and that the Tirion trailers show which session wrote what.
 - "License": MIT.

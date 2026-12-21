@@ -49,6 +49,9 @@ foreman's recommended options.
 | 2026-12-21 23:47 | 1 skeleton: 01d1a test fixes | rerun | Gemini | first attempt never started: foreman forgot to copy the spec into the worktree (tirion: file not found, 4 tries, no model requests); the 4 failures in build-fallbacks.jsonl are this setup error, not the models |
 | 2026-12-22 00:18 | config | done | - | owner 00:15: Haiku 5.5 primary builder via Tirion's anthropic profile; $6 total / $1.50 per build caps; compaction at 80K, prompt cache short; smoke test $0.0024. Old runner stopped mid-glm try so Haiku could start |
 | 2026-12-22 00:18 | 1 skeleton: 01d1a test fixes | running | Haiku | fresh session; style item moved to runs/cleanup-list.md |
+| 2026-12-22 00:20 | 01d1a-workflow-tests-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0138, all builds $0.0162 of $6.00 |
+| 2026-12-22 00:21 | 1 skeleton: 01d1a test fixes | done | Haiku | 80 s, $0.014; 12 pass, 1 todo (the failed-retry bug, fixed in 01d2); crash tests resume from a journal copy taken at the crash point; src untouched; committed 1d123f4 on build/workflow |
+| 2026-12-22 00:21 | 1 skeleton: 01d2 workflow split + failed-retry fix | running | Haiku |  |
 
 ## Gemini usage (builds)
 

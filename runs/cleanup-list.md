@@ -6,3 +6,4 @@ official run. Each line: file, what, found in which review.
 - `test/workflow.test.ts`: seven `const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>`
   casts; use object literals that list all five stages (01d1 review, Dec 21).
 - `test/workflow.test.ts`: leftover thinking comments from the model ("Wait, why ...") if any remain (01d1 review, Dec 21).
+- `test/workflow.test.ts`: `(r.result as { status?: string })` cast in the crash-after-parking test; read the status through a typed helper (01d1a review, Dec 22).

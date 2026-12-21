@@ -1,0 +1,184 @@
+import { isUnknown, type Incident, type PatientRecord, type Unknown } from "./build.ts";
+import { assumptionsText, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
+
+export interface SpendSummary {
+    readonly model: string;
+    readonly calls: number;
+    readonly usd: number;
+    readonly budgetUsd: number;
+    readonly inputTokens: number;
+    readonly cachedTokens: number;
+    readonly outputTokens: number;
+}
+
+export interface LedgerSummary {
+    readonly promoted: string[];
+    readonly demoted: string[];
+    readonly note: string;
+}
+
+export interface GeminiSummary {
+    readonly requests: number;
+    readonly inputTokens: number;
+    readonly outputTokens: number;
+}
+
+type Maybe<T> = T | Unknown;
+
+/** The night.json shape buildNightJson writes; build.ts exports no named type for it. */
+export interface Night {
+    readonly date: string;
+    readonly summary: Maybe<Record<string, unknown>>;
+    readonly patients: Maybe<PatientRecord[]>;
+    readonly incidents: Incident[];
+    readonly drills: string[];
+    readonly logLines: number;
+    readonly sessions: string[];
+    readonly ledger: Maybe<LedgerSummary>;
+    readonly lessonsSaved: Maybe<string[]>;
+    readonly spend: Maybe<SpendSummary>;
+    readonly gemini: Maybe<GeminiSummary>;
+    readonly reviewTime: Maybe<ReviewTotals>;
+}
+
+export interface Section {
+    readonly title: string;
+    /** "### x" is a sub-heading, "- x" a bullet, anything else a paragraph. */
+    readonly lines: string[];
+}
+
+export function na(value: string | number | boolean | Unknown): string {
+    return isUnknown(value) ? `unknown (${value.why})` : String(value);
+}
+
+function listOf<T>(value: Maybe<T[]>): T[] {
+    return isUnknown(value) ? [] : value;
+}
+
+function bulletsOr(value: Maybe<string[]>, empty: string): string[] {
+    if (isUnknown(value)) return [`- ${na(value)}`];
+    return value.length === 0 ? [`- ${empty}`] : value.map((item) => `- ${item}`);
+}
+
+function keysWith(patients: readonly PatientRecord[], outcome: string): PatientRecord[] {
+    return patients.filter((p) => p.outcome === outcome);
+}
+
+export function headlineOf(night: Night): string {
+    if (isUnknown(night.patients)) return `The handover for ${night.date} is thin: ${na(night.patients)}.`;
+    const count = (outcome: string): number => keysWith(listOf(night.patients), outcome).length;
+    return `Night ${night.date}: ${count("healed")} healed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
+}
+
+function failedLines(patients: readonly PatientRecord[]): string[] {
+    return patients.length === 0 ? ["Nothing broke that I could not put back."] : patients.map((p) => `- ${p.key}: failed`);
+}
+
+function gateText(p: PatientRecord): string {
+    return p.redGateRetry ? `red on the first try, ${na(p.gateGreen)} on the retry` : `green: ${na(p.gateGreen)}`;
+}
+
+function reviewText(p: PatientRecord): string {
+    if (typeof p.changedLines !== "number") return "unknown (changed lines not recorded)";
+    return `about ${Math.round(reviewMinutes(p.changedLines))} min to review, saves about ${savedMinutes(p)} min (estimate)`;
+}
+
+function healedLines(patient: PatientRecord): string[] {
+    return [
+        `### ${patient.key}`,
+        `- Pin test passed on old code: ${na(patient.pinPassedOnOld)}`,
+        `- Gate: ${gateText(patient)}`,
+        `- Changed lines: ${na(patient.changedLines)}`,
+        "- Diff stat: unknown (not recorded per patient in night.json)",
+        "- Tirion session: unknown (not recorded per patient in night.json)",
+        "- SonarQube and PR links: unknown (not recorded per patient in night.json)",
+        `- Review time: ${reviewText(patient)}`,
+    ];
+}
+
+function healedSection(patients: Maybe<PatientRecord[]>): string[] {
+    if (isUnknown(patients)) return [`- ${na(patients)}`];
+    const healed = keysWith(patients, "healed");
+    return healed.length === 0 ? ["- No patient healed tonight."] : healed.flatMap(healedLines);
+}
+
+function parkedLines(patients: readonly PatientRecord[]): string[] {
+    return patients.length === 0
+        ? ["- No patient parked."]
+        : patients.map((p) => `- ${p.key}: ${p.parkedReason ?? "no reason recorded"}`);
+}
+
+function unsureLines(patients: readonly PatientRecord[]): string[] {
+    const unsure = patients.filter((p) => p.pinPassedOnOld === "unknown" || p.gateGreen === "unknown");
+    return unsure.length === 0
+        ? ["- Nothing I am unsure about."]
+        : unsure.map((p) => `- ${p.key}: pin or gate result unknown`);
+}
+
+function incidentLines(night: Night): string[] {
+    const counts = new Map<string, number>();
+    for (const incident of night.incidents) counts.set(incident.kind, (counts.get(incident.kind) ?? 0) + 1);
+    const summary = night.incidents.length === 0
+        ? "- Quiet night: no incidents."
+        : `- ${night.incidents.length} incident(s): ${[...counts].map(([kind, n]) => `${kind} ${n}`).join(", ")}.`;
+    const rows = night.incidents.map((i) => `- ${i.at} ${i.actor} [${i.kind}]: ${i.text}`);
+    return [summary, ...rows, `- ${night.drills.length} DRILL line(s) set aside, not counted.`];
+}
+
+function ledgerLines(ledger: Maybe<LedgerSummary>): string[] {
+    if (isUnknown(ledger)) return [`- ${na(ledger)}`];
+    return [
+        `- Promoted: ${ledger.promoted.join(", ") || "none"}`,
+        `- Demoted: ${ledger.demoted.join(", ") || "none"}`,
+        `- ${ledger.note}`,
+    ];
+}
+
+function reviewLines(totals: Maybe<ReviewTotals>): string[] {
+    if (isUnknown(totals)) return [`- ${na(totals)}`];
+    return [
+        `- Review time (estimate): ${Math.round(totals.reviewMinutes)} min across ${totals.countedPrs} PR(s).`,
+        `- Time saved (estimate): ${Math.round(totals.savedMinutes)} min.`,
+        ...assumptionsText().split("\n"),
+    ];
+}
+
+function haikuLine(spend: Maybe<SpendSummary>): string {
+    if (isUnknown(spend)) return `- Haiku spend: ${na(spend)}`;
+    return `- ${spend.model}: ${spend.calls} call(s), $${spend.usd} of the $${spend.budgetUsd} night budget; ${spend.inputTokens} input, ${spend.cachedTokens} cached, ${spend.outputTokens} output tokens.`;
+}
+
+function geminiLine(gemini: Maybe<GeminiSummary>): string {
+    if (isUnknown(gemini)) return `- Gemini: ${na(gemini)}`;
+    return `- Gemini: ${gemini.requests} request(s), ${gemini.inputTokens} input, ${gemini.outputTokens} output tokens.`;
+}
+
+function costLines(night: Night): string[] {
+    return [
+        haikuLine(night.spend),
+        geminiLine(night.gemini),
+        "- Groq: unknown (no Groq usage is recorded in night.json)",
+        "- Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)",
+        `- Tirion sessions: ${night.sessions.length} (${night.sessions.join(", ") || "none"}).`,
+    ];
+}
+
+export function sectionsOf(night: Night): Section[] {
+    const patients = listOf(night.patients);
+    return [
+        { title: "What I broke", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : failedLines(keysWith(patients, "failed")) },
+        { title: "Healed", lines: healedSection(night.patients) },
+        { title: "Parked", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : parkedLines(keysWith(patients, "parked")) },
+        { title: "Not sure about", lines: unsureLines(patients) },
+        { title: "Lessons learned tonight", lines: bulletsOr(night.lessonsSaved, "No lessons saved tonight.") },
+        { title: "Incidents", lines: incidentLines(night) },
+        { title: "Trust ledger promotions and demotions", lines: ledgerLines(night.ledger) },
+        { title: "Review time saved", lines: reviewLines(night.reviewTime) },
+        { title: "Cost and time", lines: costLines(night) },
+    ];
+}
+
+export function renderMarkdown(night: Night): string {
+    const body = sectionsOf(night).map((s) => `## ${s.title}\n\n${s.lines.join("\n")}`);
+    return [`# Night Ward handover: ${night.date}`, headlineOf(night), ...body].join("\n\n") + "\n";
+}

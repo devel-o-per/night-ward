@@ -37,4 +37,7 @@ An earlier session was cut off. Its `src/workflow.ts` is in the worktree and pas
 - `runWard` is far too long. Split it into small named functions.
 - Remove the index signature from `StageResult`. Convert to `JsonValue` by building a plain object in one place.
 
-Finish with `npm run typecheck` and `node --test test/workflow.test.ts`. Both must pass. Report failures honestly.
+## Status on Dec 21
+`src/workflow.ts` in the worktree now behaves correctly in the foreman's own checks. What is left: the test file still has only the 5 old tests. Add every test listed above, then split `runWard` into small named functions without changing behaviour. Run tests with `nice -n 10 node --test --test-concurrency=2`.
+
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/workflow.test.ts`. Both must pass. Report failures honestly.

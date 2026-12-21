@@ -1,7 +1,7 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { branchName, operate, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
-import { pin, pinTestFile, runJest, type TestRunner } from "./agents/pinner.ts";
+import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
     realGit,
@@ -19,6 +19,7 @@ import {
     anthropicSpent,
     runTirion,
     type HealthCheck,
+    type TirionReceipt,
 } from "./lib/tirion.ts";
 import {
     createRateGuard,
@@ -50,6 +51,11 @@ export interface OnePatientOptions {
     readonly runTests?: TestRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
+}
+
+interface PatientState {
+    pin?: PinReceipt;
+    surgery?: SurgeryReceipt;
 }
 
 export interface OnePatientResult {
@@ -117,7 +123,7 @@ async function fixStage(
     options: OnePatientOptions,
     patient: Patient,
     runner: TirionRunner,
-    state: { surgery?: SurgeryReceipt },
+    state: PatientState,
 ): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
@@ -133,7 +139,7 @@ async function fixStage(
     return { status: "parked", note: surgery.reason ?? "fix failed" };
 }
 
-async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner): Promise<StageResult> {
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const receipt = await pin({
         targetRepo: options.targetRepo,
@@ -145,6 +151,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         runTests: options.runTests,
         log: options.log,
     });
+    state.pin = receipt;
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}` };
     return { status: "parked", note: receipt.reason ?? "pin failed" };
 }
@@ -152,12 +159,12 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
 function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
-    state: { surgery?: SurgeryReceipt },
+    state: PatientState,
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
     return {
         triage: async () => ({ status: "done", note: patient.reason }),
-        pin: async () => pinStage(options, patient, runner),
+        pin: async () => pinStage(options, patient, runner, state),
         fix: async () => fixStage(options, patient, runner, state),
         verify: async () => verifyStage(options, patient, runner, state),
         discharge: skipped,
@@ -165,7 +172,7 @@ function stageHandlers(
 }
 
 async function runPatient(options: OnePatientOptions, patient: Patient): Promise<OnePatientResult> {
-    const state: { surgery?: SurgeryReceipt } = {};
+    const state: PatientState = {};
     const summary = await runWard({
         patients: [{ issueKey: patient.issueKey, ruleKey: patient.rule, title: patient.message }],
         handlers: stageHandlers(options, patient, state),
@@ -213,19 +220,20 @@ function verdictOf(result: OnePatientResult): string {
     return `partial: ${result.partial.join(", ")} not built yet`;
 }
 
-function sessionsOf(state: { surgery?: SurgeryReceipt }): Session[] {
-    const tirion = state.surgery?.tirion;
+function sessionOf(tirion: TirionReceipt | undefined): Session[] {
     return tirion === undefined ? [] : [{ id: tirion.sessionId ?? "none", model: tirion.model ?? "none" }];
 }
 
-function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string): SkepticSurgeon {
+/** Pin session first, then the fix's, so the commit and PR name every Tirion run before any revision. */
+function sessionsOf(state: PatientState): Session[] {
+    return [...sessionOf(state.pin?.tirion), ...sessionOf(state.surgery?.tirion)];
+}
+
+function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
     return {
         revise: async (chart) => {
-            const promptFile = join(options.stateDir, "charts", `${patient.n}-revise.md`);
-            mkdirSync(join(options.stateDir, "charts"), { recursive: true });
-            writeFileSync(promptFile, chart);
-            const tirion = await runner({ cwd: worktree, promptFile, task: patient.issueKey, stage: "revise" });
-            return { ok: tirion.ok, session: { id: tirion.sessionId ?? "none", model: tirion.model ?? "none" } };
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log });
+            return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
 }
@@ -243,7 +251,7 @@ async function verifyStage(
     options: OnePatientOptions,
     patient: Patient,
     runner: TirionRunner,
-    state: { surgery?: SurgeryReceipt },
+    state: PatientState,
 ): Promise<StageResult> {
     const worktree = worktreePath(options.stateDir, patient);
     const deps = skepticDeps(options);
@@ -256,7 +264,7 @@ async function verifyStage(
         projectKey: PROJECT,
         sessions: sessionsOf(state),
         runTests: options.runTests ?? runJest,
-        surgeon: surgeonFor(options, runner, patient, worktree),
+        surgeon: surgeonFor(options, runner, patient, worktree, state.surgery?.base ?? "HEAD"),
         log: options.log,
     });
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK` };

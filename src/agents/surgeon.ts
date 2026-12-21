@@ -33,6 +33,7 @@ export interface SurgeryReceipt {
     readonly ok: boolean;
     readonly reason?: string;
     readonly branch: string;
+    readonly base: string;
     readonly worktree: string;
     readonly chart: string;
     readonly changedFiles: readonly string[];
@@ -184,5 +185,58 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
     const diffStat = await git(worktree, ["diff", "--stat", base]);
     const reason = problemOf(tirion, files, pinFile);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
-    return { ok: reason === undefined, reason, branch, worktree, chart, changedFiles: files, diffStat, tirion };
+    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: files, diffStat, tirion };
+}
+
+export interface ReviseOptions {
+    readonly worktree: string;
+    readonly stateDir: string;
+    readonly patient: Patient;
+    readonly base: string;
+    readonly chart: string;
+    readonly runTirion: TirionRunner;
+    readonly log: NightLog;
+}
+
+function writeRevisionChart(stateDir: string, patient: Patient, text: string): string {
+    const chart = join(stateDir, "charts", `${patient.n}-revise.md`);
+    mkdirSync(dirname(chart), { recursive: true });
+    writeFileSync(chart, text);
+    return chart;
+}
+
+/** Files changed in this run: new files, and files of the first fix whose content moved again. */
+function revisedFiles(worktree: string, current: readonly string[], alreadyChanged: readonly string[], before: ReadonlyMap<string, string | undefined>): string[] {
+    return current.filter((file) => !alreadyChanged.includes(file) || hashOf(join(worktree, file)) !== before.get(file));
+}
+
+/** Only test files are protected: the pin test is the one already-changed test file. */
+function pinHashesOf(before: ReadonlyMap<string, string | undefined>): Map<string, string | undefined> {
+    return new Map([...before].filter(([file]) => file.startsWith("test/")));
+}
+
+function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFile: string | undefined, addedTest: string | undefined): string | undefined {
+    if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
+    if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
+    if (touched.length === 0) return "Tirion changed no file";
+    return addedTest === undefined ? undefined : `Tirion changed a test file: ${addedTest}`;
+}
+
+/** Runs Tirion once more on the red gate's findings in the same worktree, under the same checks as operate. */
+export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
+    const { worktree, stateDir, patient, base, runTirion, log } = options;
+    const branch = branchName(patient.rule, patient.issueKey);
+    const chart = writeRevisionChart(stateDir, patient, options.chart);
+    const alreadyChanged = await changedFiles(worktree, base);
+    const before = hashFiles(worktree, alreadyChanged);
+    log.event("surgeon", `patient ${patient.issueKey} revise start on ${branch}`);
+    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "revise" });
+    const current = await changedFiles(worktree, base);
+    const pinFile = changedPin(worktree, pinHashesOf(before));
+    const touched = revisedFiles(worktree, current, alreadyChanged, before);
+    const addedTest = current.find((file) => file.startsWith("test/") && !alreadyChanged.includes(file));
+    const diffStat = await git(worktree, ["diff", "--stat", base]);
+    const reason = reviseProblem(tirion, touched, pinFile, addedTest);
+    log.event("surgeon", `patient ${patient.issueKey} revise finish: ${reason ?? "changed " + touched.join(", ")}`);
+    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: touched, diffStat, tirion };
 }

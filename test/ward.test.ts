@@ -84,15 +84,24 @@ function editing(): TirionRunner {
 interface FakeSkeptic {
     readonly deps: SkepticDeps;
     readonly counts: { commits: number; pushes: number; prs: number };
+    readonly messages: string[];
+}
+
+/** Like editing(), but the pin run and the fix run get different session ids. */
+function sessionedEditing(): TirionRunner {
+    const edit = editing();
+    return async (call) => ({ ...(await edit(call)), sessionId: call.stage === "pin" ? "sess-pin" : "sess-fix" });
 }
 
 /** Git, GitHub and Sonar fakes for verify: nothing reaches the network, git push or gh. */
 function fakeSkeptic(gate: GateStatus = "OK"): FakeSkeptic {
     const counts = { commits: 0, pushes: 0, prs: 0 };
+    const messages: string[] = [];
     const deps: SkepticDeps = {
         git: {
-            commit: async () => {
+            commit: async (_worktree, message) => {
                 counts.commits++;
+                messages.push(message);
                 return "";
             },
             push: async () => {
@@ -111,7 +120,7 @@ function fakeSkeptic(gate: GateStatus = "OK"): FakeSkeptic {
             prIssues: async () => [],
         },
     };
-    return { deps, counts };
+    return { deps, counts, messages };
 }
 
 function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[], skeptic: SkepticDeps): OnePatientOptions {
@@ -132,15 +141,17 @@ describe("runOnePatient", () => {
     test("one patient goes through triage, pin and fix; verify and discharge are skipped", async () => {
         const state = tempDir("ward-state-");
         const fake = fakeSkeptic();
-        const result = await runOnePatient(options(makeTarget(), state, editing(), [ISSUE], fake.deps));
+        const result = await runOnePatient(options(makeTarget(), state, sessionedEditing(), [ISSUE], fake.deps));
         assert.equal(result.outcome, "discharged");
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-pin"));
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
         assert.equal(result.surgery?.ok, true);
         const results = succeededResults(state);
         assert.deepEqual(results.pin, { status: "done", note: "pin test/night-ward/AXQ7kz2a.test.ts" });
         assert.deepEqual(results.verify, { status: "done", note: "PR https://github.example/pull/1, gate OK" });
         assert.deepEqual(results.discharge, { status: "skipped", note: "not built until step 3" });
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
-        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: partial: discharge not built yet, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-1 on claude-haiku-5-5");
+        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: partial: discharge not built yet, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-fix on claude-haiku-5-5");
     });
 
     test("a second run does not repeat finished stages", async () => {

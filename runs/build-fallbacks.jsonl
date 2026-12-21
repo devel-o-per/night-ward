@@ -34,3 +34,12 @@
 {"at":"2026-12-21T18:44:08+00:00","source":"build","event":"skip","task":"01d1a-workflow-tests-fixes","model":"moonshotai/kimi-k3.1-pro","reason":"health check: no answer in 30s"}
 {"at":"2026-12-21T18:46:38+00:00","source":"build","event":"skip","task":"01d1a-workflow-tests-fixes","model":"stepfun-ai/step-5-preview","reason":"health check: no answer in 150s"}
 {"at":"2026-12-21T18:47:52+00:00","source":"build","event":"switch","task":"01d1a-workflow-tests-fixes","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min","to":"z-ai/glm-5.3-flash"}
+{"at":"2026-12-21T19:24:21+00:00","source":"build","event":"stall","task":"03a-model-router","model":"anthropic:claude-haiku-5-5","reason":"stalled: no tool call and no file change for 8 min"}
+{"at":"2026-12-21T19:24:48+00:00","source":"build","event":"switch","task":"03a-model-router","model":"anthropic:claude-haiku-5-5","reason":"stalled: no tool call and no file change for 8 min","to":"google:gemini-3.5-flash-lite"}
+{"at":"2026-12-21T19:45:01+00:00","source":"build","event":"stall","task":"03a-model-router","model":"google:gemini-3.5-flash-lite","reason":"stopped: Gemini build budget for Pacific day 2026-12-21 reached"}
+{"at":"2026-12-21T19:45:35+00:00","source":"build","event":"switch","task":"03a-model-router","model":"google:gemini-3.5-flash-lite","reason":"stopped: Gemini build budget for Pacific day 2026-12-21 reached","to":"poolside/laguna-xs-2.1"}
+{"at":"2026-12-21T20:26:22+00:00","source":"build","event":"stall","task":"03a-model-router","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min"}
+{"at":"2026-12-21T20:26:42+00:00","source":"build","event":"skip","task":"03a-model-router","model":"nvidia/nemotron-3-ultra-550b-a55b","reason":"health check: http 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function id '948fe171-ce7a-4332-8bc0-5e14e90259f9' version 'null': Specified"}
+{"at":"2026-12-21T20:27:12+00:00","source":"build","event":"skip","task":"03a-model-router","model":"moonshotai/kimi-k3.1-pro","reason":"health check: no answer in 30s"}
+{"at":"2026-12-21T20:29:42+00:00","source":"build","event":"skip","task":"03a-model-router","model":"stepfun-ai/step-5-preview","reason":"health check: no answer in 150s"}
+{"at":"2026-12-21T20:31:22+00:00","source":"build","event":"switch","task":"03a-model-router","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min","to":"z-ai/glm-5.3-flash"}

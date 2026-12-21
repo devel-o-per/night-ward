@@ -70,6 +70,12 @@ foreman's recommended options.
 | 2026-12-22 00:41 | 02-ci-and-readme | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0083, all builds $0.1212 of $4.50 |
 | 2026-12-22 00:44 | 1 skeleton: 02 CI + README | merged | Haiku | $0.008; CI green on main (run 50877702024), SonarQube gate OK, coverage 95.2%, 0 bugs/smells/vulnerabilities; foreman added two wording fixes in a separate commit |
 | 2026-12-22 00:44 | 1 skeleton | done | - | step 1 complete: workflow tests + split + retry fix, Omega lease lock, plug drill, CI + README. Haiku spend for step 1: about $0.13 |
+| 2026-12-22 00:45 | 2 target check | done | - | node-casbin: yarn 1.22.22 (via npx) install --frozen-lockfile --ignore-scripts OK; jest --maxWorkers=2: 296 passed, 1 skipped suite, 12.5 s |
+| 2026-12-22 00:54 | 03a-model-router | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0029, all builds $0.1241 of $4.50 |
+| 2026-12-22 02:32 | 03a model router | stalled | haiku→glm | Haiku ran a whole-disk find for BUILD_BRIEF.md (my error: the brief is locally excluded, so not in the worktree); fallbacks failed. Brief copied in; retry on Haiku |
+| 2026-12-22 02:34 | 03a-model-router | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0292, all builds $0.1533 of $4.50 |
+| 2026-12-22 02:36 | 03a-model-router | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0480, all builds $0.1721 of $4.50 |
+| 2026-12-22 02:37 | 03a model router | done | haiku | 10/10 tests, 56/56 suite, typecheck clean; $0.048 this build. Wiring notes for 03c/03e: pass anthropicSpent into createCrewModel; Haiku route also open to large crew calls |
 
 ## Gemini usage (builds)
 
@@ -87,3 +93,4 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 | 2026-12-21 23:35 | 2026-12-21 | 01d1a-workflow-tests-fixes | 1 | 0 | 0 | 300/475 (cap 475 of 500) |
 | 2026-12-21 23:36 | 2026-12-21 | 01d1a-workflow-tests-fixes | 1 | 0 | 0 | 302/475 (cap 475 of 500) |
 | 2026-12-21 23:58 | 2026-12-21 | 01d1a-workflow-tests-fixes | 5 | 86799 | 254 | 309/475 (cap 475 of 500) |
+| 2026-12-22 01:15 | 2026-12-21 | 03a-model-router | 81 | 2666959 | 19664 | 391/475 (cap 475 of 500) |

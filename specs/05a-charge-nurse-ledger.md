@@ -9,7 +9,7 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 Read `BUILD_BRIEF.md` sections 1 and 5 (the trust ledger, the Charge Nurse) first.
 
 ## The trust ledger (`src/lib/ledger.ts`)
-One record per SonarQube rule key, kept in `state/trust-ledger.json`, written atomically (temporary file, fsync, rename).
+One record per SonarQube rule key, kept in `<stateDir>/trust-ledger.json` (the run's state directory, as for the journal), written atomically (temporary file, fsync, rename).
 - `record(rule, event)` where `event` is `clean` (PR green and tests passed), `parked`, `failed` or `reverted`.
 - Fields per rule: `clean`, `parked`, `failed`, `reverted`, `streak` (clean fixes since the last bad event), `promoted`,
   `gaveUp` (parked or failed in a row), `history` (last 20 events with time and PR number).
@@ -30,6 +30,14 @@ One record per SonarQube rule key, kept in `state/trust-ledger.json`, written at
 3. If not `ok`: record `parked` or `failed` with the reason; do not touch the PR.
 4. Return the stage result with the action taken (`merged`, `left open`, `parked`), the PR link, and the ledger change
    (for example "streak 2 → 3, promoted").
+
+## GitHub calls (lesson from the first real run)
+This machine's gh 2.45 fails on `gh pr edit` (GraphQL "Projects (classic) is being deprecated"), and `gh pr merge` and
+`gh pr comment` go through the same code. Use the REST API through `gh api` for every PR action, via `execFile` with an
+argument list, in the worktree so gh fills in `{owner}/{repo}`:
+- merge: `gh api --method PUT repos/{owner}/{repo}/pulls/<n>/merge -f merge_method=squash`
+- comment: `gh api --method POST repos/{owner}/{repo}/issues/<n>/comments -f body=<text>`
+- commits on the default branch for `checkReverts`: `gh api repos/{owner}/{repo}/commits?sha=<default branch>&per_page=100`
 
 ## Tests (temporary directories; fake `github`)
 - Three clean fixes promote the rule; the fourth PR is merged; the first three are left open.

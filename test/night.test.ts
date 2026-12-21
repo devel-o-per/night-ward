@@ -8,6 +8,7 @@ import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { OnePatientOptions } from "../src/ward.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
+import { branchName } from "../src/agents/surgeon.ts";
 
 const cleanups: Array<() => void> = [];
 const BASE = Date.parse("2026-12-21T20:00:00Z");
@@ -175,6 +176,31 @@ describe("night loop", () => {
         assert.equal(summary.patients.failed, 1);
         assert.equal(summary.patients.discharged, 1);
         assert.ok(calls.includes("A:discharge"));
+    });
+
+    test("an issue whose night PR is still open is skipped with the reason, and the other is planned", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const branch = branchName(RULE.key, "A");
+        const f = fixture([[issue("A"), issue("B")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardBranches: async () => [branch] };
+        await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
+        assert.ok(calls.includes("B:discharge"));
+        const plan: { skipped: { issueKey: string; reason: string }[] } = JSON.parse(readFileSync(join(runs, "2026-12-21", "ward.json"), "utf8"));
+        assert.ok(plan.skipped.some((s) => s.issueKey === "A" && s.reason === `open Night Ward PR waiting for review: ${branch}`));
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes(`patient A skipped: open Night Ward PR waiting for review: ${branch}`));
+    });
+
+    test("a failed open-PR listing is logged and the night plans as before", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardBranches: async () => { throw new Error("gh offline"); } };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(summary.patients.discharged, 1);
+        assert.ok(calls.includes("A:discharge"));
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("open PR check failed: gh offline"));
     });
 
     test("--night without --target is refused", () => {

@@ -164,6 +164,10 @@ foreman's recommended options.
 | 2026-12-22 03:41 | 05b memory lessons | done | haiku | 143/143 suite; parked patients leave no lesson (cleanup list) |
 | 2026-12-22 03:44 | 4 merged | done | - | 107b1f7 on main: CI green (run 50911631092), gate OK, coverage 92.9%, 143/143 tests |
 | 2026-12-22 03:48 | 05c-night-loop | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0312, all builds $0.5284 of $4.50 |
+| 2026-12-22 03:49 | 05c night loop | done, fix follows | haiku | 149/149 suite; a failing patient is replanned every round (tight loop risk) -> 05c2; $0.031 |
+| 2026-12-22 03:50 | 05c2-night-failure-limit | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0138, all builds $0.5422 of $4.50 |
+| 2026-12-22 03:51 | 05c2 night failure limit | done | haiku | 152/152 suite; $0.014 |
+| 2026-12-22 04:02 | 06-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.2610, all builds $0.8032 of $4.50 |
 
 ## Gemini usage (builds)
 

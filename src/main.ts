@@ -7,17 +7,21 @@ import { createNightLog } from "./lib/log.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { runWard, STAGES, type Stage, type Patient, type StageHandler } from "./workflow.ts";
+import { runOnePatientCommand } from "./ward.ts";
 
 export interface DrillOptions {
     stateDir: string;
     stepMs: number;
 }
 
-export type CliOptions = { mode: "plug-drill" } | ({ mode: "drill" } & DrillOptions);
+export type CliOptions =
+    | { mode: "plug-drill" }
+    | ({ mode: "drill" } & DrillOptions)
+    | { mode: "one-patient"; targetRepo: string; stateDir: string };
 
 export type ParseResult = { ok: true; options: CliOptions } | { ok: false; error: string };
 
-const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill)";
+const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill | --one-patient --target <repo> --state <dir>)";
 const DEFAULT_STATE_DIR = "state/drill";
 const DEFAULT_STEP_MS = 1500;
 const WHOLE_NUMBER = /^\d+$/;
@@ -47,8 +51,25 @@ function parseDrillFlags(args: string[]): ParseResult {
     return { ok: true, options: { mode: "drill", stateDir, stepMs } };
 }
 
+function parseOnePatientFlags(args: string[]): ParseResult {
+    const flags: Record<string, string> = {};
+    for (let i = 0; i < args.length; i += 2) {
+        const flag = args[i] ?? "";
+        const value = args[i + 1];
+        if (flag !== "--target" && flag !== "--state") return { ok: false, error: `Unknown argument: ${flag}` };
+        if (value === undefined || value.startsWith("--")) return { ok: false, error: `Missing value for ${flag}` };
+        flags[flag] = value;
+    }
+    const targetRepo = flags["--target"];
+    const stateDir = flags["--state"];
+    if (targetRepo === undefined) return { ok: false, error: "--one-patient needs --target <path>" };
+    if (stateDir === undefined) return { ok: false, error: "--one-patient needs --state <dir>" };
+    return { ok: true, options: { mode: "one-patient", targetRepo, stateDir } };
+}
+
 export function parseArgs(args: string[]): ParseResult {
     const [mode, ...rest] = args;
+    if (mode === "--one-patient") return parseOnePatientFlags(rest);
     if (mode === "--plug-drill") {
         if (rest.length > 0) return { ok: false, error: "--plug-drill takes no other arguments" };
         return { ok: true, options: { mode: "plug-drill" } };
@@ -345,6 +366,7 @@ async function main(argv: string[]): Promise<number> {
         return result.passed ? 0 : 1;
     }
     try {
+        if (options.mode === "one-patient") return await runOnePatientCommand(options.targetRepo, options.stateDir);
         await runDrill(options);
         return 0;
     } catch (err) {

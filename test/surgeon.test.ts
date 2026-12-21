@@ -1,0 +1,131 @@
+import { afterEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { operate, plainText, type TirionRunner } from "../src/agents/surgeon.ts";
+import type { Patient } from "../src/agents/triage.ts";
+import type { NightLog } from "../src/lib/log.ts";
+import type { RuleInfo } from "../src/lib/sonar.ts";
+import type { TirionReceipt } from "../src/lib/tirion.ts";
+
+const SILENT: NightLog = { event() {} };
+const cleanups: Array<() => void> = [];
+
+afterEach(() => {
+    while (cleanups.length > 0) cleanups.pop()?.();
+});
+
+const PATIENT: Patient = {
+    n: 1,
+    issueKey: "AXQ7kz2abcdef",
+    rule: "typescript:S1854",
+    severity: "MAJOR",
+    path: "src/x.ts",
+    line: 1,
+    message: "Remove this useless assignment",
+    score: 3,
+    reason: "test",
+};
+
+const RULE: RuleInfo = {
+    key: "typescript:S1854",
+    name: "Dead stores",
+    htmlDesc: "<p>Remove this <code>useless</code> assignment &amp; move on</p>",
+    type: "BUG",
+};
+
+function git(cwd: string, args: string[]): string {
+    return execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { encoding: "utf8" }).trim();
+}
+
+function tempDir(prefix: string): string {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    return dir;
+}
+
+function makeTarget(): string {
+    const repo = tempDir("surgeon-target-");
+    git(repo, ["init", "-q", "-b", "main"]);
+    mkdirSync(join(repo, "src"));
+    writeFileSync(join(repo, "src", "x.ts"), "export const x = 1;\n");
+    writeFileSync(join(repo, ".gitignore"), "node_modules/\n");
+    git(repo, ["add", "."]);
+    git(repo, ["commit", "-q", "-m", "init"]);
+    return repo;
+}
+
+function receipt(ok: boolean): TirionReceipt {
+    return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
+}
+
+function editing(file: string): TirionRunner {
+    return async (call) => {
+        const target = join(call.cwd, file);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, "export const x = 2;\n");
+        return receipt(true);
+    };
+}
+
+const editsNothing: TirionRunner = async () => receipt(true);
+
+function surgery(repo: string, stateDir: string, runTirion: TirionRunner) {
+    return operate({ targetRepo: repo, stateDir, patient: PATIENT, rule: RULE, runTirion, log: SILENT });
+}
+
+describe("operate", () => {
+    test("creates the worktree, branch and chart, and reports the files Tirion changed", async () => {
+        const repo = makeTarget();
+        const state = tempDir("surgeon-state-");
+        const result = await surgery(repo, state, editing("src/x.ts"));
+        assert.equal(result.ok, true);
+        assert.equal(result.branch, "ward/typescript-S1854-AXQ7kz2a");
+        assert.equal(result.worktree, join(state, "worktrees", "1-AXQ7kz2a"));
+        assert.deepEqual(result.changedFiles, ["src/x.ts"]);
+        assert.ok(result.diffStat.includes("src/x.ts"));
+        assert.ok(git(repo, ["branch", "--list", result.branch]).includes(result.branch));
+        const chart = readFileSync(result.chart, "utf8");
+        assert.ok(chart.includes("Remove this useless assignment & move on"));
+        assert.ok(chart.includes("Do not change tests."));
+    });
+
+    test("a Tirion that changes no file gives ok false with the reason", async () => {
+        const result = await surgery(makeTarget(), tempDir("surgeon-state-"), editsNothing);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Tirion changed no file");
+    });
+
+    test("a Tirion that changes a file under test/ gives ok false", async () => {
+        const result = await surgery(makeTarget(), tempDir("surgeon-state-"), editing("test/x.ts"));
+        assert.equal(result.ok, false);
+        assert.ok(result.reason?.includes("test/x.ts"));
+    });
+
+    test("the worktree hard-links node_modules rather than symlinking it", async () => {
+        const repo = makeTarget();
+        mkdirSync(join(repo, "node_modules", "pkg"), { recursive: true });
+        writeFileSync(join(repo, "node_modules", "pkg", "index.js"), "module.exports = 1;\n");
+        const result = await surgery(repo, tempDir("surgeon-state-"), editsNothing);
+        const linked = join(result.worktree, "node_modules", "pkg", "index.js");
+        assert.equal(lstatSync(linked).isSymbolicLink(), false);
+        assert.equal(statSync(linked).ino, statSync(join(repo, "node_modules", "pkg", "index.js")).ino);
+    });
+
+    test("running twice for the same patient reuses the branch", async () => {
+        const repo = makeTarget();
+        const state = tempDir("surgeon-state-");
+        const first = await surgery(repo, state, editsNothing);
+        const second = await surgery(repo, state, editing("src/x.ts"));
+        assert.equal(second.branch, first.branch);
+        assert.equal(second.ok, true);
+    });
+});
+
+describe("plainText", () => {
+    test("strips tags and decodes entities", () => {
+        assert.equal(plainText("<p>a &lt;b&gt; &amp; c</p>"), "a <b> & c");
+    });
+});

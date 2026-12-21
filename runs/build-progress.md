@@ -3,6 +3,20 @@
 The foreman's log of the build steps (owner, Dec 21). Times are IST. One build at a time; each step is finished and
 tested before the next starts. Model switches, stalls and skips are in `runs/build-fallbacks.jsonl`.
 
+## Checkpoints (owner, Dec 21)
+
+| Due (IST) | Checkpoint | Status |
+|---|---|---|
+| 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | open |
+| 14:00 Dec 22 | Steps 2 and 3 merged | open |
+| 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | open |
+| 22:00 Dec 22 | Official run starts | open |
+
+If a checkpoint is going to be missed, a "Late" note goes at the very top of this file: what is late, why, and the
+foreman's recommended options.
+
+## Build log
+
 | Time (IST) | Step | Status | Model | Note |
 |---|---|---|---|---|
 | 2026-12-21 17:57 | 1 skeleton fixes: 01d workflow | failed | Ultra | NVIDIA reported Ultra DEGRADED (HTTP 400), twice |

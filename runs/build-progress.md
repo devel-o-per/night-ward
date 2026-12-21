@@ -66,6 +66,7 @@ foreman's recommended options.
 | 2026-12-22 00:38 | 01e-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0335, all builds $0.1129 of $4.50 |
 | 2026-12-22 00:40 | 1 skeleton: 01e drill + plug test | merged | Haiku | $0.034, 4 min; 46/46 tests; npm run plug-drill PASSED (killed after 4 steps, resumed at discharge of patient 1, nothing ran twice, 15/15); lock acceptance passes; merged 7f47b7f |
 | 2026-12-22 00:40 | 1 skeleton: 02 CI + README | running | Haiku | worktree build/ci |
+| 2026-12-22 00:41 | 02-ci-and-readme | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0083, all builds $0.1212 of $4.50 |
 
 ## Gemini usage (builds)
 

@@ -8,3 +8,13 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | 2026-12-21 17:57 | 1 skeleton fixes: 01d workflow | failed | Ultra | NVIDIA reported Ultra DEGRADED (HTTP 400), twice |
 | 2026-12-21 18:25 | 1 skeleton fixes: 01d workflow | failed | Kimi | no response for 28 min, twice; nothing written |
 | 2026-12-21 19:43 | 1 skeleton fixes: 01d workflow | failed | Laguna | 45-min timeout; 15 reads, no edits |
+
+## Gemini usage (builds)
+
+`google:gemini-3.5-flash-lite` (free tier) is the last fallback, used for builds only when no NVIDIA model works.
+Counts come from the API responses (Tirion's result `usage`, or the health ping's `usage`); every request, pings included,
+is also in `runs/gemini-usage.jsonl`. The quota day is the Pacific day (it resets at 13:30 IST). The official night falls
+inside Pacific day 2026-12-22, so on that day builds may use only 20% of the daily quota; 80% stays for the night crew.
+
+| Time (IST) | Pacific day | Task | Requests | Input tokens | Output tokens | Day total / build cap |
+|---|---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
@@ -71,6 +71,22 @@ function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []
     return { deps, calls, clock };
 }
 
+/** The first `failures` stage calls throw; later calls succeed. The calls list records `<issue>:<stage>`. */
+function flakyHandlers(calls: string[], failures: number): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    let left = failures;
+    return (_options, patient) => {
+        const make = (stage: Stage): StageHandler => async () => {
+            calls.push(`${patient.issueKey}:${stage}`);
+            if (left > 0) {
+                left--;
+                throw new Error("network drop");
+            }
+            return { status: "done", note: stage };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
 function tempRuns(): string {
     const dir = mkdtempSync(join(tmpdir(), "night-test-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
@@ -127,6 +143,38 @@ describe("night loop", () => {
         const folder = nightFolder(parsed.options);
         assert.ok(isAbsolute(folder));
         assert.equal(folder, resolve(process.cwd(), "rel-runs", "2026-12-21"));
+    });
+
+    test("a patient whose handler always throws is run at most twice in one night", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async () => {} };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call === "A:triage").length, 2);
+        assert.equal(summary.patients.failed, 2);
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("patient A skipped: failed twice tonight"));
+    });
+
+    test("a round with no finished patient pauses for roundPauseMs before the next round", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const pauses: number[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { pauses.push(ms); } };
+        await runNight(args(runs), deps);
+        assert.deepEqual(pauses, [50, 50]);
+    });
+
+    test("a patient that failed once and then succeeds in the next round counts as healed", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, 1), roundPauseMs: 50, pause: async () => {} };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(summary.patients.failed, 1);
+        assert.equal(summary.patients.discharged, 1);
+        assert.ok(calls.includes("A:discharge"));
     });
 
     test("--night without --target is refused", () => {

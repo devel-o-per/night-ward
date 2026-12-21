@@ -28,6 +28,8 @@ export interface NightDeps {
     readonly now: () => Date;
     readonly ward?: WardOverrides;
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
+    readonly roundPauseMs?: number;
+    readonly pause?: (ms: number) => Promise<void>;
 }
 
 export interface NightSummary {
@@ -45,6 +47,9 @@ const DEFAULT_CAP = 15;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs"]);
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
+	const DEFAULT_ROUND_PAUSE_MS = 120_000;
+	const MAX_FAILURES_PER_NIGHT = 2;
+	const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
 function todayIst(nowMs: number): string {
     return new Date(nowMs + IST_OFFSET_MS).toISOString().slice(0, 10);
@@ -108,6 +113,7 @@ interface Night {
     readonly journal: FsyncJournalStore;
     readonly deadline: number;
     readonly outcomes: Array<{ issueKey: string; outcome: Outcome }>;
+    readonly priorFailures: Map<string, number>;
     readonly receipts: string[];
     rounds: number;
 }
@@ -123,12 +129,35 @@ async function finishedKeys(journal: FsyncJournalStore): Promise<Set<string>> {
     );
 }
 
+async function failuresFromJournal(journal: FsyncJournalStore): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    for (const record of await journal.list({ epochId: "night" })) {
+        if (record.taskId !== undefined && record.status === "failed") {
+            counts.set(record.taskId, (counts.get(record.taskId) ?? 0) + 1);
+        }
+    }
+    return counts;
+}
+
+function failuresTonight(n: Night, issueKey: string): number {
+    const failedHere = n.outcomes.filter((o) => o.issueKey === issueKey && o.outcome === "failed").length;
+    return (n.priorFailures.get(issueKey) ?? 0) + failedHere;
+}
+
+function withoutExhausted(n: Night, issues: Issue[]): Issue[] {
+    return issues.filter((issue) => {
+        if (failuresTonight(n, issue.key) < MAX_FAILURES_PER_NIGHT) return true;
+        n.log.event("ward", `patient ${issue.key} skipped: failed twice tonight`);
+        return false;
+    });
+}
+
 async function planRound(n: Night): Promise<WardPlan> {
     await checkRevertsSafely(n.options, n.ledger);
     const issues: Issue[] = await n.deps.sonar.openIssues();
     const done = await finishedKeys(n.journal);
     const plan = triage({
-        issues: issues.filter((issue) => !done.has(issue.key)),
+        issues: withoutExhausted(n, issues.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,
         cap: n.args.cap,
         budgetMinutes: Math.floor(msLeft(n) / 60_000),
@@ -158,11 +187,20 @@ async function runRounds(n: Night): Promise<void> {
         n.rounds++;
         const plan = await planRound(n);
         if (plan.patients.length === 0) return;
+        const from = n.outcomes.length;
         for (const patient of plan.patients) {
             if (msLeft(n) < MIN_PATIENT_MS) return;
             await runPatient(n, patient);
         }
+        await pauseIfNoProgress(n, from);
     }
+}
+
+async function pauseIfNoProgress(n: Night, from: number): Promise<void> {
+    if (n.outcomes.slice(from).some((o) => o.outcome !== "failed")) return;
+    const ms = n.deps.roundPauseMs ?? DEFAULT_ROUND_PAUSE_MS;
+    n.log.event("night", `no progress in round ${n.rounds}; pausing ${ms / 1000} s`);
+    await (n.deps.pause ?? sleep)(ms);
 }
 
 function tally(outcomes: Night["outcomes"]): Record<Outcome, number> {
@@ -192,6 +230,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     const log = createNightLog(join(dir, "night.log"));
     const start = startTime(join(state, "night-start.json"), deps.now());
     const options: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward };
+    const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {
         args,
         deps,
@@ -200,7 +239,8 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         log,
         options,
         ledger: openLedger(join(state, "trust-ledger.json")),
-        journal: new FsyncJournalStore(join(state, "journal.jsonl")),
+        journal,
+        priorFailures: await failuresFromJournal(journal),
         deadline: start + args.hours * 3_600_000,
         outcomes: [],
         receipts: [],

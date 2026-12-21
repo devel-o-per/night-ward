@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { operate, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { operate, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { pin, type TestRunner } from "./agents/pinner.ts";
 import { triage, writeWardPlan, type Patient, type TriageMemory, type WardPlan } from "./agents/triage.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
@@ -37,6 +38,7 @@ export interface OnePatientOptions {
     readonly sonar: SonarClient;
     readonly log: NightLog;
     readonly runTirion?: TirionRunner;
+    readonly runTests?: TestRunner;
     readonly ping?: PingFn;
 }
 
@@ -117,6 +119,22 @@ async function fixStage(
     return { status: "parked", note: surgery.reason ?? "fix failed" };
 }
 
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner): Promise<StageResult> {
+    const rule = await options.sonar.rule(patient.rule);
+    const receipt = await pin({
+        targetRepo: options.targetRepo,
+        worktree: worktreePath(options.stateDir, patient),
+        stateDir: options.stateDir,
+        patient,
+        rule,
+        runTirion: runner,
+        runTests: options.runTests,
+        log: options.log,
+    });
+    if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}` };
+    return { status: "parked", note: receipt.reason ?? "pin failed" };
+}
+
 function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
@@ -125,7 +143,7 @@ function stageHandlers(
     const runner = options.runTirion ?? realTirion(options);
     return {
         triage: async () => ({ status: "done", note: patient.reason }),
-        pin: skipped,
+        pin: async () => pinStage(options, patient, runner),
         fix: async () => fixStage(options, patient, runner, state),
         verify: skipped,
         discharge: skipped,

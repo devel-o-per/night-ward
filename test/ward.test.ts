@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { TirionRunner } from "../src/agents/surgeon.ts";
+import type { TestRunner } from "../src/agents/pinner.ts";
 import { healthCheckFor, runOnePatient, summaryLine, type OnePatientOptions } from "../src/ward.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
@@ -65,17 +66,22 @@ function receipt(ok: boolean): TirionReceipt {
     return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
 }
 
+const PIN_TEST = "import { x } from \"../../src/x.ts\";\n\ntest(\"x is 1 today\", () => {\n    expect(x).toBe(1);\n});\n";
+const PASSING: TestRunner = async () => ({ passed: true, output: "" });
+
+/** Writes the pin test for the pin stage and the source fix for the fix stage. */
 function editing(): TirionRunner {
     return async (call) => {
-        const target = join(call.cwd, "src", "x.ts");
+        const pinning = call.stage === "pin";
+        const target = join(call.cwd, pinning ? "test/night-ward/AXQ7kz2a.test.ts" : "src/x.ts");
         mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, "export const x = 2;\n");
+        writeFileSync(target, pinning ? PIN_TEST : "export const x = 2;\n");
         return receipt(true);
     };
 }
 
 function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[] = [ISSUE]): OnePatientOptions {
-    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion };
+    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion, runTests: PASSING };
 }
 
 function succeededResults(stateDir: string): Record<string, unknown> {
@@ -89,13 +95,13 @@ function succeededResults(stateDir: string): Record<string, unknown> {
 }
 
 describe("runOnePatient", () => {
-    test("one patient goes through triage and fix; pin, verify and discharge are skipped", async () => {
+    test("one patient goes through triage, pin and fix; verify and discharge are skipped", async () => {
         const state = tempDir("ward-state-");
         const result = await runOnePatient(options(makeTarget(), state, editing()));
         assert.equal(result.outcome, "discharged");
         assert.equal(result.surgery?.ok, true);
         const results = succeededResults(state);
-        assert.deepEqual(results.pin, { status: "skipped", note: "not built until step 3" });
+        assert.deepEqual(results.pin, { status: "done", note: "pin test/night-ward/AXQ7kz2a.test.ts" });
         assert.deepEqual(results.verify, { status: "skipped", note: "not built until step 3" });
         assert.deepEqual(results.discharge, { status: "skipped", note: "not built until step 3" });
         assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-1 on claude-haiku-5-5");
@@ -111,7 +117,7 @@ describe("runOnePatient", () => {
         };
         await runOnePatient(options(repo, state, counting));
         const again = await runOnePatient(options(repo, state, counting));
-        assert.equal(calls, 1);
+        assert.equal(calls, 2);
         assert.equal(again.outcome, "discharged");
     });
 

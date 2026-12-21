@@ -48,6 +48,11 @@ export function plainText(html: string): string {
     return decoded.replace(/\s+/g, " ").trim();
 }
 
+/** The worktree a patient's Tirion runs use, shared by the Pinner and the Surgeon. */
+export function worktreePath(stateDir: string, patient: Patient): string {
+    return join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
+}
+
 export function branchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
 }
@@ -75,7 +80,7 @@ export function chartText(patient: Patient, rule: RuleInfo): string {
     ].join("\n");
 }
 
-async function git(cwd: string, args: readonly string[]): Promise<string> {
+export async function git(cwd: string, args: readonly string[]): Promise<string> {
     const { stdout } = await execFileAsync("git", ["-C", cwd, ...args]);
     return stdout.trim();
 }
@@ -116,7 +121,8 @@ async function linkNodeModules(targetRepo: string, worktree: string): Promise<vo
     await execFileAsync("cp", ["-al", source, destination]);
 }
 
-async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
+/** Creates the patient's worktree on its ward branch if it is missing, then links node_modules into it. */
+export async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
     if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch);
     await linkNodeModules(targetRepo, worktree);
 }
@@ -128,7 +134,7 @@ function writeChart(stateDir: string, patient: Patient, rule: RuleInfo): string 
     return chart;
 }
 
-async function changedFiles(worktree: string, base: string): Promise<string[]> {
+export async function changedFiles(worktree: string, base: string): Promise<string[]> {
     const tracked = (await git(worktree, ["diff", "--name-only", base])).split("\n");
     const untracked = (await git(worktree, ["ls-files", "--others", "--exclude-standard"])).split("\n");
     const files = new Set([...tracked, ...untracked]);
@@ -146,13 +152,14 @@ function problemOf(tirion: TirionReceipt, files: readonly string[]): string | un
 export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
     const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
     const branch = branchName(patient.rule, patient.issueKey);
-    const worktree = join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
+    const worktree = worktreePath(stateDir, patient);
     await prepareWorktree(targetRepo, worktree, branch);
     const chart = writeChart(stateDir, patient, rule);
     const base = await git(worktree, ["rev-parse", "HEAD"]);
+    const alreadyChanged = await changedFiles(worktree, base);
     log.event("surgeon", `patient ${patient.issueKey} fix start on ${branch}`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix" });
-    const files = await changedFiles(worktree, base);
+    const files = (await changedFiles(worktree, base)).filter((file) => !alreadyChanged.includes(file));
     const diffStat = await git(worktree, ["diff", "--stat", base]);
     const reason = problemOf(tirion, files);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);

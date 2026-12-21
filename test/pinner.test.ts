@@ -1,0 +1,132 @@
+import { afterEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { type TirionRunner } from "../src/agents/surgeon.ts";
+import { pin, pinTestFile, type TestRunner } from "../src/agents/pinner.ts";
+import type { Patient } from "../src/agents/triage.ts";
+import type { NightLog } from "../src/lib/log.ts";
+import type { RuleInfo } from "../src/lib/sonar.ts";
+import type { TirionReceipt } from "../src/lib/tirion.ts";
+
+const SILENT: NightLog = { event() {} };
+const cleanups: Array<() => void> = [];
+const TEST_FILE = "test/night-ward/AXQ7kz2a.test.ts";
+const PINNING_TEST = [
+    "import { x } from \"../../src/x.ts\";",
+    "",
+    "test(\"x is 1 today\", () => {",
+    "    expect(x).toBe(1);",
+    "});",
+    "",
+].join("\n");
+
+afterEach(() => {
+    while (cleanups.length > 0) cleanups.pop()?.();
+});
+
+const PATIENT: Patient = {
+    n: 1,
+    issueKey: "AXQ7kz2abcdef",
+    rule: "typescript:S1854",
+    severity: "MAJOR",
+    path: "src/x.ts",
+    line: 1,
+    message: "Remove this useless assignment",
+    score: 3,
+    reason: "test",
+};
+
+const RULE: RuleInfo = {
+    key: "typescript:S1854",
+    name: "Dead stores",
+    htmlDesc: "<p>Remove this <code>useless</code> assignment &amp; move on</p>",
+    type: "BUG",
+};
+
+function git(cwd: string, args: string[]): string {
+    return execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { encoding: "utf8" }).trim();
+}
+
+function tempDir(prefix: string): string {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    return dir;
+}
+
+function makeTarget(): string {
+    const repo = tempDir("pinner-target-");
+    git(repo, ["init", "-q", "-b", "main"]);
+    mkdirSync(join(repo, "src"));
+    writeFileSync(join(repo, "src", "x.ts"), "export const x = 1;\n");
+    writeFileSync(join(repo, ".gitignore"), "node_modules/\n");
+    git(repo, ["add", "."]);
+    git(repo, ["commit", "-q", "-m", "init"]);
+    return repo;
+}
+
+function receipt(ok: boolean): TirionReceipt {
+    return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
+}
+
+function writing(files: Record<string, string>): TirionRunner {
+    return async (call) => {
+        for (const [file, text] of Object.entries(files)) {
+            const target = join(call.cwd, file);
+            mkdirSync(dirname(target), { recursive: true });
+            writeFileSync(target, text);
+        }
+        return receipt(true);
+    };
+}
+
+const passing: TestRunner = async () => ({ passed: true, output: "" });
+const failing: TestRunner = async () => ({ passed: false, output: "expected 2" });
+
+function run(runTirion: TirionRunner, runTests: TestRunner = passing) {
+    const repo = makeTarget();
+    const state = tempDir("pinner-state-");
+    const worktree = join(state, "worktrees", "1-AXQ7kz2a");
+    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, log: SILENT });
+}
+
+describe("pin", () => {
+    test("the test file is named by the short issue key", () => {
+        assert.equal(pinTestFile(PATIENT), TEST_FILE);
+    });
+
+    test("a pinning test that passes on the old code is ok", async () => {
+        const result = await run(writing({ [TEST_FILE]: PINNING_TEST }));
+        assert.equal(result.ok, true);
+        assert.equal(result.passedOnOldCode, true);
+        assert.equal(result.testFile, TEST_FILE);
+        assert.equal(result.reason, undefined);
+    });
+
+    test("a Tirion that also edits the source is parked and the reason names the file", async () => {
+        const result = await run(writing({ [TEST_FILE]: PINNING_TEST, "src/x.ts": "export const x = 2;\n" }));
+        assert.equal(result.ok, false);
+        assert.ok(result.reason?.includes("src/x.ts"));
+    });
+
+    test("a test file without expect() is parked", async () => {
+        const result = await run(writing({ [TEST_FILE]: "import { x } from \"../../src/x.ts\";\n" }));
+        assert.equal(result.ok, false);
+        assert.ok(result.reason?.includes("expect("));
+    });
+
+    test("a test file that does not import the issue's module is parked", async () => {
+        const result = await run(writing({ [TEST_FILE]: "test(\"a\", () => { expect(1).toBe(1); });\n" }));
+        assert.equal(result.ok, false);
+        assert.ok(result.reason?.includes("src/x.ts"));
+    });
+
+    test("a pin test that fails on unchanged code is parked", async () => {
+        const result = await run(writing({ [TEST_FILE]: PINNING_TEST }), failing);
+        assert.equal(result.ok, false);
+        assert.equal(result.passedOnOldCode, false);
+        assert.equal(result.reason, "pin test fails on unchanged code");
+    });
+});

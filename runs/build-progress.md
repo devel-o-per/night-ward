@@ -77,7 +77,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 |---|---|---|
 | 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 built and its real patient run at 02:54 IST |
 | 14:00 Dec 22 | Steps 2 and 3 merged | met: step 2 merged 03:1x IST (50d3adf), step 3 merged 03:33 IST (ecbc2f3, pushed; CI green, gate OK, coverage 92.9%; real patient: node-casbin PR 2, gate OK); step 4 next |
-| 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | step 4 merged 03:44 IST (107b1f7, pushed; CI green, gate OK); step 5 next |
+| 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | steps 4 and 5 merged 04:28 IST (1bbb1d2, pushed; CI green, gate OK; main was red for ~15 min after the first step-5 merge, fixed by spec 06d); trial run next |
 | 22:00 Dec 22 | Official run starts | open |
 
 If a checkpoint is going to be missed, a "Late" note goes at the very top of this file: what is late, why, and the
@@ -182,6 +182,7 @@ foreman's recommended options.
 | 2026-12-22 04:21 | 5 merge | gate red | - | merge 2b..: CI red, new_reliability_rating 4 (S2871 sort without compare in build.ts); fixing in 06d |
 | 2026-12-22 04:23 | 06d-sonar-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0181, all builds $0.9342 of $4.50 |
 | 2026-12-22 04:24 | 06d-sonar-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0120, all builds $0.9463 of $4.50 |
+| 2026-12-22 04:28 | 5 merged | done | - | steps 4-5 merged; main's gate was red ~15 min (S2871 in build.ts, merge run 50918292599), fixed by 06d: 1bbb1d2 CI green (run 50919647108), gate OK, 187/187 tests |
 
 ## Gemini usage (builds)
 

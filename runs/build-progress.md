@@ -76,7 +76,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | Due (IST) | Checkpoint | Status |
 |---|---|---|
 | 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 built and its real patient run at 02:54 IST |
-| 14:00 Dec 22 | Steps 2 and 3 merged | step 2 merged 02:57 IST (50d3adf, pushed; CI green, gate OK, coverage 93.5%); step 3 next |
+| 14:00 Dec 22 | Steps 2 and 3 merged | met: step 2 merged 03:1x IST (50d3adf), step 3 merged 03:33 IST (ecbc2f3, pushed; CI green, gate OK, coverage 92.9%; real patient: node-casbin PR 2, gate OK); step 4 next |
 | 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | open |
 | 22:00 Dec 22 | Official run starts | open |
 
@@ -155,6 +155,7 @@ foreman's recommended options.
 | 2026-12-22 03:22 | 04c target lint | done | haiku | 131/131 suite; $0.020 |
 | 2026-12-22 03:26 | 3 real patient try 3 | failed at verify | haiku | pin $0.0062 + fix $0.0033; lint + tests x3 passed; git push failed: github.com unreachable for 135 s (network). Resuming the same state |
 | 2026-12-22 03:30 | 3 real patient | done | haiku | resumed try 3: PR 2 opened, node-casbin CI green, gate OK (new coverage 100%); $0.0095 per patient; ~5 min per patient |
+| 2026-12-22 03:33 | 3 merged | done | - | ecbc2f3 on main: CI green, gate OK, coverage 92.9%, 131/131 tests |
 
 ## Gemini usage (builds)
 

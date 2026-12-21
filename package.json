@@ -13,7 +13,8 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.ts\"",
     "drill": "node src/main.ts --drill",
-    "plug-drill": "node src/main.ts --plug-drill"
+    "plug-drill": "node src/main.ts --plug-drill",
+    "night": "node --env-file=.env src/main.ts --night"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2"

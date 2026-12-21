@@ -39,8 +39,8 @@ import { runWard, type Outcome, type Stage, type StageHandler, type StageResult 
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
-const ORG = "devel-o-per";
-const PROJECT = "devel-o-per_node-casbin";
+export const ORG = "devel-o-per";
+export const PROJECT = "devel-o-per_node-casbin";
 const BUDGET_MINUTES = 60;
 
 export interface OnePatientOptions {
@@ -57,7 +57,7 @@ export interface OnePatientOptions {
     readonly revertSource?: RevertSource;
 }
 
-interface PatientState {
+export interface PatientState {
     pin?: PinReceipt;
     surgery?: SurgeryReceipt;
     verify?: VerifyReceipt;
@@ -161,7 +161,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
     return { status: "parked", note: receipt.reason ?? "pin failed" };
 }
 
-function stageHandlers(
+export function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
     state: PatientState,
@@ -190,7 +190,7 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
 }
 
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
-async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
+export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
         await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo) });
     } catch (error) {

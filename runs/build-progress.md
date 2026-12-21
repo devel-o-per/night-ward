@@ -1,6 +1,7 @@
 # Build progress
 
-> **At risk, with a plan (updated 2026-12-22 00:40 IST): 08:00 checkpoint (step 1 merged, step 2 started).**
+> **Step 1 merged at 00:43 IST Dec 22, ahead of the 08:00 checkpoint (gate OK on main, CI green). The plan below stays in force.**
+> Earlier note: the 08:00 checkpoint was at risk.
 > Why: every NVIDIA model was down on the night of Dec 21 (Ultra HTTP 404/DEGRADED; Kimi, step-5, glm silent; Laguna
 > stalls on real work), and Gemini flash-lite alone was too slow (about one request a minute under its token limit).
 > Owner's decision (00:15 IST Dec 22), now in force:
@@ -24,7 +25,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 
 | Due (IST) | Checkpoint | Status |
 |---|---|---|
-| 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | open |
+| 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 starting |
 | 14:00 Dec 22 | Steps 2 and 3 merged | open |
 | 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | open |
 | 22:00 Dec 22 | Official run starts | open |
@@ -67,6 +68,8 @@ foreman's recommended options.
 | 2026-12-22 00:40 | 1 skeleton: 01e drill + plug test | merged | Haiku | $0.034, 4 min; 46/46 tests; npm run plug-drill PASSED (killed after 4 steps, resumed at discharge of patient 1, nothing ran twice, 15/15); lock acceptance passes; merged 7f47b7f |
 | 2026-12-22 00:40 | 1 skeleton: 02 CI + README | running | Haiku | worktree build/ci |
 | 2026-12-22 00:41 | 02-ci-and-readme | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0083, all builds $0.1212 of $4.50 |
+| 2026-12-22 00:44 | 1 skeleton: 02 CI + README | merged | Haiku | $0.008; CI green on main (run 50877702024), SonarQube gate OK, coverage 95.2%, 0 bugs/smells/vulnerabilities; foreman added two wording fixes in a separate commit |
+| 2026-12-22 00:44 | 1 skeleton | done | - | step 1 complete: workflow tests + split + retry fix, Omega lease lock, plug drill, CI + README. Haiku spend for step 1: about $0.13 |
 
 ## Gemini usage (builds)
 

@@ -27,3 +27,7 @@
 {"at":"2026-12-21T22:20:46+00:00","task":"05c2-night-failure-limit","model":"anthropic:claude-haiku-5-5","usd":0.013812,"input":161010,"cached":122387,"cache_write":38603,"output":15537,"requests":5,"source":"tirion-result"}
 {"at":"2026-12-21T22:32:30+00:00","task":"06-handover","model":"anthropic:claude-haiku-5-5","usd":0.260966,"input":1817885,"cached":1453904,"cache_write":363879,"output":150246,"requests":43,"source":"tirion-result"}
 {"at":"2026-12-21T22:36:19+00:00","task":"06a-night-json-review-time","model":"anthropic:claude-haiku-5-5","usd":0.029948,"input":937499,"cached":880829,"cache_write":56606,"output":28176,"requests":21,"source":"tirion-result"}
+{"at":"2026-12-21T22:40:00+00:00","task":"06a2-stage-receipts","model":"anthropic:claude-haiku-5-5","usd":0.030676,"input":1120220,"cached":1057448,"cache_write":62710,"output":24576,"requests":20,"source":"tirion-result"}
+{"at":"2026-12-21T22:42:10+00:00","task":"06a2-stage-receipts","model":"anthropic:claude-haiku-5-5","usd":0.016627,"input":538040,"cached":487422,"cache_write":50574,"output":10900,"requests":15,"source":"tirion-result"}
+{"at":"2026-12-21T22:44:22+00:00","task":"06b-handover-render","model":"anthropic:claude-haiku-5-5","usd":0.015572,"input":291307,"cached":254842,"cache_write":36439,"output":16956,"requests":8,"source":"tirion-result"}
+{"at":"2026-12-21T22:46:56+00:00","task":"06c-handover-issue-wiring","model":"anthropic:claude-haiku-5-5","usd":0.020152,"input":665773,"cached":620001,"cache_write":45728,"output":16507,"requests":15,"source":"tirion-result"}

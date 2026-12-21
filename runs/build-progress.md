@@ -114,6 +114,10 @@ foreman's recommended options.
 | 2026-12-22 03:01 | 04a pinner | done | haiku | 10/10 tests, 108/108 suite, typecheck clean; $0.026. Review found the Surgeon could rewrite the pin test unseen: follow-up spec 04a2 |
 | 2026-12-22 03:02 | 04a2-pin-guard | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0071, all builds $0.3287 of $4.50 |
 | 2026-12-22 03:03 | 04a2 pin guard | done | haiku | 9/9 surgeon tests, 111/111 suite, typecheck clean |
+| 2026-12-22 03:06 | 04b-skeptic-pr-gate | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0355, all builds $0.3641 of $4.50 |
+| 2026-12-22 03:07 | 04b skeptic | done, tests follow | haiku | skeptic 14/14 own tests; 2 old ward tests still expect verify skipped (no fakes; nothing reached the fork) -> 04b2; $0.036 |
+| 2026-12-22 03:08 | 04b2-ward-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0096, all builds $0.3737 of $4.50 |
+| 2026-12-22 03:09 | 04b2 ward tests | done | haiku | 118/118 suite, typecheck clean; $0.010 |
 
 ## Gemini usage (builds)
 

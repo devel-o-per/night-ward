@@ -14,3 +14,4 @@ official run. Each line: file, what, found in which review.
 - `src/ward.ts` summaryLine: a patient parked before the fix prints "branch (from an earlier run), ? files changed, Tirion session none"; say "parked at <stage>: <reason>" instead.
 - `src/agents/skeptic.ts` lintProblem: a file deleted by the fix is still passed to eslint (diff --name-only includes deletions); filter to files that exist.
 - **Correctness (unattended):** `git push` and `gh` calls in `src/agents/skeptic.ts` have no retry; one 135 s network drop at 03:26 IST failed the patient at verify. Retry network commands 3 times with backoff (30 s, 60 s, 120 s).
+- `src/ward.ts` / lessons: a lesson is saved only at discharge; a patient parked at pin, fix or verify never reaches discharge, so it leaves no lesson (the spec's own example was a pin failure). Save one when a stage parks. (05b review)

@@ -160,6 +160,8 @@ foreman's recommended options.
 | 2026-12-22 03:37 | 05a ledger + charge nurse | done, wiring follows | haiku | own tests pass; ward tests need fakes -> 05a2; $0.032 |
 | 2026-12-22 03:38 | 05a2-ward-discharge-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0113, all builds $0.4741 of $4.50 |
 | 2026-12-22 03:38 | 05a2 discharge wiring | done | haiku | 140/140 suite; $0.011 |
+| 2026-12-22 03:40 | 05b-memory-lessons | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0231, all builds $0.4972 of $4.50 |
+| 2026-12-22 03:41 | 05b memory lessons | done | haiku | 143/143 suite; parked patients leave no lesson (cleanup list) |
 
 ## Gemini usage (builds)
 

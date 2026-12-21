@@ -11,6 +11,8 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | 2026-12-21 20:26 | 1 ranking | done | - | tonight's real Tirion task: Laguna passed (154 s); Ultra DEGRADED; Kimi, step-5, glm timed out at 7 min; Gemini flash-lite passed (9 s) but stays last. New order: Laguna, Ultra, Kimi, step-5, glm, Gemini |
 | 2026-12-21 20:28 | 1 skeleton: 01d1 workflow tests | running | Laguna first | split from 01d; tests only |
 | 2026-12-21 21:30 | config | done | - | tonight until 13:00 IST Dec 22: Gemini flash-lite first, up to 95% of today's Gemini quota (assumed 200/day until the owner gives the real figure); then Gemini last, 20% cap on Dec 22 |
+| 2026-12-21 21:36 | 1 skeleton: 01d1 workflow tests | stopped | Laguna, Gemini | Laguna stalled 8 min (watchdog); Gemini try 2 failed after 82 unpaced requests (1.7 M input tokens, over the 250K/min limit); foreman stopped try 3 to add the pacer. 256 lines of tests kept: 10 of 13 pass; the 3 failures show a real bug (a failed patient cannot be retried: Omega refuses failed -> started) |
+| 2026-12-21 21:36 | config | done | - | Gemini pacer added: under 12 requests and 200,000 input tokens a minute, 429 back-off, every request counted from the response. Gemini limits from AI Studio: 500/day, 15/min, 250K tokens/min. Tonight's cap 475; from 13:00 IST Dec 22, 100 (20%). Gemma 4 31B not used (16K tokens/min). |
 
 ## Gemini usage (builds)
 

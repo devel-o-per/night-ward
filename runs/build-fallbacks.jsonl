@@ -2,3 +2,13 @@
 {"at":"2026-12-17T09:42:30+00:00","task":"01b-skeleton-fixes","from":"nvidia/nemotron-3-ultra-550b-a55b","to":"poolside/laguna-xs-2.1","reason":"exit 143"}
 {"at":"2026-12-21T12:27:48+00:00","task":"01d-workflow","from":"nvidia/nemotron-3-ultra-550b-a55b","to":"moonshotai/kimi-k3.1-pro","reason":"exit 1"}
 {"at":"2026-12-21T13:28:09+00:00","task":"01d-workflow","from":"moonshotai/kimi-k3.1-pro","to":"poolside/laguna-xs-2.1","reason":"exit 1"}
+{"at":"2026-12-21T15:33:45+00:00","source":"build","event":"stall","task":"01d1-workflow-tests","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min"}
+{"at":"2026-12-21T15:34:05+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"nvidia/nemotron-3-ultra-550b-a55b","reason":"health check: DEGRADED (http 400)"}
+{"at":"2026-12-21T15:34:35+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"moonshotai/kimi-k3.1-pro","reason":"health check: no answer in 30s"}
+{"at":"2026-12-21T15:37:06+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"stepfun-ai/step-5-preview","reason":"health check: no answer in 150s"}
+{"at":"2026-12-21T15:39:36+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"z-ai/glm-5.3-flash","reason":"health check: no answer in 150s"}
+{"at":"2026-12-21T15:39:37+00:00","source":"build","event":"switch","task":"01d1-workflow-tests","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min","to":"google:gemini-3.5-flash-lite"}
+{"at":"2026-12-21T15:55:00+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"nvidia/nemotron-3-ultra-550b-a55b","reason":"health check: DEGRADED (http 400)"}
+{"at":"2026-12-21T15:55:30+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"moonshotai/kimi-k3.1-pro","reason":"health check: no answer in 30s"}
+{"at":"2026-12-21T15:58:00+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"stepfun-ai/step-5-preview","reason":"health check: no answer in 150s"}
+{"at":"2026-12-21T16:00:30+00:00","source":"build","event":"skip","task":"01d1-workflow-tests","model":"z-ai/glm-5.3-flash","reason":"health check: no answer in 150s"}

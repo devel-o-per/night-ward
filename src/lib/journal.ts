@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import { dirname } from "node:path";
 import { FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import type {
     OmegaDurableTaskJournalRecord,
@@ -28,7 +29,7 @@ export class FsyncJournalStore implements OmegaDurableTaskJournalStore {
 
         if (!this.dirFsyncDone) {
             // fsync the directory too on first creation
-            const dirHandle = await fs.open(".", "r");
+            const dirHandle = await fs.open(dirname(this.filePath), "r");
             try {
                 await dirHandle.sync();
             } finally {

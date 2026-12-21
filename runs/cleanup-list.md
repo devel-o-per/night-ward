@@ -12,3 +12,5 @@ official run. Each line: file, what, found in which review.
 - `src/agents/surgeon.ts:46` SonarQube typescript:S8786 (MAJOR): `plainText`'s whitespace regex can backtrack; simplify it. (gate still OK on main 50d3adf)
 - **Correctness (resume):** `src/ward.ts` keeps the pin and fix receipts only in memory. After a crash between fix and verify, the Skeptic gets no Tirion sessions for the trailers and `revise` uses base `HEAD` (an edited pin test is still caught as a changed test file). Keep the receipts (sessions, base) in the journal's stage result and read them back on resume. (04b3 review)
 - `src/ward.ts` summaryLine: a patient parked before the fix prints "branch (from an earlier run), ? files changed, Tirion session none"; say "parked at <stage>: <reason>" instead.
+- `src/agents/skeptic.ts` lintProblem: a file deleted by the fix is still passed to eslint (diff --name-only includes deletions); filter to files that exist.
+- **Correctness (unattended):** `git push` and `gh` calls in `src/agents/skeptic.ts` have no retry; one 135 s network drop at 03:26 IST failed the patient at verify. Retry network commands 3 times with backoff (30 s, 60 s, 120 s).

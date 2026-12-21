@@ -18,6 +18,32 @@
 > - **Official run (mandatory, 6 hours):** starts with whatever is merged by 22:00 IST Dec 22, and no later than
 >   06:00 IST Dec 23 even if steps are unfinished. Anything unfinished goes in the README's "Honest limits".
 
+## Night cost estimate, updated after the first full patient (03:30 IST Dec 22)
+
+The same patient went through pin, fix and verify for real and opened
+[node-casbin PR 2](https://github.com/devel-o-per/node-casbin/pull/2): node-casbin's tests and lint green on Node 20 and 22,
+SonarQube quality gate **OK** (new coverage 100%). Two earlier tries were honest failures: PR 1 (closed with a comment) failed
+the target's lint and hit a `gh pr edit` bug; try 3 lost the network for 135 s at `git push` and was resumed from the
+journal without repeating pin or fix.
+
+| Measured on Haiku (Tirion's `estimated_usd_micros`) | Try 2 | Try 3 |
+|---|---|---|
+| Pinner | $0.0068 | $0.0062 |
+| Surgeon | $0.0037 | $0.0033 |
+| **One patient** | **$0.0105** | **$0.0095** |
+
+Wall time for the full patient: pin 37 s, fix 34 s, verify (lint, 3 × the suite, push, PR, CI, gate) about 3 min, so
+**about 5 minutes per patient**, faster than the 10–15 minutes assumed below.
+
+**Revised 6-hour estimate:** up to about 12 patients an hour if the queue allows it (Triage keeps at most 15 per plan),
+so at most about 72 patients.
+- Typical, with a red-gate revise now and then: about $0.012 per patient, so 72 × $0.012 ≈ **$0.86**.
+- Worst case (no cache hits, a revise for every patient): 72 × $0.034 ≈ $2.45. That is over the $1.50 kept for the
+  night, so in the worst case Haiku covers the first patients and the free models carry the rest (the router logs
+  `night Anthropic budget used`).
+In practice the night is limited by the number of fixable issues on node-casbin (the first plan had 15 patients and 14
+skipped), so the expected spend is well under $1.50.
+
 ## Night cost estimate (measured on the first real patient, 02:54 IST Dec 22)
 
 The first real patient (node-casbin, SonarQube issue `AaKYuxeo-VPDTCjKO5y5`, rule `typescript:S3516`, BLOCKER in
@@ -122,6 +148,13 @@ foreman's recommended options.
 | 2026-12-22 03:12 | 04b3 revise guard | done | haiku | 121/121 suite, typecheck clean; resume gap (receipts in memory) in cleanup list |
 | 2026-12-22 03:14 | 3 real patient try 1 | parked at pin | haiku | pin test imported ../../src, not src/model/model.ts; the chart never said so (my spec gap) -> 04a3; pin cost $0.0058 |
 | 2026-12-22 03:14 | 04a3-pin-chart-import | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0044, all builds $0.4008 of $4.50 |
+| 2026-12-22 03:17 | 3 real patient try 2 | failed at verify | haiku | pin $0.0068 + fix $0.0037; tests x3 passed, pushed, PR 1 opened; gh 2.45 'pr edit' fails (Projects classic) -> 04b4 |
+| 2026-12-22 03:18 | 04b4-skeptic-github-fixes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0100, all builds $0.4108 of $4.50 |
+| 2026-12-22 03:19 | 04b4 skeptic github fixes | done | haiku | 126/126 suite; $0.010 |
+| 2026-12-22 03:21 | 04c-target-lint | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0199, all builds $0.4307 of $4.50 |
+| 2026-12-22 03:22 | 04c target lint | done | haiku | 131/131 suite; $0.020 |
+| 2026-12-22 03:26 | 3 real patient try 3 | failed at verify | haiku | pin $0.0062 + fix $0.0033; lint + tests x3 passed; git push failed: github.com unreachable for 135 s (network). Resuming the same state |
+| 2026-12-22 03:30 | 3 real patient | done | haiku | resumed try 3: PR 2 opened, node-casbin CI green, gate OK (new coverage 100%); $0.0095 per patient; ~5 min per patient |
 
 ## Gemini usage (builds)
 

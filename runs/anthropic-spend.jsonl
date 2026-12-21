@@ -18,3 +18,5 @@
 {"at":"2026-12-21T21:38:55+00:00","task":"04b2-ward-tests","model":"anthropic:claude-haiku-5-5","usd":0.00959,"input":120671,"cached":89423,"cache_write":31232,"output":9592,"requests":4,"source":"tirion-result"}
 {"at":"2026-12-21T21:41:44+00:00","task":"04b3-revise-guard","model":"anthropic:claude-haiku-5-5","usd":0.022773,"input":405760,"cached":349196,"cache_write":56538,"output":24445,"requests":8,"source":"tirion-result"}
 {"at":"2026-12-21T21:44:46+00:00","task":"04a3-pin-chart-import","model":"anthropic:claude-haiku-5-5","usd":0.004355,"input":65105,"cached":48977,"cache_write":16116,"output":3709,"requests":3,"source":"tirion-result"}
+{"at":"2026-12-21T21:48:53+00:00","task":"04b4-skeptic-github-fixes","model":"anthropic:claude-haiku-5-5","usd":0.009993,"input":79138,"cached":51865,"cache_write":27261,"output":12141,"requests":3,"source":"tirion-result"}
+{"at":"2026-12-21T21:51:23+00:00","task":"04c-target-lint","model":"anthropic:claude-haiku-5-5","usd":0.019893,"input":625477,"cached":577732,"cache_write":47707,"output":16340,"requests":13,"source":"tirion-result"}

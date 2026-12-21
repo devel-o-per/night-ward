@@ -53,12 +53,23 @@ export function plainText(html: string): string {
     return decoded.split(/\s/).filter((part) => part !== "").join(" ");
 }
 
+/** Eight characters of the issue key plus a hash of the whole key, so keys sharing their first 8 characters stay apart. */
+export function patientSlug(issueKey: string): string {
+    const digest = createHash("sha256").update(issueKey).digest("hex").slice(0, 6);
+    return `${issueKey.slice(0, 8)}-${digest}`;
+}
+
 /** The worktree a patient's Tirion runs use, shared by the Pinner and the Surgeon. */
 export function worktreePath(stateDir: string, patient: Patient): string {
-    return join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
+    return join(stateDir, "worktrees", `${patient.n}-${patientSlug(patient.issueKey)}`);
 }
 
 export function branchName(rule: string, issueKey: string): string {
+    return `ward/${rule.replace(/:/g, "-")}-${patientSlug(issueKey)}`;
+}
+
+/** The branch name used before patientSlug, so PRs opened under it are still recognised. */
+export function legacyBranchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
 }
 

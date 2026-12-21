@@ -7,7 +7,7 @@ import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
-import { branchName, changedFiles, git, plainText, prepareWorktree, type TirionRunner } from "./surgeon.ts";
+import { branchName, changedFiles, git, patientSlug, plainText, prepareWorktree, type TirionRunner } from "./surgeon.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
@@ -49,7 +49,7 @@ export interface PinOptions {
 }
 
 export function pinTestFile(patient: Patient): string {
-    return `test/night-ward/${patient.issueKey.slice(0, 8)}.test.ts`;
+    return `test/night-ward/${patientSlug(patient.issueKey)}.test.ts`;
 }
 
 function importPath(testFile: string, modulePath: string): string {

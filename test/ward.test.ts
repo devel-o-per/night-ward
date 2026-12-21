@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { TirionRunner } from "../src/agents/surgeon.ts";
+import { patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
@@ -69,6 +69,7 @@ function receipt(ok: boolean): TirionReceipt {
     return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
 }
 
+const PIN_FILE = `test/night-ward/${patientSlug("AXQ7kz2abcdef")}.test.ts`;
 const PIN_TEST = "import { x } from \"../../src/x.ts\";\n\ntest(\"x is 1 today\", () => {\n    expect(x).toBe(1);\n});\n";
 const PASSING: TestRunner = async () => ({ passed: true, output: "" });
 
@@ -76,7 +77,7 @@ const PASSING: TestRunner = async () => ({ passed: true, output: "" });
 function editing(): TirionRunner {
     return async (call) => {
         const pinning = call.stage === "pin";
-        const target = join(call.cwd, pinning ? "test/night-ward/AXQ7kz2a.test.ts" : "src/x.ts");
+        const target = join(call.cwd, pinning ? PIN_FILE : "src/x.ts");
         mkdirSync(dirname(target), { recursive: true });
         writeFileSync(target, pinning ? PIN_TEST : "export const x = 2;\n");
         return receipt(true);
@@ -199,8 +200,8 @@ describe("runOnePatient", () => {
         const results = succeededResults(state);
         assert.deepEqual(results.pin, {
             status: "done",
-            note: "pin test/night-ward/AXQ7kz2a.test.ts",
-            receipt: { testFile: "test/night-ward/AXQ7kz2a.test.ts", passedOnOldCode: true, sessionId: "sess-pin", model: "claude-haiku-5-5" },
+            note: `pin ${PIN_FILE}`,
+            receipt: { testFile: PIN_FILE, passedOnOldCode: true, sessionId: "sess-pin", model: "claude-haiku-5-5" },
         });
         assert.deepEqual(results.verify, {
             status: "done",
@@ -212,7 +213,7 @@ describe("runOnePatient", () => {
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
         assert.deepEqual(charge.merges, []);
         assert.equal(charge.labels.length, 1);
-        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-fix on claude-haiku-5-5");
+        assert.equal(summaryLine(result), `patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-${patientSlug("AXQ7kz2abcdef")}, 1 files changed, Tirion session sess-fix on claude-haiku-5-5`);
     });
 
     test("a second run does not repeat finished stages", async () => {

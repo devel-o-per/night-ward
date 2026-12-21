@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, legacyBranchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
@@ -244,8 +244,8 @@ export async function skipOpenWardPrs(options: OnePatientOptions, issues: readon
     const kept: Issue[] = [];
     const skipped: Skipped[] = [];
     for (const issue of issues) {
-        const branch = branchName(issue.rule, issue.key);
-        if (!branches.includes(branch)) {
+        const branch = [branchName(issue.rule, issue.key), legacyBranchName(issue.rule, issue.key)].find((name) => branches.includes(name));
+        if (branch === undefined) {
             kept.push(issue);
             continue;
         }

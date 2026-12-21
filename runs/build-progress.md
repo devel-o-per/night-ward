@@ -168,6 +168,8 @@ foreman's recommended options.
 | 2026-12-22 03:50 | 05c2-night-failure-limit | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0138, all builds $0.5422 of $4.50 |
 | 2026-12-22 03:51 | 05c2 night failure limit | done | haiku | 152/152 suite; $0.014 |
 | 2026-12-22 04:02 | 06-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.2610, all builds $0.8032 of $4.50 |
+| 2026-12-22 04:03 | 06 handover | failed | haiku | $0.261: wrote huge outputs (57K and 34K tokens in single requests), delegated, left an incomplete build.ts that does not typecheck; set aside; split into 06a/06b/06c |
+| 2026-12-22 04:06 | 06a-night-json-review-time | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0299, all builds $0.8331 of $4.50 |
 
 ## Gemini usage (builds)
 

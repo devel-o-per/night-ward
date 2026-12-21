@@ -26,3 +26,4 @@
 {"at":"2026-12-21T22:18:13+00:00","task":"05c-night-loop","model":"anthropic:claude-haiku-5-5","usd":0.031234,"input":559979,"cached":486225,"cache_write":73718,"output":34333,"requests":10,"source":"tirion-result"}
 {"at":"2026-12-21T22:20:46+00:00","task":"05c2-night-failure-limit","model":"anthropic:claude-haiku-5-5","usd":0.013812,"input":161010,"cached":122387,"cache_write":38603,"output":15537,"requests":5,"source":"tirion-result"}
 {"at":"2026-12-21T22:32:30+00:00","task":"06-handover","model":"anthropic:claude-haiku-5-5","usd":0.260966,"input":1817885,"cached":1453904,"cache_write":363879,"output":150246,"requests":43,"source":"tirion-result"}
+{"at":"2026-12-21T22:36:19+00:00","task":"06a-night-json-review-time","model":"anthropic:claude-haiku-5-5","usd":0.029948,"input":937499,"cached":880829,"cache_write":56606,"output":28176,"requests":21,"source":"tirion-result"}

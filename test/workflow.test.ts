@@ -445,7 +445,7 @@ describe("runWard", () => {
         assert.equal(summary.outcomes[0]!.outcome, "failed");
     });
 
-    test("a failed patient is tried again on the next start, without repeating its finished stages", { todo: "omega engine prevents replacing failed with started or re-running failed steps in the same way" }, async () => {
+    test("a failed patient is tried again on the next start, without repeating its finished stages", async () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(1);
 

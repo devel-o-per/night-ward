@@ -61,6 +61,11 @@ foreman's recommended options.
 | 2026-12-22 00:27 | 01c-lock | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $0.0656 of $4.50 |
 | 2026-12-22 00:31 | 1 skeleton: 01c lock (Omega lease) | merged | Haiku | $0.025, 2 min; lock acceptance passes (race, 4 x ttl hold, owner in error, takeover in 760 ms, release twice); 25/25 tests; merged 74883ed. Commit trailers corrected before push: the helper had credited two Ultra sessions from the abandoned PID-file design |
 | 2026-12-22 00:31 | 1 skeleton: 01e drill + plug test | running | Haiku | worktree build/drill |
+| 2026-12-22 00:32 | 01e-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0138, all builds $0.0794 of $4.50 |
+| 2026-12-22 00:33 | 1 skeleton: 01e drill + plug test | rerun | Haiku | try 1 stopped by a permission denial ($0.014): foreman had symlinked node_modules from outside the worktree; replaced with a hard-linked copy |
+| 2026-12-22 00:38 | 01e-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0335, all builds $0.1129 of $4.50 |
+| 2026-12-22 00:40 | 1 skeleton: 01e drill + plug test | merged | Haiku | $0.034, 4 min; 46/46 tests; npm run plug-drill PASSED (killed after 4 steps, resumed at discharge of patient 1, nothing ran twice, 15/15); lock acceptance passes; merged 7f47b7f |
+| 2026-12-22 00:40 | 1 skeleton: 02 CI + README | running | Haiku | worktree build/ci |
 
 ## Gemini usage (builds)
 

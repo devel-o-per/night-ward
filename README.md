@@ -2,7 +2,7 @@
 
 The night crew that only ships what it can prove.
 
-Tirion writes, tests and SonarQube judge, code decides, people read the receipts.
+Design principle: Tirion writes, tests and SonarQube judge, code decides, people read the receipts.
 
 ## Pull the plug yourself
 
@@ -76,7 +76,7 @@ git log --format='%h %s%n%(trailers)'
 
 Commit `9f67bcb` is the exception. Tirion made that commit itself, before the trailers were introduced. Its content, message, date and author name are unchanged. The only change: before the first push, its author and committer email were replaced with a GitHub no-reply address, as were those of every other commit. It was session `sess_d2559bf9635ffd9e`, model `nvidia/nemotron-3-ultra-550b-a55b`, spec `specs/01-durable-skeleton.md`.
 
-Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the findings back to Tirion as new specs, such as `specs/01b-skeleton-fixes.md`. Commits without the Tirion trailers, other than `9f67bcb`, are specs, configuration and logs.
+Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the findings back to Tirion as new specs, such as `specs/01b-skeleton-fixes.md`. Commits without the Tirion trailers, other than `9f67bcb`, are specs, configuration, logs and merges.
 
 ## Honest limits
 

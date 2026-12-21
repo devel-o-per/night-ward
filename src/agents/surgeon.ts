@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
+import type { Lessons } from "../lib/lessons.ts";
+import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
@@ -27,6 +29,7 @@ export interface OperateOptions {
     readonly rule: RuleInfo;
     readonly runTirion: TirionRunner;
     readonly log: NightLog;
+    readonly lessons?: Lessons;
 }
 
 export interface SurgeryReceipt {
@@ -59,7 +62,7 @@ export function branchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
 }
 
-export function chartText(patient: Patient, rule: RuleInfo): string {
+export function chartText(patient: Patient, rule: RuleInfo, lessons: readonly string[] = []): string {
     return [
         `# Fix ${patient.issueKey}`,
         "",
@@ -72,6 +75,7 @@ export function chartText(patient: Patient, rule: RuleInfo): string {
         "## Rule",
         plainText(rule.htmlDesc),
         "",
+        ...lessonSection(lessons),
         "## Instructions",
         "- Fix only this issue. Change as little as possible.",
         "- Do not change tests.",
@@ -130,10 +134,10 @@ export async function prepareWorktree(targetRepo: string, worktree: string, bran
     await linkNodeModules(targetRepo, worktree);
 }
 
-function writeChart(stateDir: string, patient: Patient, rule: RuleInfo): string {
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons: readonly string[]): string {
     const chart = join(stateDir, "charts", `${patient.n}-fix.md`);
     mkdirSync(dirname(chart), { recursive: true });
-    writeFileSync(chart, chartText(patient, rule));
+    writeFileSync(chart, chartText(patient, rule, lessons));
     return chart;
 }
 
@@ -175,7 +179,7 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
     const branch = branchName(patient.rule, patient.issueKey);
     const worktree = worktreePath(stateDir, patient);
     await prepareWorktree(targetRepo, worktree, branch);
-    const chart = writeChart(stateDir, patient, rule);
+    const chart = writeChart(stateDir, patient, rule, await lessonLines(options.lessons, patient.rule));
     const base = await git(worktree, ["rev-parse", "HEAD"]);
     const alreadyChanged = await changedFiles(worktree, base);
     const pinHashes = hashFiles(worktree, alreadyChanged);

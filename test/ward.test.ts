@@ -7,7 +7,9 @@ import { dirname, join } from "node:path";
 import type { TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
+import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
 import { healthCheckFor, runOnePatient, summaryLine, type OnePatientOptions } from "../src/ward.ts";
+import { openLedger, type RevertSource } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
 import type { GateStatus, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
@@ -123,8 +125,55 @@ function fakeSkeptic(gate: GateStatus = "OK"): FakeSkeptic {
     return { deps, counts, messages };
 }
 
-function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[], skeptic: SkepticDeps): OnePatientOptions {
-    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion, runTests: PASSING, skeptic };
+interface FakeCharge {
+    readonly github: ChargeGithub;
+    readonly merges: number[];
+    readonly comments: string[];
+    readonly labels: string[];
+}
+
+/** Records the Charge Nurse's merges, comments and labels instead of calling gh. */
+function fakeCharge(): FakeCharge {
+    const merges: number[] = [];
+    const comments: string[] = [];
+    const labels: string[] = [];
+    const github: ChargeGithub = {
+        merge: async (pr) => {
+            merges.push(pr);
+        },
+        comment: async (_pr, body) => {
+            comments.push(body);
+        },
+        label: async (_pr, label) => {
+            labels.push(label);
+        },
+    };
+    return { github, merges, comments, labels };
+}
+
+const NO_REVERTS: RevertSource = { commitMessages: async () => [] };
+
+function options(
+    repo: string,
+    stateDir: string,
+    runTirion: TirionRunner,
+    issues: Issue[],
+    skeptic: SkepticDeps,
+    extra: Partial<Pick<OnePatientOptions, "chargeGithub" | "revertSource">> = {},
+): OnePatientOptions {
+    return {
+        targetRepo: repo,
+        stateDir,
+        env: {},
+        sonar: fakeSonar(issues),
+        log: SILENT,
+        runTirion,
+        runTests: PASSING,
+        skeptic,
+        chargeGithub: fakeCharge().github,
+        revertSource: NO_REVERTS,
+        ...extra,
+    };
 }
 
 function succeededResults(stateDir: string): Record<string, unknown> {
@@ -138,10 +187,11 @@ function succeededResults(stateDir: string): Record<string, unknown> {
 }
 
 describe("runOnePatient", () => {
-    test("one patient goes through triage, pin and fix; verify and discharge are skipped", async () => {
+    test("one patient runs all five stages; with a fresh ledger the PR is left open", async () => {
         const state = tempDir("ward-state-");
         const fake = fakeSkeptic();
-        const result = await runOnePatient(options(makeTarget(), state, sessionedEditing(), [ISSUE], fake.deps));
+        const charge = fakeCharge();
+        const result = await runOnePatient(options(makeTarget(), state, sessionedEditing(), [ISSUE], fake.deps, { chargeGithub: charge.github }));
         assert.equal(result.outcome, "discharged");
         assert.ok(fake.messages[0]?.includes("Tirion-session: sess-pin"));
         assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
@@ -149,9 +199,11 @@ describe("runOnePatient", () => {
         const results = succeededResults(state);
         assert.deepEqual(results.pin, { status: "done", note: "pin test/night-ward/AXQ7kz2a.test.ts" });
         assert.deepEqual(results.verify, { status: "done", note: "PR https://github.example/pull/1, gate OK" });
-        assert.deepEqual(results.discharge, { status: "skipped", note: "not built until step 3" });
+        assert.deepEqual(results.discharge, { status: "done", note: "PR 1 left open for review" });
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
-        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: partial: discharge not built yet, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-fix on claude-haiku-5-5");
+        assert.deepEqual(charge.merges, []);
+        assert.equal(charge.labels.length, 1);
+        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-fix on claude-haiku-5-5");
     });
 
     test("a second run does not repeat finished stages", async () => {
@@ -163,11 +215,45 @@ describe("runOnePatient", () => {
             calls++;
             return editing()(call);
         };
-        await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps));
-        const again = await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps));
+        const charge = fakeCharge();
+        const withCharge = { chargeGithub: charge.github };
+        await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps, withCharge));
+        const again = await runOnePatient(options(repo, state, counting, [ISSUE], fake.deps, withCharge));
         assert.equal(calls, 2);
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
+        assert.equal(charge.labels.length, 1);
+        assert.equal(charge.comments.length, 1);
         assert.equal(again.outcome, "discharged");
+    });
+
+    test("a revertSource that throws is logged and the run still reaches verify and discharge", async () => {
+        const state = tempDir("ward-state-");
+        const repo = makeTarget();
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        seeded.record(ISSUE.rule, "clean", { pr: 7, merged: true });
+        const lines: string[] = [];
+        const log: NightLog = { event: (_actor, message) => void lines.push(message) };
+        const failing: RevertSource = {
+            commitMessages: async () => {
+                throw new Error("network down");
+            },
+        };
+        const fake = fakeSkeptic();
+        const result = await runOnePatient({ ...options(repo, state, editing(), [ISSUE], fake.deps), log, revertSource: failing });
+        assert.ok(lines.some((line) => line.includes("revert check failed: network down")));
+        assert.equal(fake.counts.prs, 1);
+        assert.equal(result.outcome, "discharged");
+    });
+
+    test("a ledger with 3 clean fixes for the rule makes the Charge Nurse merge the PR", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const charge = fakeCharge();
+        const result = await runOnePatient(options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }));
+        assert.equal(result.outcome, "discharged");
+        assert.deepEqual(charge.merges, [1]);
+        assert.deepEqual(charge.labels, []);
     });
 
     test("a gate that stays ERROR after one revision parks the patient at verify", async () => {

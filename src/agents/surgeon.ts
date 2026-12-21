@@ -50,7 +50,7 @@ const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": "
 export function plainText(html: string): string {
     const untagged = html.replace(/<[^>]*>/g, " ");
     const decoded = Object.entries(ENTITIES).reduce((text, [entity, char]) => text.split(entity).join(char), untagged);
-    return decoded.replace(/\s+/g, " ").trim();
+    return decoded.split(/\s/).filter((part) => part !== "").join(" ");
 }
 
 /** The worktree a patient's Tirion runs use, shared by the Pinner and the Surgeon. */

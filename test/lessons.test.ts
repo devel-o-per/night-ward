@@ -61,6 +61,15 @@ describe("lessons", () => {
         assert.deepEqual(await createLessons({ dir }).recall("typescript:S1854"), ["kept"]);
     });
 
+    test("listSince returns lessons saved at or after the time, oldest first", async () => {
+        const lessons = createLessons({ dir: tempDir() });
+        const start = new Date().toISOString();
+        await lessons.save(lesson("typescript:S1854", "one"));
+        await lessons.save(lesson("typescript:S3776", "two"));
+        assert.deepEqual(await lessons.listSince(start), ["one", "two"]);
+        assert.deepEqual(await lessons.listSince(new Date(Date.now() + 60_000).toISOString()), []);
+    });
+
     test("a chart for a rule with lessons contains them; a new rule says none yet", async () => {
         const lessons = createLessons({ dir: tempDir() });
         await lessons.save(lesson("typescript:S1854", "S1854 in src/x.ts: fixed by removing the dead store"));

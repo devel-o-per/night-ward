@@ -147,12 +147,16 @@ function receiptOf(record: JournalRecord | undefined): unknown {
     return isJson(result) ? result.receipt : undefined;
 }
 
+/** The number leading the diff-stat part that names `word`, e.g. 3 in " 3 insertions(+)"; 0 when absent. */
+function countOf(stat: string, word: string): number {
+    const part = stat.split(",").find((p) => p.includes(word));
+    return part === undefined ? 0 : Number.parseInt(part, 10) || 0;
+}
+
 function changedLinesOf(fix: JournalRecord | undefined): number | Unknown {
     const stat = stringField(receiptOf(fix), "diffStat");
     if (stat === undefined) return unknown("the fix stage recorded no diff stat");
-    const ins = /(\d+) insertions?\(\+\)/.exec(stat);
-    const del = /(\d+) deletions?\(-\)/.exec(stat);
-    return Number(ins?.[1] ?? 0) + Number(del?.[1] ?? 0);
+    return countOf(stat, "insertion") + countOf(stat, "deletion");
 }
 
 function receiptFlag(record: JournalRecord | undefined, field: string, label: string): boolean | Unknown {
@@ -272,7 +276,7 @@ function geminiOf(text: string | undefined, date: string): Json | Unknown {
 
 function lessonsOf(memoryDir: string): string[] | Unknown {
     if (!existsSync(memoryDir)) return unknown("state/memory/ not found");
-    return readdirSync(memoryDir).sort();
+    return readdirSync(memoryDir).sort((a, b) => a.localeCompare(b));
 }
 
 export function buildNightJson(nightDir: string): Json {

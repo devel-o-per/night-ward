@@ -114,6 +114,20 @@ describe("buildNightJson", () => {
         assert.equal(patients.find((p) => p.key === "P1")?.parkedReason, "needs a human decision on the API");
     });
 
+    test("the diff-stat parse counts insertions and deletions on their own", () => {
+        const changedFor = (diffStat: string) => {
+            const journal = [
+                journalLine("D", "fix", "succeeded", { status: "done", note: "fixed", receipt: { diffStat } }),
+                journalLine("D", "discharge", "succeeded", { status: "done", note: "merged" }),
+            ];
+            const patients = patientsOf(buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) })));
+            return patients.find((p) => p.key === "D")?.changedLines;
+        };
+        assert.equal(changedFor(" 2 files changed, 3 insertions(+), 2 deletions(-)"), 5);
+        assert.equal(changedFor(" 1 file changed, 1 insertion(+)"), 1);
+        assert.equal(changedFor(" 1 file changed, 4 deletions(-)"), 4);
+    });
+
     test("RESUMED and a model switch are incidents; DRILL lines are apart and not counted", () => {
         const night = buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }));
         const kinds = (night.incidents as Array<{ kind: string }>).map((i) => i.kind);

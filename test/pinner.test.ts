@@ -1,7 +1,7 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { type TirionRunner } from "../src/agents/surgeon.ts";
@@ -92,6 +92,26 @@ function run(runTirion: TirionRunner, runTests: TestRunner = passing) {
     return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, log: SILENT });
 }
 
+async function chartFor(path: string): Promise<string> {
+    const repo = makeTarget();
+    const state = tempDir("pinner-state-");
+    let chart = "";
+    await pin({
+        targetRepo: repo,
+        worktree: join(state, "worktrees", "1-AXQ7kz2a"),
+        stateDir: state,
+        patient: { ...PATIENT, path },
+        rule: RULE,
+        runTirion: async (call) => {
+            chart = readFileSync(call.promptFile, "utf8");
+            return receipt(true);
+        },
+        runTests: passing,
+        log: SILENT,
+    });
+    return chart;
+}
+
 describe("pin", () => {
     test("the test file is named by the short issue key", () => {
         assert.equal(pinTestFile(PATIENT), TEST_FILE);
@@ -128,5 +148,15 @@ describe("pin", () => {
         assert.equal(result.ok, false);
         assert.equal(result.passedOnOldCode, false);
         assert.equal(result.reason, "pin test fails on unchanged code");
+    });
+
+    test("the pin chart names the direct import path of the issue's file", async () => {
+        const chart = await chartFor("src/model/model.ts");
+        assert.ok(chart.includes("'../../src/model/model'"));
+    });
+
+    test("the pin chart names the direct import path of a root-level file", async () => {
+        const chart = await chartFor("index.ts");
+        assert.ok(chart.includes("'../../index'"));
     });
 });

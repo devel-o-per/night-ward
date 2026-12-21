@@ -44,6 +44,10 @@ export function pinTestFile(patient: Patient): string {
     return `test/night-ward/${patient.issueKey.slice(0, 8)}.test.ts`;
 }
 
+function importPath(testFile: string, modulePath: string): string {
+    return posix.relative(posix.dirname(testFile), modulePath.replace(/\.ts$/, ""));
+}
+
 function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): string {
     return [
         `# Pin ${patient.issueKey}`,
@@ -60,6 +64,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): strin
         "## Instructions",
         `- Write ONE new test file: ${testFile}.`,
         `- It pins the CURRENT behaviour of the code at ${patient.path}:${patient.line}: inputs and outputs as they are today, not as they should be.`,
+        `- Import the code under test directly from '${importPath(testFile, patient.path)}' (not from the package index), and use at least one expect().`,
         "- Do not change any other file.",
         "- Run the new test and report the result.",
         "",

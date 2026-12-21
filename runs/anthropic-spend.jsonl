@@ -23,3 +23,4 @@
 {"at":"2026-12-21T22:06:08+00:00","task":"05a-charge-nurse-ledger","model":"anthropic:claude-haiku-5-5","usd":0.03207,"input":794254,"cached":721980,"cache_write":72228,"output":31675,"requests":14,"source":"tirion-result"}
 {"at":"2026-12-21T22:08:15+00:00","task":"05a2-ward-discharge-wiring","model":"anthropic:claude-haiku-5-5","usd":0.011272,"input":266685,"cached":234066,"cache_write":32591,"output":9736,"requests":8,"source":"tirion-result"}
 {"at":"2026-12-21T22:10:55+00:00","task":"05b-memory-lessons","model":"anthropic:claude-haiku-5-5","usd":0.023085,"input":708401,"cached":651400,"cache_write":56957,"output":18941,"requests":14,"source":"tirion-result"}
+{"at":"2026-12-21T22:18:13+00:00","task":"05c-night-loop","model":"anthropic:claude-haiku-5-5","usd":0.031234,"input":559979,"cached":486225,"cache_write":73718,"output":34333,"requests":10,"source":"tirion-result"}

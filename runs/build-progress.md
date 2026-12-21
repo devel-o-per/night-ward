@@ -163,6 +163,7 @@ foreman's recommended options.
 | 2026-12-22 03:40 | 05b-memory-lessons | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0231, all builds $0.4972 of $4.50 |
 | 2026-12-22 03:41 | 05b memory lessons | done | haiku | 143/143 suite; parked patients leave no lesson (cleanup list) |
 | 2026-12-22 03:44 | 4 merged | done | - | 107b1f7 on main: CI green (run 50911631092), gate OK, coverage 92.9%, 143/143 tests |
+| 2026-12-22 03:48 | 05c-night-loop | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0312, all builds $0.5284 of $4.50 |
 
 ## Gemini usage (builds)
 

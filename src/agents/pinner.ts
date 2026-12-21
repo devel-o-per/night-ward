@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
@@ -21,6 +21,10 @@ export interface TestRun {
 
 export type TestRunner = (worktree: string, files: readonly string[]) => Promise<TestRun>;
 
+export type LintRun = TestRun;
+
+export type LintRunner = (worktree: string, files: readonly string[]) => Promise<LintRun>;
+
 export interface PinReceipt {
     readonly ok: boolean;
     readonly testFile: string;
@@ -37,6 +41,7 @@ export interface PinOptions {
     readonly rule: RuleInfo;
     readonly runTirion: TirionRunner;
     readonly runTests?: TestRunner;
+    readonly runLint?: LintRunner;
     readonly log: NightLog;
 }
 
@@ -66,6 +71,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string): strin
         `- It pins the CURRENT behaviour of the code at ${patient.path}:${patient.line}: inputs and outputs as they are today, not as they should be.`,
         `- Import the code under test directly from '${importPath(testFile, patient.path)}' (not from the package index), and use at least one expect().`,
         "- Do not change any other file.",
+        "- The test must pass the target's eslint (run node_modules/.bin/eslint on it). Do not use non-null assertions (!).",
         "- Run the new test and report the result.",
         "",
     ].join("\n");
@@ -97,6 +103,25 @@ export async function runJest(worktree: string, files: readonly string[]): Promi
         return { passed: true, output: tail(`${stdout}${stderr}`) };
     } catch (error) {
         return { passed: false, output: tail(outputOf(error)) };
+    }
+}
+
+const LINT_TIMEOUT_MS = 2 * 60 * 1000;
+
+/** Runs the target's own eslint on the given files, at low priority and under a time limit; no eslint in the target passes. */
+export async function runLint(worktree: string, files: readonly string[]): Promise<LintRun> {
+    const eslint = join(worktree, "node_modules", ".bin", "eslint");
+    if (!existsSync(eslint)) return { passed: true, output: "no eslint in target" };
+    if (files.length === 0) return { passed: true, output: "no files to lint" };
+    try {
+        const { stdout, stderr } = await execFileAsync("nice", ["-n", "10", eslint, ...files], {
+            cwd: worktree,
+            timeout: LINT_TIMEOUT_MS,
+            maxBuffer: 64 * 1024 * 1024,
+        });
+        return { passed: true, output: `${stdout}${stderr}`.slice(-OUTPUT_TAIL_CHARS) };
+    } catch (error) {
+        return { passed: false, output: outputOf(error).slice(-OUTPUT_TAIL_CHARS) };
     }
 }
 
@@ -136,6 +161,12 @@ async function pinProblem(
     return textProblem(readFileSync(join(worktree, testFile), "utf8"), testFile, modulePath);
 }
 
+async function lintProblem(lint: LintRunner, worktree: string, testFile: string): Promise<string | undefined> {
+    const run = await lint(worktree, [testFile]);
+    if (run.passed) return undefined;
+    return `pin test fails the target's lint: ${run.output.split("\n").slice(0, 5).join(" | ")}`;
+}
+
 function receiptOf(testFile: string, tirion: TirionReceipt, passedOnOldCode: boolean, reason?: string): PinReceipt {
     return { ok: reason === undefined, testFile, passedOnOldCode, reason, tirion };
 }
@@ -150,6 +181,7 @@ function conclude(log: NightLog, patient: Patient, receipt: PinReceipt): PinRece
 export async function pin(options: PinOptions): Promise<PinReceipt> {
     const { targetRepo, worktree, stateDir, patient, rule, runTirion, log } = options;
     const runTests = options.runTests ?? runJest;
+    const lint = options.runLint ?? runLint;
     const testFile = pinTestFile(patient);
     await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey));
     const chart = writeChart(stateDir, patient, rule, testFile);
@@ -160,6 +192,6 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     const problem = await pinProblem(tirion, worktree, files, testFile, patient.path);
     if (problem !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, false, problem));
     const run = await runTests(worktree, [testFile]);
-    const reason = run.passed ? undefined : "pin test fails on unchanged code";
+    const reason = run.passed ? await lintProblem(lint, worktree, testFile) : "pin test fails on unchanged code";
     return conclude(log, patient, receiptOf(testFile, tirion, run.passed, reason));
 }

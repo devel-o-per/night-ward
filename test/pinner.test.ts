@@ -4,8 +4,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { type TirionRunner } from "../src/agents/surgeon.ts";
-import { pin, pinTestFile, type TestRunner } from "../src/agents/pinner.ts";
+import { chartText, type TirionRunner } from "../src/agents/surgeon.ts";
+import { pin, pinTestFile, runLint, type LintRunner, type TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { RuleInfo } from "../src/lib/sonar.ts";
@@ -84,12 +84,14 @@ function writing(files: Record<string, string>): TirionRunner {
 
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 const failing: TestRunner = async () => ({ passed: false, output: "expected 2" });
+const passingLint: LintRunner = async () => ({ passed: true, output: "" });
+const failingLint: LintRunner = async () => ({ passed: false, output: "test/night-ward/AXQ7kz2a.test.ts\n  1:1 error Forbidden non-null assertion" });
 
-function run(runTirion: TirionRunner, runTests: TestRunner = passing) {
+function run(runTirion: TirionRunner, runTests: TestRunner = passing, runLint: LintRunner = passingLint) {
     const repo = makeTarget();
     const state = tempDir("pinner-state-");
     const worktree = join(state, "worktrees", "1-AXQ7kz2a");
-    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, log: SILENT });
+    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, log: SILENT });
 }
 
 async function chartFor(path: string): Promise<string> {
@@ -107,6 +109,7 @@ async function chartFor(path: string): Promise<string> {
             return receipt(true);
         },
         runTests: passing,
+        runLint: passingLint,
         log: SILENT,
     });
     return chart;
@@ -141,6 +144,25 @@ describe("pin", () => {
         const result = await run(writing({ [TEST_FILE]: "test(\"a\", () => { expect(1).toBe(1); });\n" }));
         assert.equal(result.ok, false);
         assert.ok(result.reason?.includes("src/x.ts"));
+    });
+
+    test("a pin test that fails the target's lint is parked with the lint reason", async () => {
+        const result = await run(writing({ [TEST_FILE]: PINNING_TEST }), passing, failingLint);
+        assert.equal(result.ok, false);
+        assert.equal(result.passedOnOldCode, true);
+        assert.match(result.reason ?? "", /^pin test fails the target's lint: test\/night-ward\/AXQ7kz2a\.test\.ts/);
+    });
+
+    test("runLint passes with no eslint in the target", async () => {
+        const result = await runLint(makeTarget(), [TEST_FILE]);
+        assert.deepEqual(result, { passed: true, output: "no eslint in target" });
+    });
+
+    test("the pin chart and the Surgeon chart tell the agent to pass the target's eslint", async () => {
+        const chart = await chartFor("src/x.ts");
+        assert.ok(chart.includes("node_modules/.bin/eslint"));
+        assert.ok(chart.includes("Do not use non-null assertions (!)"));
+        assert.ok(chartText(PATIENT, RULE).includes("node_modules/.bin/eslint"));
     });
 
     test("a pin test that fails on unchanged code is parked", async () => {

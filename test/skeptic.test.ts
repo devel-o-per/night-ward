@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { verify, createRealGit, createRealGithub, type CommandRunner, type SkepticDeps, type VerifyOptions } from "../src/agents/skeptic.ts";
-import type { TestRunner } from "../src/agents/pinner.ts";
+import type { LintRunner, TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { GateResult } from "../src/lib/sonar.ts";
@@ -42,6 +42,7 @@ function fakes() {
     const revisions: string[] = [];
     const deps: SkepticDeps = {
         git: {
+            changedFiles: async () => ["src/x.ts", "README.md"],
             commit: async (_worktree, message) => {
                 commits.push(message);
                 return "1 file changed";
@@ -141,6 +142,27 @@ describe("verify", () => {
         const receipt = await verify(optionsFor(base, gatesOf(PENDING), passing, { maxWaitMs: 5 }));
         assert.equal(receipt.ok, false);
         assert.equal(receipt.reason, "no gate result");
+    });
+
+    test("a lint failure in the Skeptic parks before any commit or push", async () => {
+        const base = fakes();
+        const failingLint: LintRunner = async () => ({ passed: false, output: "src/x.ts: 1 error" });
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { runLint: failingLint }));
+        assert.equal(receipt.ok, false);
+        assert.match(receipt.reason ?? "", /^lint failed:\nsrc\/x\.ts: 1 error/);
+        assert.equal(base.commits.length, 0);
+        assert.equal(base.pushes.length, 0);
+    });
+
+    test("the Skeptic lints only the changed .ts and .js files", async () => {
+        const base = fakes();
+        const linted: string[][] = [];
+        const recordingLint: LintRunner = async (_worktree, files) => {
+            linted.push([...files]);
+            return { passed: true, output: "" };
+        };
+        await verify(optionsFor(base, gatesOf(OK), passing, { runLint: recordingLint }));
+        assert.deepEqual(linted, [["src/x.ts"]]);
     });
 
     test("the commit has the trailers and the PR body links the SonarQube PR", async () => {

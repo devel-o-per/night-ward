@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
 import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
-import type { TestRunner } from "./pinner.ts";
+import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
@@ -51,6 +51,7 @@ export interface VerifyReceipt {
 }
 
 export interface SkepticGit {
+    changedFiles?(worktree: string): Promise<string[]>;
     commit(worktree: string, message: string): Promise<string>;
     push(worktree: string, branch: string): Promise<void>;
 }
@@ -88,6 +89,7 @@ export interface VerifyOptions extends SkepticDeps {
     readonly projectKey: string;
     readonly sessions: readonly Session[];
     readonly runTests: TestRunner;
+    readonly runLint?: LintRunner;
     readonly surgeon: SkepticSurgeon;
     readonly log: NightLog;
     readonly pollMs?: number;
@@ -166,6 +168,16 @@ function prBody(options: VerifyOptions, state: RunState, pr: PrRef): string {
     ].join("\n");
 }
 
+const LINTED = /\.(?:ts|js)$/;
+
+/** Lints every changed .ts/.js file; a failure means nothing is committed or pushed. */
+async function lintProblem(options: VerifyOptions): Promise<string | undefined> {
+    const changed = (await options.git.changedFiles?.(options.worktree)) ?? [];
+    const files = changed.filter((file) => LINTED.test(file));
+    const run = await (options.runLint ?? runLint)(options.worktree, files);
+    return run.passed ? undefined : `lint failed:\n${run.output}`;
+}
+
 async function publish(options: VerifyOptions, state: RunState): Promise<PrRef> {
     const subject = commitSubject(options.patient);
     const stat = await options.git.commit(options.worktree, `${subject}\n\n${commitBody(options, state.sessions)}`);
@@ -237,6 +249,8 @@ export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
         state.testRuns.push(...records);
         const failure = testProblem(records);
         if (failure !== undefined) return parked(options, state, failure);
+        const lint = await lintProblem(options);
+        if (lint !== undefined) return parked(options, state, lint);
         const pr = await publish(options, state);
         const gate = await awaitGate(options, pr.number);
         if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, "no gate result");
@@ -272,15 +286,25 @@ async function defaultBranchRef(run: CommandRunner, worktree: string): Promise<s
     }
 }
 
+async function mergeBaseOf(run: CommandRunner, worktree: string): Promise<string> {
+    const base = await defaultBranchRef(run, worktree);
+    return git(run, worktree, ["merge-base", "HEAD", base]);
+}
+
 /** The diff stat of the branch against its merge base with the default branch. */
 async function branchStat(run: CommandRunner, worktree: string): Promise<string> {
-    const base = await defaultBranchRef(run, worktree);
-    const mergeBase = await git(run, worktree, ["merge-base", "HEAD", base]);
+    const mergeBase = await mergeBaseOf(run, worktree);
     return git(run, worktree, ["diff", "--stat", mergeBase, "HEAD"]);
 }
 
 export function createRealGit(run: CommandRunner = execCommand): SkepticGit {
     return {
+        async changedFiles(worktree) {
+            const mergeBase = await mergeBaseOf(run, worktree);
+            const tracked = await git(run, worktree, ["diff", "--name-only", mergeBase]);
+            const untracked = await git(run, worktree, ["ls-files", "--others", "--exclude-standard"]);
+            return [...tracked.split("\n"), ...untracked.split("\n")].filter((file) => file !== "");
+        },
         async commit(worktree, message) {
             await git(run, worktree, ["add", "-A"]);
             const staged = await git(run, worktree, ["diff", "--cached", "--stat"]);

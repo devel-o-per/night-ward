@@ -77,6 +77,7 @@ export function chartText(patient: Patient, rule: RuleInfo): string {
         "- Do not change tests.",
         "- Do not add dependencies.",
         "- Run the target's tests for the changed file.",
+        "- The changed files must pass the target's eslint (run node_modules/.bin/eslint on them).",
         "- Report what you changed and the test result.",
         "",
     ].join("\n");

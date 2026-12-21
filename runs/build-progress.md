@@ -50,7 +50,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 | Due (IST) | Checkpoint | Status |
 |---|---|---|
 | 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 built and its real patient run at 02:54 IST |
-| 14:00 Dec 22 | Steps 2 and 3 merged | open |
+| 14:00 Dec 22 | Steps 2 and 3 merged | step 2 merged 02:57 IST (50d3adf, pushed; CI green, gate OK, coverage 93.5%); step 3 next |
 | 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | open |
 | 22:00 Dec 22 | Official run starts | open |
 
@@ -109,6 +109,7 @@ foreman's recommended options.
 | 2026-12-22 02:52 | 03e-surgeon-one-patient | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0398, all builds $0.2955 of $4.50 |
 | 2026-12-22 02:53 | 03e surgeon one patient | done | haiku | 10/10 tests, 102/102 suite, typecheck clean; $0.040. Next: one real patient on node-casbin |
 | 2026-12-22 02:55 | 2 real patient | done | haiku | node-casbin AaKYuxeo-VPDTCjKO5y5 (S3516 BLOCKER): 1 file changed, suite 296/296, $0.0037, 29 s; pin/verify/discharge not built yet (summary wrongly said discharged; fixed in 04b spec) |
+| 2026-12-22 02:57 | 2 merged | done | - | 50d3adf on main: CI green (run 50902916488), gate OK, coverage 93.5%, 102/102 tests; 1 smell (S8786) in cleanup list |
 
 ## Gemini usage (builds)
 

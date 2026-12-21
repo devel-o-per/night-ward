@@ -9,3 +9,4 @@ official run. Each line: file, what, found in which review.
 - `test/workflow.test.ts`: `(r.result as { status?: string })` cast in the crash-after-parking test; read the status through a typed helper (01d1a review, Dec 22).
 - `src/lib/models.ts` stallLimited: a stalled request is dropped but not cancelled (no AbortSignal reaches the provider); the idle limit also covers the whole retry sequence, not idle time. Pass an AbortSignal if Omega's ModelRequest takes one. (03b review)
 - `src/agents/surgeon.ts` / `src/ward.ts`: resolve `stateDir` to an absolute path first; a relative one makes `git -C <target> worktree add` put the worktree inside the target repo. (03e review; real runs pass an absolute --state until then)
+- `src/agents/surgeon.ts:46` SonarQube typescript:S8786 (MAJOR): `plainText`'s whitespace regex can backtrack; simplify it. (gate still OK on main 50d3adf)

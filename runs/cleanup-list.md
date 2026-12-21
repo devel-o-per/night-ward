@@ -17,3 +17,4 @@ official run. Each line: file, what, found in which review.
 - `src/ward.ts` / lessons: a lesson is saved only at discharge; a patient parked at pin, fix or verify never reaches discharge, so it leaves no lesson (the spec's own example was a pin failure). Save one when a stage parks. (05b review)
 - `test/night-json.test.ts`: 06a2 asked for a test that builds night.json from a journal written by the real stage handlers (numeric changed lines and saved minutes); only the fixture was updated. Add it. (06a2 review)
 - `src/night.ts`: the handover's GitHub is always the real one (`realHandoverGithub`); make it injectable through `NightDeps` so the night tests never run `gh` (they run in temporary repos with no remote, so nothing reaches the fork). (06c review)
+- `src/agents/surgeon.ts:51` S8786 is still open after 06d: the flagged regex is the tag strip `/<[^>]*>/g`, not the whitespace one 06d changed. Replace it with a small scanner. (smell only; the gate is OK)

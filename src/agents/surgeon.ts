@@ -1,0 +1,160 @@
+import { execFile } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { promisify } from "node:util";
+import type { NightLog } from "../lib/log.ts";
+import type { RuleInfo } from "../lib/sonar.ts";
+import type { TirionReceipt } from "../lib/tirion.ts";
+import type { Patient } from "./triage.ts";
+
+const execFileAsync = promisify(execFile);
+const NOISE_PREFIXES = ["node_modules/", ".tirion/"];
+
+export interface TirionCall {
+    readonly cwd: string;
+    readonly promptFile: string;
+    readonly task: string;
+    readonly stage: string;
+}
+
+export type TirionRunner = (call: TirionCall) => Promise<TirionReceipt>;
+
+export interface OperateOptions {
+    readonly targetRepo: string;
+    readonly stateDir: string;
+    readonly patient: Patient;
+    readonly rule: RuleInfo;
+    readonly runTirion: TirionRunner;
+    readonly log: NightLog;
+}
+
+export interface SurgeryReceipt {
+    readonly ok: boolean;
+    readonly reason?: string;
+    readonly branch: string;
+    readonly worktree: string;
+    readonly chart: string;
+    readonly changedFiles: readonly string[];
+    readonly diffStat: string;
+    readonly tirion: TirionReceipt;
+}
+
+const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&amp;": "&" };
+
+/** SonarQube's HTML rule description as plain text. */
+export function plainText(html: string): string {
+    const untagged = html.replace(/<[^>]*>/g, " ");
+    const decoded = Object.entries(ENTITIES).reduce((text, [entity, char]) => text.split(entity).join(char), untagged);
+    return decoded.replace(/\s+/g, " ").trim();
+}
+
+export function branchName(rule: string, issueKey: string): string {
+    return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
+}
+
+export function chartText(patient: Patient, rule: RuleInfo): string {
+    return [
+        `# Fix ${patient.issueKey}`,
+        "",
+        "## Issue",
+        `- rule: ${patient.rule}`,
+        `- message: ${patient.message}`,
+        `- file: ${patient.path}`,
+        `- line: ${patient.line}`,
+        "",
+        "## Rule",
+        plainText(rule.htmlDesc),
+        "",
+        "## Instructions",
+        "- Fix only this issue. Change as little as possible.",
+        "- Do not change tests.",
+        "- Do not add dependencies.",
+        "- Run the target's tests for the changed file.",
+        "- Report what you changed and the test result.",
+        "",
+    ].join("\n");
+}
+
+async function git(cwd: string, args: readonly string[]): Promise<string> {
+    const { stdout } = await execFileAsync("git", ["-C", cwd, ...args]);
+    return stdout.trim();
+}
+
+async function branchExists(targetRepo: string, branch: string): Promise<boolean> {
+    try {
+        await git(targetRepo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function defaultBranch(targetRepo: string): Promise<string> {
+    try {
+        const head = await git(targetRepo, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]);
+        return head.replace(/^origin\//, "");
+    } catch {
+        return git(targetRepo, ["rev-parse", "--abbrev-ref", "HEAD"]);
+    }
+}
+
+async function addWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
+    mkdirSync(dirname(worktree), { recursive: true });
+    if (await branchExists(targetRepo, branch)) {
+        await git(targetRepo, ["worktree", "add", worktree, branch]);
+        return;
+    }
+    const base = await defaultBranch(targetRepo);
+    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, base]);
+}
+
+// Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.
+async function linkNodeModules(targetRepo: string, worktree: string): Promise<void> {
+    const source = join(targetRepo, "node_modules");
+    const destination = join(worktree, "node_modules");
+    if (!existsSync(source) || existsSync(destination)) return;
+    await execFileAsync("cp", ["-al", source, destination]);
+}
+
+async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
+    if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch);
+    await linkNodeModules(targetRepo, worktree);
+}
+
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo): string {
+    const chart = join(stateDir, "charts", `${patient.n}-fix.md`);
+    mkdirSync(dirname(chart), { recursive: true });
+    writeFileSync(chart, chartText(patient, rule));
+    return chart;
+}
+
+async function changedFiles(worktree: string, base: string): Promise<string[]> {
+    const tracked = (await git(worktree, ["diff", "--name-only", base])).split("\n");
+    const untracked = (await git(worktree, ["ls-files", "--others", "--exclude-standard"])).split("\n");
+    const files = new Set([...tracked, ...untracked]);
+    return [...files].filter((file) => file !== "" && !NOISE_PREFIXES.some((prefix) => file.startsWith(prefix)));
+}
+
+function problemOf(tirion: TirionReceipt, files: readonly string[]): string | undefined {
+    if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
+    if (files.length === 0) return "Tirion changed no file";
+    const testFile = files.find((file) => file.startsWith("test/"));
+    return testFile === undefined ? undefined : `Tirion changed a test file: ${testFile}`;
+}
+
+/** Fixes one patient's issue in a fresh worktree on its own ward branch and reports what Tirion changed. */
+export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
+    const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
+    const branch = branchName(patient.rule, patient.issueKey);
+    const worktree = join(stateDir, "worktrees", `${patient.n}-${patient.issueKey.slice(0, 8)}`);
+    await prepareWorktree(targetRepo, worktree, branch);
+    const chart = writeChart(stateDir, patient, rule);
+    const base = await git(worktree, ["rev-parse", "HEAD"]);
+    log.event("surgeon", `patient ${patient.issueKey} fix start on ${branch}`);
+    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix" });
+    const files = await changedFiles(worktree, base);
+    const diffStat = await git(worktree, ["diff", "--stat", base]);
+    const reason = problemOf(tirion, files);
+    log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
+    return { ok: reason === undefined, reason, branch, worktree, chart, changedFiles: files, diffStat, tirion };
+}

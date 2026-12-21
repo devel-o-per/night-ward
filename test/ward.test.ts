@@ -1,0 +1,141 @@
+import { afterEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import type { TirionRunner } from "../src/agents/surgeon.ts";
+import { healthCheckFor, runOnePatient, summaryLine, type OnePatientOptions } from "../src/ward.ts";
+import type { NightLog } from "../src/lib/log.ts";
+import { MODEL_CHAIN } from "../src/lib/models.ts";
+import type { Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
+import type { TirionReceipt } from "../src/lib/tirion.ts";
+
+const SILENT: NightLog = { event() {} };
+const cleanups: Array<() => void> = [];
+
+afterEach(() => {
+    while (cleanups.length > 0) cleanups.pop()?.();
+});
+
+const ISSUE: Issue = {
+    key: "AXQ7kz2abcdef",
+    rule: "typescript:S1854",
+    severity: "MAJOR",
+    component: "devel-o-per_node-casbin:src/x.ts",
+    path: "src/x.ts",
+    line: 1,
+    textRange: undefined,
+    message: "Remove this useless assignment",
+    effort: "5min",
+};
+
+const RULE: RuleInfo = { key: ISSUE.rule, name: "Dead stores", htmlDesc: "<p>Remove this useless assignment</p>", type: "BUG" };
+
+function fakeSonar(issues: Issue[]): SonarClient {
+    return {
+        openIssues: async () => issues,
+        rule: async () => RULE,
+        gateStatus: async () => ({ status: "OK", conditions: [] }),
+    };
+}
+
+function git(cwd: string, args: string[]): string {
+    return execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { encoding: "utf8" }).trim();
+}
+
+function tempDir(prefix: string): string {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    return dir;
+}
+
+function makeTarget(): string {
+    const repo = tempDir("ward-target-");
+    git(repo, ["init", "-q", "-b", "main"]);
+    mkdirSync(join(repo, "src"));
+    writeFileSync(join(repo, "src", "x.ts"), "export const x = 1;\n");
+    writeFileSync(join(repo, ".gitignore"), "node_modules/\n");
+    git(repo, ["add", "."]);
+    git(repo, ["commit", "-q", "-m", "init"]);
+    return repo;
+}
+
+function receipt(ok: boolean): TirionReceipt {
+    return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
+}
+
+function editing(): TirionRunner {
+    return async (call) => {
+        const target = join(call.cwd, "src", "x.ts");
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, "export const x = 2;\n");
+        return receipt(true);
+    };
+}
+
+function options(repo: string, stateDir: string, runTirion: TirionRunner, issues: Issue[] = [ISSUE]): OnePatientOptions {
+    return { targetRepo: repo, stateDir, env: {}, sonar: fakeSonar(issues), log: SILENT, runTirion };
+}
+
+function succeededResults(stateDir: string): Record<string, unknown> {
+    const results: Record<string, unknown> = {};
+    const lines = readFileSync(join(stateDir, "journal.jsonl"), "utf8").split("\n").filter((line) => line !== "");
+    for (const line of lines) {
+        const record = JSON.parse(line) as { stepId?: string; status?: string; result?: unknown };
+        if (record.status === "succeeded" && record.stepId !== undefined) results[record.stepId] = record.result;
+    }
+    return results;
+}
+
+describe("runOnePatient", () => {
+    test("one patient goes through triage and fix; pin, verify and discharge are skipped", async () => {
+        const state = tempDir("ward-state-");
+        const result = await runOnePatient(options(makeTarget(), state, editing()));
+        assert.equal(result.outcome, "discharged");
+        assert.equal(result.surgery?.ok, true);
+        const results = succeededResults(state);
+        assert.deepEqual(results.pin, { status: "skipped", note: "not built until step 3" });
+        assert.deepEqual(results.verify, { status: "skipped", note: "not built until step 3" });
+        assert.deepEqual(results.discharge, { status: "skipped", note: "not built until step 3" });
+        assert.equal(summaryLine(result), "patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-AXQ7kz2a, 1 files changed, Tirion session sess-1 on claude-haiku-5-5");
+    });
+
+    test("a second run does not repeat finished stages", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        let calls = 0;
+        const counting: TirionRunner = async (call) => {
+            calls++;
+            return editing()(call);
+        };
+        await runOnePatient(options(repo, state, counting));
+        const again = await runOnePatient(options(repo, state, counting));
+        assert.equal(calls, 1);
+        assert.equal(again.outcome, "discharged");
+    });
+
+    test("no open issue gives outcome none", async () => {
+        const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), editing(), []));
+        assert.equal(result.outcome, "none");
+    });
+});
+
+describe("healthCheckFor", () => {
+    test("a file already over budget makes the health check skip the Anthropic route", async () => {
+        const state = tempDir("ward-state-");
+        const spend = { at: "2025-12-21T10:00:00+05:30", task: "t", stage: "fix", model: "claude-haiku-5-5", usd: 2, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 };
+        writeFileSync(join(state, "anthropic-spend.jsonl"), `${JSON.stringify(spend)}\n`);
+        const health = healthCheckFor({
+            env: { ANTHROPIC_API_KEY: "key", NIGHT_WARD_ANTHROPIC_BUDGET_USD: "1.50" },
+            stateDir: state,
+            log: SILENT,
+            task: "t",
+            ping: async () => "ok",
+        });
+        const anthropic = MODEL_CHAIN.filter((route) => route.provider === "anthropic");
+        const result = await health(anthropic);
+        assert.equal(result.route, undefined);
+        assert.match(result.skips[0]?.reason ?? "", /night Anthropic budget used/);
+    });
+});

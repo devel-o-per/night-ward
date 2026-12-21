@@ -118,6 +118,8 @@ foreman's recommended options.
 | 2026-12-22 03:07 | 04b skeptic | done, tests follow | haiku | skeptic 14/14 own tests; 2 old ward tests still expect verify skipped (no fakes; nothing reached the fork) -> 04b2; $0.036 |
 | 2026-12-22 03:08 | 04b2-ward-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0096, all builds $0.3737 of $4.50 |
 | 2026-12-22 03:09 | 04b2 ward tests | done | haiku | 118/118 suite, typecheck clean; $0.010 |
+| 2026-12-22 03:11 | 04b3-revise-guard | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0228, all builds $0.3965 of $4.50 |
+| 2026-12-22 03:12 | 04b3 revise guard | done | haiku | 121/121 suite, typecheck clean; resume gap (receipts in memory) in cleanup list |
 
 ## Gemini usage (builds)
 

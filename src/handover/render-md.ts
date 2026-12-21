@@ -1,4 +1,4 @@
-import { isUnknown, type Incident, type PatientRecord, type Unknown } from "./build.ts";
+import { isUnknown, unknown, type Incident, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
 import { assumptionsText, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
 
 export interface SpendSummary {
@@ -14,6 +14,7 @@ export interface SpendSummary {
 export interface LedgerSummary {
     readonly promoted: string[];
     readonly demoted: string[];
+    readonly reverted?: string[];
     readonly note: string;
 }
 
@@ -70,8 +71,20 @@ export function headlineOf(night: Night): string {
     return `Night ${night.date}: ${count("healed")} healed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
 }
 
-function failedLines(patients: readonly PatientRecord[]): string[] {
-    return patients.length === 0 ? ["Nothing broke that I could not put back."] : patients.map((p) => `- ${p.key}: failed`);
+function revertedOf(ledger: Maybe<LedgerSummary>): string[] {
+    return isUnknown(ledger) ? [] : (ledger.reverted ?? []);
+}
+
+/** Failed patients grouped by their error: one line per error with its count and issue keys, then reverted rules. */
+function failedLines(patients: readonly PatientRecord[], reverted: readonly string[]): string[] {
+    const groups = new Map<string, string[]>();
+    for (const p of patients) {
+        const error = p.error ?? "no error recorded";
+        groups.set(error, [...(groups.get(error) ?? []), p.key]);
+    }
+    const lines = [...groups].map(([error, keys]) => `- ${keys.length} × ${error}: ${keys.join(", ")}`);
+    const all = [...lines, ...reverted.map((rule) => `- Reverted: ${rule}`)];
+    return all.length === 0 ? ["Nothing broke that I could not put back."] : all;
 }
 
 function gateText(p: PatientRecord): string {
@@ -83,15 +96,26 @@ function reviewText(p: PatientRecord): string {
     return `about ${Math.round(reviewMinutes(p.changedLines))} min to review, saves about ${savedMinutes(p)} min (estimate)`;
 }
 
+function sessionsText(sessions: readonly TirionSession[] | undefined): string {
+    if (sessions === undefined || sessions.length === 0) return "unknown (no Tirion session recorded)";
+    return sessions.map((s) => `${s.stage} ${s.sessionId} (${s.model})`).join("; ");
+}
+
+function prText(p: PatientRecord): string {
+    return p.prNumber === undefined ? "unknown (no PR recorded)" : `#${p.prNumber} ${p.prUrl ?? ""}`.trim();
+}
+
 function healedLines(patient: PatientRecord): string[] {
     return [
         `### ${patient.key}`,
         `- Pin test passed on old code: ${na(patient.pinPassedOnOld)}`,
         `- Gate: ${gateText(patient)}`,
         `- Changed lines: ${na(patient.changedLines)}`,
-        "- Diff stat: unknown (not recorded per patient in night.json)",
-        "- Tirion session: unknown (not recorded per patient in night.json)",
-        "- SonarQube and PR links: unknown (not recorded per patient in night.json)",
+        `- Pin test file: ${na(patient.pinTest ?? unknown("not recorded in night.json"))}`,
+        `- Diff stat: ${na(patient.diffStat ?? unknown("not recorded in night.json"))}`,
+        `- Tirion sessions: ${sessionsText(patient.tirionSessions)}`,
+        `- SonarQube: ${patient.sonarUrl ?? "unknown (no PR number recorded)"}`,
+        `- PR: ${prText(patient)}`,
         `- Review time: ${reviewText(patient)}`,
     ];
 }
@@ -166,7 +190,7 @@ function costLines(night: Night): string[] {
 export function sectionsOf(night: Night): Section[] {
     const patients = listOf(night.patients);
     return [
-        { title: "What I broke", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : failedLines(keysWith(patients, "failed")) },
+        { title: "What I broke", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : failedLines(keysWith(patients, "failed"), revertedOf(night.ledger)) },
         { title: "Healed", lines: healedSection(night.patients) },
         { title: "Parked", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : parkedLines(keysWith(patients, "parked")) },
         { title: "Not sure about", lines: unsureLines(patients) },

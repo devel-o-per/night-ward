@@ -167,6 +167,28 @@ describe("buildNightJson", () => {
         assert.deepEqual((await buildNightJson(night)).lessonsSaved, ["first lesson tonight", "second lesson tonight"]);
     });
 
+    test("receipts land on the patient: pin test, diff stat, sessions, PR and SonarQube links", async () => {
+        const journal = [
+            journalLine("R1", "pin", "succeeded", { status: "done", note: "pin ok", receipt: { testFile: "test/r1.test.ts", passedOnOldCode: true, sessionId: "pin-s", model: "claude-haiku-5-5" } }),
+            journalLine("R1", "fix", "succeeded", { status: "done", note: "fixed", receipt: { diffStat: "1 file changed, 4 insertions(+)", sessionId: "fix-s", model: "claude-haiku-5-5" } }),
+            journalLine("R1", "verify", "succeeded", { status: "done", note: "green", receipt: { prNumber: 42, prUrl: "https://github.com/x/y/pull/42", gateGreen: true, gates: { quality: "OK" } } }),
+            journalLine("R1", "discharge", "succeeded", { status: "done", note: "merged", receipt: { action: "merged", ledgerChange: "none" } }),
+        ];
+        const patient = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) }))).find((p) => p.key === "R1");
+        assert.equal(patient?.pinTest, "test/r1.test.ts");
+        assert.equal(patient?.diffStat, "1 file changed, 4 insertions(+)");
+        assert.deepEqual(patient?.tirionSessions?.map((s) => s.sessionId), ["pin-s", "fix-s"]);
+        assert.equal(patient?.prUrl, "https://github.com/x/y/pull/42");
+        assert.equal(patient?.sonarUrl, "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=42");
+        assert.equal(patient?.dischargeAction, "merged");
+    });
+
+    test("a failed patient carries the first line of its journal error", async () => {
+        const journal = [JSON.stringify({ taskId: "E1", stepId: "fix", status: "failed", result: null, error: "boom: bad input\nstack line" })];
+        const patient = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) }))).find((p) => p.key === "E1");
+        assert.equal(patient?.error, "boom: bad input");
+    });
+
     test("writeNightJson writes night.json beside the night folder's logs", async () => {
         const night = makeNight({ ledger: JSON.stringify({ rules: {} }) });
         const path = await writeNightJson(night);

@@ -113,13 +113,14 @@ interface JournalRecord {
     readonly stepId: string;
     readonly status: string;
     readonly result: unknown;
+    readonly error?: string;
 }
 
 function journalRecords(text: string): JournalRecord[] {
     const records: JournalRecord[] = [];
     for (const row of parseJsonl(text)) {
         if (typeof row.taskId === "string" && typeof row.stepId === "string" && typeof row.status === "string") {
-            records.push({ taskId: row.taskId, stepId: row.stepId, status: row.status, result: row.result });
+            records.push({ taskId: row.taskId, stepId: row.stepId, status: row.status, result: row.result, error: stringField(row, "error") });
         }
     }
     return records;
@@ -174,10 +175,97 @@ function parkedReason(records: readonly JournalRecord[], taskId: string): string
     return parked ? stringField(parked.result, "note") ?? "no reason recorded" : undefined;
 }
 
+export interface TirionSession {
+    readonly stage: string;
+    readonly sessionId: string;
+    readonly model: string;
+}
+
 export interface PatientRecord extends ReviewPatient {
     readonly key: string;
     readonly parkedReason?: string;
     readonly redGateRetry: boolean;
+    readonly pinTest?: string | Unknown;
+    readonly diffStat?: string | Unknown;
+    readonly tirionSessions?: TirionSession[];
+    readonly prNumber?: number;
+    readonly prUrl?: string;
+    readonly sonarUrl?: string;
+    readonly gates?: unknown;
+    readonly dischargeAction?: string;
+    readonly ledgerChange?: string;
+    readonly error?: string;
+}
+
+const SONAR_PROJECT = "devel-o-per_node-casbin";
+
+function numberField(value: unknown, field: string): number | undefined {
+    if (!isJson(value)) return undefined;
+    const found = value[field];
+    return typeof found === "number" ? found : undefined;
+}
+
+function fieldOf(value: unknown, field: string): unknown {
+    return isJson(value) ? value[field] : undefined;
+}
+
+function sessionOf(record: JournalRecord): TirionSession | undefined {
+    const sessionId = stringField(receiptOf(record), "sessionId");
+    if (sessionId === undefined) return undefined;
+    return { stage: record.stepId, sessionId, model: stringField(receiptOf(record), "model") ?? "model not recorded" };
+}
+
+/** Tirion sessions for a patient's pin, fix and any revise stages, in journal order. */
+function sessionsOf(records: readonly JournalRecord[], taskId: string): TirionSession[] {
+    const stages = ["pin", "fix", "revise"];
+    const sessions: TirionSession[] = [];
+    for (const record of records) {
+        if (record.taskId !== taskId || record.status !== "succeeded" || !stages.includes(record.stepId)) continue;
+        const session = sessionOf(record);
+        if (session !== undefined) sessions.push(session);
+    }
+    return sessions;
+}
+
+function sonarUrlFor(prNumber: number): string {
+    return `https://sonarcloud.io/summary/new_code?id=${SONAR_PROJECT}&pullRequest=${prNumber}`;
+}
+
+/** The receipts the stages saved, copied onto the patient so night.json and the handover can show them. */
+function receiptsOf(records: readonly JournalRecord[], taskId: string): Partial<PatientRecord> {
+    const pin = succeededStep(records, taskId, "pin");
+    const fix = succeededStep(records, taskId, "fix");
+    const verify = succeededStep(records, taskId, "verify");
+    const discharge = succeededStep(records, taskId, "discharge");
+    const prNumber = numberField(receiptOf(verify), "prNumber");
+    return {
+        pinTest: stringField(receiptOf(pin), "testFile") ?? unknown("the pin stage recorded no test file"),
+        diffStat: stringField(receiptOf(fix), "diffStat") ?? unknown("the fix stage recorded no diff stat"),
+        tirionSessions: sessionsOf(records, taskId),
+        prNumber,
+        prUrl: stringField(receiptOf(verify), "prUrl"),
+        sonarUrl: prNumber === undefined ? undefined : sonarUrlFor(prNumber),
+        gates: fieldOf(receiptOf(verify), "gates"),
+        dischargeAction: stringField(receiptOf(discharge), "action"),
+        ledgerChange: stringField(receiptOf(discharge), "ledgerChange"),
+    };
+}
+
+function firstLine(message: string): string {
+    return (message.split("\n")[0] ?? "").trim().slice(0, 200);
+}
+
+function logErrorOf(events: readonly LogEvent[], taskId: string): string | undefined {
+    const prefix = `patient ${taskId} error: `;
+    const event = events.find((e) => e.actor === "ward" && e.text.startsWith(prefix));
+    return event?.text.slice(prefix.length);
+}
+
+/** The failure reason: the journal's failed record first, then night.log's ward line for the patient. */
+function failureOf(records: readonly JournalRecord[], events: readonly LogEvent[], taskId: string): string {
+    const failed = records.filter((r) => r.taskId === taskId && r.status === "failed").at(-1);
+    const message = failed?.error ?? logErrorOf(events, taskId) ?? "";
+    return firstLine(message) || "no error recorded";
 }
 
 function taskIds(records: readonly JournalRecord[]): string[] {
@@ -207,6 +295,8 @@ function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[
         gateGreen: verifyFlag(verify),
         redGateRetry: isRedGateRetry(events, taskId),
         ...(parked === undefined ? {} : { parkedReason: parked }),
+        ...receiptsOf(records, taskId),
+        ...(outcome === "failed" ? { error: failureOf(records, events, taskId) } : {}),
     };
 }
 
@@ -245,12 +335,14 @@ function ledgerOf(text: string | undefined): Json | Unknown {
     if (!isJson(parsed) || !isJson(parsed.rules)) return unknown("state/trust-ledger.json has no rules");
     const promoted: string[] = [];
     const demoted: string[] = [];
+    const reverted: string[] = [];
     for (const [rule, rec] of Object.entries(parsed.rules)) {
         if (!isJson(rec)) continue;
         if (rec.promoted === true) promoted.push(rule);
         if (Number(rec.reverted ?? 0) > 0 || rec.probation === true) demoted.push(rule);
+        if (Number(rec.reverted ?? 0) > 0) reverted.push(rule);
     }
-    return { promoted, demoted, note: "current ledger state; history is not split by night" };
+    return { promoted, demoted, reverted, note: "current ledger state; history is not split by night" };
 }
 
 function spendOf(text: string | undefined): Json | Unknown {

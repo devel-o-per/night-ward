@@ -120,6 +120,8 @@ foreman's recommended options.
 | 2026-12-22 03:09 | 04b2 ward tests | done | haiku | 118/118 suite, typecheck clean; $0.010 |
 | 2026-12-22 03:11 | 04b3-revise-guard | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0228, all builds $0.3965 of $4.50 |
 | 2026-12-22 03:12 | 04b3 revise guard | done | haiku | 121/121 suite, typecheck clean; resume gap (receipts in memory) in cleanup list |
+| 2026-12-22 03:14 | 3 real patient try 1 | parked at pin | haiku | pin test imported ../../src, not src/model/model.ts; the chart never said so (my spec gap) -> 04a3; pin cost $0.0058 |
+| 2026-12-22 03:14 | 04a3-pin-chart-import | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0044, all builds $0.4008 of $4.50 |
 
 ## Gemini usage (builds)
 

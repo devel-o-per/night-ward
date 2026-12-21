@@ -1,5 +1,15 @@
 # Build progress
 
+> **At risk (foreman, 2026-12-21 23:45 IST): 08:00 checkpoint (step 1 merged, step 2 started).**
+> Why: every NVIDIA model is down tonight (Ultra HTTP 404 / DEGRADED, Kimi, step-5 and glm do not answer health
+> checks; Laguna answers but stalls on real work). Only Gemini flash-lite builds, and its pacing (about 110K input
+> tokens per request, so about one request a minute) makes one build take 30-60 min and about 80-120 requests.
+> 298 of tonight's 475 Gemini requests are used; the rest is not enough for all of 01d1a, 01d2, 01c, 01e and 02.
+> Options: (a) keep going on Gemini until its 95% cap, then retry NVIDIA hourly (default, what I am doing);
+> (b) update the NVIDIA driver in the morning and add local Ollama back as a builder; (c) after 13:30 IST the
+> Gemini quota resets, but the 20% build cap (100 requests) protects the official run - you may raise it if NVIDIA
+> stays down. I will update this note when it is clearer.
+
 The foreman's log of the build steps (owner, Dec 21). Times are IST. One build at a time; each step is finished and
 tested before the next starts. Model switches, stalls and skips are in `runs/build-fallbacks.jsonl`.
 
@@ -30,6 +40,8 @@ foreman's recommended options.
 | 2026-12-21 22:03 | 1 skeleton: 01d1 workflow tests | sent back | Gemini | typecheck and tests pass (10 pass, 3 todo), src untouched, acceptance passes; review: crash tests used throws instead of a started record, as any, leftover comments |
 | 2026-12-21 22:05 | target | ready | - | fork devel-o-per/node-casbin: SonarQube CI analysis green (gate OK on master), 52 open issues (15 blocker, 2 critical, 28 major, 7 minor), coverage 83.4%, 4,549 lines |
 | 2026-12-21 22:05 | specs | written | - | steps 2-5 specs committed: 03a-03e, 04a-04b, 05a-05b, 06 |
+| 2026-12-21 23:35 | 1 skeleton: 01d1 workflow tests | failed | Gemini, Laguna | rebuild: Gemini try 1 ended recovery_exhausted (78 requests, 17 tool errors), try 2 stalled 8 min, Laguna stalled 8 min; Ultra now HTTP 404, Kimi/step-5/glm no answer. Review: two crash tests deadlock (file times out), 7 '{} as Record' casts, a require() in ESM. src untouched, typecheck passes |
+| 2026-12-21 23:35 | 1 skeleton: 01d1a test fixes | running | Gemini | split smaller: exact fix list for the 4 problems, fresh session |
 
 ## Gemini usage (builds)
 
@@ -42,3 +54,5 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 |---|---|---|---|---|---|---|
 | 2026-12-21 21:24 | 2026-12-21 | 01d1-workflow-tests | 82 | 1720659 | 18037 | 83/180 (cap 180 of 200) |
 | 2026-12-21 22:02 | 2026-12-21 | 01d1-workflow-tests | 18 | 554967 | 1392 | 172/475 (cap 475 of 500) |
+| 2026-12-21 22:39 | 2026-12-21 | 01d1-workflow-tests | 78 | 3875456 | 15290 | 252/475 (cap 475 of 500) |
+| 2026-12-21 23:04 | 2026-12-21 | 01d1-workflow-tests | 44 | 2353090 | 15970 | 298/475 (cap 475 of 500) |

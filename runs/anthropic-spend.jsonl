@@ -11,3 +11,4 @@
 {"at":"2026-12-21T21:10:02+00:00","task":"03b-usage-and-stall","model":"anthropic:claude-haiku-5-5","usd":0.022062,"input":599802,"cached":550994,"cache_write":48762,"output":20951,"requests":14,"source":"tirion-result"}
 {"at":"2026-12-21T21:15:03+00:00","task":"03c-tirion-runner","model":"anthropic:claude-haiku-5-5","usd":0.044257,"input":928025,"cached":842638,"cache_write":85339,"output":50358,"requests":16,"source":"tirion-result"}
 {"at":"2026-12-21T21:17:41+00:00","task":"03d-sonar-and-triage","model":"anthropic:claude-haiku-5-5","usd":0.017374,"input":328311,"cached":293493,"cache_write":34784,"output":20208,"requests":10,"source":"tirion-result"}
+{"at":"2026-12-21T21:22:34+00:00","task":"03e-surgeon-one-patient","model":"anthropic:claude-haiku-5-5","usd":0.039787,"input":677046,"cached":587830,"cache_write":89186,"output":45542,"requests":10,"source":"tirion-result"}

@@ -18,6 +18,30 @@
 > - **Official run (mandatory, 6 hours):** starts with whatever is merged by 22:00 IST Dec 22, and no later than
 >   06:00 IST Dec 23 even if steps are unfinished. Anything unfinished goes in the README's "Honest limits".
 
+## Night cost estimate (measured on the first real patient, 02:54 IST Dec 22)
+
+The first real patient (node-casbin, SonarQube issue `AaKYuxeo-VPDTCjKO5y5`, rule `typescript:S3516`, BLOCKER in
+`src/model/model.ts:635`) went through Triage and the Surgeon on Haiku in 29 s. Tirion session `sess_e87fd2ca316f1080`:
+1 file changed, node-casbin's suite still passes (296 passed, 1 skipped). Pin, verify and discharge are not built until
+step 3, so this patient was **not** really discharged, although the first build's summary line said so (fixed in spec 04b).
+
+| Measured (from `state/anthropic-spend.jsonl`, Tirion's `estimated_usd_micros`) | Value |
+|---|---|
+| One Surgeon call | $0.0037 (97.9K input tokens, 86.3K of them cache reads; 2.7K output; 24.6 s) |
+| Same call with no cache hit (all input at $0.10, output at $0.50 per MTok) | about $0.011 |
+| Health-check pings (16 tokens each) | under $0.0001 each, negligible |
+
+**Estimate for one patient end to end** (step 3 adds the Pinner and possibly one red-gate revise): about 3 Tirion calls,
+so **$0.011 typical** (cache hits, as measured) and **$0.034 worst case** (no cache hits at all).
+
+**Estimate for the 6-hour night:** one patient takes about 10–15 minutes of wall time (three test runs, the PR, CI and
+the SonarQube PR analysis), so 4–6 patients an hour, **24–36 patients** in 6 hours.
+- Typical: 36 × $0.011 ≈ **$0.40**.
+- Worst case: 36 × $0.034 ≈ **$1.22**.
+Both are inside the $1.50 kept for the official run. If the night reaches $1.50, the router skips Haiku (logged as
+`night Anthropic budget used`) and the free models carry on. This is an estimate from one measured call; the real
+figure comes from the night's own `state/anthropic-spend.jsonl` and goes into the handover.
+
 The foreman's log of the build steps (owner, Dec 21). Times are IST. One build at a time; each step is finished and
 tested before the next starts. Model switches, stalls and skips are in `runs/build-fallbacks.jsonl`.
 
@@ -25,7 +49,7 @@ tested before the next starts. Model switches, stalls and skips are in `runs/bui
 
 | Due (IST) | Checkpoint | Status |
 |---|---|---|
-| 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 starting |
+| 08:00 Dec 22 | Step 1 merged; step 2 (one real patient end to end) at least started | step 1 merged 00:43 IST (8ec4739, pushed; CI green, gate OK, coverage 95.2%); step 2 built and its real patient run at 02:54 IST |
 | 14:00 Dec 22 | Steps 2 and 3 merged | open |
 | 19:00 Dec 22 | Steps 4 and 5 merged, then the 1-hour trial run | open |
 | 22:00 Dec 22 | Official run starts | open |
@@ -82,6 +106,9 @@ foreman's recommended options.
 | 2026-12-22 02:45 | 03c tirion runner | done | haiku | 7/7 tests, 72/72 suite, typecheck clean; $0.044 |
 | 2026-12-22 02:47 | 03d-sonar-and-triage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0174, all builds $0.2557 of $4.50 |
 | 2026-12-22 02:48 | 03d sonar and triage | done | haiku | 20/20 tests, 92/92 suite, typecheck clean; $0.017 |
+| 2026-12-22 02:52 | 03e-surgeon-one-patient | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0398, all builds $0.2955 of $4.50 |
+| 2026-12-22 02:53 | 03e surgeon one patient | done | haiku | 10/10 tests, 102/102 suite, typecheck clean; $0.040. Next: one real patient on node-casbin |
+| 2026-12-22 02:55 | 2 real patient | done | haiku | node-casbin AaKYuxeo-VPDTCjKO5y5 (S3516 BLOCKER): 1 file changed, suite 296/296, $0.0037, 29 s; pin/verify/discharge not built yet (summary wrongly said discharged; fixed in 04b spec) |
 
 ## Gemini usage (builds)
 

@@ -26,6 +26,9 @@ returns a `VerifyReceipt`.
    with the gate's conditions. Every red gate, including the first, is kept in the receipt (`gates: [...]`) for the
    handover's "red gate case".
 5. Receipt: `{ ok, prNumber, prUrl, gates, testRuns, reason? }`. `ok` only when the last gate is `OK` and all tests passed.
+6. **Honest outcome** (in `src/ward.ts`, the one-patient result and `summaryLine`): a patient is reported as `discharged`
+   only when no stage was skipped. If any stage returned `skipped`, report `partial: <stage names> not built yet` instead
+   (the real run on Dec 22 printed `discharged` with pin, verify and discharge skipped; that must not happen again).
 
 ## Tests (no network, no real git push: inject fakes)
 - All tests pass and the gate is `OK` on the first poll: `ok: true`, one gate entry.
@@ -33,6 +36,7 @@ returns a `VerifyReceipt`.
 - Gate `ERROR` twice: parked, revise called once (not twice), reason lists the conditions.
 - One of the three full-suite runs fails: parked as `flaky`, no PR opened.
 - Gate stays `PENDING` past `maxWaitMs` (use small times): parked "no gate result".
+- With a stage that returns `skipped`, the summary line says `partial: ... not built yet`, never `discharged`.
 - The commit message has the trailers; the PR body has the receipt pack links.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/skeptic.test.ts test/ward.test.ts`. Both must pass. Report failures honestly.

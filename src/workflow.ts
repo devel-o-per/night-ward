@@ -5,10 +5,11 @@ import {
     type OmegaDurableTaskStepHandlerContext,
     type OmegaDurableTaskStepHandlerOutput,
     type JsonValue,
+    type OmegaDurableTaskEpochReceipt,
 } from "@future-agi/omega-core";
-import type { OmegaDurableTaskJournalStore } from "@future-agi/omega-core";
+import type { OmegaDurableTaskJournalRecord, OmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import type { NightLog } from "./lib/log.ts";
-import { stepKey } from "./lib/lock.ts";
+import { stepKey } from "./lib/journal.ts";
 
 export const STAGES = ["triage", "pin", "fix", "verify", "discharge"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -29,30 +30,233 @@ export type StageHandler = (
     context: { idempotencyKey: string; previous: Partial<Record<Stage, StageResult>> }
 ) => Promise<StageResult>;
 
+export type Outcome = "discharged" | "parked" | "failed";
+
 export interface WardSummary {
-    outcomes: Array<{ issueKey: string; outcome: "discharged" | "parked" | "failed" }>;
+    outcomes: Array<{ issueKey: string; outcome: Outcome }>;
 }
 
-function adaptHandler(
-    patient: Patient,
-    _stage: Stage,
-    handler: StageHandler,
-    previousResults: Map<Stage, StageResult>
-): (context: OmegaDurableTaskStepHandlerContext) => Promise<OmegaDurableTaskStepHandlerOutput> {
-    return async (omegaContext: OmegaDurableTaskStepHandlerContext): Promise<OmegaDurableTaskStepHandlerOutput> => {
-        const previous: Partial<Record<Stage, StageResult>> = {};
-        for (const [s, r] of previousResults) {
-            previous[s] = r;
+type PatientOutcome = WardSummary["outcomes"][number];
+
+// The journal, read once per start, keyed by task id and then step id.
+interface JournalState {
+    succeeded: Map<string, Map<string, OmegaDurableTaskJournalRecord>>;
+    started: Map<string, Set<string>>;
+    failures: Map<string, Map<string, number>>;
+}
+
+function isStageResult(value: unknown): value is StageResult {
+    if (typeof value !== "object" || value === null) return false;
+    const obj = value as Record<string, unknown>;
+    if (obj.status !== "done" && obj.status !== "parked" && obj.status !== "skipped") return false;
+    if (typeof obj.note !== "string") return false;
+    return true;
+}
+
+function stageResultToJson(result: StageResult): JsonValue {
+    return { status: result.status, note: result.note };
+}
+
+function checkedStageJson(stage: Stage, value: unknown): JsonValue {
+    if (!isStageResult(value)) {
+        throw new Error(`Handler for ${stage} returned unrecognised result`);
+    }
+    return stageResultToJson(value);
+}
+
+function getOrCreate<K, V>(map: Map<K, V>, key: K, make: () => V): V {
+    let value = map.get(key);
+    if (value === undefined) {
+        value = make();
+        map.set(key, value);
+    }
+    return value;
+}
+
+// Omega refuses to move a failed step back to started, and it finds steps by idempotency key, so a retry of a
+// failed stage gets a new key that counts its earlier failures.
+function attemptKey(issueKey: string, stage: Stage, failures: number): string {
+    const base = stepKey(issueKey, stage);
+    return failures === 0 ? base : `${base}#retry-${failures}`;
+}
+
+function priorStageResults(
+    priorResults: OmegaDurableTaskStepHandlerContext["priorResults"]
+): Partial<Record<Stage, StageResult>> {
+    const previous: Partial<Record<Stage, StageResult>> = {};
+    for (const [stepId, result] of Object.entries(priorResults)) {
+        if (!isStageResult(result)) {
+            throw new Error(`Unrecognised result for step ${stepId}`);
         }
-        const result = await handler(patient, {
-            idempotencyKey: omegaContext.idempotencyKey,
-            previous,
-        });
-        return {
-            result: result as unknown as JsonValue,
-            metadata: {},
-        };
+        previous[stepId as Stage] = result;
+    }
+    return previous;
+}
+
+function earlierParkedStage(previous: Partial<Record<Stage, StageResult>>, stage: Stage): Stage | undefined {
+    for (const earlier of STAGES) {
+        if (earlier === stage) break;
+        if (previous[earlier]?.status === "parked") return earlier;
+    }
+    return undefined;
+}
+
+function buildHandler(
+    patient: Patient,
+    stage: Stage,
+    handler: StageHandler,
+    log: NightLog
+): (context: OmegaDurableTaskStepHandlerContext) => Promise<OmegaDurableTaskStepHandlerOutput> {
+    return async (context) => {
+        const previous = priorStageResults(context.priorResults);
+        const parked = earlierParkedStage(previous, stage);
+        if (parked !== undefined) {
+            return { result: stageResultToJson({ status: "skipped", note: `${parked} was parked` }), metadata: {} };
+        }
+
+        log.event("ward", `patient ${patient.issueKey} ${stage} start`);
+        const stageResult = await handler(patient, { idempotencyKey: context.idempotencyKey, previous });
+        log.event("ward", `patient ${patient.issueKey} ${stage} finish`);
+
+        return { result: checkedStageJson(stage, stageResult), metadata: {} };
     };
+}
+
+async function readJournal(journal: OmegaDurableTaskJournalStore): Promise<JournalState> {
+    const state: JournalState = { succeeded: new Map(), started: new Map(), failures: new Map() };
+    for (const record of await journal.list({ epochId: "night" })) {
+        if (record.taskId === undefined || record.stepId === undefined) continue;
+        const taskId = record.taskId;
+        const stepId = record.stepId;
+        if (record.status === "succeeded") {
+            getOrCreate(state.succeeded, taskId, () => new Map<string, OmegaDurableTaskJournalRecord>()).set(stepId, record);
+        } else if (record.status === "started") {
+            getOrCreate(state.started, taskId, () => new Set<string>()).add(stepId);
+        } else if (record.status === "failed") {
+            const counts = getOrCreate(state.failures, taskId, () => new Map<string, number>());
+            counts.set(stepId, (counts.get(stepId) ?? 0) + 1);
+        }
+    }
+    return state;
+}
+
+function succeededStages(state: JournalState, issueKey: string): Set<string> {
+    return new Set(state.succeeded.get(issueKey)?.keys());
+}
+
+function isPatientComplete(state: JournalState, issueKey: string): boolean {
+    return STAGES.every((stage) => state.succeeded.get(issueKey)?.has(stage) === true);
+}
+
+function failureCount(state: JournalState, issueKey: string, stage: Stage): number {
+    return state.failures.get(issueKey)?.get(stage) ?? 0;
+}
+
+// The one place an outcome is worked out. An unrecognised result throws.
+function outcomeOf(issueKey: string, results: readonly unknown[]): Outcome {
+    let outcome: Outcome = "discharged";
+    for (const result of results) {
+        if (!isStageResult(result)) {
+            throw new Error(`Unrecognised result for ${issueKey}`);
+        }
+        if (result.status === "parked") outcome = "parked";
+    }
+    return outcome;
+}
+
+function journaledOutcome(state: JournalState, issueKey: string): Outcome {
+    const records = state.succeeded.get(issueKey);
+    const results = STAGES.map((stage) => {
+        const record = records?.get(stage);
+        if (record?.result === undefined) {
+            throw new Error(`Missing result for ${issueKey} ${stage}`);
+        }
+        return record.result;
+    });
+    return outcomeOf(issueKey, results);
+}
+
+function findResumePoint(
+    patients: readonly Patient[],
+    state: JournalState
+): { patientIndex: number; stage: Stage; totalSucceededSteps: number } | null {
+    let totalSucceededSteps = 0;
+    for (const patient of patients) {
+        totalSucceededSteps += succeededStages(state, patient.issueKey).size;
+    }
+    if (totalSucceededSteps === 0) return null;
+
+    for (let patientIndex = 0; patientIndex < patients.length; patientIndex++) {
+        const done = succeededStages(state, patients[patientIndex]!.issueKey);
+        const stage = STAGES.find((candidate) => !done.has(candidate));
+        if (stage !== undefined) {
+            return { patientIndex, stage, totalSucceededSteps };
+        }
+    }
+    return null;
+}
+
+function logResume(patients: readonly Patient[], state: JournalState, log: NightLog): void {
+    const resumePoint = findResumePoint(patients, state);
+    if (!resumePoint) return;
+    log.event(
+        "ward",
+        `RESUMED at ${resumePoint.stage} of patient ${resumePoint.patientIndex + 1}/${patients.length}; skipped ${resumePoint.totalSucceededSteps} finished steps`
+    );
+}
+
+function receiptFailure(receipt: OmegaDurableTaskEpochReceipt): string | undefined {
+    const failedStep = receipt.steps.find((step) => step.status === "failed");
+    if (failedStep) return failedStep.error ?? `step ${failedStep.stepId} failed`;
+    if (receipt.steps.length < STAGES.length) {
+        return `epoch has ${receipt.steps.length} steps, expected ${STAGES.length}`;
+    }
+    return undefined;
+}
+
+function failedPatient(issueKey: string, message: string, log: NightLog): PatientOutcome {
+    log.event("ward", `patient ${issueKey} error: ${message}`);
+    return { issueKey, outcome: "failed" };
+}
+
+function patientSteps(
+    patient: Patient,
+    handlers: Record<Stage, StageHandler>,
+    state: JournalState,
+    log: NightLog
+): OmegaDurableTaskStepDefinition[] {
+    return STAGES.map((stage) => ({
+        stepId: stage,
+        stepKind: "activity" as const,
+        idempotencyKey: attemptKey(patient.issueKey, stage, failureCount(state, patient.issueKey, stage)),
+        handler: buildHandler(patient, stage, handlers[stage], log),
+    }));
+}
+
+async function runPatient(
+    patient: Patient,
+    handlers: Record<Stage, StageHandler>,
+    journal: OmegaDurableTaskJournalStore,
+    state: JournalState,
+    log: NightLog
+): Promise<PatientOutcome> {
+    const issueKey = patient.issueKey;
+    const input: RunOmegaDurableTaskEpochInput = {
+        taskId: issueKey,
+        epochId: "night",
+        steps: patientSteps(patient, handlers, state, log),
+        journal,
+        takeOverStepIds: Array.from(state.started.get(issueKey) ?? []),
+    };
+
+    try {
+        const receipt = await runOmegaDurableTaskEpoch(input);
+        const failure = receiptFailure(receipt);
+        if (failure !== undefined) return failedPatient(issueKey, failure, log);
+        return { issueKey, outcome: outcomeOf(issueKey, receipt.steps.map((step) => step.result)) };
+    } catch (err) {
+        return failedPatient(issueKey, err instanceof Error ? err.message : String(err), log);
+    }
 }
 
 export async function runWard(params: {
@@ -62,176 +266,27 @@ export async function runWard(params: {
     log: NightLog;
 }): Promise<WardSummary> {
     const { patients, handlers, journal, log } = params;
+    const state = await readJournal(journal);
 
-    // First, check if the ward is already complete by reading the journal
-    const allRecords = await journal.list({ epochId: "night" });
-    const finishedStagesByPatient = new Map<string, Set<Stage>>();
-
-    for (const record of allRecords) {
-        if (record.status === "succeeded" && record.idempotencyKey) {
-            // Extract issueKey and stage from stepId (which is the idempotencyKey)
-            const parts = record.idempotencyKey.split(":");
-            const issueKey = parts[0];
-            const stage = parts[1];
-            if (issueKey !== undefined && stage !== undefined) {
-                if (!finishedStagesByPatient.has(issueKey)) {
-                    finishedStagesByPatient.set(issueKey, new Set());
-                }
-                finishedStagesByPatient.get(issueKey)!.add(stage as Stage);
-            }
-        }
-    }
-
-    // Check if all patients are already complete
-    let allComplete = true;
-    for (const patient of patients) {
-        const finishedStages = finishedStagesByPatient.get(patient.issueKey) ?? new Set();
-        if (finishedStages.size < STAGES.length) {
-            allComplete = false;
-            break;
-        }
-    }
-
-    if (allComplete) {
+    if (patients.every((patient) => isPatientComplete(state, patient.issueKey))) {
         log.event("ward", "ward already complete; nothing to do");
-        return { outcomes: patients.map(p => ({ issueKey: p.issueKey, outcome: "discharged" })) };
+        return {
+            outcomes: patients.map((patient) => ({
+                issueKey: patient.issueKey,
+                outcome: journaledOutcome(state, patient.issueKey),
+            })),
+        };
     }
 
-    // Determine if this is a resume (some steps already finished in this ward)
-    let totalSucceededInWard = 0;
-    for (const p of patients) {
-        const stages = finishedStagesByPatient.get(p.issueKey) ?? new Set();
-        totalSucceededInWard += stages.size;
-    }
-    const isResume = totalSucceededInWard > 0;
+    logResume(patients, state, log);
 
-    // Find the first unfinished patient and stage for the RESUMED log (only if resuming)
-    let resumedLogged = false;
-    const outcomes: WardSummary["outcomes"] = [];
-
-    for (let patientIndex = 0; patientIndex < patients.length; patientIndex++) {
-        const patient = patients[patientIndex]!;
-        const finishedStages = finishedStagesByPatient.get(patient.issueKey) ?? new Set();
-
-        // If this patient is already fully complete, skip
-        if (finishedStages.size >= STAGES.length) {
-            outcomes.push({ issueKey: patient.issueKey, outcome: "discharged" });
-            continue;
-        }
-
-        // Log RESUMED line once (only on resume, not fresh start)
-        if (isResume && !resumedLogged) {
-            // Find the first unfinished stage
-            let firstUnfinishedStage: Stage = "triage";
-            for (const stage of STAGES) {
-                if (!finishedStages.has(stage)) {
-                    firstUnfinishedStage = stage;
-                    break;
-                }
-            }
-            log.event("ward", `RESUMED at ${firstUnfinishedStage} of patient ${patientIndex + 1}/${patients.length}; skipped ${totalSucceededInWard} finished steps`);
-            resumedLogged = true;
-        }
-
-        // Run stages sequentially for this patient, stopping if parked or failed
-        let patientOutcome: "discharged" | "parked" | "failed" = "discharged";
-        let parked = false;
-        const previousResults = new Map<Stage, StageResult>();
-
-        for (const stage of STAGES) {
-            if (parked) {
-                // Later stages are skipped - log nothing for skipped stages
-                previousResults.set(stage, { status: "skipped", note: "skipped because earlier stage was parked" });
-                continue;
-            }
-
-            if (finishedStages.has(stage)) {
-                // Stage already succeeded - Omega will replay it automatically
-                // We need to run a minimal epoch with just this step to get the replay
-                // But actually, we can just record the result from the journal
-                const record = allRecords.find(r => r.taskId === patient.issueKey && r.epochId === "night" && r.idempotencyKey === stepKey(patient.issueKey, stage) && r.status === "succeeded");
-                if (record && record.result) {
-                    const result = record.result as { status?: string; note?: string };
-                    const status: "done" | "parked" | "skipped" = (result.status as "done" | "parked" | "skipped") ?? "done";
-                    previousResults.set(stage, { status, note: result.note ?? "" });
-                } else {
-                    previousResults.set(stage, { status: "done", note: "" });
-                }
-                continue;
-            }
-
-            // Stage needs to run - run a single-step epoch
-            const stepDef: OmegaDurableTaskStepDefinition = {
-                stepId: stage,
-                stepKind: "activity",
-                idempotencyKey: stepKey(patient.issueKey, stage),
-                handler: adaptHandler(patient, stage, handlers[stage], previousResults),
-            };
-
-            // Find started steps that belong to a dead process for this specific step
-            const startedStepIds: string[] = [];
-            for (const record of allRecords) {
-                if (record.taskId === patient.issueKey && record.epochId === "night" && record.status === "started" && record.stepId === stage) {
-                    startedStepIds.push(record.stepId);
-                }
-            }
-
-            const input: RunOmegaDurableTaskEpochInput = {
-                taskId: patient.issueKey,
-                epochId: "night",
-                steps: [stepDef],
-                journal,
-                takeOverStepIds: startedStepIds,
-            };
-
-            try {
-                log.event("ward", `patient ${patient.issueKey} ${stage} start`);
-                const receipt = await runOmegaDurableTaskEpoch(input);
-
-                const stepReceipt = receipt.steps[0];
-                if (!stepReceipt) {
-                    throw new Error(`No step receipt for ${stage}`);
-                }
-                if (!stepReceipt.replayed) {
-                    if (stepReceipt.status === "succeeded") {
-                        log.event("ward", `patient ${patient.issueKey} ${stage} finish`);
-                    }
-                }
-
-                if (stepReceipt.status === "failed") {
-                    const errorMsg = stepReceipt.error ?? `step ${stage} failed`;
-                    log.event("ward", `patient ${patient.issueKey} error: ${errorMsg}`);
-                    patientOutcome = "failed";
-                    break;
-                }
-
-                const result = stepReceipt.result as { status?: string; note?: string } | undefined;
-                const status: "done" | "parked" | "skipped" = (result?.status as "done" | "parked" | "skipped") ?? "done";
-                const stageResult: StageResult = {
-                    status,
-                    note: result?.note ?? `completed ${stage}`,
-                };
-                previousResults.set(stage, stageResult);
-
-                if (stageResult.status === "parked") {
-                    parked = true;
-                    patientOutcome = "parked";
-                }
-            } catch (err) {
-                log.event("ward", `patient ${patient.issueKey} error: ${err instanceof Error ? err.message : String(err)}`);
-                patientOutcome = "failed";
-                break;
-            }
-        }
-
-        outcomes.push({ issueKey: patient.issueKey, outcome: patientOutcome });
-
-        // If this patient failed or was parked, continue with next patient
-        if (patientOutcome !== "discharged") {
-            // Remaining stages for this patient are not run
-            // But we still need to continue with next patient
+    const outcomes: PatientOutcome[] = [];
+    for (const patient of patients) {
+        if (isPatientComplete(state, patient.issueKey)) {
+            outcomes.push({ issueKey: patient.issueKey, outcome: journaledOutcome(state, patient.issueKey) });
+        } else {
+            outcomes.push(await runPatient(patient, handlers, journal, state, log));
         }
     }
-
     return { outcomes };
 }

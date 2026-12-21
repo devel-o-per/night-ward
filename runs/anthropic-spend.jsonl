@@ -8,3 +8,6 @@
 {"at":"2026-12-21T19:24:20+00:00","task":"03a-model-router","model":"anthropic:claude-haiku-5-5","usd":0.002921,"input":82951,"cached":69738,"cache_write":13197,"output":1157,"requests":4,"source":"tirion-result"}
 {"at":"2026-12-21T21:04:29+00:00","task":"03a-model-router","model":"anthropic:claude-haiku-5-5","usd":0.029165,"input":999581,"cached":919068,"cache_write":80451,"output":19875,"requests":18,"source":"tirion-result"}
 {"at":"2026-12-21T21:06:31+00:00","task":"03a-model-router","model":"anthropic:claude-haiku-5-5","usd":0.018786,"input":589064,"cached":538848,"cache_write":50172,"output":14281,"requests":15,"source":"tirion-result"}
+{"at":"2026-12-21T21:10:02+00:00","task":"03b-usage-and-stall","model":"anthropic:claude-haiku-5-5","usd":0.022062,"input":599802,"cached":550994,"cache_write":48762,"output":20951,"requests":14,"source":"tirion-result"}
+{"at":"2026-12-21T21:15:03+00:00","task":"03c-tirion-runner","model":"anthropic:claude-haiku-5-5","usd":0.044257,"input":928025,"cached":842638,"cache_write":85339,"output":50358,"requests":16,"source":"tirion-result"}
+{"at":"2026-12-21T21:17:41+00:00","task":"03d-sonar-and-triage","model":"anthropic:claude-haiku-5-5","usd":0.017374,"input":328311,"cached":293493,"cache_write":34784,"output":20208,"requests":10,"source":"tirion-result"}

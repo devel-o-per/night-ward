@@ -76,6 +76,12 @@ foreman's recommended options.
 | 2026-12-22 02:34 | 03a-model-router | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0292, all builds $0.1533 of $4.50 |
 | 2026-12-22 02:36 | 03a-model-router | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0480, all builds $0.1721 of $4.50 |
 | 2026-12-22 02:37 | 03a model router | done | haiku | 10/10 tests, 56/56 suite, typecheck clean; $0.048 this build. Wiring notes for 03c/03e: pass anthropicSpent into createCrewModel; Haiku route also open to large crew calls |
+| 2026-12-22 02:40 | 03b-usage-and-stall | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0221, all builds $0.1941 of $4.50 |
+| 2026-12-22 02:40 | 03b usage and stall | done | haiku | 19/19 tests, 65/65 suite, typecheck clean; $0.022. Follow-up in cleanup list: stall drops but does not cancel the request |
+| 2026-12-22 02:45 | 03c-tirion-runner | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0443, all builds $0.2384 of $4.50 |
+| 2026-12-22 02:45 | 03c tirion runner | done | haiku | 7/7 tests, 72/72 suite, typecheck clean; $0.044 |
+| 2026-12-22 02:47 | 03d-sonar-and-triage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0174, all builds $0.2557 of $4.50 |
+| 2026-12-22 02:48 | 03d sonar and triage | done | haiku | 20/20 tests, 92/92 suite, typecheck clean; $0.017 |
 
 ## Gemini usage (builds)
 

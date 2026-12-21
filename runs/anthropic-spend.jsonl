@@ -1,3 +1,4 @@
 {"at":"2026-12-21T18:46:40+00:00","task":"haiku-smoke-test","model":"anthropic:claude-haiku-5-5","usd":0.002426,"input":46097,"cached":30418,"cache_write":15667,"output":331,"requests":3,"source":"tirion-result"}
 {"at":"2026-12-21T18:50:02+00:00","task":"01d1a-workflow-tests-fixes","model":"anthropic:claude-haiku-5-5","usd":0.013771,"input":376067,"cached":332245,"cache_write":43788,"output":9973,"requests":10,"source":"tirion-result"}
 {"at":"2026-12-21T18:53:03+00:00","task":"01d2-workflow-split","model":"anthropic:claude-haiku-5-5","usd":0.024008,"input":447695,"cached":385675,"cache_write":61990,"output":24826,"requests":9,"source":"tirion-result"}
+{"at":"2026-12-21T18:57:55+00:00","task":"01c-lock","model":"anthropic:claude-haiku-5-5","usd":0.025404,"input":700746,"cached":650448,"cache_write":50242,"output":25278,"requests":18,"source":"tirion-result"}

@@ -58,6 +58,9 @@ foreman's recommended options.
 | 2026-12-22 00:23 | 01d2-workflow-split | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0240, all builds $0.0402 of $6.00 |
 | 2026-12-22 00:25 | 1 skeleton: 01d2 workflow split + failed-retry fix | merged | Haiku | $0.024; 13/13 workflow tests, 28/28 all, acceptance passes; failed stage retried under a new idempotency key; merged dc63634 |
 | 2026-12-22 00:25 | config | done | - | owner: Anthropic $4.50 builds / $1.50 official run (Surgeon, Pinner); specs 03a and 03c updated with the Haiku route, night budget and spend file |
+| 2026-12-22 00:27 | 01c-lock | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $0.0656 of $4.50 |
+| 2026-12-22 00:31 | 1 skeleton: 01c lock (Omega lease) | merged | Haiku | $0.025, 2 min; lock acceptance passes (race, 4 x ttl hold, owner in error, takeover in 760 ms, release twice); 25/25 tests; merged 74883ed. Commit trailers corrected before push: the helper had credited two Ultra sessions from the abandoned PID-file design |
+| 2026-12-22 00:31 | 1 skeleton: 01e drill + plug test | running | Haiku | worktree build/drill |
 
 ## Gemini usage (builds)
 

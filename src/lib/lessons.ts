@@ -16,6 +16,7 @@ export interface LessonInput {
 export interface Lessons {
     save(input: LessonInput): Promise<void>;
     recall(rule: string, limit?: number): Promise<string[]>;
+    listSince(sinceIso: string): Promise<string[]>;
 }
 
 function ruleTag(rule: string): string {
@@ -49,6 +50,14 @@ export function createLessons(options: { readonly dir: string }): Lessons {
                 .sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt) || b.index - a.index)
                 .slice(0, limit)
                 .map(({ record }) => record.content);
+        },
+        listSince: async (sinceIso) => {
+            const since = Date.parse(sinceIso);
+            const records = await store.list("global");
+            return records
+                .filter((record) => Date.parse(record.createdAt) >= since)
+                .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+                .map((record) => record.content);
         },
     };
 }

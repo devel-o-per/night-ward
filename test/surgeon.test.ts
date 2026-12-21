@@ -200,4 +200,8 @@ describe("plainText", () => {
     test("strips tags and decodes entities", () => {
         assert.equal(plainText("<p>a &lt;b&gt; &amp; c</p>"), "a <b> & c");
     });
+
+    test("collapses whitespace runs after stripping tags", () => {
+        assert.equal(plainText("<p>  a\n\t<b>b</b>   c  </p>"), "a b c");
+    });
 });

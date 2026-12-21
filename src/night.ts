@@ -7,6 +7,8 @@ import { createNightLog, type NightLog } from "./lib/log.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
+import { realHandoverGithub } from "./handover/issue.ts";
+import { writeHandover } from "./handover/write.ts";
 import { ORG, PROJECT, checkRevertsSafely, stageHandlers, type Env, type OnePatientOptions } from "./ward.ts";
 import { runWard, STAGES, type Outcome, type Stage, type StageHandler } from "./workflow.ts";
 
@@ -247,7 +249,14 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         rounds: 0,
     };
     await runRounds(n);
-    return finish(n, start);
+    const summary = finish(n, start);
+    await writeHandover({
+        nightDir: dir,
+        date: args.date,
+        github: realHandoverGithub(args.target),
+        log: (message) => log.event("handover", message),
+    });
+    return summary;
 }
 
 /** Runs the night under the state directory's lock; a second night for the same date is refused. */

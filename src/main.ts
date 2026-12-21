@@ -9,6 +9,7 @@ import { acquireLock } from "./lib/lock.ts";
 import { runWard, STAGES, type Stage, type Patient, type StageHandler } from "./workflow.ts";
 import { runOnePatientCommand } from "./ward.ts";
 import { parseNightFlags, runNightCommand, type NightArgs } from "./night.ts";
+import { rebuildHandover } from "./handover/write.ts";
 
 export interface DrillOptions {
     stateDir: string;
@@ -19,7 +20,8 @@ export type CliOptions =
     | { mode: "plug-drill" }
     | ({ mode: "drill" } & DrillOptions)
     | { mode: "one-patient"; targetRepo: string; stateDir: string }
-    | ({ mode: "night" } & NightArgs);
+    | ({ mode: "night" } & NightArgs)
+    | { mode: "handover"; nightDir: string };
 
 export type ParseResult = { ok: true; options: CliOptions } | { ok: false; error: string };
 
@@ -74,10 +76,18 @@ function parseNightCli(args: string[]): ParseResult {
     return parsed.ok ? { ok: true, options: { mode: "night", ...parsed.options } } : parsed;
 }
 
+function parseHandoverCli(args: string[]): ParseResult {
+    const [nightDir, ...extra] = args;
+    if (nightDir === undefined || extra.length > 0) return { ok: false, error: "--handover takes one folder: --handover <runs/date dir>" };
+    if (!existsSync(nightDir)) return { ok: false, error: `No such folder: ${nightDir}` };
+    return { ok: true, options: { mode: "handover", nightDir } };
+}
+
 export function parseArgs(args: string[]): ParseResult {
     const [mode, ...rest] = args;
     if (mode === "--one-patient") return parseOnePatientFlags(rest);
     if (mode === "--night") return parseNightCli(rest);
+    if (mode === "--handover") return parseHandoverCli(rest);
     if (mode === "--plug-drill") {
         if (rest.length > 0) return { ok: false, error: "--plug-drill takes no other arguments" };
         return { ok: true, options: { mode: "plug-drill" } };
@@ -376,6 +386,10 @@ async function main(argv: string[]): Promise<number> {
     try {
         if (options.mode === "one-patient") return await runOnePatientCommand(options.targetRepo, options.stateDir);
         if (options.mode === "night") return await runNightCommand(options);
+        if (options.mode === "handover") {
+            await rebuildHandover(options.nightDir);
+            return 0;
+        }
         await runDrill(options);
         return 0;
     } catch (err) {

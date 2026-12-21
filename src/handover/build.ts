@@ -1,0 +1,306 @@
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { totalsFor, type ReviewPatient } from "./review-time.ts";
+
+export interface Unknown {
+    readonly value: "unknown";
+    readonly why: string;
+}
+
+export interface LogEvent {
+    readonly at: string;
+    readonly actor: string;
+    readonly text: string;
+}
+
+export interface Incident {
+    readonly kind: string;
+    readonly at: string;
+    readonly actor: string;
+    readonly text: string;
+}
+
+type Json = Record<string, unknown>;
+
+const LOG_LINE = /^(\S+) \[([^\]]+)\] (.*)$/;
+
+const INCIDENT_KINDS: ReadonlyArray<readonly [string, RegExp]> = [
+    ["resumed", /RESUMED/],
+    ["rate-limit", /429/],
+    ["stall", /stall/i],
+    ["model-switch", /switch/i],
+    ["model-skip", /skip/i],
+    ["flaky", /flak/i],
+];
+
+export function unknown(why: string): Unknown {
+    return { value: "unknown", why };
+}
+
+export function isUnknown(value: unknown): value is Unknown {
+    return typeof value === "object" && value !== null && (value as Json).value === "unknown";
+}
+
+/** Lines containing DRILL belong to a drill and are never counted; they are returned apart. */
+export function splitDrills(text: string): { real: string[]; drills: string[] } {
+    const real: string[] = [];
+    const drills: string[] = [];
+    for (const raw of text.split("\n")) {
+        const line = raw.trim();
+        if (line === "") continue;
+        (line.includes("DRILL") ? drills : real).push(line);
+    }
+    return { real, drills };
+}
+
+function readText(path: string): string | undefined {
+    return existsSync(path) ? readFileSync(path, "utf8") : undefined;
+}
+
+function isJson(value: unknown): value is Json {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Parses JSON Lines, skipping torn lines and DRILL lines. */
+export function parseJsonl(text: string): Json[] {
+    const rows: Json[] = [];
+    for (const line of splitDrills(text).real) {
+        try {
+            const parsed: unknown = JSON.parse(line);
+            if (isJson(parsed)) rows.push(parsed);
+        } catch {
+            // A torn line is skipped; the rest of the file still counts.
+        }
+    }
+    return rows;
+}
+
+export function logEvents(text: string): LogEvent[] {
+    const events: LogEvent[] = [];
+    for (const line of splitDrills(text).real) {
+        const match = LOG_LINE.exec(line);
+        if (match) events.push({ at: match[1]!, actor: match[2]!, text: match[3]! });
+    }
+    return events;
+}
+
+function incidentKind(text: string): string | undefined {
+    return INCIDENT_KINDS.find(([, pattern]) => pattern.test(text))?.[0];
+}
+
+export function incidentsOf(events: readonly LogEvent[]): Incident[] {
+    const incidents: Incident[] = [];
+    for (const event of events) {
+        const kind = incidentKind(event.text);
+        if (kind !== undefined) incidents.push({ kind, ...event });
+    }
+    return incidents;
+}
+
+/** Sessions the night's Tirion runs reported in night.log, in order, without repeats. */
+export function sessionIds(events: readonly LogEvent[]): string[] {
+    const ids = new Set<string>();
+    for (const event of events) {
+        const match = /session=(\S+)/.exec(event.text);
+        if (match) ids.add(match[1]!);
+    }
+    return [...ids];
+}
+
+interface JournalRecord {
+    readonly taskId: string;
+    readonly stepId: string;
+    readonly status: string;
+    readonly result: unknown;
+}
+
+function journalRecords(text: string): JournalRecord[] {
+    const records: JournalRecord[] = [];
+    for (const row of parseJsonl(text)) {
+        if (typeof row.taskId === "string" && typeof row.stepId === "string" && typeof row.status === "string") {
+            records.push({ taskId: row.taskId, stepId: row.stepId, status: row.status, result: row.result });
+        }
+    }
+    return records;
+}
+
+function stringField(value: unknown, field: string): string | undefined {
+    if (!isJson(value)) return undefined;
+    const found = value[field];
+    return typeof found === "string" ? found : undefined;
+}
+
+function booleanField(value: unknown, field: string): boolean | undefined {
+    if (!isJson(value)) return undefined;
+    const found = value[field];
+    return typeof found === "boolean" ? found : undefined;
+}
+
+/** The last succeeded record for one patient step, if the journal has one. */
+function succeededStep(records: readonly JournalRecord[], taskId: string, stepId: string): JournalRecord | undefined {
+    return records.filter((r) => r.taskId === taskId && r.stepId === stepId && r.status === "succeeded").at(-1);
+}
+
+/** A stage's receipt, which the handler saved beside its result in the journal. */
+function receiptOf(record: JournalRecord | undefined): unknown {
+    const result = record?.result;
+    return isJson(result) ? result.receipt : undefined;
+}
+
+function changedLinesOf(fix: JournalRecord | undefined): number | Unknown {
+    const stat = stringField(receiptOf(fix), "diffStat");
+    if (stat === undefined) return unknown("the fix stage recorded no diff stat");
+    const ins = /(\d+) insertions?\(\+\)/.exec(stat);
+    const del = /(\d+) deletions?\(-\)/.exec(stat);
+    return Number(ins?.[1] ?? 0) + Number(del?.[1] ?? 0);
+}
+
+function receiptFlag(record: JournalRecord | undefined, field: string, label: string): boolean | Unknown {
+    const flag = booleanField(receiptOf(record), field);
+    return flag ?? unknown(`${label} receipt does not record ${field}`);
+}
+
+function isRedGateRetry(events: readonly LogEvent[], taskId: string): boolean {
+    return events.some((e) => e.text.includes(taskId) && /gate/i.test(e.text) && /red/i.test(e.text));
+}
+
+function parkedReason(records: readonly JournalRecord[], taskId: string): string | undefined {
+    const parked = records.find((r) => r.taskId === taskId && r.status === "succeeded" && stringField(r.result, "status") === "parked");
+    return parked ? stringField(parked.result, "note") ?? "no reason recorded" : undefined;
+}
+
+export interface PatientRecord extends ReviewPatient {
+    readonly key: string;
+    readonly parkedReason?: string;
+    readonly redGateRetry: boolean;
+}
+
+function taskIds(records: readonly JournalRecord[]): string[] {
+    return [...new Set(records.map((r) => r.taskId))];
+}
+
+function outcomeFor(records: readonly JournalRecord[], taskId: string): string | undefined {
+    if (parkedReason(records, taskId) !== undefined) return "parked";
+    if (succeededStep(records, taskId, "discharge")) return "healed";
+    if (records.some((r) => r.taskId === taskId && r.status === "failed")) return "failed";
+    return undefined;
+}
+
+function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[], taskId: string): PatientRecord | undefined {
+    const outcome = outcomeFor(records, taskId);
+    if (outcome === undefined) return undefined;
+    const pin = succeededStep(records, taskId, "pin");
+    const fix = succeededStep(records, taskId, "fix");
+    const verify = succeededStep(records, taskId, "verify");
+    const changedLines = changedLinesOf(fix);
+    const parked = parkedReason(records, taskId);
+    return {
+        key: taskId,
+        outcome,
+        changedLines: typeof changedLines === "number" ? changedLines : "unknown",
+        pinPassedOnOld: pinFlag(pin),
+        gateGreen: verifyFlag(verify),
+        redGateRetry: isRedGateRetry(events, taskId),
+        ...(parked === undefined ? {} : { parkedReason: parked }),
+    };
+}
+
+function pinFlag(pin: JournalRecord | undefined): boolean | "unknown" {
+    const flag = receiptFlag(pin, "passedOnOldCode", "pin");
+    return isUnknown(flag) ? "unknown" : flag;
+}
+
+function verifyFlag(verify: JournalRecord | undefined): boolean | "unknown" {
+    const flag = receiptFlag(verify, "gateGreen", "verify");
+    return isUnknown(flag) ? "unknown" : flag;
+}
+
+/** Patients the journal recorded an outcome for; DRILL lines were already removed from the journal text. */
+export function patientsOf(journalText: string | undefined, logText: string | undefined): PatientRecord[] | Unknown {
+    if (journalText === undefined) return unknown("journal.jsonl not found");
+    const records = journalRecords(journalText);
+    const events = logText === undefined ? [] : logEvents(logText);
+    const found: PatientRecord[] = [];
+    for (const taskId of taskIds(records)) {
+        const patient = patientOf(records, events, taskId);
+        if (patient !== undefined) found.push(patient);
+    }
+    return found;
+}
+
+function summaryOf(text: string | undefined): Json | Unknown {
+    if (text === undefined) return unknown("state/night-summary.json not found");
+    const parsed: unknown = JSON.parse(text);
+    return isJson(parsed) ? parsed : unknown("state/night-summary.json is not an object");
+}
+
+function ledgerOf(text: string | undefined): Json | Unknown {
+    if (text === undefined) return unknown("state/trust-ledger.json not found");
+    const parsed: unknown = JSON.parse(text);
+    if (!isJson(parsed) || !isJson(parsed.rules)) return unknown("state/trust-ledger.json has no rules");
+    const promoted: string[] = [];
+    const demoted: string[] = [];
+    for (const [rule, rec] of Object.entries(parsed.rules)) {
+        if (!isJson(rec)) continue;
+        if (rec.promoted === true) promoted.push(rule);
+        if (Number(rec.reverted ?? 0) > 0 || rec.probation === true) demoted.push(rule);
+    }
+    return { promoted, demoted, note: "current ledger state; history is not split by night" };
+}
+
+function spendOf(text: string | undefined): Json | Unknown {
+    if (text === undefined) return unknown("state/anthropic-spend.jsonl not found");
+    const rows = parseJsonl(text).filter((r) => String(r.model ?? "").includes("haiku"));
+    const sum = (field: string): number => rows.reduce((total, r) => total + Number(r[field] ?? 0), 0);
+    return {
+        model: "claude-haiku",
+        calls: rows.length,
+        usd: Number(sum("usd").toFixed(6)),
+        budgetUsd: 1.5,
+        inputTokens: sum("input"),
+        cachedTokens: sum("cached"),
+        outputTokens: sum("output"),
+    };
+}
+
+function geminiOf(text: string | undefined, date: string): Json | Unknown {
+    if (text === undefined) return unknown("runs/gemini-usage.jsonl not found");
+    const rows = parseJsonl(text).filter((r) => r.pt_day === date);
+    const requests = rows.reduce((total, r) => total + Number(r.requests ?? 0), 0);
+    return { requests, inputTokens: rows.reduce((t, r) => t + Number(r.input_tokens ?? 0), 0), outputTokens: rows.reduce((t, r) => t + Number(r.output_tokens ?? 0), 0) };
+}
+
+function lessonsOf(memoryDir: string): string[] | Unknown {
+    if (!existsSync(memoryDir)) return unknown("state/memory/ not found");
+    return readdirSync(memoryDir).sort();
+}
+
+export function buildNightJson(nightDir: string): Json {
+    const state = join(nightDir, "state");
+    const logText = readText(join(nightDir, "night.log"));
+    const journalText = readText(join(state, "journal.jsonl"));
+    const { real, drills } = splitDrills(logText ?? "");
+    const events = logEvents(logText ?? "");
+    const patients = patientsOf(journalText, logText);
+    const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
+    return {
+        date: basename(nightDir),
+        summary: summaryOf(readText(join(state, "night-summary.json"))),
+        patients,
+        incidents: incidentsOf(events),
+        drills,
+        logLines: real.length,
+        sessions: sessionIds(events),
+        ledger: ledgerOf(readText(join(state, "trust-ledger.json"))),
+        lessonsSaved: lessonsOf(join(state, "memory")),
+        spend: spendOf(readText(join(state, "anthropic-spend.jsonl"))),
+        gemini: geminiOf(readText(join(dirname(nightDir), "gemini-usage.jsonl")), basename(nightDir)),
+        reviewTime: review,
+    };
+}
+
+export function writeNightJson(nightDir: string): string {
+    const path = join(nightDir, "night.json");
+    writeFileSync(path, `${JSON.stringify(buildNightJson(nightDir), null, 2)}\n`);
+    return path;
+}

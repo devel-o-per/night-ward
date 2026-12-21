@@ -35,12 +35,14 @@ import {
     type PingFn,
 } from "./lib/models.ts";
 import { createSonarClient, type SonarClient } from "./lib/sonar.ts";
-import { runWard, type Outcome, type Stage, type StageHandler, type StageResult } from "./workflow.ts";
+import { runWard, type Outcome, type Receipt, type Stage, type StageHandler, type StageResult } from "./workflow.ts";
+
+type Previous = Partial<Record<Stage, StageResult>>;
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
-const ORG = "devel-o-per";
-const PROJECT = "devel-o-per_node-casbin";
+export const ORG = "devel-o-per";
+export const PROJECT = "devel-o-per_node-casbin";
 const BUDGET_MINUTES = 60;
 
 export interface OnePatientOptions {
@@ -57,7 +59,7 @@ export interface OnePatientOptions {
     readonly revertSource?: RevertSource;
 }
 
-interface PatientState {
+export interface PatientState {
     pin?: PinReceipt;
     surgery?: SurgeryReceipt;
     verify?: VerifyReceipt;
@@ -139,8 +141,15 @@ async function fixStage(
         lessons,
     });
     state.surgery = surgery;
-    if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed` };
-    return { status: "parked", note: surgery.reason ?? "fix failed" };
+    const receipt: Receipt = {
+        branch: surgery.branch,
+        base: surgery.base,
+        diffStat: surgery.diffStat,
+        changedFiles: [...surgery.changedFiles],
+        ...tirionFields(surgery.tirion),
+    };
+    if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
+    return { status: "parked", note: surgery.reason ?? "fix failed", receipt };
 }
 
 async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons): Promise<StageResult> {
@@ -157,11 +166,12 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         lessons,
     });
     state.pin = receipt;
-    if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}` };
-    return { status: "parked", note: receipt.reason ?? "pin failed" };
+    const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, ...tirionFields(receipt.tirion) };
+    if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}`, receipt: json };
+    return { status: "parked", note: receipt.reason ?? "pin failed", receipt: json };
 }
 
-function stageHandlers(
+export function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
     state: PatientState,
@@ -173,8 +183,8 @@ function stageHandlers(
         triage: async () => ({ status: "done", note: patient.reason }),
         pin: async () => pinStage(options, patient, runner, state, lessons),
         fix: async () => fixStage(options, patient, runner, state, lessons),
-        verify: async () => verifyStage(options, patient, runner, state),
-        discharge: async () => dischargeStage(options, patient, state, ledger, lessons),
+        verify: async (_patient, context) => verifyStage(options, patient, runner, state, context.previous),
+        discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
 }
 
@@ -190,7 +200,7 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
 }
 
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
-async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
+export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
         await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo) });
     } catch (error) {
@@ -243,9 +253,52 @@ function sessionOf(tirion: TirionReceipt | undefined): Session[] {
     return tirion === undefined ? [] : [{ id: tirion.sessionId ?? "none", model: tirion.model ?? "none" }];
 }
 
+function tirionFields(tirion: TirionReceipt): { sessionId: string; model: string } {
+    return { sessionId: tirion.sessionId ?? "none", model: tirion.model ?? "none" };
+}
+
+function textField(receipt: Receipt | undefined, field: string): string | undefined {
+    const value = receipt?.[field];
+    return typeof value === "string" ? value : undefined;
+}
+
+function numberField(receipt: Receipt | undefined, field: string): number | undefined {
+    const value = receipt?.[field];
+    return typeof value === "number" ? value : undefined;
+}
+
+/** A Tirion session recorded in a journaled receipt, for a run that restarted and has no in-memory state. */
+function sessionFromReceipt(receipt: Receipt | undefined): Session[] {
+    const id = textField(receipt, "sessionId");
+    return id === undefined ? [] : [{ id, model: textField(receipt, "model") ?? "none" }];
+}
+
 /** Pin session first, then the fix's, so the commit and PR name every Tirion run before any revision. */
-function sessionsOf(state: PatientState): Session[] {
-    return [...sessionOf(state.pin?.tirion), ...sessionOf(state.surgery?.tirion)];
+function sessionsOf(state: PatientState, previous: Previous): Session[] {
+    const pin = state.pin === undefined ? sessionFromReceipt(previous.pin?.receipt) : sessionOf(state.pin.tirion);
+    const fix = state.surgery === undefined ? sessionFromReceipt(previous.fix?.receipt) : sessionOf(state.surgery.tirion);
+    return [...pin, ...fix];
+}
+
+function baseOf(state: PatientState, previous: Previous): string {
+    return state.surgery?.base ?? textField(previous.fix?.receipt, "base") ?? "HEAD";
+}
+
+function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[]): Receipt {
+    const statuses = receipt.gates.map((gate) => gate.status);
+    return {
+        prNumber: receipt.prNumber ?? null,
+        prUrl: receipt.prUrl ?? null,
+        gateGreen: statuses.at(-1) === "OK",
+        gates: statuses,
+        sessionIds: sessions.map((session) => session.id),
+    };
+}
+
+/** The verify receipt a restarted run rebuilds for discharge. Discharge only runs after a passing verify. */
+function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefined {
+    if (receipt === undefined) return undefined;
+    return { ok: true, prNumber: numberField(receipt, "prNumber"), prUrl: textField(receipt, "prUrl"), gates: [], testRuns: [] };
 }
 
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
@@ -271,9 +324,11 @@ async function verifyStage(
     patient: Patient,
     runner: TirionRunner,
     state: PatientState,
+    previous: Previous,
 ): Promise<StageResult> {
     const worktree = worktreePath(options.stateDir, patient);
     const deps = skepticDeps(options);
+    const sessions = sessionsOf(state, previous);
     const receipt = await verify({
         ...deps,
         worktree,
@@ -281,20 +336,34 @@ async function verifyStage(
         branch: branchName(patient.rule, patient.issueKey),
         pinFile: pinTestFile(patient),
         projectKey: PROJECT,
-        sessions: sessionsOf(state),
+        sessions,
         runTests: options.runTests ?? runJest,
-        surgeon: surgeonFor(options, runner, patient, worktree, state.surgery?.base ?? "HEAD"),
+        surgeon: surgeonFor(options, runner, patient, worktree, baseOf(state, previous)),
         log: options.log,
     });
     state.verify = receipt;
-    if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK` };
-    return { status: "parked", note: receipt.reason ?? "verify failed" };
+    const json = verifyReceiptJson(receipt, sessions);
+    if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK`, receipt: json };
+    return { status: "parked", note: receipt.reason ?? "verify failed", receipt: json };
 }
 
-async function dischargeStage(options: OnePatientOptions, patient: Patient, state: PatientState, ledger: TrustLedger, lessons: Lessons): Promise<StageResult> {
-    if (state.verify === undefined) return { status: "parked", note: "no verify receipt in this run" };
+async function dischargeStage(
+    options: OnePatientOptions,
+    patient: Patient,
+    state: PatientState,
+    previous: Previous,
+    ledger: TrustLedger,
+    lessons: Lessons,
+): Promise<StageResult> {
+    const verifyReceipt = state.verify ?? verifyFromReceipt(previous.verify?.receipt);
+    if (verifyReceipt === undefined) return { status: "parked", note: "no verify receipt in this run" };
     const github = options.chargeGithub ?? realChargeGithub(options.targetRepo);
-    return discharge({ patient, verifyReceipt: state.verify, ledger, github, log: options.log, lessons });
+    const result = await discharge({ patient, verifyReceipt, ledger, github, log: options.log, lessons });
+    return {
+        status: result.status,
+        note: result.note,
+        receipt: { action: result.action, prUrl: result.prUrl ?? null, ledgerChange: result.ledgerChange },
+    };
 }
 
 function requireEnv(env: Env, name: string): string {

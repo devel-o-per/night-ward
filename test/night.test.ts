@@ -1,0 +1,183 @@
+import { afterEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, resolve } from "node:path";
+import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
+import type { Patient } from "../src/agents/triage.ts";
+import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
+import type { OnePatientOptions } from "../src/ward.ts";
+import type { Stage, StageHandler } from "../src/workflow.ts";
+
+const cleanups: Array<() => void> = [];
+const BASE = Date.parse("2026-12-21T20:00:00Z");
+const RULE: RuleInfo = { key: "typescript:S1854", name: "Dead stores", htmlDesc: "<p>x</p>", type: "BUG" };
+const GATE: GateResult = { status: "OK", conditions: [] };
+const MINUTE = 60_000;
+
+afterEach(() => {
+    while (cleanups.length > 0) cleanups.pop()?.();
+});
+
+interface Fixture {
+    readonly deps: NightDeps;
+    readonly calls: string[];
+    readonly clock: { now: number };
+}
+
+function issue(key: string): Issue {
+    return {
+        key,
+        rule: RULE.key,
+        severity: "MAJOR",
+        component: `proj:src/${key}.ts`,
+        path: `src/${key}.ts`,
+        line: 1,
+        textRange: undefined,
+        message: `Issue ${key}`,
+        effort: "5min",
+    };
+}
+
+function fakeSonar(batches: Issue[][]): SonarClient {
+    let call = 0;
+    return {
+        openIssues: async () => [...(batches[Math.min(call++, batches.length - 1)] ?? [])],
+        rule: async () => RULE,
+        gateStatus: async () => GATE,
+    };
+}
+
+/** Each stage succeeds and advances the fake clock by one minute; the calls list records `<issue>:<stage>`. */
+function fakeHandlers(clock: { now: number }, calls: string[]): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    return (_options, patient) => {
+        const make = (stage: Stage): StageHandler => async () => {
+            clock.now += MINUTE;
+            calls.push(`${patient.issueKey}:${stage}`);
+            return { status: "done", note: stage };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
+function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []): Fixture {
+    const deps: NightDeps = {
+        env: {},
+        sonar: fakeSonar(batches),
+        now: () => new Date(clock.now),
+        ward: { revertSource: { commitMessages: async () => [] } },
+        handlersFor: fakeHandlers(clock, calls),
+    };
+    return { deps, calls, clock };
+}
+
+/** The first `failures` stage calls throw; later calls succeed. The calls list records `<issue>:<stage>`. */
+function flakyHandlers(calls: string[], failures: number): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    let left = failures;
+    return (_options, patient) => {
+        const make = (stage: Stage): StageHandler => async () => {
+            calls.push(`${patient.issueKey}:${stage}`);
+            if (left > 0) {
+                left--;
+                throw new Error("network drop");
+            }
+            return { status: "done", note: stage };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
+function tempRuns(): string {
+    const dir = mkdtempSync(join(tmpdir(), "night-test-"));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    return dir;
+}
+
+function args(runs: string, hours = 6): NightArgs {
+    return { target: "/unused/target", hours, cap: 15, date: "2026-12-21", runs };
+}
+
+describe("night loop", () => {
+    test("two rounds plan three patients, then a round with no patient ends the night", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A"), issue("B")], [issue("A"), issue("B"), issue("C")]]);
+        const summary = await runNight(args(runs), f.deps);
+        assert.equal(summary.rounds, 3);
+        assert.equal(summary.patients.discharged, 3);
+        assert.equal(f.calls.filter((call) => call.endsWith(":discharge")).length, 3);
+        assert.ok(f.calls.includes("C:discharge"));
+    });
+
+    test("a patient finished in round 1 is not planned again in round 2", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")], [issue("A")]]);
+        await runNight(args(runs), f.deps);
+        assert.equal(f.calls.filter((call) => call.startsWith("A:")).length, 5);
+    });
+
+    test("with 5 minutes left no new patient starts and the night ends cleanly", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")]]);
+        const summary = await runNight(args(runs, 5 / 60), f.deps);
+        assert.equal(f.calls.length, 0);
+        assert.equal(summary.patients.discharged + summary.patients.parked + summary.patients.failed, 0);
+        assert.ok(existsSync(join(runs, "2026-12-21", "state", "night-summary.json")));
+    });
+
+    test("a second run on the same date keeps the original start and repeats no finished stage", async () => {
+        const runs = tempRuns();
+        const clock = { now: BASE };
+        const calls: string[] = [];
+        const first = await runNight(args(runs), fixture([[issue("A")]], clock, calls).deps);
+        clock.now += 60 * MINUTE;
+        const second = await runNight(args(runs), fixture([[issue("A")]], clock, calls).deps);
+        assert.equal(second.start, first.start);
+        assert.equal(second.start, new Date(BASE).toISOString());
+        assert.equal(calls.length, 5);
+    });
+
+    test("a relative --runs is made absolute", () => {
+        const parsed = parseNightFlags(["--target", "/t", "--runs", "rel-runs", "--date", "2026-12-21"]);
+        assert.equal(parsed.ok, true);
+        if (!parsed.ok) return;
+        const folder = nightFolder(parsed.options);
+        assert.ok(isAbsolute(folder));
+        assert.equal(folder, resolve(process.cwd(), "rel-runs", "2026-12-21"));
+    });
+
+    test("a patient whose handler always throws is run at most twice in one night", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async () => {} };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call === "A:triage").length, 2);
+        assert.equal(summary.patients.failed, 2);
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("patient A skipped: failed twice tonight"));
+    });
+
+    test("a round with no finished patient pauses for roundPauseMs before the next round", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const pauses: number[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { pauses.push(ms); } };
+        await runNight(args(runs), deps);
+        assert.deepEqual(pauses, [50, 50]);
+    });
+
+    test("a patient that failed once and then succeeds in the next round counts as healed", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, 1), roundPauseMs: 50, pause: async () => {} };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(summary.patients.failed, 1);
+        assert.equal(summary.patients.discharged, 1);
+        assert.ok(calls.includes("A:discharge"));
+    });
+
+    test("--night without --target is refused", () => {
+        assert.equal(parseNightFlags(["--hours", "2"]).ok, false);
+    });
+});

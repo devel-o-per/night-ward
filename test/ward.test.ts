@@ -197,9 +197,18 @@ describe("runOnePatient", () => {
         assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
         assert.equal(result.surgery?.ok, true);
         const results = succeededResults(state);
-        assert.deepEqual(results.pin, { status: "done", note: "pin test/night-ward/AXQ7kz2a.test.ts" });
-        assert.deepEqual(results.verify, { status: "done", note: "PR https://github.example/pull/1, gate OK" });
-        assert.deepEqual(results.discharge, { status: "done", note: "PR 1 left open for review" });
+        assert.deepEqual(results.pin, {
+            status: "done",
+            note: "pin test/night-ward/AXQ7kz2a.test.ts",
+            receipt: { testFile: "test/night-ward/AXQ7kz2a.test.ts", passedOnOldCode: true, sessionId: "sess-pin", model: "claude-haiku-5-5" },
+        });
+        assert.deepEqual(results.verify, {
+            status: "done",
+            note: "PR https://github.example/pull/1, gate OK",
+            receipt: { prNumber: 1, prUrl: "https://github.example/pull/1", gateGreen: true, gates: ["OK"], sessionIds: ["sess-pin", "sess-fix"] },
+        });
+        assert.equal((results.discharge as { note: string }).note, "PR 1 left open for review");
+        assert.equal((results.discharge as { receipt: { action: string } }).receipt.action, "left open");
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
         assert.deepEqual(charge.merges, []);
         assert.equal(charge.labels.length, 1);
@@ -262,6 +271,36 @@ describe("runOnePatient", () => {
         assert.equal(result.outcome, "parked");
         assert.match(summaryLine(result), /: parked, /);
         assert.doesNotMatch(summaryLine(result), /discharged/);
+    });
+
+    test("after a kill at verify, the restarted Skeptic gets the pin and fix sessions from the journal", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const broken = fakeSkeptic().deps;
+        const failing: SkepticDeps = { ...broken, sonar: { gateStatus: async () => { throw new Error("sonar down"); }, prIssues: async () => [] } };
+        await runOnePatient(options(repo, state, sessionedEditing(), [ISSUE], failing));
+        const fake = fakeSkeptic();
+        const again = await runOnePatient(options(repo, state, sessionedEditing(), [ISSUE], fake.deps, { chargeGithub: fakeCharge().github }));
+        assert.equal(again.outcome, "discharged");
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-pin"));
+        assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
+    });
+
+    test("after a kill at discharge, the restarted run acts on the PR instead of parking", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const failingCharge: ChargeGithub = {
+            merge: async () => {},
+            comment: async () => {},
+            label: async () => {
+                throw new Error("gh down");
+            },
+        };
+        await runOnePatient(options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: failingCharge }));
+        const charge = fakeCharge();
+        const again = await runOnePatient(options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }));
+        assert.equal(again.outcome, "discharged");
+        assert.equal(charge.labels.length, 1);
     });
 
     test("no open issue gives outcome none", async () => {

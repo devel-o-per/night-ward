@@ -63,6 +63,31 @@ describe("runWard", () => {
         }
     });
 
+    test("a stage's receipt is saved in the journal and given back in previous after a restart", async () => {
+        const { log, journal } = createTestSetup();
+        const patients = createPatients(1);
+
+        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        for (const stage of STAGES) {
+            handlers[stage] = async () => ({ status: "done", note: `completed ${stage}` });
+        }
+        handlers.pin = async () => ({ status: "done", note: "pinned", receipt: { sessionId: "sess-pin" } });
+        handlers.fix = async () => {
+            throw new Error("killed after pin");
+        };
+        await runWard({ patients, handlers, journal, log });
+
+        let seen: StageResult | undefined;
+        handlers.fix = async (_patient, context) => {
+            seen = context.previous.pin;
+            return { status: "done", note: "fixed" };
+        };
+        const again = await runWard({ patients, handlers, journal: new FsyncJournalStore(journalPath), log });
+
+        assert.equal(again.outcomes[0]?.outcome, "discharged");
+        assert.deepEqual(seen?.receipt, { sessionId: "sess-pin" });
+    });
+
     test("parked patient skips later stages", async () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(1);

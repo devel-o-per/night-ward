@@ -43,6 +43,7 @@ export interface NightDeps {
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
+    readonly quietCheckMs?: number;
 }
 
 export interface NightSummary {
@@ -51,6 +52,8 @@ export interface NightSummary {
     readonly rounds: number;
     readonly patients: Record<Outcome, number>;
     readonly receipts: string[];
+    readonly quietRounds: number;
+    readonly quietMinutes: number;
 }
 
 const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
@@ -61,6 +64,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs"]);
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
 	const DEFAULT_ROUND_PAUSE_MS = 120_000;
+const DEFAULT_QUIET_CHECK_MS = 600_000;
 	const MAX_FAILURES_PER_NIGHT = 2;
 	const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
@@ -129,6 +133,8 @@ interface Night {
     readonly priorFailures: Map<string, number>;
     readonly receipts: string[];
     rounds: number;
+    quietRounds: number;
+    quietMs: number;
 }
 
 function msLeft(n: Night): number {
@@ -197,17 +203,28 @@ async function runPatient(n: Night, patient: Patient): Promise<void> {
 }
 
 async function runRounds(n: Night): Promise<void> {
-    while (msLeft(n) >= MIN_PATIENT_MS) {
+    while (msLeft(n) > 0) {
         n.rounds++;
-        const plan = await planRound(n);
-        if (plan.patients.length === 0) return;
+        const patients = msLeft(n) >= MIN_PATIENT_MS ? (await planRound(n)).patients : [];
+        if (patients.length === 0) {
+            await waitQuiet(n);
+            continue;
+        }
         const from = n.outcomes.length;
-        for (const patient of plan.patients) {
-            if (msLeft(n) < MIN_PATIENT_MS) return;
+        for (const patient of patients) {
+            if (msLeft(n) < MIN_PATIENT_MS) break;
             await runPatient(n, patient);
         }
         await pauseIfNoProgress(n, from);
     }
+}
+
+async function waitQuiet(n: Night): Promise<void> {
+    const wait = Math.min(n.deps.quietCheckMs ?? DEFAULT_QUIET_CHECK_MS, msLeft(n));
+    n.quietRounds++;
+    n.quietMs += wait;
+    n.log.event("ward", `ward quiet: no patient to plan; next check in ${Math.ceil(wait / 60_000)} min`);
+    await (n.deps.pause ?? sleep)(wait);
 }
 
 async function pauseIfNoProgress(n: Night, from: number): Promise<void> {
@@ -231,11 +248,13 @@ function finish(n: Night, start: number): NightSummary {
         rounds: n.rounds,
         patients,
         receipts: n.receipts,
+        quietRounds: n.quietRounds,
+        quietMinutes: n.quietMs / 60_000,
     };
     writeFileSync(join(n.state, "night-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     n.log.event(
         "night",
-        `night end: ${n.outcomes.length} patients, ${patients.discharged} healed, ${patients.parked} parked, ${patients.failed} failed`
+        `night end: ${n.outcomes.length} patients, ${patients.discharged} healed, ${patients.parked} parked, ${patients.failed} failed, quiet rounds: ${n.quietRounds}`
     );
     return summary;
 }
@@ -259,6 +278,8 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         outcomes: [],
         receipts: [],
         rounds: 0,
+        quietRounds: 0,
+        quietMs: 0,
     };
     await runRounds(n);
     const summary = finish(n, start);

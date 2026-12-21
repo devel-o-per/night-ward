@@ -1,0 +1,370 @@
+{
+  "budgetMinutes": 21,
+  "cap": 15,
+  "patients": [],
+  "skipped": [
+    {
+      "issueKey": "AaKYuxg--VPDTCjKO5zd",
+      "rule": "typescript:S2187",
+      "path": "test/conformance.test.ts",
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgF-VPDTCjKO5zQ",
+      "rule": "typescript:S2699",
+      "path": "test/model/model.test.ts",
+      "line": 68,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgf-VPDTCjKO5zV",
+      "rule": "typescript:S2699",
+      "path": "test/model.test.ts",
+      "line": 396,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zZ",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 365,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5za",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 366,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zb",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 367,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zc",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 368,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zY",
+      "rule": "typescript:S2699",
+      "path": "test/util.test.ts",
+      "line": 364,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zR",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "line": 35,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zT",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "line": 40,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zS",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "line": 37,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zU",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "line": 42,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgj-VPDTCjKO5zW",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "line": 285,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxgj-VPDTCjKO5zX",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "line": 420,
+      "reason": "file under test/, examples/ or benchmark/"
+    },
+    {
+      "issueKey": "AaKYuxfK-VPDTCjKO5y6",
+      "rule": "typescript:S2310",
+      "path": "src/matcherIndex.ts",
+      "line": 164,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "issueKey": "AaKYuxfK-VPDTCjKO5y7",
+      "rule": "typescript:S2310",
+      "path": "src/matcherIndex.ts",
+      "line": 236,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "issueKey": "AaKYuxfO-VPDTCjKO5y-",
+      "rule": "typescript:S2871",
+      "path": "src/util/util.ts",
+      "line": 131,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "issueKey": "AaKYuxfO-VPDTCjKO5y_",
+      "rule": "typescript:S2871",
+      "path": "src/util/util.ts",
+      "line": 131,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zK",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 195,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxfO-VPDTCjKO5y8",
+      "rule": "typescript:S2310",
+      "path": "src/util/util.ts",
+      "line": 37,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "issueKey": "AaKYuxfO-VPDTCjKO5y9",
+      "rule": "typescript:S2310",
+      "path": "src/util/util.ts",
+      "line": 76,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "issueKey": "AaKYuxgD-VPDTCjKO5zN",
+      "rule": "typescript:S9383",
+      "path": "src/coreEnforcer.ts",
+      "line": 263,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "issueKey": "AaKYuxeo-VPDTCjKO5y4",
+      "rule": "typescript:S8786",
+      "path": "src/model/model.ts",
+      "line": 112,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zD",
+      "rule": "typescript:S7773",
+      "path": "src/util/ip.ts",
+      "line": 250,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zE",
+      "rule": "typescript:S7773",
+      "path": "src/util/ip.ts",
+      "line": 253,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yv",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 154,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yw",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 156,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zL",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 238,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zM",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 238,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxeo-VPDTCjKO5y5",
+      "rule": "typescript:S3516",
+      "path": "src/model/model.ts",
+      "line": 635,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yr",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 64,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5ys",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 66,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yt",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 107,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yu",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 109,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yy",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 238,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yz",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 240,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y0",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 279,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y1",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 281,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y2",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 318,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y3",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 320,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zA",
+      "rule": "typescript:S2201",
+      "path": "src/util/ip.ts",
+      "line": 42,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zB",
+      "rule": "typescript:S7773",
+      "path": "src/util/ip.ts",
+      "line": 44,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zC",
+      "rule": "typescript:S7773",
+      "path": "src/util/ip.ts",
+      "line": 85,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zF",
+      "rule": "typescript:S7773",
+      "path": "src/util/ip.ts",
+      "line": 305,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "issueKey": "AaKYuxgD-VPDTCjKO5zO",
+      "rule": "typescript:S7773",
+      "path": "src/coreEnforcer.ts",
+      "line": 332,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "issueKey": "AaKYuxgD-VPDTCjKO5zP",
+      "rule": "typescript:S7773",
+      "path": "src/coreEnforcer.ts",
+      "line": 332,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5yx",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 201,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKZHsYd9XhccBRMwCsM",
+      "rule": "typescript:S9383",
+      "path": "src/syncedEnforcer.ts",
+      "line": 50,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zG",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 83,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zH",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 83,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zI",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 162,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "issueKey": "AaKYuxfS-VPDTCjKO5zJ",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "line": 162,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    }
+  ]
+}

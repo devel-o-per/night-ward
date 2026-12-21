@@ -1,0 +1,909 @@
+{
+  "date": "2026-12-22",
+  "summary": {
+    "start": "2026-12-21T23:07:17.454Z",
+    "end": "2026-12-21T23:45:50.491Z",
+    "rounds": 4,
+    "patients": {
+      "discharged": 11,
+      "parked": 0,
+      "failed": 26
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfO",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfO",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/8-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/9-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/10-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/11-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/12-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/13-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/14-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/15-AaKYuxb-",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxeo",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfK",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxfK",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxfO",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxfO",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/8-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/9-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/10-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/11-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/12-AaKYuxfS",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/13-AaKYuxgD",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/14-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/15-AaKZHsYd",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxfQ",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxgD",
+      "/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxgD"
+    ]
+  },
+  "patients": [
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y_",
+      "outcome": "healed",
+      "changedLines": 5,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y-",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y0",
+      "outcome": "healed",
+      "changedLines": 4,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y1",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y2",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yr",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5ys",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yt",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yu",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yv",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yw",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yx",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yy",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yz",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y4",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y6",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y7",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y8",
+      "outcome": "healed",
+      "changedLines": 5,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y9",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zG",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zJ",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zL",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zM",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxgD-VPDTCjKO5zN",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zA",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKZHsYd9XhccBRMwCsM",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zB",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zC",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zD",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zE",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zF",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxgD-VPDTCjKO5zO",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false
+    },
+    {
+      "key": "AaKYuxgD-VPDTCjKO5zP",
+      "outcome": "failed",
+      "changedLines": "unknown",
+      "pinPassedOnOld": "unknown",
+      "gateGreen": "unknown",
+      "redGateRetry": false
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:37:18+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T04:44:58+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zL skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zM skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:08:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zL skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zM skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zP skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:15:50+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    }
+  ],
+  "drills": [],
+  "logLines": 349,
+  "sessions": [],
+  "ledger": {
+    "promoted": [
+      "typescript:S9383"
+    ],
+    "demoted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S2871 in src/util/util.ts: PR 3 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 4 left open for review",
+    "typescript:S8786 in src/model/model.ts: PR 5 left open for review",
+    "typescript:S2310 in src/matcherIndex.ts: PR 6 left open for review",
+    "typescript:S2310 in src/util/util.ts: PR 7 left open for review",
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 8 left open for review",
+    "typescript:S9383 in src/coreEnforcer.ts: PR 9 left open for review",
+    "typescript:S2201 in src/util/ip.ts: PR 10 left open for review",
+    "typescript:S9383 in src/syncedEnforcer.ts: PR 11 left open for review",
+    "typescript:S7773 in src/util/ip.ts: PR 12 left open for review",
+    "typescript:S7773 in src/coreEnforcer.ts: PR 13 left open for review"
+  ],
+  "spend": {
+    "model": "claude-haiku",
+    "calls": 22,
+    "usd": 0.101692,
+    "budgetUsd": 1.5,
+    "inputTokens": 0,
+    "cachedTokens": 0,
+    "outputTokens": 0
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 27.999999999999993,
+    "savedMinutes": 121,
+    "countedPrs": 11
+  }
+}

@@ -188,6 +188,7 @@ foreman's recommended options.
 | 2026-12-22 04:34 | 06f-skip-open-prs | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0146, all builds $0.9756 of $4.50 |
 | 2026-12-22 04:34 | 06f skip open PRs | done | haiku | 190/190 suite; $0.015; real call lists PR 2's branch |
 | 2026-12-22 04:37 | 6 trial run | started | haiku | npm run night, 1 hour, node-casbin, night folder runs/trial/2026-12-22, Haiku capped at $0.30 for the trial (counts as build spend) |
+| 2026-12-22 05:17 | 6 trial run | done (ended early) | haiku | 04:37-05:15 IST: 11 healed (PRs 3-13, CI and gate green), 26 failed (all one cause: branch-name collision, fixed by 06g), ended at 39 min with no patient left (06i: keep watch until the deadline); handover missing receipts (06h); trial Haiku $0.102 for 11 patients |
 
 ## Gemini usage (builds)
 

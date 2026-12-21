@@ -1,0 +1,350 @@
+2026-12-22T04:37:18+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T04:37:18+05:30 [triage] round 1: 15 patients planned
+2026-12-22T04:37:18+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ triage start
+2026-12-22T04:37:18+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ triage finish
+2026-12-22T04:37:18+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ pin start
+2026-12-22T04:37:19+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y_ pin start
+2026-12-22T04:37:40+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y_ pin finish: test/night-ward/AaKYuxfO.test.ts passes on unchanged code
+2026-12-22T04:37:40+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ pin finish
+2026-12-22T04:37:40+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ fix start
+2026-12-22T04:37:41+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y_ fix start on ward/typescript-S2871-AaKYuxfO
+2026-12-22T04:38:01+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y_ fix finish: changed src/util/util.ts
+2026-12-22T04:38:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ fix finish
+2026-12-22T04:38:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ verify start
+2026-12-22T04:40:52+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ verify finish
+2026-12-22T04:40:52+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ discharge start
+2026-12-22T04:40:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ discharge finish
+2026-12-22T04:40:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- triage start
+2026-12-22T04:40:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- triage finish
+2026-12-22T04:40:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- pin start
+2026-12-22T04:40:55+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfO ward/typescript-S2871-AaKYuxfO Preparing worktree (checking out 'ward/typescript-S2871-AaKYuxfO') fatal: 'ward/typescript-S2871-AaKYuxfO' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfO'
+2026-12-22T04:40:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 triage start
+2026-12-22T04:40:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 triage finish
+2026-12-22T04:40:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 pin start
+2026-12-22T04:40:56+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y0 pin start
+2026-12-22T04:41:38+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y0 pin finish: test/night-ward/AaKYuxb-.test.ts passes on unchanged code
+2026-12-22T04:41:38+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 pin finish
+2026-12-22T04:41:38+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 fix start
+2026-12-22T04:41:39+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y0 fix start on ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:42:03+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y0 fix finish: changed src/internalEnforcer.ts
+2026-12-22T04:42:03+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 fix finish
+2026-12-22T04:42:03+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 verify start
+2026-12-22T04:44:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 verify finish
+2026-12-22T04:44:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 discharge start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 discharge finish
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 triage start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 triage finish
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 pin start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 triage start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 triage finish
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 pin start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage start
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage finish
+2026-12-22T04:44:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 pin start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr triage start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr triage finish
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr pin start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys triage start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys triage finish
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys pin start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/8-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt triage start
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt triage finish
+2026-12-22T04:44:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt pin start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/9-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu triage start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu triage finish
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu pin start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/10-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv triage start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv triage finish
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv pin start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/11-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw triage start
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw triage finish
+2026-12-22T04:44:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw pin start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/12-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx triage start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx triage finish
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx pin start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/13-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy triage start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy triage finish
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy pin start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/14-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz triage start
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz triage finish
+2026-12-22T04:44:56+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz pin start
+2026-12-22T04:44:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/15-AaKYuxb- ward/typescript-S9383-AaKYuxb- Preparing worktree (checking out 'ward/typescript-S9383-AaKYuxb-') fatal: 'ward/typescript-S9383-AaKYuxb-' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxb-'
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T04:44:58+05:30 [triage] round 2: 15 patients planned
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 triage start
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 triage finish
+2026-12-22T04:44:58+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 pin start
+2026-12-22T04:44:59+05:30 [pinner] patient AaKYuxeo-VPDTCjKO5y4 pin start
+2026-12-22T04:45:35+05:30 [pinner] patient AaKYuxeo-VPDTCjKO5y4 pin finish: test/night-ward/AaKYuxeo.test.ts passes on unchanged code
+2026-12-22T04:45:35+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 pin finish
+2026-12-22T04:45:35+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 fix start
+2026-12-22T04:45:36+05:30 [surgeon] patient AaKYuxeo-VPDTCjKO5y4 fix start on ward/typescript-S8786-AaKYuxeo
+2026-12-22T04:45:53+05:30 [surgeon] patient AaKYuxeo-VPDTCjKO5y4 fix finish: changed src/model/model.ts
+2026-12-22T04:45:53+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 fix finish
+2026-12-22T04:45:53+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 verify start
+2026-12-22T04:48:13+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 verify finish
+2026-12-22T04:48:13+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 discharge start
+2026-12-22T04:48:15+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 discharge finish
+2026-12-22T04:48:15+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 triage start
+2026-12-22T04:48:15+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 triage finish
+2026-12-22T04:48:15+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 pin start
+2026-12-22T04:48:15+05:30 [pinner] patient AaKYuxfK-VPDTCjKO5y6 pin start
+2026-12-22T04:48:46+05:30 [pinner] patient AaKYuxfK-VPDTCjKO5y6 pin finish: test/night-ward/AaKYuxfK.test.ts passes on unchanged code
+2026-12-22T04:48:46+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 pin finish
+2026-12-22T04:48:46+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 fix start
+2026-12-22T04:48:46+05:30 [surgeon] patient AaKYuxfK-VPDTCjKO5y6 fix start on ward/typescript-S2310-AaKYuxfK
+2026-12-22T04:49:12+05:30 [surgeon] patient AaKYuxfK-VPDTCjKO5y6 fix finish: changed src/matcherIndex.ts
+2026-12-22T04:49:12+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 fix finish
+2026-12-22T04:49:12+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 verify start
+2026-12-22T04:51:30+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 verify finish
+2026-12-22T04:51:30+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 discharge start
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 discharge finish
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 triage start
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 triage finish
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 pin start
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxfK ward/typescript-S2310-AaKYuxfK Preparing worktree (checking out 'ward/typescript-S2310-AaKYuxfK') fatal: 'ward/typescript-S2310-AaKYuxfK' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfK'
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 triage start
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 triage finish
+2026-12-22T04:51:33+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 pin start
+2026-12-22T04:51:34+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y8 pin start
+2026-12-22T04:51:57+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y8 pin finish: test/night-ward/AaKYuxfO.test.ts passes on unchanged code
+2026-12-22T04:51:57+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 pin finish
+2026-12-22T04:51:57+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 fix start
+2026-12-22T04:51:58+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y8 fix start on ward/typescript-S2310-AaKYuxfO
+2026-12-22T04:52:15+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y8 fix finish: changed src/util/util.ts
+2026-12-22T04:52:15+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 fix finish
+2026-12-22T04:52:15+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 verify start
+2026-12-22T04:54:32+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 verify finish
+2026-12-22T04:54:32+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 discharge start
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 discharge finish
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 triage start
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 triage finish
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 pin start
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxfO ward/typescript-S2310-AaKYuxfO Preparing worktree (checking out 'ward/typescript-S2310-AaKYuxfO') fatal: 'ward/typescript-S2310-AaKYuxfO' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxfO'
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG triage start
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG triage finish
+2026-12-22T04:54:35+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG pin start
+2026-12-22T04:54:36+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zG pin start
+2026-12-22T04:54:58+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zG pin finish: test/night-ward/AaKYuxfS.test.ts passes on unchanged code
+2026-12-22T04:54:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG pin finish
+2026-12-22T04:54:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG fix start
+2026-12-22T04:54:59+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zG fix start on ward/typescript-S8786-AaKYuxfS
+2026-12-22T04:55:36+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zG fix finish: changed src/util/builtinOperators.ts
+2026-12-22T04:55:36+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG fix finish
+2026-12-22T04:55:36+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG verify start
+2026-12-22T04:57:56+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG verify finish
+2026-12-22T04:57:56+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG discharge start
+2026-12-22T04:57:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG discharge finish
+2026-12-22T04:57:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage start
+2026-12-22T04:57:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage finish
+2026-12-22T04:57:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH pin start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage finish
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI pin start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/8-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ triage start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ triage finish
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ pin start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/9-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage start
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage finish
+2026-12-22T04:57:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK pin start
+2026-12-22T04:58:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/10-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:58:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL triage start
+2026-12-22T04:58:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL triage finish
+2026-12-22T04:58:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL pin start
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/11-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM triage start
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM triage finish
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM pin start
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/12-AaKYuxfS ward/typescript-S8786-AaKYuxfS Preparing worktree (checking out 'ward/typescript-S8786-AaKYuxfS') fatal: 'ward/typescript-S8786-AaKYuxfS' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxfS'
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN triage start
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN triage finish
+2026-12-22T04:58:01+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN pin start
+2026-12-22T04:58:02+05:30 [pinner] patient AaKYuxgD-VPDTCjKO5zN pin start
+2026-12-22T04:58:44+05:30 [pinner] patient AaKYuxgD-VPDTCjKO5zN pin finish: test/night-ward/AaKYuxgD.test.ts passes on unchanged code
+2026-12-22T04:58:44+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN pin finish
+2026-12-22T04:58:44+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN fix start
+2026-12-22T04:58:45+05:30 [surgeon] patient AaKYuxgD-VPDTCjKO5zN fix start on ward/typescript-S9383-AaKYuxgD
+2026-12-22T04:59:12+05:30 [surgeon] patient AaKYuxgD-VPDTCjKO5zN fix finish: changed src/coreEnforcer.ts
+2026-12-22T04:59:12+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN fix finish
+2026-12-22T04:59:12+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN verify start
+2026-12-22T05:01:29+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN verify finish
+2026-12-22T05:01:29+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN discharge start
+2026-12-22T05:01:31+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN discharge finish
+2026-12-22T05:01:31+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA triage start
+2026-12-22T05:01:31+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA triage finish
+2026-12-22T05:01:31+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA pin start
+2026-12-22T05:01:32+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zA pin start
+2026-12-22T05:01:52+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zA pin finish: test/night-ward/AaKYuxfQ.test.ts passes on unchanged code
+2026-12-22T05:01:52+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA pin finish
+2026-12-22T05:01:52+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA fix start
+2026-12-22T05:01:53+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zA fix start on ward/typescript-S2201-AaKYuxfQ
+2026-12-22T05:02:06+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zA fix finish: changed src/util/ip.ts
+2026-12-22T05:02:06+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA fix finish
+2026-12-22T05:02:06+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA verify start
+2026-12-22T05:04:54+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA verify finish
+2026-12-22T05:04:54+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA discharge start
+2026-12-22T05:04:56+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA discharge finish
+2026-12-22T05:04:56+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM triage start
+2026-12-22T05:04:56+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM triage finish
+2026-12-22T05:04:56+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM pin start
+2026-12-22T05:04:57+05:30 [pinner] patient AaKZHsYd9XhccBRMwCsM pin start
+2026-12-22T05:05:23+05:30 [pinner] patient AaKZHsYd9XhccBRMwCsM pin finish: test/night-ward/AaKZHsYd.test.ts passes on unchanged code
+2026-12-22T05:05:23+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM pin finish
+2026-12-22T05:05:23+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM fix start
+2026-12-22T05:05:24+05:30 [surgeon] patient AaKZHsYd9XhccBRMwCsM fix start on ward/typescript-S9383-AaKZHsYd
+2026-12-22T05:05:42+05:30 [surgeon] patient AaKZHsYd9XhccBRMwCsM fix finish: changed src/syncedEnforcer.ts
+2026-12-22T05:05:42+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM fix finish
+2026-12-22T05:05:42+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM verify start
+2026-12-22T05:07:58+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM verify finish
+2026-12-22T05:07:58+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM discharge start
+2026-12-22T05:08:00+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM discharge finish
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:08:02+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:08:02+05:30 [triage] round 3: 7 patients planned
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB triage start
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB triage finish
+2026-12-22T05:08:02+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB pin start
+2026-12-22T05:08:02+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zB pin start
+2026-12-22T05:08:28+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zB pin finish: test/night-ward/AaKYuxfQ.test.ts passes on unchanged code
+2026-12-22T05:08:28+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB pin finish
+2026-12-22T05:08:28+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB fix start
+2026-12-22T05:08:29+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zB fix start on ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:08:48+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zB fix finish: changed src/util/ip.ts
+2026-12-22T05:08:48+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB fix finish
+2026-12-22T05:08:48+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB verify start
+2026-12-22T05:11:36+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB verify finish
+2026-12-22T05:11:36+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB discharge start
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB discharge finish
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC triage start
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC triage finish
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC pin start
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/2-AaKYuxfQ ward/typescript-S7773-AaKYuxfQ Preparing worktree (checking out 'ward/typescript-S7773-AaKYuxfQ') fatal: 'ward/typescript-S7773-AaKYuxfQ' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfQ'
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD triage start
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD triage finish
+2026-12-22T05:11:38+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD pin start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/3-AaKYuxfQ ward/typescript-S7773-AaKYuxfQ Preparing worktree (checking out 'ward/typescript-S7773-AaKYuxfQ') fatal: 'ward/typescript-S7773-AaKYuxfQ' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfQ'
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE triage start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE triage finish
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE pin start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/4-AaKYuxfQ ward/typescript-S7773-AaKYuxfQ Preparing worktree (checking out 'ward/typescript-S7773-AaKYuxfQ') fatal: 'ward/typescript-S7773-AaKYuxfQ' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfQ'
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zF triage start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zF triage finish
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zF pin start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zF error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/5-AaKYuxfQ ward/typescript-S7773-AaKYuxfQ Preparing worktree (checking out 'ward/typescript-S7773-AaKYuxfQ') fatal: 'ward/typescript-S7773-AaKYuxfQ' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/1-AaKYuxfQ'
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO triage start
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO triage finish
+2026-12-22T05:11:39+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO pin start
+2026-12-22T05:11:40+05:30 [pinner] patient AaKYuxgD-VPDTCjKO5zO pin start
+2026-12-22T05:12:40+05:30 [pinner] patient AaKYuxgD-VPDTCjKO5zO pin finish: test/night-ward/AaKYuxgD.test.ts passes on unchanged code
+2026-12-22T05:12:40+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO pin finish
+2026-12-22T05:12:40+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO fix start
+2026-12-22T05:12:41+05:30 [surgeon] patient AaKYuxgD-VPDTCjKO5zO fix start on ward/typescript-S7773-AaKYuxgD
+2026-12-22T05:12:57+05:30 [surgeon] patient AaKYuxgD-VPDTCjKO5zO fix finish: changed src/coreEnforcer.ts
+2026-12-22T05:12:57+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO fix finish
+2026-12-22T05:12:57+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO verify start
+2026-12-22T05:15:45+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO verify finish
+2026-12-22T05:15:45+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO discharge start
+2026-12-22T05:15:47+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO discharge finish
+2026-12-22T05:15:47+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zP triage start
+2026-12-22T05:15:47+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zP triage finish
+2026-12-22T05:15:47+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zP pin start
+2026-12-22T05:15:47+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zP error: Command failed: git -C /home/suraj/ward/node-casbin worktree add /home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/7-AaKYuxgD ward/typescript-S7773-AaKYuxgD Preparing worktree (checking out 'ward/typescript-S7773-AaKYuxgD') fatal: 'ward/typescript-S7773-AaKYuxgD' is already used by worktree at '/home/suraj/night-ward/runs/trial/2026-12-22/state/worktrees/6-AaKYuxgD'
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zP skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:15:50+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:15:50+05:30 [triage] round 4: 0 patients planned
+2026-12-22T05:15:50+05:30 [night] night end: 37 patients, 11 healed, 0 parked, 26 failed
+2026-12-22T05:15:52+05:30 [handover] handover issue created for 2026-12-22

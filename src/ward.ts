@@ -13,8 +13,8 @@ import {
 } from "./agents/skeptic.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import type { VerifyReceipt } from "./agents/skeptic.ts";
-import { discharge, realChargeGithub, realRevertSource } from "./agents/charge-nurse.ts";
-import { openLedger, type TrustLedger } from "./lib/ledger.ts";
+import { discharge, realChargeGithub, realRevertSource, type ChargeGithub } from "./agents/charge-nurse.ts";
+import { openLedger, type RevertSource, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
@@ -52,6 +52,8 @@ export interface OnePatientOptions {
     readonly runTests?: TestRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
+    readonly chargeGithub?: ChargeGithub;
+    readonly revertSource?: RevertSource;
 }
 
 interface PatientState {
@@ -182,10 +184,20 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
     return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES };
 }
 
+/** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
+async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
+    try {
+        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo) });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        options.log.event("ward", `revert check failed: ${message}`);
+    }
+}
+
 async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult> {
     const issues = await options.sonar.openIssues();
     const ledger = openLedger(join(options.stateDir, "trust-ledger.json"));
-    await ledger.checkReverts({ github: realRevertSource(options.targetRepo) });
+    await checkRevertsSafely(options, ledger);
     const plan: WardPlan = triage({ issues, memory: ledger, budgetMinutes: BUDGET_MINUTES });
     writeWardPlan(join(options.stateDir, "ward.json"), plan);
     const patient = plan.patients[0];
@@ -276,7 +288,8 @@ async function verifyStage(
 
 async function dischargeStage(options: OnePatientOptions, patient: Patient, state: PatientState, ledger: TrustLedger): Promise<StageResult> {
     if (state.verify === undefined) return { status: "parked", note: "no verify receipt in this run" };
-    return discharge({ patient, verifyReceipt: state.verify, ledger, github: realChargeGithub(options.targetRepo), log: options.log });
+    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo);
+    return discharge({ patient, verifyReceipt: state.verify, ledger, github, log: options.log });
 }
 
 function requireEnv(env: Env, name: string): string {

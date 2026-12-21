@@ -49,7 +49,7 @@ export async function runDrill(options: DrillOptions): Promise<void> {
     const logPath = join(stateDir, "drill.log");
     const journalPath = join(stateDir, "journal.jsonl");
     const effectsPath = join(stateDir, "effects.log");
-    const lockPath = join(stateDir, "lock.json");
+    const lockPath = join(stateDir, "lock.sqlite");
 
     const log = createNightLog(logPath);
     const journal = new FsyncJournalStore(journalPath);

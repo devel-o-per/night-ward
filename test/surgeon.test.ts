@@ -72,6 +72,28 @@ function editing(file: string): TirionRunner {
 
 const editsNothing: TirionRunner = async () => receipt(true);
 
+function creating(file: string, contents: string): TirionRunner {
+    return async (call) => {
+        const target = join(call.cwd, file);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, contents);
+        return receipt(true);
+    };
+}
+
+function deleting(file: string): TirionRunner {
+    return async (call) => {
+        rmSync(join(call.cwd, file));
+        return receipt(true);
+    };
+}
+
+/** Runs once so the pin file exists untracked in the patient's worktree, then runs the Surgeon's fake. */
+async function surgeryAfterPin(repo: string, stateDir: string, pin: string, runTirion: TirionRunner) {
+    await surgery(repo, stateDir, creating(pin, "test(\"pin\", () => {});\n"));
+    return surgery(repo, stateDir, runTirion);
+}
+
 function surgery(repo: string, stateDir: string, runTirion: TirionRunner) {
     return operate({ targetRepo: repo, stateDir, patient: PATIENT, rule: RULE, runTirion, log: SILENT });
 }
@@ -121,6 +143,25 @@ describe("operate", () => {
         const second = await surgery(repo, state, editing("src/x.ts"));
         assert.equal(second.branch, first.branch);
         assert.equal(second.ok, true);
+    });
+
+    test("an untracked pin file present before the run is left out of the Surgeon's changes", async () => {
+        const result = await surgeryAfterPin(makeTarget(), tempDir("surgeon-state-"), "test/pin.test.ts", editing("src/x.ts"));
+        assert.equal(result.ok, true);
+        assert.deepEqual(result.changedFiles, ["src/x.ts"]);
+    });
+
+    test("a Surgeon run that edits the pin test gives ok false naming it", async () => {
+        const runTirion = creating("test/pin.test.ts", "test(\"changed\", () => {});\n");
+        const result = await surgeryAfterPin(makeTarget(), tempDir("surgeon-state-"), "test/pin.test.ts", runTirion);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Surgeon changed the pin test: test/pin.test.ts");
+    });
+
+    test("a Surgeon run that deletes the pin test gives ok false naming it", async () => {
+        const result = await surgeryAfterPin(makeTarget(), tempDir("surgeon-state-"), "test/pin.test.ts", deleting("test/pin.test.ts"));
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Surgeon changed the pin test: test/pin.test.ts");
     });
 });
 

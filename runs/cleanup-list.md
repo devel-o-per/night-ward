@@ -1,0 +1,8 @@
+# Cleanup list
+
+Style issues found in review (owner, Dec 22: they do not block a build). One cleanup spec fixes them all before the
+official run. Each line: file, what, found in which review.
+
+- `test/workflow.test.ts`: seven `const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>`
+  casts; use object literals that list all five stages (01d1 review, Dec 21).
+- `test/workflow.test.ts`: leftover thinking comments from the model ("Wait, why ...") if any remain (01d1 review, Dec 21).

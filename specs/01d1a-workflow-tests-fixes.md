@@ -1,4 +1,4 @@
-# 01d1a: fix four problems in test/workflow.test.ts
+# 01d1a: fix three problems in test/workflow.test.ts
 
 Small follow-up to `01d1-workflow-tests.md`. Change **only** `test/workflow.test.ts`.
 Do not touch `src/` or any other file. Do not rewrite tests that are not listed here.
@@ -28,14 +28,7 @@ then resolves `fixGate`. `verify` must not wait. Keep the second run and its ass
 Also replace `require("node:fs").writeFileSync(...)` with the `writeFileSync` that is
 already imported at the top. This file is an ES module; `require` does not exist in it.
 
-## Problem 3: no `{} as Record<...>` casts
-
-Seven places write `const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;`
-and then fill it in a loop. Replace each with an object literal that lists all five stages
-(`triage`, `pin`, `fix`, `verify`, `discharge`), like the crash tests already do. No `as`
-casts of any kind may be added. Behaviour of each test must stay the same.
-
-## Problem 4: the test must finish
+## Problem 3: the test must finish
 
 When done, this command must finish in under 60 seconds with every test passing, except the
 single test marked `todo` ("a failed patient is tried again on the next start ..."), which
@@ -49,6 +42,6 @@ Also `npm run typecheck` must pass.
 
 ## Check before you stop
 
-- `grep -nE 'as any|as unknown|\{\} as|require\(' test/workflow.test.ts` prints nothing.
+- `grep -n 'require(' test/workflow.test.ts` prints nothing.
 - `git status --short` shows only `test/workflow.test.ts` changed by you (other files may
   already show as changed from earlier work; do not touch them).

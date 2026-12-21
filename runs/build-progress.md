@@ -1,14 +1,18 @@
 # Build progress
 
-> **At risk (foreman, 2026-12-21 23:45 IST): 08:00 checkpoint (step 1 merged, step 2 started).**
-> Why: every NVIDIA model is down tonight (Ultra HTTP 404 / DEGRADED, Kimi, step-5 and glm do not answer health
-> checks; Laguna answers but stalls on real work). Only Gemini flash-lite builds, and its pacing (about 110K input
-> tokens per request, so about one request a minute) makes one build take 30-60 min and about 80-120 requests.
-> 298 of tonight's 475 Gemini requests are used; the rest is not enough for all of 01d1a, 01d2, 01c, 01e and 02.
-> Options: (a) keep going on Gemini until its 95% cap, then retry NVIDIA hourly (default, what I am doing);
-> (b) update the NVIDIA driver in the morning and add local Ollama back as a builder; (c) after 13:30 IST the
-> Gemini quota resets, but the 20% build cap (100 requests) protects the official run - you may raise it if NVIDIA
-> stays down. I will update this note when it is clearer.
+> **At risk, with a plan (updated 2026-12-22 00:40 IST): 08:00 checkpoint (step 1 merged, step 2 started).**
+> Why: every NVIDIA model was down on the night of Dec 21 (Ultra HTTP 404/DEGRADED; Kimi, step-5, glm silent; Laguna
+> stalls on real work), and Gemini flash-lite alone was too slow (about one request a minute under its token limit).
+> Owner's decision (00:15 IST Dec 22), now in force:
+> - **Builder:** Claude Haiku 5.5 (`claude-haiku-5-5`) through Tirion's Anthropic profile, first in the chain; Gemini,
+>   then the NVIDIA models stay as fallbacks. Tested: a small real fix worked for $0.0024, with the prompt cache hit.
+> - **Cost:** fresh session per spec, small specs; Tirion compacts at 80K tokens so every request stays under the 100K
+>   price step; prompt caching on (5-minute). Hard cap $6 for all builds, tracked from Tirion's usage in
+>   `runs/anthropic-spend.jsonl` and the build log; a build that reaches $1.50 stops the runner for the owner.
+> - **Reviews:** block only on correctness (hangs, wrong behaviour, crash tests that do not simulate a crash,
+>   forbidden file changes). Style issues go in `runs/cleanup-list.md` for one cleanup spec before the official run.
+> - **Official run (mandatory, 6 hours):** starts with whatever is merged by 22:00 IST Dec 22, and no later than
+>   06:00 IST Dec 23 even if steps are unfinished. Anything unfinished goes in the README's "Honest limits".
 
 The foreman's log of the build steps (owner, Dec 21). Times are IST. One build at a time; each step is finished and
 tested before the next starts. Model switches, stalls and skips are in `runs/build-fallbacks.jsonl`.
@@ -42,6 +46,9 @@ foreman's recommended options.
 | 2026-12-21 22:05 | specs | written | - | steps 2-5 specs committed: 03a-03e, 04a-04b, 05a-05b, 06 |
 | 2026-12-21 23:35 | 1 skeleton: 01d1 workflow tests | failed | Gemini, Laguna | rebuild: Gemini try 1 ended recovery_exhausted (78 requests, 17 tool errors), try 2 stalled 8 min, Laguna stalled 8 min; Ultra now HTTP 404, Kimi/step-5/glm no answer. Review: two crash tests deadlock (file times out), 7 '{} as Record' casts, a require() in ESM. src untouched, typecheck passes |
 | 2026-12-21 23:35 | 1 skeleton: 01d1a test fixes | running | Gemini | split smaller: exact fix list for the 4 problems, fresh session |
+| 2026-12-21 23:47 | 1 skeleton: 01d1a test fixes | rerun | Gemini | first attempt never started: foreman forgot to copy the spec into the worktree (tirion: file not found, 4 tries, no model requests); the 4 failures in build-fallbacks.jsonl are this setup error, not the models |
+| 2026-12-22 00:18 | config | done | - | owner 00:15: Haiku 5.5 primary builder via Tirion's anthropic profile; $6 total / $1.50 per build caps; compaction at 80K, prompt cache short; smoke test $0.0024. Old runner stopped mid-glm try so Haiku could start |
+| 2026-12-22 00:18 | 1 skeleton: 01d1a test fixes | running | Haiku | fresh session; style item moved to runs/cleanup-list.md |
 
 ## Gemini usage (builds)
 
@@ -56,3 +63,6 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 | 2026-12-21 22:02 | 2026-12-21 | 01d1-workflow-tests | 18 | 554967 | 1392 | 172/475 (cap 475 of 500) |
 | 2026-12-21 22:39 | 2026-12-21 | 01d1-workflow-tests | 78 | 3875456 | 15290 | 252/475 (cap 475 of 500) |
 | 2026-12-21 23:04 | 2026-12-21 | 01d1-workflow-tests | 44 | 2353090 | 15970 | 298/475 (cap 475 of 500) |
+| 2026-12-21 23:35 | 2026-12-21 | 01d1a-workflow-tests-fixes | 1 | 0 | 0 | 300/475 (cap 475 of 500) |
+| 2026-12-21 23:36 | 2026-12-21 | 01d1a-workflow-tests-fixes | 1 | 0 | 0 | 302/475 (cap 475 of 500) |
+| 2026-12-21 23:58 | 2026-12-21 | 01d1a-workflow-tests-fixes | 5 | 86799 | 254 | 309/475 (cap 475 of 500) |

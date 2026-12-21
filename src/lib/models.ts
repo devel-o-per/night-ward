@@ -6,6 +6,7 @@ import {
     type ModelProvider,
     type ModelRequest,
 } from "@future-agi/omega-core";
+import type { UsageKind, UsageLedger } from "./usage.ts";
 
 export type CrewSize = "small" | "large";
 export type ProviderName = "anthropic" | "nvidia" | "google" | "groq";
@@ -138,6 +139,86 @@ function budgetSkip(route: ModelRoute, spent: number, limit: number): string | u
     return `night Anthropic budget used: $${spent.toFixed(2)} of $${limit.toFixed(2)}`;
 }
 
+const DEFAULT_IDLE_MS = 300_000;
+
+interface Usage {
+    readonly inputTokens?: number;
+    readonly outputTokens?: number;
+}
+
+class StallError extends Error {
+    readonly idleMs: number;
+
+    constructor(idleMs: number) {
+        super(`no response bytes for ${idleMs} ms`);
+        this.name = "StallError";
+        this.idleMs = idleMs;
+    }
+}
+
+function geminiSkip(route: ModelRoute, ledger: UsageLedger | undefined): string | undefined {
+    if (route.provider !== "google" || ledger === undefined || ledger.allowed()) return undefined;
+    return `Gemini daily budget used: ${ledger.usedToday()} of ${ledger.cap()}`;
+}
+
+function recordUsage(
+    ledger: UsageLedger | undefined,
+    route: ModelRoute,
+    kind: UsageKind,
+    task: string,
+    usage: Usage | undefined,
+): void {
+    if (ledger === undefined || route.provider !== "google") return;
+    ledger.record({
+        model: route.model,
+        kind,
+        requests: 1,
+        inputTokens: usage?.inputTokens ?? 0,
+        outputTokens: usage?.outputTokens ?? 0,
+        task,
+        countedFrom: usage === undefined ? "no usage in response" : undefined,
+    });
+}
+
+async function withIdleLimit<T>(work: Promise<T>, idleMs: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stalled = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new StallError(idleMs)), idleMs);
+    });
+    try {
+        return await Promise.race([work, stalled]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+interface StallContext {
+    readonly idleMs: number;
+    readonly log: ModelLog;
+    readonly task: string;
+    readonly ledger: UsageLedger | undefined;
+}
+
+// A route that goes silent is a failed route: the error reaches the router, which moves on to the next route.
+function stallLimited(provider: ModelProvider, route: ModelRoute, ctx: StallContext): ModelProvider {
+    return {
+        ...provider,
+        generate: async (request) => {
+            let usage: Usage | undefined;
+            try {
+                const response = await withIdleLimit(provider.generate(request), ctx.idleMs);
+                usage = response.usage;
+                return response;
+            } catch (error) {
+                if (error instanceof StallError) logEvent(ctx.log, ctx.task, "stall", route.id, error.message);
+                throw error;
+            } finally {
+                recordUsage(ctx.ledger, route, "request", ctx.task, usage);
+            }
+        },
+    };
+}
+
 export interface HealthOptions {
     readonly size: CrewSize;
     readonly task: string;
@@ -147,6 +228,7 @@ export interface HealthOptions {
     readonly keyFor: (route: ModelRoute) => string | undefined;
     readonly anthropicSpent: () => Promise<number>;
     readonly budgetUsd: number;
+    readonly gemini?: UsageLedger;
 }
 
 function replyReason(reply: string): string | undefined {
@@ -174,6 +256,8 @@ async function skipReason(route: ModelRoute, apiKey: string | undefined, opts: H
     const size = sizeSkip(route, opts.size);
     if (size !== undefined) return size;
     if (apiKey === undefined) return "no API key in environment";
+    const gemini = geminiSkip(route, opts.gemini);
+    if (gemini !== undefined) return gemini;
     return budgetSkip(route, await opts.anthropicSpent(), opts.budgetUsd);
 }
 
@@ -228,6 +312,8 @@ export interface CrewModelOptions {
     readonly makeProvider?: (route: ModelRoute, apiKey: string) => ModelProvider;
     readonly env?: Env;
     readonly anthropicSpent?: () => Promise<number>;
+    readonly usage?: UsageLedger;
+    readonly idleMs?: number;
 }
 
 function guarded(provider: ModelProvider, guard: RateGuard): ModelProvider {
@@ -268,7 +354,15 @@ function noHealthyError(skips: readonly Skip[]): Error {
 export function createCrewModel(options: CrewModelOptions): ModelProvider {
     const env = options.env ?? process.env;
     const task = options.task ?? "crew";
-    const ping = options.ping ?? defaultPing;
+    const basePing = options.ping ?? defaultPing;
+    const ping: PingFn = async (route, apiKey) => {
+        try {
+            return await basePing(route, apiKey);
+        } finally {
+            recordUsage(options.usage, route, "ping", task, undefined);
+        }
+    };
+    const stall: StallContext = { idleMs: options.idleMs ?? DEFAULT_IDLE_MS, log: options.log, task, ledger: options.usage };
     const makeProvider = options.makeProvider ?? buildRouteProvider;
     const anthropicSpent = options.anthropicSpent ?? (async () => 0);
     const budgetUsd = Number(env.NIGHT_WARD_ANTHROPIC_BUDGET_USD ?? "1.50");
@@ -285,12 +379,14 @@ export function createCrewModel(options: CrewModelOptions): ModelProvider {
             keyFor,
             anthropicSpent,
             budgetUsd,
+            gemini: options.usage,
         });
         if (health.route === undefined) throw noHealthyError(health.skips);
         const eligible = available.filter((route) => sizeSkip(route, options.size) === undefined);
         const routes = eligible.map((route) => {
             const key = keyFor(route) ?? "";
-            return { route, provider: createRetryingModelProvider(guarded(makeProvider(route, key), options.guard)) };
+            const retrying = createRetryingModelProvider(guarded(makeProvider(route, key), options.guard));
+            return { route, provider: stallLimited(retrying, route, stall) };
         });
         return { provider: routerFor(routes, health.route.id, options, task), startId: health.route.id };
     }

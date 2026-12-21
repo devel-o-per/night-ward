@@ -1,6 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { echoModel, type ModelProvider, type ModelRequest } from "@future-agi/omega-core";
+import { createUsageLedger } from "../src/lib/usage.ts";
 import {
     MODEL_CHAIN,
     createCrewModel,
@@ -255,5 +259,94 @@ describe("createCrewModel", () => {
             assert.match(error.message, /poolside\/laguna-xs-2\.1: error: down/);
             return true;
         });
+    });
+
+    test("a route that never answers is stalled after idleMs and the next route answers", async () => {
+        const recorded = recorder();
+        const served: string[] = [];
+        const model = createCrewModel({
+            size: "small",
+            guard: instantGuard(),
+            log: recorded.log,
+            task: "test-task",
+            env: ALL_KEYS,
+            ping: okPing,
+            idleMs: 200,
+            makeProvider: (r: ModelRoute): ModelProvider => {
+                if (r.id !== "nvidia/nemotron-3-ultra-550b-a55b") {
+                    return { ...echoModel(r.id), generate: () => new Promise<never>(() => {}) };
+                }
+                served.push(r.id);
+                return echoModel(r.id);
+            },
+        });
+        const response = await model.generate(request());
+        assert.ok(response);
+        assert.deepEqual(served, ["nvidia/nemotron-3-ultra-550b-a55b"]);
+        const stalls = recorded.events().filter((event) => event.event === "stall");
+        assert.equal(stalls.length, 1);
+        assert.equal(stalls[0]?.model, "poolside/laguna-xs-2.1");
+        assert.match(String(stalls[0]?.reason), /200 ms/);
+    });
+});
+
+describe("Gemini usage ledger in the router", () => {
+    const GEMINI_ONLY = { GEMINI_API_KEY: "gem-test-value" };
+    const gemini: ModelRoute = { id: "gemini-3.5-flash-lite", provider: "google", model: "gemini-3.5-flash-lite", pingLimitMs: 50, use: "all" };
+
+    function ledgerIn(dir: string, dailyRequests: number, clock: () => number) {
+        return createUsageLedger({ path: join(dir, "gemini-usage.jsonl"), dailyRequests, clock });
+    }
+
+    test("the health check skips Gemini with the budget reason once the ledger is spent", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "models-test-"));
+        try {
+            const clock = () => Date.UTC(2026, 11, 21, 20, 0);
+            const ledger = ledgerIn(dir, 20, clock);
+            ledger.record({ model: "gemini-3.5-flash-lite", kind: "request", requests: 15, inputTokens: 0, outputTokens: 0, task: "build" });
+            const result = await healthCheck([gemini, route("fallback")], {
+                size: "small",
+                task: "test",
+                ping: okPing,
+                guard: instantGuard(),
+                log: () => {},
+                keyFor: () => "key",
+                anthropicSpent: async () => 0,
+                budgetUsd: 1.5,
+                gemini: ledger,
+            });
+            assert.equal(result.route?.id, "fallback");
+            assert.equal(result.skips[0]?.reason, "Gemini daily budget used: 15 of 20");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test("a response without usage is still counted as one request", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "models-test-"));
+        try {
+            const ledger = ledgerIn(dir, 200, () => Date.UTC(2026, 11, 21, 20, 0));
+            const model = createCrewModel({
+                size: "large",
+                guard: instantGuard(),
+                log: () => {},
+                env: GEMINI_ONLY,
+                ping: okPing,
+                usage: ledger,
+                makeProvider: (r: ModelRoute): ModelProvider => ({
+                    ...echoModel(r.id),
+                    generate: async () => ({ content: "ok" }),
+                }),
+            });
+            await model.generate(request());
+            const lines = readFileSync(join(dir, "gemini-usage.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
+            const requestLines = lines.filter((line) => line.kind === "request");
+            assert.equal(requestLines.length, 1);
+            assert.equal(requestLines[0]?.requests, 1);
+            assert.equal(requestLines[0]?.counted_from, "no usage in response");
+            assert.equal(lines.filter((line) => line.kind === "ping").length, 1);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 });

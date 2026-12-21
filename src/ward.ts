@@ -11,7 +11,10 @@ import {
     type SkepticDeps,
     type SkepticSurgeon,
 } from "./agents/skeptic.ts";
-import { triage, writeWardPlan, type Patient, type TriageMemory, type WardPlan } from "./agents/triage.ts";
+import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
+import type { VerifyReceipt } from "./agents/skeptic.ts";
+import { discharge, realChargeGithub, realRevertSource } from "./agents/charge-nurse.ts";
+import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
@@ -38,8 +41,6 @@ export type Env = Readonly<Record<string, string | undefined>>;
 const ORG = "devel-o-per";
 const PROJECT = "devel-o-per_node-casbin";
 const BUDGET_MINUTES = 60;
-const NOT_BUILT = "not built until step 3";
-const NO_HISTORY: TriageMemory = { ruleStats: () => ({ promoted: false, gaveUpTwice: false }) };
 
 export interface OnePatientOptions {
     readonly targetRepo: string;
@@ -56,6 +57,7 @@ export interface OnePatientOptions {
 interface PatientState {
     pin?: PinReceipt;
     surgery?: SurgeryReceipt;
+    verify?: VerifyReceipt;
 }
 
 export interface OnePatientResult {
@@ -66,7 +68,7 @@ export interface OnePatientResult {
 }
 
 // Stages whose handler is still a placeholder; a patient that finishes with one of them is only partial.
-const UNBUILT_STAGES: readonly Stage[] = ["discharge"];
+const UNBUILT_STAGES: readonly Stage[] = [];
 
 export function budgetUsd(env: Env): number {
     return Number(env.NIGHT_WARD_ANTHROPIC_BUDGET_USD ?? "1.50");
@@ -115,9 +117,6 @@ function realTirion(options: OnePatientOptions): TirionRunner {
         });
 }
 
-function skipped(): Promise<StageResult> {
-    return Promise.resolve({ status: "skipped", note: NOT_BUILT });
-}
 
 async function fixStage(
     options: OnePatientOptions,
@@ -160,6 +159,7 @@ function stageHandlers(
     options: OnePatientOptions,
     patient: Patient,
     state: PatientState,
+    ledger: TrustLedger,
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
     return {
@@ -167,15 +167,15 @@ function stageHandlers(
         pin: async () => pinStage(options, patient, runner, state),
         fix: async () => fixStage(options, patient, runner, state),
         verify: async () => verifyStage(options, patient, runner, state),
-        discharge: skipped,
+        discharge: async () => dischargeStage(options, patient, state, ledger),
     };
 }
 
-async function runPatient(options: OnePatientOptions, patient: Patient): Promise<OnePatientResult> {
+async function runPatient(options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Promise<OnePatientResult> {
     const state: PatientState = {};
     const summary = await runWard({
         patients: [{ issueKey: patient.issueKey, ruleKey: patient.rule, title: patient.message }],
-        handlers: stageHandlers(options, patient, state),
+        handlers: stageHandlers(options, patient, state, ledger),
         journal: new FsyncJournalStore(join(options.stateDir, "journal.jsonl")),
         log: options.log,
     });
@@ -184,14 +184,16 @@ async function runPatient(options: OnePatientOptions, patient: Patient): Promise
 
 async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult> {
     const issues = await options.sonar.openIssues();
-    const plan: WardPlan = triage({ issues, memory: NO_HISTORY, budgetMinutes: BUDGET_MINUTES });
+    const ledger = openLedger(join(options.stateDir, "trust-ledger.json"));
+    await ledger.checkReverts({ github: realRevertSource(options.targetRepo) });
+    const plan: WardPlan = triage({ issues, memory: ledger, budgetMinutes: BUDGET_MINUTES });
     writeWardPlan(join(options.stateDir, "ward.json"), plan);
     const patient = plan.patients[0];
     if (patient === undefined) {
         options.log.event("ward", "no fixable open issue");
         return { outcome: "none" };
     }
-    return runPatient(options, patient);
+    return runPatient(options, patient, ledger);
 }
 
 /** Runs the real pipeline for the single top-ranked patient under the state directory's lock and journal. */
@@ -267,8 +269,14 @@ async function verifyStage(
         surgeon: surgeonFor(options, runner, patient, worktree, state.surgery?.base ?? "HEAD"),
         log: options.log,
     });
+    state.verify = receipt;
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK` };
     return { status: "parked", note: receipt.reason ?? "verify failed" };
+}
+
+async function dischargeStage(options: OnePatientOptions, patient: Patient, state: PatientState, ledger: TrustLedger): Promise<StageResult> {
+    if (state.verify === undefined) return { status: "parked", note: "no verify receipt in this run" };
+    return discharge({ patient, verifyReceipt: state.verify, ledger, github: realChargeGithub(options.targetRepo), log: options.log });
 }
 
 function requireEnv(env: Env, name: string): string {

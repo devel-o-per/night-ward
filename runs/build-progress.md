@@ -157,6 +157,9 @@ foreman's recommended options.
 | 2026-12-22 03:30 | 3 real patient | done | haiku | resumed try 3: PR 2 opened, node-casbin CI green, gate OK (new coverage 100%); $0.0095 per patient; ~5 min per patient |
 | 2026-12-22 03:33 | 3 merged | done | - | ecbc2f3 on main: CI green, gate OK, coverage 92.9%, 131/131 tests |
 | 2026-12-22 03:36 | 05a-charge-nurse-ledger | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0321, all builds $0.4628 of $4.50 |
+| 2026-12-22 03:37 | 05a ledger + charge nurse | done, wiring follows | haiku | own tests pass; ward tests need fakes -> 05a2; $0.032 |
+| 2026-12-22 03:38 | 05a2-ward-discharge-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0113, all builds $0.4741 of $4.50 |
+| 2026-12-22 03:38 | 05a2 discharge wiring | done | haiku | 140/140 suite; $0.011 |
 
 ## Gemini usage (builds)
 

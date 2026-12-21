@@ -20,3 +20,4 @@
 {"at":"2026-12-21T21:44:46+00:00","task":"04a3-pin-chart-import","model":"anthropic:claude-haiku-5-5","usd":0.004355,"input":65105,"cached":48977,"cache_write":16116,"output":3709,"requests":3,"source":"tirion-result"}
 {"at":"2026-12-21T21:48:53+00:00","task":"04b4-skeptic-github-fixes","model":"anthropic:claude-haiku-5-5","usd":0.009993,"input":79138,"cached":51865,"cache_write":27261,"output":12141,"requests":3,"source":"tirion-result"}
 {"at":"2026-12-21T21:51:23+00:00","task":"04c-target-lint","model":"anthropic:claude-haiku-5-5","usd":0.019893,"input":625477,"cached":577732,"cache_write":47707,"output":16340,"requests":13,"source":"tirion-result"}
+{"at":"2026-12-21T22:06:08+00:00","task":"05a-charge-nurse-ledger","model":"anthropic:claude-haiku-5-5","usd":0.03207,"input":794254,"cached":721980,"cache_write":72228,"output":31675,"requests":14,"source":"tirion-result"}

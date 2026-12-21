@@ -156,6 +156,7 @@ foreman's recommended options.
 | 2026-12-22 03:26 | 3 real patient try 3 | failed at verify | haiku | pin $0.0062 + fix $0.0033; lint + tests x3 passed; git push failed: github.com unreachable for 135 s (network). Resuming the same state |
 | 2026-12-22 03:30 | 3 real patient | done | haiku | resumed try 3: PR 2 opened, node-casbin CI green, gate OK (new coverage 100%); $0.0095 per patient; ~5 min per patient |
 | 2026-12-22 03:33 | 3 merged | done | - | ecbc2f3 on main: CI green, gate OK, coverage 92.9%, 131/131 tests |
+| 2026-12-22 03:36 | 05a-charge-nurse-ledger | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0321, all builds $0.4628 of $4.50 |
 
 ## Gemini usage (builds)
 

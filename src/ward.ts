@@ -1,7 +1,16 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { operate, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
-import { pin, type TestRunner } from "./agents/pinner.ts";
+import { branchName, operate, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { pin, pinTestFile, runJest, type TestRunner } from "./agents/pinner.ts";
+import {
+    createPrIssues,
+    realGit,
+    realGithub,
+    verify,
+    type Session,
+    type SkepticDeps,
+    type SkepticSurgeon,
+} from "./agents/skeptic.ts";
 import { triage, writeWardPlan, type Patient, type TriageMemory, type WardPlan } from "./agents/triage.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
@@ -40,13 +49,18 @@ export interface OnePatientOptions {
     readonly runTirion?: TirionRunner;
     readonly runTests?: TestRunner;
     readonly ping?: PingFn;
+    readonly skeptic?: SkepticDeps;
 }
 
 export interface OnePatientResult {
     readonly outcome: Outcome | "none";
     readonly patient?: string;
     readonly surgery?: SurgeryReceipt;
+    readonly partial?: readonly string[];
 }
+
+// Stages whose handler is still a placeholder; a patient that finishes with one of them is only partial.
+const UNBUILT_STAGES: readonly Stage[] = ["discharge"];
 
 export function budgetUsd(env: Env): number {
     return Number(env.NIGHT_WARD_ANTHROPIC_BUDGET_USD ?? "1.50");
@@ -145,7 +159,7 @@ function stageHandlers(
         triage: async () => ({ status: "done", note: patient.reason }),
         pin: async () => pinStage(options, patient, runner),
         fix: async () => fixStage(options, patient, runner, state),
-        verify: skipped,
+        verify: async () => verifyStage(options, patient, runner, state),
         discharge: skipped,
     };
 }
@@ -158,7 +172,7 @@ async function runPatient(options: OnePatientOptions, patient: Patient): Promise
         journal: new FsyncJournalStore(join(options.stateDir, "journal.jsonl")),
         log: options.log,
     });
-    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery };
+    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES };
 }
 
 async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult> {
@@ -191,7 +205,62 @@ export function summaryLine(result: OnePatientResult): string {
     const files = surgery === undefined ? "?" : String(surgery.changedFiles.length);
     const session = surgery?.tirion.sessionId ?? "none";
     const model = surgery?.tirion.model ?? "none";
-    return `patient ${result.patient}: ${result.outcome}, branch ${branch}, ${files} files changed, Tirion session ${session} on ${model}`;
+    return `patient ${result.patient}: ${verdictOf(result)}, branch ${branch}, ${files} files changed, Tirion session ${session} on ${model}`;
+}
+
+function verdictOf(result: OnePatientResult): string {
+    if (result.outcome !== "discharged" || result.partial === undefined || result.partial.length === 0) return result.outcome;
+    return `partial: ${result.partial.join(", ")} not built yet`;
+}
+
+function sessionsOf(state: { surgery?: SurgeryReceipt }): Session[] {
+    const tirion = state.surgery?.tirion;
+    return tirion === undefined ? [] : [{ id: tirion.sessionId ?? "none", model: tirion.model ?? "none" }];
+}
+
+function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string): SkepticSurgeon {
+    return {
+        revise: async (chart) => {
+            const promptFile = join(options.stateDir, "charts", `${patient.n}-revise.md`);
+            mkdirSync(join(options.stateDir, "charts"), { recursive: true });
+            writeFileSync(promptFile, chart);
+            const tirion = await runner({ cwd: worktree, promptFile, task: patient.issueKey, stage: "revise" });
+            return { ok: tirion.ok, session: { id: tirion.sessionId ?? "none", model: tirion.model ?? "none" } };
+        },
+    };
+}
+
+function skepticDeps(options: OnePatientOptions): SkepticDeps {
+    if (options.skeptic !== undefined) return options.skeptic;
+    return {
+        git: realGit,
+        github: realGithub,
+        sonar: { gateStatus: (target) => options.sonar.gateStatus(target), prIssues: createPrIssues(options.env.SONAR_TOKEN ?? "", PROJECT) },
+    };
+}
+
+async function verifyStage(
+    options: OnePatientOptions,
+    patient: Patient,
+    runner: TirionRunner,
+    state: { surgery?: SurgeryReceipt },
+): Promise<StageResult> {
+    const worktree = worktreePath(options.stateDir, patient);
+    const deps = skepticDeps(options);
+    const receipt = await verify({
+        ...deps,
+        worktree,
+        patient,
+        branch: branchName(patient.rule, patient.issueKey),
+        pinFile: pinTestFile(patient),
+        projectKey: PROJECT,
+        sessions: sessionsOf(state),
+        runTests: options.runTests ?? runJest,
+        surgeon: surgeonFor(options, runner, patient, worktree),
+        log: options.log,
+    });
+    if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK` };
+    return { status: "parked", note: receipt.reason ?? "verify failed" };
 }
 
 function requireEnv(env: Env, name: string): string {

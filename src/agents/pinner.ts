@@ -79,11 +79,12 @@ function outputOf(error: unknown): string {
     return `${stdout}${stderr}${message}`;
 }
 
-/** Runs the given test files with Jest in the worktree, at low priority and under a time limit. */
+/** Runs the given test files (none means the whole suite) with the target's own Jest, at low priority and under a time limit. */
 export async function runJest(worktree: string, files: readonly string[]): Promise<TestRun> {
     const tail = (text: string): string => text.slice(-OUTPUT_TAIL_CHARS);
+    const jest = join(worktree, "node_modules", ".bin", "jest");
     try {
-        const { stdout, stderr } = await execFileAsync("nice", ["-n", "10", "yarn", "jest", ...files, "--ci"], {
+        const { stdout, stderr } = await execFileAsync("nice", ["-n", "10", jest, ...files, "--ci", "--maxWorkers=2"], {
             cwd: worktree,
             timeout: TEST_TIMEOUT_MS,
             maxBuffer: 64 * 1024 * 1024,

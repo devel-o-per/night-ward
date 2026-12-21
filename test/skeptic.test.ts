@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { verify, type SkepticDeps, type VerifyOptions } from "../src/agents/skeptic.ts";
+import { verify, createRealGit, createRealGithub, type CommandRunner, type SkepticDeps, type VerifyOptions } from "../src/agents/skeptic.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
@@ -152,5 +152,45 @@ describe("verify", () => {
         assert.match(message, /Tirion-session: sess-1/);
         assert.match(message, /Model: claude-haiku-5-5/);
         assert.match(base.bodies[0] ?? "", /pullRequest=7/);
+    });
+});
+
+function fakeRunner(answers: Record<string, string> = {}) {
+    const calls: Array<{ program: string; args: readonly string[] }> = [];
+    const run: CommandRunner = async (program, args) => {
+        calls.push({ program, args });
+        const joined = args.join(" ");
+        const needle = Object.keys(answers).find((key) => joined.includes(key));
+        return needle === undefined ? "" : (answers[needle] ?? "");
+    };
+    return { run, calls };
+}
+
+describe("GitHub and git calls", () => {
+    test("editBody PATCHes the REST pull request and never runs gh pr edit", async () => {
+        const fake = fakeRunner();
+        await createRealGithub(fake.run).editBody("/tmp/wt", 7, "hello");
+        assert.equal(fake.calls.length, 1);
+        assert.equal(fake.calls[0]?.program, "gh");
+        assert.deepEqual(fake.calls[0]?.args, ["api", "--method", "PATCH", "repos/{owner}/{repo}/pulls/7", "-f", "body=hello"]);
+        assert.equal(fake.calls.some((call) => call.args.includes("edit")), false);
+    });
+
+    test("openPr with an existing open PR returns it without gh pr create", async () => {
+        const fake = fakeRunner({ "pr list": '[{"number":7,"url":"https://github.com/o/r/pull/7"}]' });
+        const pr = await createRealGithub(fake.run).openPr("/tmp/wt", "ward/x", "title", "body");
+        assert.deepEqual(pr, { number: 7, url: "https://github.com/o/r/pull/7" });
+        assert.equal(fake.calls.some((call) => call.args.includes("create")), false);
+    });
+
+    test("commit with nothing staged makes no commit and returns the branch diff stat", async () => {
+        const fake = fakeRunner({
+            "symbolic-ref": "origin/main",
+            "merge-base": "abc123",
+            "diff --stat abc123 HEAD": " 1 file changed",
+        });
+        const stat = await createRealGit(fake.run).commit("/tmp/wt", "fix: x");
+        assert.equal(stat, " 1 file changed");
+        assert.equal(fake.calls.some((call) => call.args.includes("commit")), false);
     });
 });

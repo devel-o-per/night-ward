@@ -251,27 +251,50 @@ export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
     }
 }
 
-export const realGit: SkepticGit = {
-    async commit(worktree, message) {
-        await git(worktree, ["add", "-A"]);
-        const stat = await git(worktree, ["diff", "--cached", "--stat"]);
-        await git(worktree, ["commit", "--allow-empty", "-q", "-m", message]);
-        return stat;
-    },
-    async push(worktree, branch) {
-        await git(worktree, ["push", "origin", branch]);
-    },
+/** Runs one command in cwd and returns its trimmed stdout; tests inject a fake. */
+export type CommandRunner = (program: string, args: readonly string[], cwd: string) => Promise<string>;
+
+const execCommand: CommandRunner = async (program, args, cwd) => {
+    const { stdout } = await execFileAsync(program, [...args], { cwd });
+    return stdout.trim();
 };
 
-async function git(cwd: string, args: readonly string[]): Promise<string> {
-    const { stdout } = await execFileAsync("git", ["-C", cwd, ...args]);
-    return stdout.trim();
+async function git(run: CommandRunner, cwd: string, args: readonly string[]): Promise<string> {
+    return run("git", ["-C", cwd, ...args], cwd);
 }
 
-async function gh(cwd: string, args: readonly string[]): Promise<string> {
-    const { stdout } = await execFileAsync("gh", [...args], { cwd });
-    return stdout.trim();
+/** The remote's default branch, falling back to origin/main when origin/HEAD is not set. */
+async function defaultBranchRef(run: CommandRunner, worktree: string): Promise<string> {
+    try {
+        return await git(run, worktree, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]);
+    } catch {
+        return "origin/main";
+    }
 }
+
+/** The diff stat of the branch against its merge base with the default branch. */
+async function branchStat(run: CommandRunner, worktree: string): Promise<string> {
+    const base = await defaultBranchRef(run, worktree);
+    const mergeBase = await git(run, worktree, ["merge-base", "HEAD", base]);
+    return git(run, worktree, ["diff", "--stat", mergeBase, "HEAD"]);
+}
+
+export function createRealGit(run: CommandRunner = execCommand): SkepticGit {
+    return {
+        async commit(worktree, message) {
+            await git(run, worktree, ["add", "-A"]);
+            const staged = await git(run, worktree, ["diff", "--cached", "--stat"]);
+            if (staged === "") return branchStat(run, worktree);
+            await git(run, worktree, ["commit", "-q", "-m", message]);
+            return staged;
+        },
+        async push(worktree, branch) {
+            await git(run, worktree, ["push", "origin", branch]);
+        },
+    };
+}
+
+export const realGit: SkepticGit = createRealGit();
 
 function prNumberOf(url: string): number {
     const number = /\/pull\/(\d+)/.exec(url)?.[1];
@@ -279,15 +302,29 @@ function prNumberOf(url: string): number {
     return Number(number);
 }
 
-export const realGithub: SkepticGithub = {
-    async openPr(worktree, branch, title, body) {
-        const url = (await gh(worktree, ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"])).split("\n").pop() ?? "";
-        return { number: prNumberOf(url), url };
-    },
-    async editBody(worktree, pullRequest, body) {
-        await gh(worktree, ["pr", "edit", String(pullRequest), "--body", body]);
-    },
-};
+export function createRealGithub(run: CommandRunner = execCommand): SkepticGithub {
+    return {
+        async openPr(worktree, branch, title, body) {
+            const existing = await openPrFor(run, worktree, branch);
+            if (existing !== undefined) return existing;
+            const url = (await run("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"], worktree)).split("\n").pop() ?? "";
+            return { number: prNumberOf(url), url };
+        },
+        async editBody(worktree, pullRequest, body) {
+            // The REST API: `gh pr edit` fails on gh 2.45 through the deprecated Projects (classic) GraphQL field.
+            await run("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree);
+        },
+    };
+}
+
+/** An open PR already on the branch, so a resumed or retried verify reuses it. */
+async function openPrFor(run: CommandRunner, worktree: string, branch: string): Promise<PrRef | undefined> {
+    const out = await run("gh", ["pr", "list", "--head", branch, "--state", "open", "--json", "number,url"], worktree);
+    const prs = JSON.parse(out) as PrRef[];
+    return prs.length > 0 ? prs[0] : undefined;
+}
+
+export const realGithub: SkepticGithub = createRealGithub();
 
 /** SonarQube's open issues on one pull request, through the Web API. */
 export function createPrIssues(token: string, projectKey: string, fetchJson: typeof fetch = fetch): SkepticSonar["prIssues"] {

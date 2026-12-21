@@ -27,6 +27,9 @@ foreman's recommended options.
 | 2026-12-21 21:30 | config | done | - | tonight until 13:00 IST Dec 22: Gemini flash-lite first, up to 95% of today's Gemini quota (assumed 200/day until the owner gives the real figure); then Gemini last, 20% cap on Dec 22 |
 | 2026-12-21 21:36 | 1 skeleton: 01d1 workflow tests | stopped | Laguna, Gemini | Laguna stalled 8 min (watchdog); Gemini try 2 failed after 82 unpaced requests (1.7 M input tokens, over the 250K/min limit); foreman stopped try 3 to add the pacer. 256 lines of tests kept: 10 of 13 pass; the 3 failures show a real bug (a failed patient cannot be retried: Omega refuses failed -> started) |
 | 2026-12-21 21:36 | config | done | - | Gemini pacer added: under 12 requests and 200,000 input tokens a minute, 429 back-off, every request counted from the response. Gemini limits from AI Studio: 500/day, 15/min, 250K tokens/min. Tonight's cap 475; from 13:00 IST Dec 22, 100 (20%). Gemma 4 31B not used (16K tokens/min). |
+| 2026-12-21 22:03 | 1 skeleton: 01d1 workflow tests | sent back | Gemini | typecheck and tests pass (10 pass, 3 todo), src untouched, acceptance passes; review: crash tests used throws instead of a started record, as any, leftover comments |
+| 2026-12-21 22:05 | target | ready | - | fork devel-o-per/node-casbin: SonarQube CI analysis green (gate OK on master), 52 open issues (15 blocker, 2 critical, 28 major, 7 minor), coverage 83.4%, 4,549 lines |
+| 2026-12-21 22:05 | specs | written | - | steps 2-5 specs committed: 03a-03e, 04a-04b, 05a-05b, 06 |
 
 ## Gemini usage (builds)
 
@@ -38,3 +41,4 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 | Time (IST) | Pacific day | Task | Requests | Input tokens | Output tokens | Day total / build cap |
 |---|---|---|---|---|---|---|
 | 2026-12-21 21:24 | 2026-12-21 | 01d1-workflow-tests | 82 | 1720659 | 18037 | 83/180 (cap 180 of 200) |
+| 2026-12-21 22:02 | 2026-12-21 | 01d1-workflow-tests | 18 | 554967 | 1392 | 172/475 (cap 475 of 500) |

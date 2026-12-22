@@ -1,30 +1,34 @@
-import { readFileSync, statSync } from "node:fs";
-import { builtinModules, createRequire } from "node:module";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import Module, { builtinModules, createRequire, registerHooks } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { createContext, runInContext, type Context } from "node:vm";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import dgram from "node:dgram";
+import net from "node:net";
 import type * as TS from "typescript";
 import { fragments, makeArgs, randomFrom, type Random } from "./behaviour-inputs.ts";
 
 type Job = { before: string; after: string; typescript: string; samples: string[]; budgetMs: number; seed: number };
 type Fn = (...args: string[]) => unknown;
 type Exports = Record<string, unknown>;
-type Wrapper = (exports: Exports, require: (name: string) => unknown, module: { exports: Exports }, file: string, dir: string) => void;
-type MathLike = { random: () => number };
 type Caller = (args: string[]) => string;
 type Pair = { before: Caller; after: Caller };
 type Example = { args: string[]; before: string; after: string };
 type Report = { name: string; inputs: number; differences: number; example?: Example };
-type Env = { ts: typeof TS; context: Context; cache: Map<string, Exports>; anchor: string };
 type Side = { fns: Map<string, Fn>; reseed: () => void };
 type Literals = { strings: string[]; regexes: string[] };
 type Changed = { name: string; before: TS.FunctionDeclaration; after: TS.FunctionDeclaration };
 type Plan = { samples: string[]; pieces: string[]; arity: number; rest: boolean; seed: number; deadline: number };
+type NextResolve = (specifier: string, context?: Module.ResolveHookContext) => Module.ResolveFnOutput;
+type NextLoad = (url: string, context?: Module.LoadHookContext) => Module.LoadFnOutput;
 
 const nodeRequire = createRequire(import.meta.url);
 const BUILTINS: ReadonlySet<string> = new Set(builtinModules);
 const ALLOWED: ReadonlySet<string> = new Set(["path", "url", "util", "buffer", "events", "assert"]);
 const MAX_DIFFERENCES = 20;
 const MATH_STEPS = 1_000_000;
+const BLOCKED_URL = "night-ward:blocked";
+const loadMemo = new Map<string, boolean>();
+const exposed = new Map<string, string[]>();
 
 /** An object whose every use throws, so generated input never reaches the disk or the network. */
 function blocked(): unknown {
@@ -43,70 +47,107 @@ function findFile(base: string): string | undefined {
     return [`${base}.ts`, join(base, "index.ts"), base].find(isFile);
 }
 
-function wrap(source: string, expose: readonly string[]): string {
-    const table = expose.map((name) => `${name}: ${name}`).join(", ");
-    return `(function (exports, require, module, __filename, __dirname) {\n${source}\nmodule.exports.__fns = { ${table} };\nmodule.exports.__math = Math;\n})`;
+function blockedResolve(): Module.ResolveFnOutput {
+    return { url: BLOCKED_URL, format: "commonjs", shortCircuit: true };
 }
 
-function runModule(env: Env, file: string, expose: readonly string[]): Exports {
-    const cached = env.cache.get(file);
-    if (cached !== undefined) return cached;
-    const exports: Exports = {};
-    env.cache.set(file, exports);
-    const source = env.ts.transpileModule(readFileSync(file, "utf8"), {
-        compilerOptions: { module: env.ts.ModuleKind.CommonJS, target: env.ts.ScriptTarget.ES2023 },
-    }).outputText;
-    const wrapper = runInContext(wrap(source, expose), env.context) as Wrapper;
-    wrapper(exports, makeRequire(env, file), { exports }, file, dirname(file));
-    return exports;
-}
-
-function loadRelative(env: Env, base: string): unknown {
-    const file = findFile(base);
-    if (file === undefined) return blocked();
+/** Node's module hooks only look at a file once; a dependency that cannot load is blocked, not fatal. */
+function loads(url: string): boolean {
+    const known = loadMemo.get(url);
+    if (known !== undefined) return known;
+    loadMemo.set(url, true);
     try {
-        return runModule(env, file, []);
+        nodeRequire(fileURLToPath(url));
+        return true;
     } catch {
-        return blocked();
+        loadMemo.set(url, false);
+        return false;
     }
 }
 
-function loadPackage(env: Env, name: string): unknown {
+function relativeTarget(specifier: string, parent: string): Module.ResolveFnOutput {
+    const file = findFile(resolve(dirname(fileURLToPath(parent)), specifier));
+    if (file === undefined) return blockedResolve();
+    const url = pathToFileURL(file).href;
+    return loads(url) ? { url, format: "commonjs", shortCircuit: true } : blockedResolve();
+}
+
+function packageTarget(specifier: string, context: Module.ResolveHookContext, next: NextResolve): Module.ResolveFnOutput {
     try {
-        return createRequire(env.anchor)(name);
+        const found = next(specifier, context);
+        return loads(found.url) ? found : blockedResolve();
     } catch {
-        return blocked();
+        return blockedResolve();
     }
 }
 
-function builtin(name: string): unknown {
-    const base = name.replace(/^node:/, "");
-    return ALLOWED.has(base) ? nodeRequire(base) : blocked();
+function resolveHook(specifier: string, context: Module.ResolveHookContext, next: NextResolve): Module.ResolveFnOutput {
+    if (specifier.startsWith("node:") || BUILTINS.has(specifier)) {
+        return ALLOWED.has(specifier.replace(/^node:/, "")) ? next(specifier, context) : blockedResolve();
+    }
+    const parent = context.parentURL;
+    if (parent === undefined || !parent.endsWith(".ts")) return next(specifier, context);
+    return specifier.startsWith(".") ? relativeTarget(specifier, parent) : packageTarget(specifier, context, next);
 }
 
-function resolveName(env: Env, fromFile: string, name: string): unknown {
-    if (name.startsWith(".")) return loadRelative(env, resolve(dirname(fromFile), name));
-    if (name.startsWith("node:") || BUILTINS.has(name)) return builtin(name);
-    return loadPackage(env, name);
+function loadHook(ts: typeof TS, url: string, context: Module.LoadHookContext, next: NextLoad): Module.LoadFnOutput {
+    if (url === BLOCKED_URL) {
+        return { format: "commonjs", source: "module.exports = globalThis.__night_ward_blocked;", shortCircuit: true };
+    }
+    if (!url.endsWith(".ts")) return next(url, context);
+    const file = fileURLToPath(url);
+    const options = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2023 } };
+    const js = ts.transpileModule(readFileSync(file, "utf8"), options).outputText;
+    const names = exposed.get(realpathSync(file)) ?? [];
+    return { format: "commonjs", source: `${js}\nmodule.exports.__night_ward_fns = { ${names.join(", ")} };\n`, shortCircuit: true };
 }
 
-function makeRequire(env: Env, fromFile: string): (name: string) => unknown {
-    return (name) => resolveName(env, fromFile, name);
+function installHooks(ts: typeof TS): void {
+    registerHooks({
+        resolve: (specifier, context, next) => resolveHook(specifier, context, next),
+        load: (url, context, next) => loadHook(ts, url, context, next),
+    });
 }
 
-function loadSide(ts: typeof TS, file: string, seed: number, expose: string[]): Side {
-    const context = createContext({});
-    const env: Env = { ts, context, cache: new Map(), anchor: resolve(file) };
-    const loaded = runModule(env, resolve(file), expose);
-    const math = loaded.__math as MathLike;
-    const table = (loaded.__fns ?? {}) as Record<string, unknown>;
+function denied(): never {
+    throw new Error("network blocked in behaviour compare");
+}
+
+function denyNetwork(target: object, name: string): void {
+    Object.defineProperty(target, name, { value: denied, writable: false, configurable: false });
+}
+
+/** Node 22's permission model does not block the network, so the socket methods are replaced as well. */
+function closeDoors(): void {
+    Reflect.set(globalThis, "__night_ward_blocked", blocked());
+    for (const name of ["fetch", "WebSocket", "EventSource", "Request", "Response"]) {
+        Reflect.deleteProperty(globalThis, name);
+    }
+    Reflect.deleteProperty(Module, "registerHooks");
+    Reflect.deleteProperty(Module, "register");
+    Object.freeze(Module);
+    denyNetwork(net.Socket.prototype, "connect");
+    denyNetwork(net.Server.prototype, "listen");
+    denyNetwork(dgram.Socket.prototype, "bind");
+    denyNetwork(dgram.Socket.prototype, "connect");
+    denyNetwork(dgram.Socket.prototype, "send");
+    const { platform, version, versions, cwd } = process;
+    const safeProcess = Object.freeze({ env: {}, argv: [], platform, version, versions, cwd });
+    Object.defineProperty(globalThis, "process", { value: safeProcess, writable: false, configurable: false });
+}
+
+function loadSide(file: string, seed: number, expose: string[]): Side {
+    const real = realpathSync(file);
+    exposed.set(real, expose);
+    const loaded = nodeRequire(real) as Exports;
+    const table = (loaded.__night_ward_fns ?? {}) as Record<string, unknown>;
     const fns = new Map<string, Fn>();
     for (const [name, value] of Object.entries(table)) {
         if (typeof value === "function") fns.set(name, value as Fn);
     }
     const reseed = (): void => {
         const next = randomFrom(seed);
-        math.random = () => next(MATH_STEPS) / MATH_STEPS;
+        Math.random = () => next(MATH_STEPS) / MATH_STEPS;
     };
     return { fns, reseed };
 }
@@ -237,6 +278,7 @@ function planFor(job: Job, change: Changed, literals: Literals, count: number): 
 }
 
 function main(): void {
+    const stdout = process.stdout;
     const job = JSON.parse(readFileSync(0, "utf8")) as Job;
     const ts = nodeRequire(join(job.typescript, "lib", "typescript.js")) as typeof TS;
     const beforeFns = topFunctions(ts, parseFile(ts, job.before));
@@ -244,8 +286,10 @@ function main(): void {
     const changed = changedFunctions(ts, beforeFns, afterFns);
     const reports: Report[] = [];
     if (changed.length > 0) {
-        const before = loadSide(ts, job.before, job.seed, [...beforeFns.keys()]);
-        const after = loadSide(ts, job.after, job.seed, [...afterFns.keys()]);
+        installHooks(ts);
+        closeDoors();
+        const before = loadSide(job.before, job.seed, [...beforeFns.keys()]);
+        const after = loadSide(job.after, job.seed, [...afterFns.keys()]);
         for (const change of changed) {
             const b = before.fns.get(change.name);
             const a = after.fns.get(change.name);
@@ -255,7 +299,7 @@ function main(): void {
             reports.push(compareFunction(change.name, pair, plan));
         }
     }
-    process.stdout.write(`${JSON.stringify({ functions: reports })}\n`);
+    stdout.write(`${JSON.stringify({ functions: reports })}\n`);
 }
 
 main();

@@ -1,6 +1,7 @@
 import { execFile, type ExecFileException } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { setPriority } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export type Behaviour =
@@ -33,7 +34,8 @@ export async function compareBehaviour(input: BehaviourInput): Promise<Behaviour
 
 async function compareInFolder(input: BehaviourInput): Promise<Behaviour> {
     const budgetMs = input.budgetMs ?? DEFAULT_BUDGET_MS;
-    const run = await runChild(jobFor(input, budgetMs), budgetMs);
+    const flags = childFlags(input.before, input.after, join(input.before, "node_modules", "typescript"));
+    const run = await runChild(jobFor(input, budgetMs), budgetMs, flags);
     if (!run.ok) return notCompared(run.detail);
     const functions = parseOutput(run.stdout);
     if (functions === undefined) return notCompared("the check produced unreadable output");
@@ -51,11 +53,34 @@ function jobFor(input: BehaviourInput, budgetMs: number) {
     };
 }
 
-function runChild(job: object, budgetMs: number): Promise<RunResult> {
+/** Permission flags for the child: read access to the two worktrees, TypeScript and the child's own files, and nothing else. */
+export function childFlags(before: string, after: string, typescript: string): string[] {
+    const paths = [
+        before,
+        after,
+        join(before, "node_modules"),
+        join(after, "node_modules"),
+        typescript,
+        CHILD,
+        join(dirname(CHILD), "behaviour-inputs.ts"),
+    ];
+    const unique = new Set(paths.flatMap((path) => [path, realpathOrSelf(path)]));
+    return ["--permission", ...[...unique].map((path) => `--allow-fs-read=${path}`)];
+}
+
+function realpathOrSelf(path: string): string {
+    try {
+        return realpathSync(path);
+    } catch {
+        return path;
+    }
+}
+
+function runChild(job: object, budgetMs: number, flags: string[]): Promise<RunResult> {
     const timeout = budgetMs + GRACE_MS;
     return new Promise((resolve) => {
         const options = { encoding: "utf8" as const, timeout, maxBuffer: MAX_OUTPUT_BYTES, env: {} };
-        const child = execFile(process.execPath, [CHILD], options, (error, stdout, stderr) => {
+        const child = execFile(process.execPath, [...flags, CHILD], options, (error, stdout, stderr) => {
             resolve(error ? failureOf(error, timeout, stderr) : { ok: true, stdout });
         });
         lowerPriority(child.pid);

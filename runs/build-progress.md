@@ -135,6 +135,10 @@ After the official run ends (15:14 IST):
 - 13:46:45 IST: finish build 14e6-safety-tests, exit 0, 127 s
 - 13:46:45 IST: start tests for 14e6-safety-tests (6094 MB available)
 - 13:47:46 IST: finish tests for 14e6-safety-tests, exit 0, 61 s
+- 13:48:05 IST: start build 14e6b-safety-network (6101 MB available)
+- 13:51:14 IST: finish build 14e6b-safety-network, exit 0, 189 s
+- 13:51:14 IST: start tests for 14e6b-safety-network (6100 MB available)
+- 13:52:15 IST: finish tests for 14e6b-safety-network, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -491,6 +495,8 @@ foreman's recommended options.
 | 2026-12-22 13:44 | 14e6-safety-tests | session ended by Tirion's permission check at 13:44, nothing written; started again | claude-haiku-5-5 | The builder tried a command that cannot be checked in advance. The permission setting stays as it is. $0.006 |
 | 2026-12-22 13:46 | 14e6-safety-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0247, all builds $2.1330 of $4.50 |
 | 2026-12-22 13:47 | 14e6-safety-tests | built, on build/crew | claude-haiku-5-5 | 367 of 369 tests; the other 2 need demo/recording/. $0.025 |
+| 2026-12-22 13:51 | 14e6b-safety-network | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0279, all builds $2.1609 of $4.50 |
+| 2026-12-22 13:52 | 14e6b-safety-network | built, not committed: goes with 14e2 | claude-haiku-5-5 | 374 of 376 tests. Review: a bad recording would be retried for ever, and the test of the PR list proved too little. $0.028 |
 
 ## Gemini usage (builds)
 

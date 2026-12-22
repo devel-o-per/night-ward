@@ -1,12 +1,17 @@
 # Task 14e2: a clock that tells a dead internet from a dead model
 
-Create `src/lib/online.ts` and `test/online.test.ts`. Edit nothing else. Nothing uses the new file yet.
+First finish 14e6b, whose code is in this worktree: edit `src/ward.ts` and `test/safety-network.test.ts`. Then create `src/lib/online.ts` and `test/online.test.ts`. Nothing uses the new file yet.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
 Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
 
-## Why
+## First: two leftovers of 14e6b
+1. `skipOpenWardPrs` in `ward.ts` wraps every error in `PlanBlockedError`, also an error named `RecordingError`. A recording that does not match would then be tried again for ever instead of stopping the replay. Call `rethrowRecordingError(error)` first, and throw a `NetworkDownError` on as it is.
+2. Group 3 in `test/safety-network.test.ts` only counts how often the list was asked for. Replace it with a test that proves the rule. The first list fails with a network error, the second with a 403, the third answers with the open PR of issue A. Issues A and B are open. Check that
+   no Tirion call and no `gh pr create` happened before the third list; that afterwards only B was treated; and that A never got a second PR. Add a case where the list throws an error named `RecordingError`: the night ends with that error.
+
+## Then: why the crew must wait for Haiku
 On Dec 22 one failed health check was enough to skip Haiku for a weaker free model. It happened at least six times while the connection was dropping.
 
 ## What to write
@@ -29,6 +34,6 @@ On Dec 22 one failed health check was enough to skip Haiku for a weaker free mod
 - After 10 minutes the next `ask` makes one call and no wait. An answer resets the clock.
 - `401` comes back at once.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/online.test.ts test/retry.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/online.test.ts test/safety-network.test.ts test/retry.test.ts test/night.test.ts test/ward.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -4,6 +4,7 @@ import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
+import { NetworkDownError } from "./lib/retry.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
 import { createRecorder, recordCommand, recordCoverage, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { runJest, runLint } from "./agents/pinner.ts";
@@ -210,6 +211,8 @@ interface Night {
     quietRounds: number;
     quietMs: number;
     turn: number;
+    /** Set when a target's planning was parked by a network outage in the current round. */
+    parked: boolean;
 }
 
 function msLeft(n: Night): number {
@@ -328,11 +331,21 @@ interface RoundPlan {
 /** Plans the next target in turn that is neither stopped nor idle; a target that plans none is idle until the quiet check. */
 async function nextRound(n: Night): Promise<RoundPlan | undefined> {
     const count = n.targets.length;
+    n.parked = false;
     for (let step = 0; step < count; step++) {
         const index = (n.turn + step) % count;
         const target = n.targets[index];
         if (target === undefined || target.stoppedBy !== undefined || target.idle) continue;
-        const patients = (await planTarget(n, target)).patients;
+        let patients: Patient[];
+        try {
+            patients = [...(await planTarget(n, target)).patients];
+        } catch (error) {
+            // A parked network is not a failed patient: this target plans nothing now and is asked again next round.
+            if (!(error instanceof NetworkDownError)) throw error;
+            n.parked = true;
+            n.log.event("triage", `round ${n.rounds} on ${target.name}: planning parked, ${error.message}`);
+            continue;
+        }
         if (patients.length > 0) {
             n.turn = (index + 1) % count;
             return { target, patients };
@@ -347,6 +360,10 @@ async function runRounds(n: Night): Promise<void> {
         n.rounds++;
         const round = msLeft(n) >= MIN_PATIENT_MS ? await nextRound(n) : undefined;
         if (round === undefined) {
+            if (n.parked) {
+                await (n.deps.pause ?? sleep)(n.deps.roundPauseMs ?? DEFAULT_ROUND_PAUSE_MS);
+                continue;
+            }
             if (n.args.only !== undefined) break;
             await waitQuiet(n);
             for (const target of n.targets) target.idle = false;
@@ -449,6 +466,7 @@ function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTar
         ...deps.ward,
         openWardPrs: deps.openWardPrs,
         projectKey: spec.projectKey,
+        retry: { log, now: () => deps.now().getTime(), sleep: deps.pause },
     };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     return { repo: spec.repo, name: basename(spec.repo), sonar, options, streak: { count: 0 }, idle: false };
@@ -480,6 +498,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         quietRounds: 0,
         quietMs: 0,
         turn: 0,
+        parked: false,
     };
     await runRounds(n);
     const summary = finish(n, start);

@@ -172,6 +172,7 @@ function options(
         targetRepo: repo,
         stateDir,
         env: {},
+        openWardPrs: async () => [],
         sonar: fakeSonar(issues),
         log: SILENT,
         runTirion,
@@ -398,15 +399,10 @@ describe("skipOpenWardPrs", () => {
         assert.deepEqual(result.skipped.map((skip) => skip.issueKey), [SECOND]);
     });
 
-    test("a failed listing skips nothing and logs", async () => {
-        const lines: string[] = [];
-        const log: NightLog = { event: (_actor, message) => void lines.push(message) };
+    test("a failed listing is thrown, so issues with a PR are not planned again", async () => {
         const base = options(makeTarget(), tempDir("ward-state-"), editing(), ISSUES, fakeSkeptic().deps);
-        const failing = { ...base, log, openWardPrs: async () => { throw new Error("gh offline"); } };
-        const result = await skipOpenWardPrs(failing, ISSUES);
-        assert.deepEqual(result.kept.map((issue) => issue.key), [FIRST, SECOND]);
-        assert.deepEqual(result.skipped, []);
-        assert.ok(lines.some((line) => line.includes("open PR check failed: gh offline")));
+        const failing = { ...base, openWardPrs: async () => { throw new Error("gh offline"); } };
+        await assert.rejects(skipOpenWardPrs(failing, ISSUES), /gh offline/);
     });
 });
 

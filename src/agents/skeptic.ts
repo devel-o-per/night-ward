@@ -6,6 +6,7 @@ import type { NightLog } from "../lib/log.ts";
 import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
 import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
+import { errorText, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
 const SONAR_API = "https://sonarcloud.io/api";
@@ -62,6 +63,7 @@ export interface SkepticGit {
 export interface SkepticGithub {
     openPr(worktree: string, branch: string, title: string, body: string): Promise<PrRef>;
     editBody(worktree: string, pullRequest: number, body: string): Promise<void>;
+    prMergeability?(worktree: string, pullRequest: number): Promise<{ mergeable: string; baseRefName: string }>;
 }
 
 export interface SkepticSonar {
@@ -112,27 +114,6 @@ function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-const RETRY_WAITS_MS = [30_000, 60_000, 120_000];
-
-export interface NetworkOptions {
-    readonly sleep?: (ms: number) => Promise<void>;
-    readonly log?: NightLog;
-}
-
-/** Runs one network call, retrying a failure up to three more times after 30 s, 60 s and 120 s. */
-async function withNetworkRetry<T>(options: NetworkOptions, attempt: () => Promise<T>): Promise<T> {
-    for (let retry = 0; ; retry++) {
-        try {
-            return await attempt();
-        } catch (error) {
-            const wait = RETRY_WAITS_MS[retry];
-            if (wait === undefined) throw error;
-            const message = error instanceof Error ? error.message : String(error);
-            options.log?.event("skeptic", `network retry ${retry + 1}/${RETRY_WAITS_MS.length} after: ${message.split("\n")[0] ?? ""}`);
-            await (options.sleep ?? sleep)(wait);
-        }
-    }
-}
 
 function suitesOf(pinFile: string): Array<{ name: string; files: string[] }> {
     return [
@@ -280,6 +261,14 @@ function parked(options: VerifyOptions, state: RunState, reason: string): Verify
     return receiptOf(state, false, reason);
 }
 
+/** A PENDING gate on a PR that conflicts with its base says so: SonarQube cannot analyse a conflicting PR. */
+async function pendingNote(options: VerifyOptions, pullRequest: number, gate: GateResult): Promise<string> {
+    const fallback = gate.note ?? "no gate result";
+    if (gate.status !== "PENDING" || options.github.prMergeability === undefined) return fallback;
+    const { mergeable, baseRefName } = await options.github.prMergeability(options.worktree, pullRequest);
+    return mergeable === "CONFLICTING" ? `PR conflicts with ${baseRefName}; SonarQube could not check it` : fallback;
+}
+
 /** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, with one revision. */
 export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
     const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "" };
@@ -294,7 +283,7 @@ export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
         const pr = await publish(options, state);
         const sha = await options.git.head?.(options.worktree);
         const gate = await awaitGate(options, pr.number, sha);
-        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, gate.note ?? "no gate result");
+        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, await pendingNote(options, pr.number, gate));
         const record = await gateRecord(options, gate, pr.number);
         state.gates.push(record);
         if (gate.status === "OK") return receiptOf(state, true);
@@ -338,7 +327,7 @@ async function branchStat(run: CommandRunner, worktree: string): Promise<string>
     return git(run, worktree, ["diff", "--stat", mergeBase, "HEAD"]);
 }
 
-export function createRealGit(run: CommandRunner = execCommand, options: NetworkOptions = {}): SkepticGit {
+export function createRealGit(run: CommandRunner = execCommand, options: RetryOptions = {}): SkepticGit {
     return {
         async changedFiles(worktree) {
             const mergeBase = await mergeBaseOf(run, worktree);
@@ -354,7 +343,7 @@ export function createRealGit(run: CommandRunner = execCommand, options: Network
             return staged;
         },
         async push(worktree, branch) {
-            await withNetworkRetry(options, () => git(run, worktree, ["push", "origin", branch]));
+            await withNetworkRetry({ ...options, name: "git push" }, () => git(run, worktree, ["push", "origin", branch]));
         },
         head(worktree) {
             return git(run, worktree, ["rev-parse", "HEAD"]);
@@ -370,20 +359,40 @@ function prNumberOf(url: string): number {
     return Number(number);
 }
 
-export function createRealGithub(run: CommandRunner = execCommand, options: NetworkOptions = {}): SkepticGithub {
-    const gh: CommandRunner = (program, args, cwd) => withNetworkRetry(options, () => run(program, args, cwd));
+export function createRealGithub(run: CommandRunner = execCommand, options: RetryOptions = {}): SkepticGithub {
+    const gh: CommandRunner = (program, args, cwd) => run(program, args, cwd);
+    const repeat = <T>(name: string, attempt: () => Promise<T>): Promise<T> => withNetworkRetry({ ...options, name }, attempt);
     return {
-        async openPr(worktree, branch, title, body) {
-            const existing = await openPrFor(gh, worktree, branch);
-            if (existing !== undefined) return existing;
-            const url = (await gh("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"], worktree)).split("\n").pop() ?? "";
-            return { number: prNumberOf(url), url };
-        },
+        prMergeability: (worktree, pullRequest) =>
+            repeat("gh pr view", async () => {
+                const out = await gh("gh", ["pr", "view", String(pullRequest), "--json", "mergeable,baseRefName"], worktree);
+                return JSON.parse(out) as { mergeable: string; baseRefName: string };
+            }),
+        // Looks for the PR before each create, so a create that timed out but worked is not repeated.
+        openPr: (worktree, branch, title, body) =>
+            repeat("gh pr create", async () => {
+                const pr = (await openPrFor(gh, worktree, branch)) ?? (await createPr(gh, worktree, branch, title, body));
+                // Adding the label by REST after the PR exists covers a create that failed at its label; a repeat is harmless.
+                await gh("gh", ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr.number}/labels`, "-f", "labels[]=night-ward"], worktree);
+                return pr;
+            }),
         async editBody(worktree, pullRequest, body) {
             // The REST API: `gh pr edit` fails on gh 2.45 through the deprecated Projects (classic) GraphQL field.
-            await gh("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree);
+            await repeat("gh api PATCH", () => gh("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree));
         },
     };
+}
+
+/** Creates the PR; an answer of `already exists` means it is there, so it is looked up again. */
+async function createPr(run: CommandRunner, worktree: string, branch: string, title: string, body: string): Promise<PrRef> {
+    try {
+        const url = (await run("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body], worktree)).split("\n").pop() ?? "";
+        return { number: prNumberOf(url), url };
+    } catch (error) {
+        const existing = /already exists/.test(errorText(error)) ? await openPrFor(run, worktree, branch) : undefined;
+        if (existing === undefined) throw error;
+        return existing;
+    }
 }
 
 /** An open PR already on the branch, so a resumed or retried verify reuses it. */
@@ -399,9 +408,11 @@ export const realGithub: SkepticGithub = createRealGithub();
 export function createPrIssues(token: string, projectKey: string, fetchJson: typeof fetch = fetch): SkepticSonar["prIssues"] {
     return async (pullRequest) => {
         const query = new URLSearchParams({ pullRequest: String(pullRequest), componentKeys: projectKey });
-        const res = await fetchJson(`${SONAR_API}/issues/search?${query}`, {
-            headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-        });
+        const res = await withNetworkRetry({ name: "SonarQube issues" }, () =>
+            fetchJson(`${SONAR_API}/issues/search?${query}`, {
+                headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+            }),
+        );
         if (!res.ok) throw new Error(`SonarQube API ${res.status} on /issues/search`);
         const body = (await res.json()) as { issues: Array<{ key: string; rule: string; message: string; component: string; line?: number }> };
         return body.issues.map((issue) => ({ key: issue.key, rule: issue.rule, message: issue.message, path: componentPath(issue.component), line: issue.line }));

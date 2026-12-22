@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
 import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
+import { withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { failureSection, memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
@@ -146,14 +147,21 @@ export async function defaultBranch(targetRepo: string, run: CommandRunner): Pro
     }
 }
 
-async function addWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner): Promise<void> {
+async function addWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner, retry: RetryOptions = {}): Promise<void> {
     mkdirSync(dirname(worktree), { recursive: true });
     if (await branchExists(targetRepo, branch, run)) {
         await git(targetRepo, ["worktree", "add", worktree, branch], run);
         return;
     }
     const base = await defaultBranch(targetRepo, run);
-    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, base], run);
+    // The local default branch is never updated, so with a remote the new branch starts from the remote's.
+    const remotes = await git(targetRepo, ["remote"], run);
+    let start = base;
+    if (remotes.split("\n").includes("origin")) {
+        await withNetworkRetry({ ...retry, name: "git fetch" }, () => git(targetRepo, ["fetch", "origin", base], run));
+        start = `origin/${base}`;
+    }
+    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, start], run);
 }
 
 // Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.
@@ -165,8 +173,8 @@ async function linkNodeModules(targetRepo: string, worktree: string, run: Comman
 }
 
 /** Creates the patient's worktree on its ward branch if it is missing, then links node_modules into it. */
-export async function prepareWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner = defaultRun): Promise<void> {
-    if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch, run);
+export async function prepareWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner = defaultRun, retry: RetryOptions = {}): Promise<void> {
+    if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch, run, retry);
     await linkNodeModules(targetRepo, worktree, run);
 }
 

@@ -5,6 +5,7 @@ import type { LedgerEvent, RevertSource, RuleRecord, TrustLedger } from "../lib/
 import type { LessonInput, Lessons } from "../lib/lessons.ts";
 import type { CommandRunner, VerifyReceipt } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
+import { errorText, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
 const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
@@ -37,26 +38,48 @@ function gh(run: CommandRunner, cwd: string, args: string[]): Promise<string> {
     return run("gh", args, cwd);
 }
 
+async function isMerged(cwd: string, run: CommandRunner, pr: number): Promise<boolean> {
+    const out = await gh(run, cwd, ["api", `repos/{owner}/{repo}/pulls/${pr}`]);
+    return (JSON.parse(out) as { merged: boolean }).merged === true;
+}
+
+async function hasComment(cwd: string, run: CommandRunner, pr: number, body: string): Promise<boolean> {
+    const out = await gh(run, cwd, ["api", "--paginate", "--jq", ".[].body | @json", `repos/{owner}/{repo}/issues/${pr}/comments`]);
+    return out.split("\n").filter((line) => line !== "").some((line) => (JSON.parse(line) as string) === body);
+}
+
 /** The REST calls for PR actions, run in the target repo so gh fills in {owner}/{repo}. */
-export function realChargeGithub(cwd: string, run: CommandRunner = localCommand): ChargeGithub {
+export function realChargeGithub(cwd: string, run: CommandRunner = localCommand, options: RetryOptions = {}): ChargeGithub {
+    const repeat = (name: string, attempt: () => Promise<void>): Promise<void> => withNetworkRetry({ ...options, name }, attempt);
     return {
-        merge: async (pr) => {
-            await gh(run, cwd, ["api", "--method", "PUT", `repos/{owner}/{repo}/pulls/${pr}/merge`, "-f", "merge_method=squash"]);
-        },
-        comment: async (pr, body) => {
-            await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/comments`, "-f", `body=${body}`]);
-        },
-        label: async (pr, label) => {
-            await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/labels`, "-f", `labels[]=${label}`]);
-        },
+        // Reads the PR before each try, so a merge or comment that timed out but worked is not repeated.
+        merge: (pr) =>
+            repeat("merge", async () => {
+                if (await isMerged(cwd, run, pr)) return;
+                try {
+                    await gh(run, cwd, ["api", "--method", "PUT", `repos/{owner}/{repo}/pulls/${pr}/merge`, "-f", "merge_method=squash"]);
+                } catch (error) {
+                    // A 405 or 409 on a PR that is now merged means the lost reply's merge did happen.
+                    if (!/HTTP (405|409)/.test(errorText(error)) || !(await isMerged(cwd, run, pr))) throw error;
+                }
+            }),
+        comment: (pr, body) =>
+            repeat("comment", async () => {
+                if (await hasComment(cwd, run, pr, body)) return;
+                await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/comments`, "-f", `body=${body}`]);
+            }),
+        label: (pr, label) =>
+            repeat("label", async () => {
+                await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/labels`, "-f", `labels[]=${label}`]);
+            }),
     };
 }
 
 /** Commit messages on the default branch, for the ledger's revert check. */
-export function realRevertSource(cwd: string, run: CommandRunner = localCommand): RevertSource {
+export function realRevertSource(cwd: string, run: CommandRunner = localCommand, options: RetryOptions = {}): RevertSource {
     return {
         commitMessages: async (branch) => {
-            const out = await gh(run, cwd, ["api", `repos/{owner}/{repo}/commits?sha=${branch}&per_page=100`]);
+            const out = await withNetworkRetry({ ...options, name: "commit list" }, () => gh(run, cwd, ["api", `repos/{owner}/{repo}/commits?sha=${branch}&per_page=100`]));
             const commits: { commit: { message: string } }[] = JSON.parse(out);
             return commits.map((item) => item.commit.message);
         },

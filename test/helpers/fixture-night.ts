@@ -132,6 +132,9 @@ function fakeGh(args: readonly string[], prs: FakePr[]): string {
         return JSON.stringify(prs.map((pr) => ({ head: { ref: pr.head }, labels: [{ name: "night-ward" }], body: pr.body })));
     }
     if (route.startsWith("api --method PATCH repos/{owner}/{repo}/pulls/")) return patchPr(args, prs);
+    if (route.startsWith("api --method PUT repos/{owner}/{repo}/pulls/") && route.endsWith("/merge")) return "";
+    if (/^api repos\/\{owner\}\/\{repo\}\/pulls\/\d+$/.test(route)) return JSON.stringify({ merged: false });
+    if (route.endsWith("/comments") && route.includes("/issues/") && !route.includes("--method")) return "";
     if (route.startsWith("api --method POST repos/{owner}/{repo}/issues/")) return "";
     if (route.startsWith("api repos/{owner}/{repo}/commits?sha=")) return "[]";
     throw new Error(`fixture gh has no answer for: ${route}`);

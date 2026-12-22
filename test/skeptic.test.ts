@@ -238,15 +238,15 @@ describe("verify", () => {
 });
 
 describe("network retry", () => {
-    test("a push that fails twice then succeeds waits 30 s and 60 s and goes on", async () => {
+    test("a push that fails twice on a reset then succeeds waits 30 s each time and goes on", async () => {
         const waits: number[] = [];
         let pushes = 0;
         const run: CommandRunner = async (_program, args) => {
-            if (args.includes("push") && ++pushes <= 2) throw new Error("network down\nmore");
+            if (args.includes("push") && ++pushes <= 2) throw new Error("connect ECONNRESET\nmore");
             return "";
         };
         await createRealGit(run, { sleep: async (ms) => void waits.push(ms) }).push("/tmp/wt", "ward/x");
-        assert.deepEqual(waits, [30_000, 60_000]);
+        assert.deepEqual(waits, [30_000, 30_000]);
         assert.equal(pushes, 3);
     });
 });

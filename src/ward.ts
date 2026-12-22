@@ -24,6 +24,7 @@ import { acquireLock } from "./lib/lock.ts";
 import { createLessons, type Lessons } from "./lib/lessons.ts";
 import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
+import { withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
 import {
     anthropicSpent,
     runTirion,
@@ -69,6 +70,8 @@ export interface OnePatientOptions {
     readonly openWardPrs?: OpenWardPrs;
     /** Runs every gh and git call; defaults to running the program directly. */
     readonly run?: CommandRunner;
+    /** The clock and pause the network retries use; defaults to the real ones. */
+    readonly retry?: RetryOptions;
 }
 
 export interface PatientState {
@@ -279,9 +282,11 @@ function openPrOf(pull: PullRecord): OpenPr {
 }
 
 /** The open PRs labelled night-ward in the target repo, with the issue key each names. */
-export function realOpenWardPrs(targetRepo: string, run: CommandRunner = localCommand): OpenWardPrs {
+export function realOpenWardPrs(targetRepo: string, run: CommandRunner = localCommand, options: RetryOptions = {}): OpenWardPrs {
     return async () => {
-        const stdout = await run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo);
+        const stdout = await withNetworkRetry({ ...options, name: "open PR list" }, () =>
+            run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo),
+        );
         const pulls: PullRecord[] = JSON.parse(stdout);
         return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map(openPrOf);
     };
@@ -293,17 +298,9 @@ function openPrFor(issue: Issue, prs: readonly OpenPr[]): OpenPr | undefined {
     return prs.find((pr) => pr.issueKey === issue.key || pr.branch === branch);
 }
 
-/** Splits out the issues whose Night Ward PR is still open; a failed listing is logged and nothing is skipped. */
+/** Splits out the issues whose Night Ward PR is still open. A failed listing is thrown, never read as no PRs, so issues with a PR are not planned again. */
 export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
-    let prs: OpenPr[];
-    try {
-        prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run))();
-    } catch (error) {
-        rethrowRecordingError(error);
-        const message = error instanceof Error ? error.message : String(error);
-        options.log.event("ward", `open PR check failed: ${message}`);
-        return { kept: [...issues], skipped: [] };
-    }
+    const prs: OpenPr[] = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run, options.retry))();
     const kept: Issue[] = [];
     const skipped: Skipped[] = [];
     for (const issue of issues) {

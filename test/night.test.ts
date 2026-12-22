@@ -6,11 +6,12 @@ import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
-import { PROJECT, type OnePatientOptions } from "../src/ward.ts";
+import { PROJECT, realOpenWardPrs, type OnePatientOptions } from "../src/ward.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
 import type { CoverageRunner } from "../src/agents/test-quality.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
 import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
+import { NetworkDownError } from "../src/lib/retry.ts";
 
 const cleanups: Array<() => void> = [];
 const BASE = Date.parse("2026-12-21T20:00:00Z");
@@ -69,6 +70,7 @@ const fakeCoverage: CoverageRunner = async () => ({ passed: true, output: "ok", 
 function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []): Fixture {
     const deps: NightDeps = {
         env: {},
+        openWardPrs: async () => [],
         sonar: fakeSonar(batches),
         now: () => new Date(clock.now),
         ward: { revertSource: { commitMessages: async () => [] }, runCoverage: fakeCoverage },
@@ -247,6 +249,25 @@ describe("night loop", () => {
         assert.equal(summary.patients.discharged, 1);
     });
 
+    test("--only pauses and plans again when a round is parked by a network outage", async () => {
+        const calls: string[] = [];
+        const f = fixture([[issue("A"), issue("B")]], { now: BASE }, calls);
+        let parked = true;
+        const sonar = f.deps.sonar;
+        const outage: SonarClient = { ...sonar, openIssues: async () => {
+            if (parked) {
+                parked = false;
+                throw new NetworkDownError("sonar: network down");
+            }
+            return sonar.openIssues();
+        } };
+        const summary = await runNight({ ...args(tempRuns()), only: ["A"] }, { ...f.deps, sonar: outage });
+        assert.equal(parked, false);
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.equal(summary.quietRounds, 0);
+    });
+
     test("--only with a key that is not open is an error before any patient runs", async () => {
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
@@ -271,15 +292,22 @@ describe("night loop", () => {
         assert.ok(calls.includes("B:discharge"));
     });
 
-    test("a failed open-PR listing is logged and the night plans as before", async () => {
+    test("a listing that is down for 15 minutes plans no patient; the next round plans them", async () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, openWardPrs: async () => { throw new Error("gh offline"); } };
+        const down = async () => {
+            if (f.clock.now < BASE + 20 * MINUTE) throw Object.assign(new Error("gh"), { stderr: "Could not resolve host: api.github.com" });
+            return "[]";
+        };
+        const sleep = async (ms: number) => {
+            f.clock.now += ms;
+        };
+        const deps: NightDeps = { ...f.deps, openWardPrs: realOpenWardPrs("target", down, { now: () => f.clock.now, sleep }) };
         const summary = await runNight(args(runs), deps);
         assert.equal(summary.patients.discharged, 1);
         assert.ok(calls.includes("A:discharge"));
-        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("open PR check failed: gh offline"));
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("planning parked, open PR list: network down for 15 minutes"));
     });
 
     test("with no patient ever, the night keeps watching until the deadline in 10-minute quiet rounds", async () => {

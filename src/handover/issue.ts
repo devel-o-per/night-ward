@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { CommandRunner } from "../agents/skeptic.ts";
+import { withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
 const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
@@ -62,28 +63,37 @@ function gh(run: CommandRunner, cwd: string, args: string[]): Promise<string> {
 }
 
 /** The REST calls for the handover issue, run in the target repo so gh fills in {owner}/{repo}. */
-export function realHandoverGithub(cwd: string, run: CommandRunner = localCommand): HandoverGithub {
+export function realHandoverGithub(cwd: string, run: CommandRunner = localCommand, options: RetryOptions = {}): HandoverGithub {
+    const repeat = <T>(name: string, attempt: () => Promise<T>): Promise<T> => withNetworkRetry({ ...options, name }, attempt);
+    const find = async (title: string): Promise<number | undefined> => {
+        const stdout = await gh(run, cwd, ["api", "repos/{owner}/{repo}/issues?state=all&labels=night-ward-handover&per_page=100"]);
+        return parseIssueList(stdout).find((issue) => issue.title === title)?.number;
+    };
+    const update = (number: number, body: string): Promise<string> =>
+        gh(run, cwd, ["api", "--method", "PATCH", `repos/{owner}/{repo}/issues/${number}`, "-f", `body=${body}`]);
     return {
-        findIssue: async (title) => {
-            const stdout = await gh(run, cwd, ["api", "repos/{owner}/{repo}/issues?state=all&labels=night-ward-handover&per_page=100"]);
-            return parseIssueList(stdout).find((issue) => issue.title === title)?.number;
-        },
-        createIssue: async (title, body) => {
-            await gh(run, cwd, [
-                "api",
-                "--method",
-                "POST",
-                "repos/{owner}/{repo}/issues",
-                "-f",
-                `title=${title}`,
-                "-f",
-                `body=${body}`,
-                "-f",
-                `labels[]=${LABEL}`,
-            ]);
-        },
-        updateIssue: async (number, body) => {
-            await gh(run, cwd, ["api", "--method", "PATCH", `repos/{owner}/{repo}/issues/${number}`, "-f", `body=${body}`]);
-        },
+        findIssue: (title) => repeat("handover find", () => find(title)),
+        // Looks for the issue by its title before each create, so a create that timed out but worked is not repeated.
+        createIssue: (title, body) =>
+            repeat("handover create", async () => {
+                const existing = await find(title);
+                if (existing !== undefined) {
+                    await update(existing, body);
+                    return;
+                }
+                await gh(run, cwd, [
+                    "api",
+                    "--method",
+                    "POST",
+                    "repos/{owner}/{repo}/issues",
+                    "-f",
+                    `title=${title}`,
+                    "-f",
+                    `body=${body}`,
+                    "-f",
+                    `labels[]=${LABEL}`,
+                ]);
+            }),
+        updateIssue: (number, body) => repeat("handover update", () => update(number, body)).then(() => undefined),
     };
 }

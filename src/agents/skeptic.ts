@@ -7,7 +7,7 @@ import { componentPath, type GateCondition, type GateResult, type GateStatus, ty
 import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
 import { errorText, remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
-import { failureSection, MAX_ATTEMPTS, memoryAttempts, type Attempts } from "../lib/attempts.ts";
+import { failureSection, MAX_ATTEMPTS, memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
 import { onlyCoverage, type CoverageReceipt } from "./coverage.ts";
 
 const execFileAsync = promisify(execFile);
@@ -54,6 +54,9 @@ export interface VerifyReceipt {
     readonly gates: readonly GateRecord[];
     readonly testRuns: readonly TestRunRecord[];
     readonly reason?: string;
+    readonly attempts?: readonly FailedAttempt[];
+    readonly provenByRemoval?: boolean;
+    readonly sessions?: readonly Session[];
 }
 
 export interface SkepticGit {
@@ -114,6 +117,9 @@ interface RunState {
     readonly sessions: Session[];
     stat: string;
     pr?: PrRef;
+    history?: readonly FailedAttempt[];
+    coverageTest?: string;
+    provenByRemoval?: boolean;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -167,7 +173,14 @@ function commitBody(options: VerifyOptions, sessions: readonly Session[]): strin
     return lines.join("\n");
 }
 
-function prBody(options: VerifyOptions, state: RunState, pr: PrRef): string {
+function coverageLines(state: RunState): string[] {
+    if (state.coverageTest === undefined) return [];
+    const lines = [`Coverage test: ${state.coverageTest}`];
+    if (state.provenByRemoval === false) lines.push("Coverage test not proven by removal: the code does not compile without the changed lines");
+    return lines;
+}
+
+function prBody(options: VerifyOptions, state: RunState, pr: PrRef, attempt: number): string {
     return [
         `Issue ${options.patient.issueKey}: ${options.patient.message}`,
         `Pin test: ${options.pinFile}`,
@@ -178,6 +191,9 @@ function prBody(options: VerifyOptions, state: RunState, pr: PrRef): string {
         "```",
         "",
         `Tirion sessions: ${sessionIds(state.sessions)}`,
+        `Attempts: ${attempt}`,
+        ...state.sessions.map((session) => `Model: ${session.model}`),
+        ...coverageLines(state),
         `SonarQube PR: https://sonarcloud.io/summary/new_code?id=${options.projectKey}&pullRequest=${pr.number}`,
     ].join("\n");
 }
@@ -192,14 +208,14 @@ async function lintProblem(options: VerifyOptions): Promise<string | undefined> 
     return run.passed ? undefined : `lint failed:\n${run.output}`;
 }
 
-async function publish(options: VerifyOptions, state: RunState): Promise<PrRef> {
+async function publish(options: VerifyOptions, state: RunState, attempts: Attempts): Promise<PrRef> {
     const subject = commitSubject(options.patient);
     const stat = await options.git.commit(options.worktree, `${subject}\n\n${commitBody(options, state.sessions)}`);
     if (stat !== "") state.stat = stat;
     await options.git.push(options.worktree, options.branch);
     const pr = state.pr ?? (await options.github.openPr(options.worktree, options.branch, subject, commitBody(options, state.sessions)));
     state.pr = pr;
-    await options.github.editBody(options.worktree, pr.number, prBody(options, state, pr));
+    await options.github.editBody(options.worktree, pr.number, prBody(options, state, pr, attempts.current()));
     return pr;
 }
 
@@ -260,7 +276,7 @@ export function followUpChart(patient: Patient, record: GateRecord): string {
 }
 
 function receiptOf(state: RunState, ok: boolean, reason?: string): VerifyReceipt {
-    return { ok, prNumber: state.pr?.number, prUrl: state.pr?.url, gates: state.gates, testRuns: state.testRuns, reason };
+    return { ok, prNumber: state.pr?.number, prUrl: state.pr?.url, gates: state.gates, testRuns: state.testRuns, reason, attempts: state.history ?? [], provenByRemoval: state.provenByRemoval, sessions: state.sessions };
 }
 
 function parked(options: VerifyOptions, state: RunState, reason: string): VerifyReceipt {
@@ -285,14 +301,14 @@ interface Failure {
 }
 
 /** One pass: all suites, lint, push, and the gate on the new commit. */
-async function round(options: VerifyOptions, state: RunState): Promise<Outcome> {
+async function round(options: VerifyOptions, state: RunState, attempts: Attempts): Promise<Outcome> {
     const records = await runSuites(options);
     state.testRuns.push(...records);
     const testFailure = testProblem(records);
     if (testFailure !== undefined) return { kind: "fail", failure: { stage: "tests", reason: testFailure } };
     const lint = await lintProblem(options);
     if (lint !== undefined) return { kind: "fail", failure: { stage: "lint", reason: lint } };
-    const pr = await publish(options, state);
+    const pr = await publish(options, state, attempts);
     const sha = await options.git.head?.(options.worktree);
     const gate = await awaitGate(options, pr.number, sha);
     if (gate.status !== "OK" && gate.status !== "ERROR") return { kind: "park", reason: await pendingNote(options, pr.number, gate) };
@@ -337,10 +353,23 @@ function chartFor(patient: Patient, failure: Failure, attempts: Attempts): strin
 
 /** Counts the failure, then gives a red gate to the coverage test when only coverage failed, else to the Surgeon. Returns a park reason when none is left. */
 async function answer(options: VerifyOptions, state: RunState, attempts: Attempts, failure: Failure): Promise<string | undefined> {
+    try {
+        return await decide(options, state, attempts, failure);
+    } finally {
+        state.history = attempts.history();
+    }
+}
+
+async function decide(options: VerifyOptions, state: RunState, attempts: Attempts, failure: Failure): Promise<string | undefined> {
     const gone = failAttempt(state, attempts, failure.stage, failure.reason);
     if (gone !== undefined) return gone;
     if (failure.record !== undefined && options.coverage !== undefined && onlyCoverage(failure.record)) {
         const receipt = await options.coverage(failure.record);
+        if (receipt.tirion.sessionId !== undefined) state.sessions.push({ id: receipt.tirion.sessionId, model: receipt.tirion.model ?? "none" });
+        if (receipt.ok) {
+            state.coverageTest = receipt.testFile;
+            state.provenByRemoval = receipt.provenByRemoval;
+        }
         return receipt.ok ? undefined : (receipt.reason ?? "coverage test refused");
     }
     for (;;) {
@@ -354,10 +383,10 @@ async function answer(options: VerifyOptions, state: RunState, attempts: Attempt
 
 /** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, retrying failures while attempts are left. */
 export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
-    const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "" };
     const attempts = options.attempts ?? memoryAttempts({ issueKey: options.patient.issueKey, log: (line) => options.log.event("skeptic", line) });
+    const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "", history: attempts.history() };
     for (;;) {
-        const outcome = await round(options, state);
+        const outcome = await round(options, state, attempts);
         if (outcome.kind === "ok") return receiptOf(state, true);
         if (outcome.kind === "park") return parked(options, state, outcome.reason);
         const park = await answer(options, state, attempts, outcome.failure);

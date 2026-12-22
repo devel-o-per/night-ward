@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
-import type { CommandRunner } from "../agents/skeptic.ts";
+import type { CommandRunner, PrIssue } from "../agents/skeptic.ts";
 import type { TirionRunner } from "../agents/surgeon.ts";
 import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
 import { targetNames, targetPlaceholder, type CallEntry, type CallKind, type RecordedFile } from "./record.ts";
@@ -234,6 +234,7 @@ export function createReplay(recording: Recording, paths: ReplayPaths, options: 
         openIssues: async (options?: OpenIssuesOptions) => settle<Issue[]>(matcher.find("sonar", "openIssues", { options }), paths),
         rule: async (key: string) => settle<RuleInfo>(matcher.find("sonar", "rule", { key }), paths),
         gateStatus: async (target: GateTarget) => settle<GateResult>(matcher.find("sonar", "gateStatus", { target }), paths),
+        prIssues: async (pullRequest: number) => settle<PrIssue[]>(matcher.find("sonar", "prIssues", { pullRequest }), paths),
         ...(answersAnalysed ? { analysedCommit: async (pullRequest: string) => settle<string | undefined>(matcher.find("sonar", "analysedCommit", { pullRequest }), paths) } : {}),
     };
     const runTirion: TirionRunner = async (call) => {

@@ -1,4 +1,5 @@
 import { withNetworkRetry, type RetryOptions } from "./retry.ts";
+import type { PrIssue } from "../agents/skeptic.ts";
 
 export type Severity = "BLOCKER" | "CRITICAL" | "MAJOR" | "MINOR" | "INFO";
 export type GateStatus = "OK" | "ERROR" | "NONE" | "PENDING";
@@ -69,6 +70,7 @@ export interface SonarClient {
     rule(key: string): Promise<RuleInfo>;
     gateStatus(target: GateTarget): Promise<GateResult>;
     analysedCommit?(pullRequest: string): Promise<string | undefined>;
+    prIssues?(pullRequest: number): Promise<PrIssue[]>;
 }
 
 const API_BASE = "https://sonarcloud.io/api";

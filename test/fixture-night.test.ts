@@ -43,4 +43,5 @@ describe("fixture night", () => {
         const tirionSeqs = new Set(recording.entries.filter((entry) => entry.kind === "tirion").map((entry) => entry.seq));
         assert.ok(replay.unused().every((seq) => !tirionSeqs.has(seq)), "a tirion call went unused");
     });
+
 });

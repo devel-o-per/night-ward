@@ -10,6 +10,7 @@ import type { NightLog } from "../src/lib/log.ts";
 import type { GateResult } from "../src/lib/sonar.ts";
 import { localCommand } from "../src/ward.ts";
 import { memoryAttempts } from "../src/lib/attempts.ts";
+import { NetworkDownError } from "../src/lib/retry.ts";
 import type { CoverageReceipt } from "../src/agents/coverage.ts";
 
 const SILENT: NightLog = { event() {} };
@@ -331,6 +332,23 @@ describe("verify attempts", () => {
         const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: LOG });
         const receipt = await verify(optionsFor(base, gatesOf(PENDING), passing, { maxWaitMs: 5, attempts }));
         assert.equal(receipt.ok, false);
+        assert.equal(attempts.history().length, 0);
+    });
+
+    test("a push that finds the network down for 15 minutes rejects with that error and uses no attempt", async () => {
+        const base = fakes();
+        const down = new NetworkDownError("git push: network down for 15 minutes");
+        const deps: SkepticDeps = {
+            ...base.deps,
+            git: {
+                ...base.deps.git,
+                push: async () => {
+                    throw down;
+                },
+            },
+        };
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: LOG });
+        await assert.rejects(verify({ ...optionsFor(base, gatesOf(OK), passing, { attempts }), ...deps, sonar: gatesOf(OK) }), down);
         assert.equal(attempts.history().length, 0);
     });
 });

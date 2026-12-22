@@ -96,6 +96,55 @@ interface FakeSkeptic {
     readonly messages: string[];
 }
 
+/** The coverage test's file, beside the pin test. */
+const COVERAGE_FILE = PIN_FILE.replace(/\.test\.ts$/, '.coverage.test.ts');
+
+/** The check worktree runs the coverage test on the old code (it passes), then without the fix: it fails when proven, else does not compile. */
+function coverageRunner(proven: boolean): TestRunner {
+    let checks = 0;
+    return async (cwd, files) => {
+        if (!cwd.endsWith('-check') || !files.includes(COVERAGE_FILE)) return { passed: true, output: '' };
+        checks++;
+        if (checks === 1) return { passed: true, output: '' };
+        return proven ? { passed: false, output: 'expect(x).toBe(1) failed' } : { passed: false, output: 'Test suite failed to run' };
+    };
+}
+
+/** A gate with one red condition on metricKey for each ERROR in statuses, then OK once they run out. */
+function sonarGates(statuses: GateStatus[], metricKey: string): SkepticDeps['sonar'] {
+    return {
+        gateStatus: async () => {
+            const status = statuses.shift() ?? 'OK';
+            return status === 'OK' ? { status, conditions: [] } : { status, conditions: [{ metricKey, status: 'ERROR', actualValue: '0' }] };
+        },
+        prIssues: async () => [],
+    };
+}
+
+/** Like editing(), but the coverage run writes a test of its own, from a session of its own. */
+function coveringEditing(): TirionRunner {
+    const edit = editing();
+    return async (call) => {
+        if (call.stage !== 'coverage') return edit(call);
+        const target = join(call.cwd, COVERAGE_FILE);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, 'import { x } from "../../src/x.ts";\n\ntest("covers the fix", () => {\n    expect(x).toBe(2);\n});\n');
+        return { ...receipt(true), sessionId: 'sess-cov' };
+    };
+}
+
+/** The Skeptic's deps, with every PR body the edits leave recorded in bodies. */
+function recordingBodies(deps: SkepticDeps): { deps: SkepticDeps; bodies: string[] } {
+    const bodies: string[] = [];
+    const github: SkepticDeps['github'] = {
+        ...deps.github,
+        editBody: async (_worktree, _pr, body) => {
+            bodies.push(body);
+        },
+    };
+    return { deps: { ...deps, github }, bodies };
+}
+
 /** Like editing(), but the pin run and the fix run get different session ids. */
 function sessionedEditing(): TirionRunner {
     const edit = editing();
@@ -229,6 +278,9 @@ describe("runOnePatient", () => {
                 gateGreen: true,
                 gates: ["OK"],
                 sessionIds: ["sess-pin", "sess-fix"],
+                gateFailures: [],
+                attempts: [],
+                provenByRemoval: null,
             },
         });
         assert.equal((results.discharge as { note: string }).note, "PR 1 left open for review");
@@ -335,6 +387,75 @@ describe("runOnePatient", () => {
         assert.equal(result.outcome, "parked");
         assert.match(summaryLine(result), /: parked, /);
         assert.doesNotMatch(summaryLine(result), /discharged/);
+    });
+
+    test("a gate red on something other than coverage twice, then green, asks for revise attempts 2 and 3", async () => {
+        const gates: GateStatus[] = ["ERROR", "ERROR", "OK"];
+        const base = fakeSkeptic();
+        const sonar: SkepticDeps["sonar"] = {
+            gateStatus: async () => ({
+                status: gates.shift() ?? "OK",
+                conditions: [{ metricKey: "new_bugs", status: "ERROR", actualValue: "2" }],
+            }),
+            prIssues: async () => [],
+        };
+        const revises: Array<number | undefined> = [];
+        const edit = editing();
+        const recording: TirionRunner = async (call) => {
+            if (call.stage !== "revise") return edit(call);
+            revises.push(call.attempt);
+            // A revision that changes nothing is refused, so each one writes different content.
+            writeFileSync(join(call.cwd, "src", "x.ts"), `export const x = ${revises.length + 2};\n`);
+            return receipt(true);
+        };
+        const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), recording, [ISSUE], { ...base.deps, sonar }));
+        assert.equal(result.outcome, "discharged");
+        assert.equal(revises[1], 3);
+    });
+
+    test("a gate red on coverage alone, a good coverage test, then green: healed, with attempts, coverage test and proof recorded", async () => {
+        const recorded = recordingBodies({ ...fakeSkeptic().deps, sonar: sonarGates(['ERROR', 'OK'], 'new_coverage') });
+        const state = tempDir('ward-state-');
+        const result = await runOnePatient({ ...options(makeTarget(), state, coveringEditing(), [ISSUE], recorded.deps), runTests: coverageRunner(true) });
+        assert.equal(result.outcome, 'discharged', summaryLine(result));
+        const body = recorded.bodies.at(-1) ?? '';
+        assert.ok(body.includes('Attempts: 2'));
+        assert.ok(body.includes(`Coverage test: ${COVERAGE_FILE}`));
+        const journal = JSON.stringify(succeededResults(state));
+        assert.ok(journal.includes('"provenByRemoval":true'));
+        assert.ok(journal.includes('"stage":"gate"'));
+        assert.ok(journal.includes('sess-cov'));
+    });
+
+    test("a coverage test that does not compile without the fix: not proven by removal, and the PR body says so", async () => {
+        const recorded = recordingBodies({ ...fakeSkeptic().deps, sonar: sonarGates(['ERROR', 'OK'], 'new_coverage') });
+        const state = tempDir('ward-state-');
+        const result = await runOnePatient({ ...options(makeTarget(), state, coveringEditing(), [ISSUE], recorded.deps), runTests: coverageRunner(false) });
+        assert.equal(result.outcome, 'discharged', summaryLine(result));
+        assert.ok((recorded.bodies.at(-1) ?? '').includes('Coverage test not proven by removal: the code does not compile without the changed lines'));
+        assert.ok(JSON.stringify(succeededResults(state)).includes('"provenByRemoval":false'));
+    });
+
+    test("three red gates: parked, and no merge call", async () => {
+        const charge = fakeCharge();
+        let revision = 2;
+        const revising: TirionRunner = async (call) => {
+            if (call.stage !== 'revise') return editing()(call);
+            revision++;
+            writeFileSync(join(call.cwd, 'src', 'x.ts'), `export const x = ${revision};\n`);
+            return receipt(true);
+        };
+        const red = { ...fakeSkeptic().deps, sonar: sonarGates(['ERROR', 'ERROR', 'ERROR'], 'new_bugs') };
+        const result = await runOnePatient(options(makeTarget(), tempDir('ward-state-'), revising, [ISSUE], red, { chargeGithub: charge.github }));
+        assert.equal(result.outcome, 'parked');
+        assert.deepEqual(charge.merges, []);
+    });
+
+    test("a fix that works at once says Attempts: 1", async () => {
+        const recorded = recordingBodies(fakeSkeptic().deps);
+        const result = await runOnePatient(options(makeTarget(), tempDir('ward-state-'), editing(), [ISSUE], recorded.deps));
+        assert.equal(result.outcome, 'discharged');
+        assert.ok((recorded.bodies.at(-1) ?? '').includes('Attempts: 1'));
     });
 
     test("after a kill at verify, the restarted Skeptic gets the pin and fix sessions from the journal", async () => {

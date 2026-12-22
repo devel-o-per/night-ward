@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { runNight, type NightArgs, type NightDeps, type NightSummary } from "../../src/night.ts";
-import type { Issue, RuleInfo, SonarClient } from "../../src/lib/sonar.ts";
+import type { GateResult, Issue, RuleInfo, SonarClient } from "../../src/lib/sonar.ts";
 import type { CommandRunner } from "../../src/agents/skeptic.ts";
 import type { TirionRunner } from "../../src/agents/surgeon.ts";
 import { patientSlug } from "../../src/agents/surgeon.ts";
@@ -57,7 +57,10 @@ export async function makeFixtureTarget(dir: string): Promise<string> {
     return target;
 }
 
-function fakeSonar(): SonarClient {
+const COVERAGE_GATE: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_coverage", status: "ERROR" }] };
+const OK_GATE: GateResult = { status: "OK", conditions: [] };
+
+function fakeSonar(gateStatus: () => Promise<GateResult>): SonarClient {
     const issue: Issue = {
         key: FIXTURE_KEY,
         rule: RULE,
@@ -73,7 +76,17 @@ function fakeSonar(): SonarClient {
     return {
         openIssues: async () => [issue],
         rule: async () => rule,
-        gateStatus: async () => ({ status: "OK", conditions: [] }),
+        gateStatus,
+        prIssues: async () => [],
+    };
+}
+
+/** The first gate is red on new coverage alone; every later gate is green. */
+function gateSequence(): () => Promise<GateResult> {
+    let calls = 0;
+    return async () => {
+        calls += 1;
+        return calls === 1 ? COVERAGE_GATE : OK_GATE;
     };
 }
 
@@ -83,6 +96,10 @@ function fakeTirion(): TirionRunner {
             const testDir = join(call.cwd, "test", "night-ward");
             mkdirSync(testDir, { recursive: true });
             writeFileSync(join(testDir, `${patientSlug(call.task)}.test.ts`), PIN_TEST);
+        } else if (call.stage === "coverage") {
+            const testDir = join(call.cwd, "test", "night-ward");
+            mkdirSync(testDir, { recursive: true });
+            writeFileSync(join(testDir, `${patientSlug(call.task)}.coverage.test.ts`), PIN_TEST);
         } else if (call.stage === "fix") {
             writeFileSync(join(call.cwd, "src", "util.ts"), FIXED_UTIL);
         } else {
@@ -167,11 +184,17 @@ export interface Boundary {
     readonly runCoverage: CoverageRunner;
 }
 
-export function fakeBoundary(): Boundary {
+export interface BoundaryOptions {
+    /** The first gate is red on new coverage alone, so the night writes a coverage test. */
+    readonly coverageGate?: boolean;
+}
+
+export function fakeBoundary(options: BoundaryOptions = {}): Boundary {
     const prs: FakePr[] = [];
     const pass = async () => ({ passed: true, output: "" });
+    const gateStatus = options.coverageGate === true ? gateSequence() : async () => OK_GATE;
     return {
-        sonar: fakeSonar(),
+        sonar: fakeSonar(gateStatus),
         runTirion: fakeTirion(),
         run: fakeRun(prs),
         runTests: pass,

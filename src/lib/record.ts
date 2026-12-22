@@ -180,10 +180,12 @@ async function changesOf(cwd: string): Promise<Extra> {
 }
 
 export function recordSonar(client: SonarClient, recorder: Recorder): SonarClient {
+    const issues = client.prIssues;
     const recorded: SonarClient = {
         openIssues: (options) => tracked(recorder, { kind: "sonar", name: "openIssues", input: { options } }, () => client.openIssues(options)),
         rule: (key) => tracked(recorder, { kind: "sonar", name: "rule", input: { key } }, () => client.rule(key)),
         gateStatus: (target) => tracked(recorder, { kind: "sonar", name: "gateStatus", input: { target } }, () => client.gateStatus(target)),
+        ...(issues === undefined ? {} : { prIssues: (pullRequest: number) => tracked(recorder, { kind: "sonar", name: "prIssues", input: { pullRequest } }, () => issues(pullRequest)) }),
     };
     const analysed = client.analysedCommit;
     if (analysed === undefined) return recorded;

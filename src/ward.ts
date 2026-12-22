@@ -4,7 +4,9 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
-import type { CoverageRunner } from "./agents/test-quality.ts";
+import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
+import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
+import { proveTest } from "./agents/coverage-proof.ts";
 import {
     createPrIssues,
     createRealGit,
@@ -228,7 +230,7 @@ export function stageHandlers(
         triage: async () => ({ status: "done", note: patient.reason }),
         pin: async () => pinStage(options, patient, runner, state, lessons, attempts),
         fix: async () => fixStage(options, patient, runner, state, lessons, attempts),
-        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, context.previous),
+        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
 }
@@ -422,7 +424,13 @@ function baseOf(state: PatientState, previous: Previous): string {
     return state.surgery?.base ?? textField(previous.fix?.receipt, "base") ?? "HEAD";
 }
 
-function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[], where: { projectKey: string; targetRepo: string }): Receipt {
+/** Metric keys of the last gate's conditions that are not OK. */
+function gateFailuresOf(receipt: VerifyReceipt): string[] {
+    const last = receipt.gates.at(-1);
+    return last === undefined ? [] : last.conditions.filter((condition) => condition.status !== "OK").map((condition) => condition.metricKey);
+}
+
+function verifyReceiptJson(receipt: VerifyReceipt, where: { projectKey: string; targetRepo: string }): Receipt {
     const statuses = receipt.gates.map((gate) => gate.status);
     return {
         projectKey: where.projectKey,
@@ -431,7 +439,10 @@ function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[],
         prUrl: receipt.prUrl ?? null,
         gateGreen: statuses.at(-1) === "OK",
         gates: statuses,
-        sessionIds: sessions.map((session) => session.id),
+        sessionIds: (receipt.sessions ?? []).map((session) => session.id),
+        gateFailures: gateFailuresOf(receipt),
+        attempts: (receipt.attempts ?? []).map((attempt) => ({ stage: attempt.stage, model: attempt.model, reason: attempt.reason })),
+        provenByRemoval: receipt.provenByRemoval ?? null,
     };
 }
 
@@ -454,7 +465,7 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
 export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT, retry?: RetryOptions): SkepticSonar {
     return {
         gateStatus: (target) => client.gateStatus(target),
-        prIssues: createPrIssues(token, projectKey, fetch, retry),
+        prIssues: client.prIssues?.bind(client) ?? createPrIssues(token, projectKey, fetch, retry),
         ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
     };
 }
@@ -469,12 +480,34 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
     };
 }
 
+/** The coverage step for a red gate: the same tools as the rest of the ward, so the recorder and replay see every call. */
+function coverageFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string, attempts: Attempts): () => Promise<CoverageReceipt> {
+    const runTests = options.runTests ?? runJest;
+    return () =>
+        addCoverageTest({
+            targetRepo: options.targetRepo,
+            patient,
+            worktree,
+            stateDir: options.stateDir,
+            base,
+            runTirion: runner,
+            runCoverage: options.runCoverage ?? realCoverage,
+            runTests,
+            runLint: options.runLint ?? realLint,
+            run: options.run,
+            log: options.log,
+            attempts,
+            prove: (testFile) => proveTest({ targetRepo: options.targetRepo, worktree, base, testFile, runTests, run: options.run ?? localCommand }),
+        });
+}
+
 async function verifyStage(
     options: OnePatientOptions,
     patient: Patient,
     runner: TirionRunner,
     state: PatientState,
     lessons: Lessons,
+    attempts: Attempts,
     previous: Previous,
 ): Promise<StageResult> {
     const worktree = worktreePath(options.stateDir, patient);
@@ -493,9 +526,11 @@ async function verifyStage(
         runLint: options.runLint ?? realLint,
         surgeon: surgeonFor(options, runner, patient, worktree, baseOf(state, previous)),
         log: options.log,
+        attempts,
+        coverage: coverageFor(options, runner, patient, worktree, baseOf(state, previous), attempts),
     });
     state.verify = receipt;
-    const json = verifyReceiptJson(receipt, sessions, { projectKey, targetRepo: options.targetRepo });
+    const json = verifyReceiptJson(receipt, { projectKey, targetRepo: options.targetRepo });
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK`, receipt: json };
     const reason = receipt.reason ?? "verify failed";
     await parkLesson(patient, lessons, state, "verify", reason);

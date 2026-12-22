@@ -7,6 +7,7 @@ import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RetryOptions } from "../lib/retry.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
+import { rewritesLogic } from "../lib/merge-rules.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
 import { branchName, changedFiles, failureText, git, NOT_RUN, patientSlug, plainText, prepareWorktree, resetFiles, summarize, type AttemptsSummary, type TirionRunner } from "./surgeon.ts";
@@ -96,6 +97,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
         `- The test must run ${patient.path}:${patient.line} and check what that line does, through a result, a changed state, or a call with its arguments.`,
         "- Do not use only toBeDefined, toBeTruthy, toBeFalsy, not.toThrow or not.toBeNull. Do not use istanbul, c8 or v8 ignore comments.",
         "- The test must pass the target's eslint (run node_modules/.bin/eslint on it). Do not use non-null assertions (!).",
+        ...(rewritesLogic(patient.rule) ? ["- This fix will rewrite logic. Read the pattern or condition at that line and also pin unusual inputs that it treats in a special way: a separator in the middle of a word, twice in a row, first, last, missing, and unclosed. For each, first run the code and pin the answer it gives today."] : []),
         "- Run the new test and report the result.",
         "",
     ].join("\n");

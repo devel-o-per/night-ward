@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import type { SkepticSonar } from "./agents/skeptic.ts";
-import { mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { branchName, linkNodeModules, operate, revise, startCommit, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
@@ -8,6 +8,8 @@ import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-
 import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
 import { proveTest } from "./agents/coverage-proof.ts";
 import { createConfirm, locate, parseHunks, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
+import { compareBehaviour, samplesFrom } from "./lib/behaviour.ts";
+import { rewritesLogic } from "./lib/merge-rules.ts";
 import { eslintJudge, type RunCommand } from "./lib/eslint-judge.ts";
 import {
     createPrIssues,
@@ -82,6 +84,8 @@ export interface OnePatientOptions {
     readonly outage?: Outage;
     /** The issue check's judge table and plugin folder; without it the check is unknown and nothing is confirmed. */
     readonly confirm?: ConfirmSetup;
+    /** Compares the old and new behaviour of a fix to a rule that rewrites logic; the real comparison by default. */
+    readonly compareBehaviour?: typeof compareBehaviour;
 }
 
 export interface PatientState {
@@ -555,7 +559,8 @@ function confirmationFrom(value: unknown): Confirmation | undefined {
     if (verdict !== "gone" && verdict !== "still there" && verdict !== "unknown") return undefined;
     if (typeof detail !== "string") return undefined;
     const judge = "judge" in value && typeof value.judge === "string" ? value.judge : undefined;
-    return { verdict, detail, ...(judge === undefined ? {} : { judge }) };
+    const behaviour = "behaviour" in value && typeof value.behaviour === "string" ? value.behaviour : undefined;
+    return { verdict, detail, ...(judge === undefined ? {} : { judge }), ...(behaviour === undefined ? {} : { behaviour }) };
 }
 
 /** Checks the fix against the base in a throwaway worktree that is removed even when a judge throws. The diff names only the patient's own file. */
@@ -565,10 +570,27 @@ async function checkFix(options: OnePatientOptions, confirm: Confirm, patient: P
     const prepared = await prepareCheck(options, patient, worktree, base, check, run);
     if (typeof prepared !== "string") return prepared;
     try {
-        return await confirm({ key: patient.issueKey, file: patient.path, rule: patient.rule, line: patient.line }, check, worktree, prepared);
+        const result = await confirm({ key: patient.issueKey, file: patient.path, rule: patient.rule, line: patient.line }, check, worktree, prepared);
+        return await behaviourCheck(options, patient, check, worktree, result);
     } finally {
         await removeCheck(options, check, run);
     }
+}
+
+/** A gone fix that rewrites logic must also keep the old answers on unusual inputs; a changed answer is still there, so it costs an attempt. */
+async function behaviourCheck(options: OnePatientOptions, patient: Patient, check: string, worktree: string, result: Confirmation): Promise<Confirmation> {
+    if (result.verdict !== "gone" || !rewritesLogic(patient.rule)) return result;
+    const compare = options.compareBehaviour ?? compareBehaviour;
+    const behaviour = await compare({ before: check, after: worktree, file: patient.path, samples: pinSamples(patient, worktree) });
+    options.log.event("confirm", `patient ${patient.issueKey} behaviour: ${behaviour.verdict}: ${behaviour.detail}`);
+    if (behaviour.verdict === "changed") return { ...result, verdict: "still there", behaviour: behaviour.detail, detail: behaviour.detail };
+    return { ...result, behaviour: behaviour.detail };
+}
+
+/** The pin test's string literals as generator samples; none when the pin test is not in the worktree. */
+function pinSamples(patient: Patient, worktree: string): readonly string[] {
+    const file = join(worktree, pinTestFile(patient));
+    return existsSync(file) ? samplesFrom(readFileSync(file, "utf8")) : [];
 }
 
 /** The fix's diff for the patient's file, once the throwaway worktree is made; a verdict instead when there is nothing to check or git fails. */

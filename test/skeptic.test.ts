@@ -162,6 +162,15 @@ describe("verify", () => {
         assert.match(base.bodies.at(-1) ?? "", /Original issue: gate passed, not confirmed \(unknown: judge threw\)/);
     });
 
+    test("a changed behaviour is not healed; the next attempt that keeps it is, with a Behaviour line", async () => {
+        const base = fakes();
+        const changed: Confirmation = { ...STILL, behaviour: "behaviour changed in f: for (\"a\") the old code gives 1, the new code gives 2" };
+        const same: Confirmation = { ...GONE, behaviour: "same on 1000 inputs" };
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(changed, same).confirm }));
+        assert.equal(receipt.ok, true);
+        assert.match(base.bodies.at(-1) ?? "", /^Behaviour: same on 1000 inputs$/m);
+    });
+
     test("gone names the judge and the commit in the PR body", async () => {
         const base = fakes();
         await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(GONE).confirm }));

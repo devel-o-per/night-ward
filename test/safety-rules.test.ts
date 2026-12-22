@@ -153,6 +153,13 @@ describe("safety rules", () => {
             });
         }
 
+        test("a fix that changes behaviour is not healed and not merged", async () => {
+            const changed = async (): Promise<Confirmation> => ({ verdict: "still there", detail: "behaviour changed in f", behaviour: "behaviour changed in f" });
+            const { receipt, merges } = await verifyThenDischarge(OK, NEW_SHA, changed);
+            assert.equal(receipt.ok, false);
+            assert.equal(merges, 0);
+        });
+
         test("a receipt whose confirmation was taken away merges nothing", async () => {
             const dir = mkdtempSync(join(tmpdir(), "safety-stripped-"));
             try {

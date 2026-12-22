@@ -41,9 +41,12 @@ After the official run ends (15:14 IST):
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
    **Proof that issues are gone** (owner, 13:35; definition in `runs/second-run-definition.md`), after the run and its evidence:
-   a. Install `eslint-plugin-sonarjs` in its own folder, outside every project. Test it on known fixes: gone in PRs 27-30, 37, 39, 41, 47, 49, 50, 53; still there in 36, 45, 46. It has S8786, S2871, S2310, S3516, S2201 and S4335, but not S9383 or S7773. Use it only for rules it judges correctly.
+   a. Install `eslint-plugin-sonarjs` in its own folder, outside every project. Test it on known fixes: gone in PRs 27-30, 37, 39, 41, 47, 49, 50, 53; still there in 36, 45, 46. It has S8786, S2871, S2310, S3516, S2201 and S4335.
+      For the other two, checked in SonarSource's own source (13:40): **S7773** is `prefer-number-properties` of `eslint-plugin-unicorn`, unchanged; **S9383** is `no-floating-promises` of typescript-eslint, plus one exception (no report when a rejection handler has the type `any`).
+      SonarSource sets no options, so the defaults of the pinned versions count: `ignoreVoid: true`, `ignoreIIFE: false`, `checkThenables: false`; `checkInfinity: false`, `checkNaN: true`. Install the same versions: eslint 9.39.5, unicorn 65.0.1, typescript-eslint 8.76.0.
+      SonarQube Cloud may run another version than that source, so the test on known fixes still decides. Use a check only for rules it judges correctly.
    b. A public scratch project on SonarQube Cloud, free plan. Analyse the commit before today's merges, then today's master, and compare with the same known cases. If right, merge the open PR branches into one throwaway branch, analyse that as the scratch project's main branch, and see which issues are gone.
-      Include the older open originals too (2, 3, 4, 5, 6, 8, 10, 12): an unconfirmed one would be treatable tonight. Branches that conflict are analysed one after another. Never merge the throwaway branch; never change node-casbin's own project or gate.
+      Include the older open originals too (2, 3, 4, 5, 6, 8, 10, 12): an unconfirmed one would be treatable tonight. Branches that conflict are analysed one after another. **If time is short: once, for all open PRs together, not once per patient** (owner, 13:40). Never merge the throwaway branch; never change node-casbin's own project or gate.
    c. Save the results as `confirmed.json` and the judge table, with the test that justifies it.
    **Before the rehearsal** (owner, 13:30): node-casbin's master must be healthy after today's merges: CI green, gate OK, full tests passing, and a fresh list of open issues. Tonight's pool is made from that list.
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
@@ -169,6 +172,8 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - Outside the 16: PR 36 and the repeats 45 and 46 were merged, but their issues are **still open**. All three are `typescript:S8786` (slow regular expressions). The originals of 45 and 46 are PRs 5 and 8.
   - SonarQube's PR results do not show the difference: fixed and unfixed PRs both report zero issues. So the 11 open PRs need another check, first of all 33, 34 and 35, which are S8786 too.
   - Master itself is healthy at 13:26: CI green, gate OK, 36 open issues, 14 of them in test files. To be checked again, with the full tests, before the rehearsal.
+- **13:40, `void`:** of the 7 S9383 fixes among the 16, five only put `void` in front of the call (PRs 22, 23, 26, 28, 30); PRs 27 and 29 use `await`. PR 50, a repeat, uses `void` too, and PR 47 uses `.catch(() => undefined)`. SonarQube accepts these and closes the issue, but an error in the
+  call is still not handled. Asked the owner whether that may count as healed tonight.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 

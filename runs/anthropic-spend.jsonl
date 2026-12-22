@@ -104,3 +104,4 @@
 {"at":"2026-12-22T08:38:52+00:00","task":"14e2d-network-turn-tests","model":"anthropic:claude-sonnet-5-5","usd":0.04373,"input":17209,"cached":0,"cache_write":17205,"output":71,"requests":1,"source":"tirion-result"}
 {"at":"2026-12-22T08:41:20+00:00","task":"14e2e-network-count-tests","model":"anthropic:claude-haiku-5-5","usd":0.016769,"input":499872,"cached":453184,"cache_write":46644,"output":12838,"requests":15,"source":"tirion-result"}
 {"at":"2026-12-22T08:44:34+00:00","task":"14e2f-network-turn-healed-once","model":"anthropic:claude-haiku-5-5","usd":0.024442,"input":929781,"cached":875680,"cache_write":54043,"output":17903,"requests":20,"source":"tirion-result"}
+{"at":"2026-12-22T08:48:03+00:00","task":"14e2g-network-turn-fake","model":"anthropic:claude-haiku-5-5","usd":0.016907,"input":534862,"cached":496961,"cache_write":37851,"output":14460,"requests":17,"source":"tirion-result"}

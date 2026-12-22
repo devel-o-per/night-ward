@@ -169,7 +169,7 @@ async function addWorktree(targetRepo: string, worktree: string, branch: string,
 }
 
 // Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.
-async function linkNodeModules(targetRepo: string, worktree: string, run: CommandRunner): Promise<void> {
+export async function linkNodeModules(targetRepo: string, worktree: string, run: CommandRunner): Promise<void> {
     const source = join(targetRepo, "node_modules");
     const destination = join(worktree, "node_modules");
     if (!existsSync(source) || existsSync(destination)) return;

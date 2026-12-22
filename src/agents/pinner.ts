@@ -70,7 +70,7 @@ export function pinTestFile(patient: Patient): string {
     return `test/night-ward/${patientSlug(patient.issueKey)}.test.ts`;
 }
 
-function importPath(testFile: string, modulePath: string): string {
+export function importPath(testFile: string, modulePath: string): string {
     return posix.relative(posix.dirname(testFile), modulePath.replace(/\.ts$/, ""));
 }
 
@@ -167,7 +167,7 @@ function importsModule(text: string, testFile: string, modulePath: string): bool
     return [...text.matchAll(SPECIFIER)].some((match) => resolvesTo(match[1] ?? "", testFile, target));
 }
 
-function textProblem(text: string, testFile: string, modulePath: string): string | undefined {
+export function textProblem(text: string, testFile: string, modulePath: string): string | undefined {
     if (!text.includes("expect(")) return "pin test has no expect() assertion";
     if (SKIPPED.test(text)) return "pin test is skipped";
     if (!importsModule(text, testFile, modulePath)) return `pin test does not import ${modulePath}`;

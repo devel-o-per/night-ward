@@ -1,6 +1,6 @@
 # Who is treated in the rehearsal, and who is left for the night
 
-Written on 22 December 2026 at 15:58 IST, before the rehearsal, from SonarQube's live list. It is not changed afterwards; if an issue has changed by then, that is noted below the tables.
+Written on 22 December 2026 at 15:56 IST, before the rehearsal, from SonarQube's live list. It is not changed afterwards; if an issue has changed by then, that is noted below the tables.
 
 node-casbin has 36 open issues. 14 are in test files and go to a human. 6 already have an open PR with a green gate and a confirmed fix (PRs 3, 4, 8, 10, 19, 35). **16 are treatable** by the definition in `second-run-definition.md`. Every one of them failed before, so none is an easy case.
 

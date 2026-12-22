@@ -165,6 +165,10 @@ After the official run ends (15:14 IST):
 - 14:18:06 IST: finish build 14e2g-network-turn-fake, exit 0, 107 s
 - 14:18:06 IST: start tests for 14e2g-network-turn-fake (6095 MB available)
 - 14:19:08 IST: finish tests for 14e2g-network-turn-fake, exit 0, 61 s
+- 14:19:30 IST: start build 10b-coverage-test (6103 MB available)
+- 14:22:38 IST: finish build 10b-coverage-test, exit 0, 189 s
+- 14:22:38 IST: start tests for 10b-coverage-test (6120 MB available)
+- 14:23:45 IST: finish tests for 10b-coverage-test, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -540,6 +544,8 @@ foreman's recommended options.
 | 2026-12-22 14:16 | 14e2e, 14e2f | 14e2e done; one test of 14e2f failed, corrected by 14e2g | claude-haiku-5-5 | 404 of 407 tests. The fake outage also blocked the label that is set when the PR is opened. The crew's code was right. $0.041 for both |
 | 2026-12-22 14:18 | 14e2g-network-turn-fake | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0169, all builds $2.6145 of $4.50 |
 | 2026-12-22 14:19 | 14e2g-network-turn-fake | built, on build/crew | claude-haiku-5-5 | 14e2b to 14e2g together; 405 of 407 tests, the other 2 need demo/recording/. $0.43, of it $0.31 Sonnet |
+| 2026-12-22 14:22 | 10b-coverage-test | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0308, all builds $2.6453 of $4.50 |
+| 2026-12-22 14:24 | 10b-coverage-test | built, not committed: goes with 10b1 | claude-haiku-5-5 | 417 of 419 tests. Review: the clean-up would delete a source file that the fix had not touched. $0.031 |
 
 ## Gemini usage (builds)
 

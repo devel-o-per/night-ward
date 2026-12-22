@@ -314,6 +314,9 @@ After the official run ends (15:14 IST):
 - 16:27:07 IST: start tests for 14b2-pool-file (6125 MB available)
 - 16:28:12 IST: finish tests for 14b2-pool-file, exit 0, 65 s
 - 16:29:00 IST: start build 14b2b-pool-wiring (6180 MB available)
+- 16:33:28 IST: finish build 14b2b-pool-wiring, exit 0, 268 s
+- 16:33:28 IST: start tests for 14b2b-pool-wiring (6129 MB available)
+- 16:34:39 IST: finish tests for 14b2b-pool-wiring, exit 0, 71 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -792,6 +795,7 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:22 | 14b-treatable | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0072, all builds $3.7204 of $4.50 |
 | 2026-12-22 16:27 | 14b2-pool-file | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0282, all builds $3.7486 of $4.50 |
 | 2026-12-22 16:33 | 14b2b-pool-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0280, all builds $3.7766 of $4.50 |
+| 2026-12-22 16:35 | 14b2b-pool-wiring | built, on build/crew | claude-haiku-5-5 | with 14b and 14b2; 573 of 575 tests, the other 2 need the demo recording; on live data it gives the published 16 |
 
 ## Gemini usage (builds)
 

@@ -99,6 +99,11 @@ After the official run ends (15:14 IST):
 - 12:17:39 IST: finish build 14e4-no-hanging-calls, exit 0, 105 s
 - 12:17:39 IST: start tests for 14e4-no-hanging-calls (6069 MB available)
 - 12:18:39 IST: finish tests for 14e4-no-hanging-calls, exit 0, 60 s
+- 13:21:56 IST: start build 14e7-time-limit (6077 MB available)
+- 13:23:02 IST: finish build 14e7-time-limit, exit 0, 66 s
+- 13:23:02 IST: start tests for 14e7-time-limit (6047 MB available)
+- 13:24:04 IST: finish tests for 14e7-time-limit, exit 0, 61 s
+- 13:24:26 IST: start build 14e7b-one-retry-setting (6123 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -145,6 +150,10 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - 3 passed and are open: PR 43 (repeats PR 3), 48 (PR 6), 51 (PR 10).
   - 2 parked: the repeat of PR 2 (tests failed, no new PR) and PR 44 (repeats PR 4; red gate).
   - PR 52 (repeats PR 12) was being checked; PRs 39 and 41 and the repeat of PR 13 were still to come. Cost since 12:19: $0.10, 23 calls. The originals are untouched.
+- **13:06:08 the repeats ended,** after 47 minutes ($0.114, 25 calls, the late PRs included). None of that time is useful work. The main result stays 16 of 26.
+  - 12 repeats: 10 passed, 2 parked. **Merged by the crew: PRs 45, 46, 47, 49, 50 and 53** (repeats of PRs 5, 8, 9, 7, 11 and 13). Open: PRs 43, 48, 51 and 52 (repeats of PRs 3, 6, 10 and 12). Parked: PR 44 (repeats PR 4) and the repeat of PR 2.
+  - Finished later, after the network recovered, outside the 16: PR 36 merged 12:37:49, PR 39 merged 13:01:48, PR 41 merged 13:01:52.
+  - At 13:06:40 the PR list failed again. This time nobody was planned, because every patient was already finished in this run.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
@@ -430,6 +439,8 @@ foreman's recommended options.
 | 2026-12-22 12:14 | 14e3c-lost-reply-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0268, all builds $2.0234 of $4.50 |
 | 2026-12-22 12:17 | 14e4-no-hanging-calls | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0125, all builds $2.0358 of $4.50 |
 | 2026-12-22 12:19 | 14e, 14e3, 14e3b, 14e3c, 14e4 part 1 | built, on build/crew | claude-haiku-5-5 | 346 of 348 tests; the other 2 need demo/recording/. Five sessions, $0.134 |
+| 2026-12-22 13:22 | 14e7-time-limit | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0097, all builds $2.0455 of $4.50 |
+| 2026-12-22 13:24 | 14e7-time-limit | built, on build/crew | claude-haiku-5-5 | 349 of 351 tests; the other 2 need demo/recording/. $0.010 |
 
 ## Gemini usage (builds)
 

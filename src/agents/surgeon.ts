@@ -309,6 +309,7 @@ export interface ReviseOptions {
     readonly patient: Patient;
     readonly base: string;
     readonly chart: string;
+    readonly attempt?: number;
     readonly runTirion: TirionRunner;
     readonly log: NightLog;
     readonly run?: CommandRunner;
@@ -331,9 +332,10 @@ function pinHashesOf(before: ReadonlyMap<string, string | undefined>): Map<strin
     return new Map([...before].filter(([file]) => file.startsWith("test/")));
 }
 
-function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFile: string | undefined, addedTest: string | undefined): string | undefined {
+function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFile: string | undefined, addedTest: string | undefined, deleted: string | undefined): string | undefined {
     if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
     if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
+    if (deleted !== undefined) return `Tirion deleted a file: ${deleted}`;
     if (touched.length === 0) return "Tirion changed no file";
     return addedTest === undefined ? undefined : `Tirion changed a test file: ${addedTest}`;
 }
@@ -346,14 +348,18 @@ export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
     const chart = writeRevisionChart(stateDir, patient, options.chart);
     const alreadyChanged = await changedFiles(worktree, base, run);
     const before = hashFiles(worktree, alreadyChanged);
+    const snapshot = new Map(alreadyChanged.map((file) => [file, contentOf(join(worktree, file))] as const));
+    const reset = (): Promise<void> => resetAttempt(worktree, base, snapshot, run);
     log.event("surgeon", `patient ${patient.issueKey} revise start on ${branch}`);
-    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "revise" });
+    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "revise", attempt: options.attempt, beforeRepeat: reset });
     const current = await changedFiles(worktree, base, run);
     const pinFile = changedPin(worktree, pinHashesOf(before));
     const touched = revisedFiles(worktree, current, alreadyChanged, before);
     const addedTest = current.find((file) => file.startsWith("test/") && !alreadyChanged.includes(file));
     const diffStat = await git(worktree, ["diff", "--stat", base], run);
-    const reason = reviseProblem(tirion, touched, pinFile, addedTest);
+    const deleted = current.find((file) => !existsSync(join(worktree, file)));
+    const reason = reviseProblem(tirion, touched, pinFile, addedTest, deleted);
     log.event("surgeon", `patient ${patient.issueKey} revise finish: ${reason ?? "changed " + touched.join(", ")}`);
+    if (reason !== undefined) await reset();
     return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: touched, diffStat, tirion };
 }

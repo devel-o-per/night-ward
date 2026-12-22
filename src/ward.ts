@@ -443,9 +443,9 @@ function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefi
 
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
     return {
-        revise: async (chart) => {
-            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log, run: options.run });
-            return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
+        revise: async (chart, attempt) => {
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, attempt, runTirion: runner, log: options.log, run: options.run });
+            return { ok: receipt.ok, reason: receipt.reason, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
 }

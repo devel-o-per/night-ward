@@ -7,6 +7,8 @@ import { componentPath, type GateCondition, type GateResult, type GateStatus, ty
 import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
 import { errorText, remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { failureSection, MAX_ATTEMPTS, memoryAttempts, type Attempts } from "../lib/attempts.ts";
+import { onlyCoverage, type CoverageReceipt } from "./coverage.ts";
 
 const execFileAsync = promisify(execFile);
 const SONAR_API = "https://sonarcloud.io/api";
@@ -37,6 +39,7 @@ export interface GateRecord {
 export interface TestRunRecord {
     readonly name: string;
     readonly passed: boolean;
+    readonly output?: string;
 }
 
 export interface PrRef {
@@ -74,11 +77,12 @@ export interface SkepticSonar {
 
 export interface ReviseResult {
     readonly ok: boolean;
+    readonly reason?: string;
     readonly session: Session;
 }
 
 export interface SkepticSurgeon {
-    revise(chart: string): Promise<ReviseResult>;
+    revise(chart: string, attempt: number): Promise<ReviseResult>;
 }
 
 export interface SkepticDeps {
@@ -100,6 +104,8 @@ export interface VerifyOptions extends SkepticDeps {
     readonly log: NightLog;
     readonly pollMs?: number;
     readonly maxWaitMs?: number;
+    readonly attempts?: Attempts;
+    readonly coverage?: (record: GateRecord) => Promise<CoverageReceipt>;
 }
 
 interface RunState {
@@ -127,17 +133,18 @@ async function runSuites(options: VerifyOptions): Promise<TestRunRecord[]> {
     for (let run = 1; run <= RUNS_PER_SUITE; run++) {
         for (const suite of suitesOf(options.pinFile)) {
             const result = await options.runTests(options.worktree, suite.files);
-            records.push({ name: `${suite.name} run ${run}`, passed: result.passed });
+            const output = result.passed ? {} : { output: result.output };
+            records.push({ name: `${suite.name} run ${run}`, passed: result.passed, ...output });
         }
     }
     return records;
 }
 
 function testProblem(records: readonly TestRunRecord[]): string | undefined {
-    const failed = records.filter((record) => !record.passed).map((record) => record.name);
+    const failed = records.filter((record) => !record.passed);
     if (failed.length === 0) return undefined;
     const kind = failed.length === records.length ? "tests failed" : "flaky";
-    return `${kind}: ${failed.join(", ")}`;
+    return `${kind}: ${failed.map((record) => record.name).join(", ")}\n${failed.at(-1)?.output ?? ""}`;
 }
 
 export function commitSubject(patient: Patient): string {
@@ -269,29 +276,92 @@ async function pendingNote(options: VerifyOptions, pullRequest: number, gate: Ga
     return mergeable === "CONFLICTING" ? `PR conflicts with ${baseRefName}; SonarQube could not check it` : fallback;
 }
 
-/** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, with one revision. */
+type Outcome = { readonly kind: "ok" } | { readonly kind: "park"; readonly reason: string } | { readonly kind: "fail"; readonly failure: Failure };
+
+interface Failure {
+    readonly stage: string;
+    readonly reason: string;
+    readonly record?: GateRecord;
+}
+
+/** One pass: all suites, lint, push, and the gate on the new commit. */
+async function round(options: VerifyOptions, state: RunState): Promise<Outcome> {
+    const records = await runSuites(options);
+    state.testRuns.push(...records);
+    const testFailure = testProblem(records);
+    if (testFailure !== undefined) return { kind: "fail", failure: { stage: "tests", reason: testFailure } };
+    const lint = await lintProblem(options);
+    if (lint !== undefined) return { kind: "fail", failure: { stage: "lint", reason: lint } };
+    const pr = await publish(options, state);
+    const sha = await options.git.head?.(options.worktree);
+    const gate = await awaitGate(options, pr.number, sha);
+    if (gate.status !== "OK" && gate.status !== "ERROR") return { kind: "park", reason: await pendingNote(options, pr.number, gate) };
+    const record = await gateRecord(options, gate, pr.number);
+    state.gates.push(record);
+    if (gate.status === "OK") return { kind: "ok" };
+    return { kind: "fail", failure: { stage: "gate", reason: `gate ERROR: ${failingText(record)}`, record } };
+}
+
+function lastModel(state: RunState): string {
+    return state.sessions.at(-1)?.model ?? "none";
+}
+
+function firstLine(text: string): string {
+    return text.split("\n")[0] ?? text;
+}
+
+/** Counts one failed attempt; returns a one-line park reason when none is left. The full reason stays in the history. */
+function failAttempt(state: RunState, attempts: Attempts, stage: string, reason: string): string | undefined {
+    attempts.fail({ stage, model: lastModel(state), reason });
+    return attempts.left() ? undefined : `${firstLine(reason)} (after ${MAX_ATTEMPTS} attempts)`;
+}
+
+function failureChart(patient: Patient, reason: string): string {
+    return [
+        `# Revise ${patient.issueKey}`,
+        "",
+        "## Failure",
+        reason,
+        "",
+        "## Instructions",
+        "- Fix only the failure above in the source. Do not change tests.",
+        "- Report what you changed and the test result.",
+        "",
+    ].join("\n");
+}
+
+function chartFor(patient: Patient, failure: Failure, attempts: Attempts): string {
+    const body = failure.record === undefined ? failureChart(patient, failure.reason) : followUpChart(patient, failure.record);
+    return [body, ...failureSection(attempts.history())].join("\n");
+}
+
+/** Counts the failure, then gives a red gate to the coverage test when only coverage failed, else to the Surgeon. Returns a park reason when none is left. */
+async function answer(options: VerifyOptions, state: RunState, attempts: Attempts, failure: Failure): Promise<string | undefined> {
+    const gone = failAttempt(state, attempts, failure.stage, failure.reason);
+    if (gone !== undefined) return gone;
+    if (failure.record !== undefined && options.coverage !== undefined && onlyCoverage(failure.record)) {
+        const receipt = await options.coverage(failure.record);
+        return receipt.ok ? undefined : (receipt.reason ?? "coverage test refused");
+    }
+    for (;;) {
+        const revision = await options.surgeon.revise(chartFor(options.patient, failure, attempts), attempts.current());
+        state.sessions.push(revision.session);
+        if (revision.ok) return undefined;
+        const park = failAttempt(state, attempts, "revise", revision.reason ?? "Surgeon changed nothing");
+        if (park !== undefined) return park;
+    }
+}
+
+/** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, retrying failures while attempts are left. */
 export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
     const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "" };
-    let revised = false;
+    const attempts = options.attempts ?? memoryAttempts({ issueKey: options.patient.issueKey, log: (line) => options.log.event("skeptic", line) });
     for (;;) {
-        const records = await runSuites(options);
-        state.testRuns.push(...records);
-        const failure = testProblem(records);
-        if (failure !== undefined) return parked(options, state, failure);
-        const lint = await lintProblem(options);
-        if (lint !== undefined) return parked(options, state, lint);
-        const pr = await publish(options, state);
-        const sha = await options.git.head?.(options.worktree);
-        const gate = await awaitGate(options, pr.number, sha);
-        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, await pendingNote(options, pr.number, gate));
-        const record = await gateRecord(options, gate, pr.number);
-        state.gates.push(record);
-        if (gate.status === "OK") return receiptOf(state, true);
-        if (revised) return parked(options, state, `gate ERROR after one revision: ${failingText(record)}`);
-        revised = true;
-        const revision = await options.surgeon.revise(followUpChart(options.patient, record));
-        state.sessions.push(revision.session);
-        if (!revision.ok) return parked(options, state, "Surgeon could not revise after the red gate");
+        const outcome = await round(options, state);
+        if (outcome.kind === "ok") return receiptOf(state, true);
+        if (outcome.kind === "park") return parked(options, state, outcome.reason);
+        const park = await answer(options, state, attempts, outcome.failure);
+        if (park !== undefined) return parked(options, state, park);
     }
 }
 

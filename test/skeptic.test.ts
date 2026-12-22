@@ -9,6 +9,8 @@ import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { GateResult } from "../src/lib/sonar.ts";
 import { localCommand } from "../src/ward.ts";
+import { memoryAttempts } from "../src/lib/attempts.ts";
+import type { CoverageReceipt } from "../src/agents/coverage.ts";
 
 const SILENT: NightLog = { event() {} };
 const PIN_FILE = "test/night-ward/AXQ7kz2a.test.ts";
@@ -122,12 +124,12 @@ describe("verify", () => {
         assert.equal(base.pushes.length, 2);
     });
 
-    test("a second red gate parks with the conditions and revises only once", async () => {
+    test("a red gate on every attempt parks after three attempts with the conditions", async () => {
         const base = fakes();
         const receipt = await verify(optionsFor(base, gatesOf(ERROR, ERROR)));
         assert.equal(receipt.ok, false);
-        assert.equal(base.revisions.length, 1);
-        assert.match(receipt.reason ?? "", /new_bugs/);
+        assert.equal(base.revisions.length, 2);
+        assert.match(receipt.reason ?? "", /new_bugs.*\(after 3 attempts\)$/);
     });
 
     test("one failing full-suite run is flaky: parked and no PR opened", async () => {
@@ -135,7 +137,7 @@ describe("verify", () => {
         let suiteRuns = 0;
         const flaky: TestRunner = async (_worktree, files) => {
             if (files.length === 0) suiteRuns++;
-            return { passed: !(files.length === 0 && suiteRuns === 2), output: "" };
+            return { passed: !(files.length === 0 && suiteRuns % 3 === 2), output: "" };
         };
         const receipt = await verify(optionsFor(base, gatesOf(OK), flaky));
         assert.equal(receipt.ok, false);
@@ -155,7 +157,7 @@ describe("verify", () => {
         const failingLint: LintRunner = async () => ({ passed: false, output: "src/x.ts: 1 error" });
         const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { runLint: failingLint }));
         assert.equal(receipt.ok, false);
-        assert.match(receipt.reason ?? "", /^lint failed:\nsrc\/x\.ts: 1 error/);
+        assert.equal(receipt.reason, "lint failed: (after 3 attempts)");
         assert.equal(base.commits.length, 0);
         assert.equal(base.pushes.length, 0);
     });
@@ -234,6 +236,157 @@ describe("verify", () => {
         assert.match(message, /Tirion-session: sess-1/);
         assert.match(message, /Model: claude-haiku-5-5/);
         assert.match(base.bodies[0] ?? "", /pullRequest=7/);
+    });
+});
+
+describe("verify attempts", () => {
+    const LOG = () => {};
+    const COVERAGE_RED: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_coverage", status: "ERROR", actualValue: "40" }] };
+    const COVERAGE_OK: CoverageReceipt = { ok: true, testFile: "test/night-ward/AXQ7kz2a.coverage.test.ts", provenByRemoval: true, tirion: { ok: true, exitCode: 0, stalled: false, attempts: [] } };
+    const noIssues = (gate: SkepticDeps["sonar"]): SkepticDeps["sonar"] => ({ ...gate, prIssues: async () => [] });
+
+    test("a red gate that only lacks coverage goes to the coverage test, not the Surgeon", async () => {
+        const base = fakes();
+        let coverageRuns = 0;
+        const coverage = async () => {
+            coverageRuns++;
+            return COVERAGE_OK;
+        };
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: LOG });
+        const receipt = await verify(optionsFor(base, noIssues(gatesOf(COVERAGE_RED, OK)), passing, { coverage, attempts }));
+        assert.equal(receipt.ok, true);
+        assert.equal(coverageRuns, 1);
+        assert.equal(base.revisions.length, 0);
+    });
+
+    test("a refused coverage test is counted by the coverage test once, then a good one passes", async () => {
+        const base = fakes();
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: LOG });
+        let calls = 0;
+        const coverage = async () => {
+            calls++;
+            if (calls === 1) attempts.fail({ stage: "coverage", model: SESSION.model, reason: "refused: no test" });
+            return COVERAGE_OK;
+        };
+        const receipt = await verify(optionsFor(base, noIssues(gatesOf(COVERAGE_RED, OK)), passing, { coverage, attempts }));
+        assert.equal(receipt.ok, true);
+        assert.equal(attempts.history().length, 2);
+        assert.equal(base.revisions.length, 0);
+    });
+
+    test("failed tests go back to the Surgeon with their output, then pass on the retry", async () => {
+        const base = fakes();
+        const runTests: TestRunner = async () => (base.revisions.length === 0 ? { passed: false, output: "boom at x.test.ts" } : { passed: true, output: "" });
+        const receipt = await verify(optionsFor(base, gatesOf(OK), runTests));
+        assert.equal(receipt.ok, true);
+        assert.equal(base.revisions.length, 1);
+        assert.match(base.revisions[0] ?? "", /## Failure[\s\S]*boom at x\.test\.ts/);
+    });
+
+    test("lint errors go back to the Surgeon with their output, then pass on the retry", async () => {
+        const base = fakes();
+        const runLint: LintRunner = async () => (base.revisions.length === 0 ? { passed: false, output: "no-unused-vars" } : { passed: true, output: "" });
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { runLint }));
+        assert.equal(receipt.ok, true);
+        assert.match(base.revisions[0] ?? "", /no-unused-vars/);
+    });
+
+    test("three failed attempts park with the last reason and no fourth call", async () => {
+        const base = fakes();
+        let runs = 0;
+        const failing: TestRunner = async () => {
+            runs++;
+            return { passed: false, output: "still red" };
+        };
+        const receipt = await verify(optionsFor(base, gatesOf(OK), failing));
+        assert.equal(receipt.ok, false);
+        assert.match(receipt.reason ?? "", /\(after 3 attempts\)$/);
+        assert.equal(base.revisions.length, 2);
+        assert.equal(runs, 18);
+        assert.equal(base.opened.length, 0);
+    });
+
+    test("a red gate with a reliability failure goes to the Surgeon even when coverage also failed", async () => {
+        const base = fakes();
+        let coverageRuns = 0;
+        const bugsAndCoverage: GateResult = {
+            status: "ERROR",
+            conditions: [
+                { metricKey: "new_bugs", status: "ERROR", actualValue: "2" },
+                { metricKey: "new_coverage", status: "ERROR", actualValue: "40" },
+            ],
+        };
+        const coverage = async () => {
+            coverageRuns++;
+            return COVERAGE_OK;
+        };
+        const receipt = await verify(optionsFor(base, noIssues(gatesOf(bugsAndCoverage, OK)), passing, { coverage }));
+        assert.equal(receipt.ok, true);
+        assert.equal(coverageRuns, 0);
+        assert.equal(base.revisions.length, 1);
+    });
+
+    test("a pending gate parks and uses no attempt", async () => {
+        const base = fakes();
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: LOG });
+        const receipt = await verify(optionsFor(base, gatesOf(PENDING), passing, { maxWaitMs: 5, attempts }));
+        assert.equal(receipt.ok, false);
+        assert.equal(attempts.history().length, 0);
+    });
+});
+
+const REFUSED = { ok: false, reason: `Surgeon changed the pin test: ${PIN_FILE}` };
+const GOOD = { ok: true };
+
+/** A Surgeon fake that gives the next reply each time and records the chart and attempt it was asked with. */
+function surgeonReplying(...replies: Array<{ ok: boolean; reason?: string }>) {
+    const queue = [...replies];
+    const charts: string[] = [];
+    const attemptNumbers: number[] = [];
+    return {
+        charts,
+        attemptNumbers,
+        revise: async (chart: string, attempt: number) => {
+            charts.push(chart);
+            attemptNumbers.push(attempt);
+            const reply = queue.shift() ?? { ok: false, reason: "no reply" };
+            return { ...reply, session: { id: "sess-2", model: "claude-haiku-5-5" } };
+        },
+    };
+}
+
+describe("verify refused revisions", () => {
+    test("a refused revision is counted with its reason, then a good one goes round to green", async () => {
+        const base = fakes();
+        const surgeon = surgeonReplying(REFUSED, GOOD);
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: () => {} });
+        const receipt = await verify(optionsFor(base, gatesOf(ERROR, OK), passing, { surgeon, attempts }));
+        assert.equal(receipt.ok, true);
+        assert.equal(base.pushes.length, 2);
+        assert.equal(attempts.history().length, 2);
+        assert.ok(surgeon.charts[1]?.includes(REFUSED.reason));
+    });
+
+    test("a red gate and two refused revisions park with one push, and the third attempt is asked for as 3", async () => {
+        const base = fakes();
+        const surgeon = surgeonReplying(REFUSED, REFUSED);
+        const receipt = await verify(optionsFor(base, gatesOf(ERROR, OK), passing, { surgeon }));
+        assert.equal(receipt.ok, false);
+        assert.equal(base.pushes.length, 1);
+        assert.deepEqual(surgeon.attemptNumbers, [2, 3]);
+        assert.equal(receipt.reason, `${REFUSED.reason} (after 3 attempts)`);
+    });
+
+    test("a failure with ten lines of output parks with a one-line reason, and the chart has all ten", async () => {
+        const base = fakes();
+        const output = Array.from({ length: 10 }, (_, i) => `line ${i + 1}`).join("\n");
+        const failing: TestRunner = async () => ({ passed: false, output });
+        const surgeon = surgeonReplying(GOOD, GOOD);
+        const receipt = await verify(optionsFor(base, gatesOf(OK), failing, { surgeon }));
+        assert.equal(receipt.ok, false);
+        assert.equal(receipt.reason?.includes("\n"), false);
+        assert.match(receipt.reason ?? "", /\(after 3 attempts\)$/);
+        assert.ok(surgeon.charts[0]?.includes("line 10"));
     });
 });
 

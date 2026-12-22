@@ -1,9 +1,9 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { branchName, legacyBranchName, operate, patientSlug, plainText, revise, worktreePath, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
@@ -215,6 +215,64 @@ describe("revise", () => {
         const result = await revisionAfter(state, first, creating("test/other.test.ts", "test(\"other\", () => {});\n"));
         assert.equal(result.ok, false);
         assert.ok(result.reason?.includes("test/other.test.ts"));
+    });
+});
+
+/** Every file in the worktree with its text, leaving out git's own metadata and node_modules. */
+function filesOf(dir: string): Map<string, string> {
+    const files = new Map<string, string>();
+    for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const path = join(entry.parentPath, entry.name);
+        const rel = relative(dir, path);
+        if (rel === ".git" || rel.startsWith("node_modules")) continue;
+        files.set(rel, readFileSync(path, "utf8"));
+    }
+    return files;
+}
+
+describe("revise refusals", () => {
+    test("a revision that edits the pin test leaves the worktree as it was before it", async () => {
+        const state = tempDir("surgeon-state-");
+        const first = await surgeryAfterPin(makeTarget(), state, "test/pin.test.ts", editing("src/x.ts"));
+        const before = filesOf(first.worktree);
+        const result = await revisionAfter(state, first, creating("test/pin.test.ts", "test(\"changed\", () => {});\n"));
+        assert.equal(result.ok, false);
+        assert.deepEqual(filesOf(first.worktree), before);
+    });
+
+    test("a revision that adds a test file leaves the worktree as it was before it", async () => {
+        const state = tempDir("surgeon-state-");
+        const first = await surgeryAfterPin(makeTarget(), state, "test/pin.test.ts", editing("src/x.ts"));
+        const before = filesOf(first.worktree);
+        const result = await revisionAfter(state, first, creating("test/other.test.ts", "test(\"other\", () => {});\n"));
+        assert.equal(result.ok, false);
+        assert.deepEqual(filesOf(first.worktree), before);
+    });
+
+    test("a revision that edits a source file and exits 1 leaves the worktree as it was, the earlier fix included", async () => {
+        const state = tempDir("surgeon-state-");
+        const first = await surgery(makeTarget(), state, editing("src/x.ts"));
+        const before = filesOf(first.worktree);
+        const failing: TirionRunner = async (call) => {
+            await creating("src/x.ts", "export const x = 4;\n")(call);
+            return receipt(false);
+        };
+        const result = await revisionAfter(state, first, failing);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Tirion stopped with exit 1");
+        assert.deepEqual(filesOf(first.worktree), before);
+        assert.equal(filesOf(first.worktree).get("src/x.ts"), "export const x = 2;\n");
+    });
+
+    test("a revision that deletes a source file gives ok false and leaves the worktree as it was", async () => {
+        const state = tempDir("surgeon-state-");
+        const first = await surgery(makeTarget(), state, editing("src/x.ts"));
+        const before = filesOf(first.worktree);
+        const result = await revisionAfter(state, first, deleting("src/x.ts"));
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Tirion deleted a file: src/x.ts");
+        assert.deepEqual(filesOf(first.worktree), before);
     });
 });
 

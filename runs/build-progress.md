@@ -181,6 +181,10 @@ After the official run ends (15:14 IST):
 - 14:35:30 IST: finish build 10b2b-refused-revision, exit 0, 148 s
 - 14:35:30 IST: start tests for 10b2b-refused-revision (6079 MB available)
 - 14:36:37 IST: finish tests for 10b2b-refused-revision, exit 0, 66 s
+- 14:37:16 IST: start build 10b3-coverage-in-the-ward (6075 MB available)
+- 14:40:24 IST: finish build 10b3-coverage-in-the-ward, exit 0, 188 s
+- 14:40:24 IST: start tests for 10b3-coverage-in-the-ward (6021 MB available)
+- 14:41:30 IST: finish tests for 10b3-coverage-in-the-ward, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -564,6 +568,8 @@ foreman's recommended options.
 | 2026-12-22 14:32 | 10b2-coverage-wiring | built, not committed: goes with 10b2b | claude-haiku-5-5 | 436 of 438 tests. Review: a refused revision stays in the worktree and could be merged; one attempt is wasted. $0.029 |
 | 2026-12-22 14:35 | 10b2b-refused-revision | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0283, all builds $2.7312 of $4.50 |
 | 2026-12-22 14:37 | 10b2b-refused-revision | built, on build/crew | claude-haiku-5-5 | 10b2 and 10b2b together; 443 of 445 tests, the other 2 need demo/recording/. $0.058 |
+| 2026-12-22 14:40 | 10b3-coverage-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0270, all builds $2.7582 of $4.50 |
+| 2026-12-22 14:42 | 10b3-coverage-in-the-ward | built, not committed: goes with 10b3b to 10b3d | claude-haiku-5-5 | 443 of 445 tests, but none of the new tests were written. Review: wrong attempt count in the PR body, sessions missing in the receipt. $0.027 |
 
 ## Gemini usage (builds)
 

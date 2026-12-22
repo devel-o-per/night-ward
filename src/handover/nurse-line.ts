@@ -64,8 +64,12 @@ function factsOf(night: Night): Facts {
 
 const ROWS: readonly Row[] = [
     {
+        when: (f) => !f.patientsKnown,
+        line: () => "I cannot read tonight's charts, so I am not signing anything.",
+    },
+    {
         when: (f) => f.reverted > 0,
-        line: (f) => `${f.reverted} of my discharges came back. I have stopped signing for that rule.`,
+        line: (f) => `Fixes for ${f.reverted} ${f.reverted === 1 ? "rule" : "rules"} came back. I have stopped signing for them.`,
     },
     {
         when: (f) => f.patientsKnown && f.healed === 0,

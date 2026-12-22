@@ -36,7 +36,7 @@ test("a merged fix reverted gives the revert row", () => {
         ledger: { promoted: [], demoted: [], reverted: ["rule-a", "rule-b"], note: "" },
         patients: [patient("1", "healed")],
     }));
-    assert.equal(line, "2 of my discharges came back. I have stopped signing for that rule.");
+    assert.equal(line, "Fixes for 2 rules came back. I have stopped signing for them.");
 });
 
 test("nobody healed gives the nobody row", () => {
@@ -99,7 +99,7 @@ test("the revert row wins over the nobody row", () => {
         ledger: { promoted: [], demoted: [], reverted: ["rule-a"], note: "" },
         patients: [patient("1", "failed")],
     }));
-    assert.equal(line, "1 of my discharges came back. I have stopped signing for that rule.");
+    assert.equal(line, "Fixes for 1 rule came back. I have stopped signing for them.");
 });
 
 test("the network row wins over the parked row", () => {
@@ -115,7 +115,7 @@ test("unknown patients and time give no crash and no condition that needs them",
         summary: unknown("no summary"),
         patients: unknown("no patients"),
     }));
-    assert.equal(line, "0 patients seen, 0 accounted for. The paperwork was worse than the bugs.");
+    assert.equal(line, "I cannot read tonight's charts, so I am not signing anything.");
 });
 
 test("an unknown ledger does not fire the revert row", () => {

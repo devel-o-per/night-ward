@@ -19,7 +19,7 @@ All eight pull requests have a green SonarQube gate. The models cost $0.298 toge
 
 ## PR 61
 
-For the pattern `/shelves/:id/books:read` in `keyMatch2`, `master` allows `/shelves/1/books:read` and blocks `/shelves/1/books:delete`. PR 61 allows both. The pin test had no colon in the middle of a segment. The repository's owner found it by reading the pull request.
+For the pattern `/shelves/:id/books:read` in `keyMatch2`, `master` allows `/shelves/1/books:read` and blocks `/shelves/1/books:delete`. PR 61 allows both. The pin test had no colon in the middle of a segment. The crew did not find it. Claude, the AI assistant the owner plans with, found it while reviewing the pull requests.
 
 We then ran the old and the new code of the rewritten functions on generated inputs, about 185,000 different ones for each. PR 61: 2,277 different answers. PRs 58, 59 and 60: none. That is strong evidence for those three, not proof.
 

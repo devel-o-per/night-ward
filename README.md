@@ -21,7 +21,7 @@ The models for these 26 cost $0.25, or about $0.035 for each patient really heal
 
 Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and 3 h 15 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
 
-**Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But one of the eight, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which today's code blocks. A person found it, not the crew. [Every patient, with cost and attempts](runs/rehearsal/README.md).
+**Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But one of the eight, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which today's code blocks. The crew did not find it. Claude, the AI assistant the owner plans with, found it while reviewing the pull requests. [Every patient, with cost and attempts](runs/rehearsal/README.md).
 
 **Not proven yet:** the check is on the branch [`build/crew`](https://github.com/devel-o-per/night-ward/tree/build/crew), not on `main`, and it has not run for a whole night.
 
@@ -201,6 +201,7 @@ None of these needs a key. A real night (`npm run night`) needs a SonarQube Clou
 Tirion is the main tool: it writes the source code, and at night the pin tests and the fixes. The [FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) allows other AI tools if Tirion is the main one and the others are listed, so here they are:
 
 - **Claude Code** is the foreman: it writes the specs, reviews the code, runs the tests and checks, writes the documents, and makes small configuration edits.
+- **Claude**, the AI assistant the owner plans with, reviews the results and the pull requests. It found the behaviour change in PR 61.
 - **The video** will use an AI voice (Gemini 3.8 Flash Lite TTS, voice Sulafat) and AI artwork.
 
 ## Who wrote what

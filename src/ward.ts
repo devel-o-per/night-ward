@@ -220,11 +220,17 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
     return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES, ...(state.parkedAt === undefined ? {} : { parked: state.parkedAt }) };
 }
 
+/** A replay mismatch is never swallowed: it stops the night so a bad recording cannot pass as a healthy one. */
+function rethrowRecordingError(error: unknown): void {
+    if (error instanceof Error && error.name === "RecordingError") throw error;
+}
+
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
 export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
         await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run) });
     } catch (error) {
+        rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `revert check failed: ${message}`);
     }
@@ -279,6 +285,7 @@ export async function skipOpenWardPrs(options: OnePatientOptions, issues: readon
     try {
         prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run))();
     } catch (error) {
+        rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `open PR check failed: ${message}`);
         return { kept: [...issues], skipped: [] };

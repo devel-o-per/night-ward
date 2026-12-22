@@ -359,7 +359,10 @@ export function healRateLines(night: Night): string[] {
     return [...rateLines(night.rates), costPerHealedLine(night), healedOnLine(night)];
 }
 
-export function renderMarkdown(night: Night): string {
+/** The full report; with `morning`, that report sits under the title and the full report follows under its heading. */
+export function renderMarkdown(night: Night, morning?: string): string {
     const body = sectionsOf(night).map((s) => `## ${s.title}\n\n${s.lines.join("\n")}`);
-    return [`# ${titleOf(night)}`, headlineOf(night), timeLine(night), ...healRateLines(night), ...body].join("\n\n") + "\n";
+    const full = [headlineOf(night), timeLine(night), ...healRateLines(night), ...body].join("\n\n") + "\n";
+    if (morning === undefined) return `# ${titleOf(night)}\n\n${full}`;
+    return `# ${titleOf(night)}\n\n${morning}\n## Full report\n\n${full}`;
 }

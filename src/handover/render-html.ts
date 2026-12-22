@@ -52,7 +52,31 @@ function sectionHtml(section: Section): string {
     return `<section>\n<h2>${inline(section.title)}</h2>\n${blocksOf(section.lines).join("\n")}\n</section>`;
 }
 
-export function renderHtml(night: Night): string {
+function linkify(html: string): string {
+    return html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
+/** The morning report: "## " lines are headings, the rest go through the section blocks; links are escaped first, then made anchors. */
+function morningHtml(text: string): string {
+    const out: string[] = [];
+    let run: string[] = [];
+    const flush = (): void => {
+        out.push(...blocksOf(run.filter((line) => line !== "")));
+        run = [];
+    };
+    for (const line of text.split("\n")) {
+        if (line.startsWith("## ")) {
+            flush();
+            out.push(`<h2>${inline(line.slice(3))}</h2>`);
+        } else {
+            run.push(line);
+        }
+    }
+    flush();
+    return `<div class="morning">\n${linkify(out.join("\n"))}\n</div>`;
+}
+
+export function renderHtml(night: Night, morning?: string): string {
     const title = titleOf(night);
     const body = sectionsOf(night).map(sectionHtml).join("\n");
     return [
@@ -65,6 +89,7 @@ export function renderHtml(night: Night): string {
         "</head>",
         "<body>",
         `<h1>${inline(title)}</h1>`,
+        ...(morning === undefined ? [] : [morningHtml(morning), "<h2>Full report</h2>"]),
         `<p class="headline">${inline(headlineOf(night))}</p>`,
         `<p class="time">${inline(timeLine(night))}</p>`,
         ...healRateLines(night).map((line) => `<p>${inline(line)}</p>`),

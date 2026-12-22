@@ -4,6 +4,7 @@ import type { PatientRecord } from "../src/handover/build.ts";
 import { renderHtml } from "../src/handover/render-html.ts";
 import { renderMarkdown, type Night } from "../src/handover/render-md.ts";
 import { totalsFor } from "../src/handover/review-time.ts";
+import { issueBodyOf, morningText } from "../src/handover/write.ts";
 
 const patients: PatientRecord[] = [
     { key: "task-a", outcome: "healed", changedLines: 60, pinPassedOnOld: true, gateGreen: true, redGateRetry: false },
@@ -48,6 +49,39 @@ const SECTIONS = [
     "## Review time saved",
     "## Cost and time",
 ];
+
+describe("morning report at the top", () => {
+    const sixty: PatientRecord[] = Array.from({ length: 60 }, (_, i) => ({
+        key: `task-${i}`,
+        outcome: "healed",
+        changedLines: 12,
+        pinPassedOnOld: true,
+        gateGreen: true,
+        redGateRetry: false,
+    }));
+    const big: Night = { ...night, patients: sixty, reviewTime: totalsFor(sixty) };
+
+    test("a night of 60 patients: the issue body is under 5,000 characters and handover.md has every one", () => {
+        const morning = morningText(big, {});
+        assert.ok(issueBodyOf(morning).length < 5000);
+        const md = renderMarkdown(big, morning);
+        for (let i = 0; i < 60; i++) assert.ok(md.includes(`task-${i}`), `task-${i} missing`);
+    });
+
+    test("the text below the morning report is the same as before", () => {
+        const morning = morningText(night, {});
+        const before = renderMarkdown(night);
+        const after = renderMarkdown(night, morning);
+        const tail = after.slice(after.indexOf("## Full report\n\n") + "## Full report\n\n".length);
+        assert.equal(tail, before.slice(before.indexOf("\n\n") + 2));
+    });
+
+    test("the html escapes the morning report and turns links into anchors", () => {
+        const html = renderHtml(night, "Sentence <b>x</b>.\n\n## Needs you\n\n[Full report](https://github.com/o/r/blob/main/n/handover.md)\n");
+        assert.ok(html.includes("Sentence &lt;b&gt;x&lt;/b&gt;."));
+        assert.ok(html.includes('<a href="https://github.com/o/r/blob/main/n/handover.md">Full report</a>'));
+    });
+});
 
 describe("renderMarkdown", () => {
     test("every section appears in the spec order", () => {

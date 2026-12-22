@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { upsertHandoverIssue, handoverTitle, type HandoverGithub } from "../src/handover/issue.ts";
-import { writeHandover } from "../src/handover/write.ts";
+import { issueBodyOf, writeHandover } from "../src/handover/write.ts";
 import { parseArgs } from "../src/main.ts";
 
 const cleanups: Array<() => void> = [];
@@ -75,8 +75,31 @@ describe("handover issue", () => {
         assert.ok(existsSync(join(nightDir, "handover.md")));
         assert.ok(existsSync(join(nightDir, "handover.html")));
         assert.equal(github.issues.length, 1);
-        assert.equal(github.issues[0]?.body, readFileSync(join(nightDir, "handover.md"), "utf8"));
+        const md = readFileSync(join(nightDir, "handover.md"), "utf8");
+        assert.ok(md.includes(github.issues[0]?.body ?? "missing"));
+        assert.ok(md.startsWith("# "));
+        assert.ok(md.indexOf("## Full report") > 0);
         assert.deepEqual(logged, [`handover issue created for ${DATE}`]);
+    });
+
+    test("a night without pool.json writes every file and no link", async () => {
+        const nightDir = nightFolder();
+        await writeHandover({ nightDir, date: DATE, github: fakeGithub(), log: () => undefined });
+        const md = readFileSync(join(nightDir, "handover.md"), "utf8");
+        assert.ok(existsSync(join(nightDir, "handover.html")));
+        assert.ok(!/\]\(https?:/.test(md));
+    });
+
+    test("a body of 100,000 characters is cut under 60,000 and ends with the note", () => {
+        const body = issueBodyOf("x".repeat(100_000));
+        assert.ok(body.length < 60_000);
+        assert.ok(body.endsWith("\n(cut, see the full report)"));
+    });
+
+    test("a body cut at a line break ends with the note on its own line", () => {
+        const body = issueBodyOf("line\n".repeat(30_000));
+        assert.ok(body.length < 60_000);
+        assert.ok(body.endsWith("\n(cut, see the full report)"));
     });
 
     test("a github that throws still leaves the files and logs the failure", async () => {

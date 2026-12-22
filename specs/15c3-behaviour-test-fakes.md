@@ -1,0 +1,11 @@
+# Task 15c3: correct the fakes of three behaviour tests
+
+Only tests: edit only `test/ward.test.ts`. The cause of each fault is known and named here, so do not search for it.
+
+Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`. Do not delegate to sub-agents. Read only the functions named here. If something does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
+
+1. `recordingFixes()`: the first attempt has the stage `fix`, the second and third have the stage `revise`. Keep the chart for both stages. For both stages write a new content each time, `export const x = <2, 3, 4>;` into `src/x.ts` of `call.cwd`, and return `receipt(true)`; for `pin` use `editing()` as now. The old fake wrote the same content again, and the crew refuses a revision that changes nothing.
+2. The tests `a behaviour change on every attempt uses three attempts and merges nothing` and `a behaviour change then the same answer: healed, with the same detail on the receipt` must then pass without a weaker check. Add to the first one that the fake comparison was called three times.
+3. `a fix to a rule that does not rewrite logic is never compared`: use `ISSUE` (its rule is `typescript:S7773`) in place of `typescript:S9383`, and add the check that the verify receipt's `confirmation.verdict` is `gone`. Without it the test passes for the wrong reason. Take `"typescript:S9383": judge` out of `judging` again.
+
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/ward.test.ts`. All must pass. In your last message say for each number: done or not done.

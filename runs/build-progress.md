@@ -57,6 +57,10 @@ After the official run ends (15:14 IST):
 - 11:05 PR 41 ended the same way as 36 and 39: gate green, the comment timed out, not merged.
 - 11:06 read-only network check, one minute, five services: IPv4 failed 10 of 78 connections, IPv6 7 of 96. IPv6 is not the weak part; the whole
   connection drops. Tonight's crew keeps both. Nothing was changed on this machine.
+- **11:08:15 last patient finished; the ward is quiet.** Of 26 treatable: 16 healed, 7 parked, 3 passed the gate but their last step failed on the
+  network (PRs 36, 39, 41; not healed). $0.245, 49 Haiku calls. Worked 2 h 9 min.
+  - Parked: 4 new coverage 0.0% (PRs 20, 21, 24, 25), 2 pin tests that do not import the module (no PR), 1 PR in conflict that SonarQube never saw (PR 38).
+  - The last patient's pin test was written by NVIDIA's free `nemotron-3-ultra-550b`, after Haiku and `laguna-xs-2.1` both failed one health check.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**

@@ -43,3 +43,5 @@
 {"at":"2026-12-21T20:27:12+00:00","source":"build","event":"skip","task":"03a-model-router","model":"moonshotai/kimi-k3.1-pro","reason":"health check: no answer in 30s"}
 {"at":"2026-12-21T20:29:42+00:00","source":"build","event":"skip","task":"03a-model-router","model":"stepfun-ai/step-5-preview","reason":"health check: no answer in 150s"}
 {"at":"2026-12-21T20:31:22+00:00","source":"build","event":"switch","task":"03a-model-router","model":"poolside/laguna-xs-2.1","reason":"stalled: no tool call and no file change for 8 min","to":"z-ai/glm-5.3-flash"}
+{"at": "2026-12-22T08:36:27+00:00", "source": "build", "event": "switch", "task": "14e2d-network-turn-tests", "model": "claude-haiku-5-5", "reason": "Haiku left the attempt-3 order test unfinished in 14e2b and 14e2c", "to": "claude-sonnet-5-5"}
+{"at":"2026-12-22T08:38:52+00:00","source":"build","event":"stall","task":"14e2d-network-turn-tests","model":"anthropic:claude-sonnet-5-5","reason":"build cost $0.3069, at the $0.40 limit: stopped for the owner"}

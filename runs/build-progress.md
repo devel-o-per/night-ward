@@ -151,6 +151,8 @@ After the official run ends (15:14 IST):
 - 14:04:48 IST: finish build 14e2c-network-is-no-failure, exit 0, 189 s
 - 14:04:48 IST: start tests for 14e2c-network-is-no-failure (6076 MB available)
 - 14:05:49 IST: finish tests for 14e2c-network-is-no-failure, exit 0, 61 s
+- 14:06:27 IST: start build 14e2d-network-turn-tests (Sonnet) (5965 MB available)
+- 14:08:55 IST: finish build 14e2d-network-turn-tests (Sonnet), exit 4, 148 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -517,6 +519,10 @@ foreman's recommended options.
 | 2026-12-22 14:01 | 14e2b-haiku-wiring | built, not committed: goes with 14e2c | claude-haiku-5-5 | 392 of 394 tests. Review: an ordinary failure could pass as a lost connection because every test command contains the word timeout. $0.033 |
 | 2026-12-22 14:04 | 14e2c-network-is-no-failure | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0306, all builds $2.2495 of $4.50 |
 | 2026-12-22 14:06 | 14e2c-network-is-no-failure | built, not committed: goes with 14e2d | claude-haiku-5-5 | 397 of 399 tests, but the four night-level tests are missing and one count is wrong. $0.031. 14e2d goes to Sonnet: the attempt-3 order test was left unfinished twice |
+| 2026-12-22 14:06 | 14e2d-network-turn-tests | to Sonnet | claude-sonnet-5-5 | Haiku left the attempt-3 order test unfinished in 14e2b and 14e2c |
+| 2026-12-22 14:08 | 14e2d-network-turn-tests | spend | anthropic:claude-sonnet-5-5 | Anthropic: this build $0.2631, all builds $2.5127 of $4.50 |
+| 2026-12-22 14:08 | 14e2d-network-turn-tests | spend | anthropic:claude-sonnet-5-5 | Anthropic: this build $0.3069, all builds $2.5564 of $4.50 |
+| 2026-12-22 14:09 | 14e2d-network-turn-tests | Sonnet stopped at its $0.40 cap (14:08); the rest goes to Haiku as 14e2e and 14e2f | claude-sonnet-5-5 | $0.307 for 2 sessions. The miscount is fixed; the tests are not written, only their helper |
 
 ## Gemini usage (builds)
 

@@ -15,7 +15,8 @@ Tirion calls.
 
 ## What to change
 1. `git()` in `src/agents/skeptic.ts` trims what the runner returns, so any runner works.
-2. `localCommand` in `src/ward.ts` returns stdout unchanged (JSON callers do not care); leave it.
+2. `localCommand` in `src/ward.ts` must also trim stdout, like the Skeptic's own runner: `createRealGithub` takes the PR URL
+   from `gh pr create` with `.split("\n").pop()`, which is empty when the output ends in a newline.
 3. **Same-failure breaker** in `src/night.ts`: when 3 patients in a row end failed with the same cause (the same normalised
    cause the handover groups by: text after the last `fatal: `, else the message with absolute paths replaced by `<path>` and
    numbers by `<n>`), log `same failure 3 times in a row: <cause>; no new patients tonight` and start no further patient. The
@@ -23,6 +24,8 @@ Tirion calls.
    `night-summary.json` gets `stoppedBy: "<cause>"`. A healed or parked patient resets the count.
 
 ## Tests
+- `localCommand` returns trimmed output, and `createRealGithub` with a runner returning `https://github.com/o/r/pull/7\n`
+  (passed through a trimming runner) gets PR 7.
 - `createRealGit` with a fake runner that returns `origin/master\n` for `symbolic-ref` calls `merge-base HEAD origin/master`.
 - Three failures in a row with the same cause stop new patients; the fourth planned patient is never started; the night
   still ends at the deadline and writes `stoppedBy`.

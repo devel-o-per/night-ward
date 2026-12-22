@@ -8,7 +8,7 @@ import { branchName, patientSlug, type TirionRunner } from "../src/agents/surgeo
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
-import { healthCheckFor, runOnePatient, skipOpenWardPrs, summaryLine, type OnePatientOptions } from "../src/ward.ts";
+import { healthCheckFor, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type OnePatientOptions } from "../src/ward.ts";
 import { openLedger, type RevertSource } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
@@ -43,6 +43,12 @@ function fakeSonar(issues: Issue[]): SonarClient {
         gateStatus: async () => ({ status: "OK", conditions: [] }),
     };
 }
+
+test("the Skeptic's sonar keeps the client's analysedCommit", async () => {
+    const client: SonarClient = { ...fakeSonar([]), analysedCommit: async (pullRequest) => `sha-of-${pullRequest}` };
+    assert.equal(await skepticSonarFrom(client, "token").analysedCommit?.("17"), "sha-of-17");
+    assert.equal(skepticSonarFrom(fakeSonar([]), "token").analysedCommit, undefined);
+});
 
 function git(cwd: string, args: string[]): string {
     return execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { encoding: "utf8" }).trim();

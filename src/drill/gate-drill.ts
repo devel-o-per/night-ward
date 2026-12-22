@@ -12,7 +12,7 @@ import type { Patient } from "../agents/triage.ts";
 import { createNightLog, type NightLog } from "../lib/log.ts";
 import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "../lib/record.ts";
 import { createReplay, loadRecording, type Recording, type Replay } from "../lib/replay.ts";
-import { createSonarClient } from "../lib/sonar.ts";
+import { createSonarClient, type SonarClient } from "../lib/sonar.ts";
 import { ORG, PROJECT, realTirion } from "../ward.ts";
 
 const execFileAsync = promisify(execFile);
@@ -59,6 +59,15 @@ export function drillGithub(inner: SkepticGithub): SkepticGithub {
 
 function errorText(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
+}
+
+/** The Skeptic's sonar view of a client, with the given PR issues lookup; keeps analysedCommit when the client has it. */
+export function skepticSonarWith(client: SonarClient, prIssues: SkepticSonar["prIssues"]): SkepticSonar {
+    return {
+        gateStatus: (target) => client.gateStatus(target),
+        prIssues,
+        ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
+    };
 }
 
 /** Records each PR issues lookup, so an offline replay can answer it from the same recording. */
@@ -200,7 +209,7 @@ async function liveWiring(target: string, drillRoot: string, branch: string): Pr
     const run = recordCommand(runCommand, recorder);
     const token = process.env.SONAR_TOKEN ?? "";
     const client = recordSonar(createSonarClient({ token, organization: ORG, projectKey: PROJECT }), recorder);
-    const sonar: SkepticSonar = { gateStatus: client.gateStatus, prIssues: recordIssues(createPrIssues(token, PROJECT), recorder) };
+    const sonar = skepticSonarWith(client, recordIssues(createPrIssues(token, PROJECT), recorder));
     const runTirion = recordTirion(realTirion({ targetRepo: target, stateDir: join(drillRoot, "state"), env: process.env, sonar: client, log }), recorder);
     const base = await drillBase(target, run);
     return {
@@ -301,7 +310,7 @@ async function replayWiring(replay: Replay, recording: Recording, tmp: string, b
         base,
         git: createRealGit(replay.run),
         github: drillGithub(createRealGithub(replay.run)),
-        sonar: { gateStatus: replay.sonar.gateStatus, prIssues: replayIssues(recording) },
+        sonar: skepticSonarWith(replay.sonar, replayIssues(recording)),
         run: replay.run,
         runTests: replay.runTests,
         runLint: replay.runLint,

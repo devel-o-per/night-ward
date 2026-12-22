@@ -202,11 +202,12 @@ function cursorRecorder(file: string | undefined): (seq: number) => void {
 export function createReplay(recording: Recording, paths: ReplayPaths, options: ReplayOptions = {}): Replay {
     const used = options.cursorFile === undefined ? new Set<number>() : readCursor(options.cursorFile);
     const matcher = createMatcher(recording.entries, paths, used, cursorRecorder(options.cursorFile));
+    const answersAnalysed = recording.entries.some((entry) => entry.kind === "sonar" && entry.name === "analysedCommit");
     const sonar: SonarClient = {
         openIssues: async (options?: OpenIssuesOptions) => settle<Issue[]>(matcher.find("sonar", "openIssues", { options }), paths),
         rule: async (key: string) => settle<RuleInfo>(matcher.find("sonar", "rule", { key }), paths),
         gateStatus: async (target: GateTarget) => settle<GateResult>(matcher.find("sonar", "gateStatus", { target }), paths),
-        analysedCommit: async (pullRequest: string) => settle<string | undefined>(matcher.find("sonar", "analysedCommit", { pullRequest }), paths),
+        ...(answersAnalysed ? { analysedCommit: async (pullRequest: string) => settle<string | undefined>(matcher.find("sonar", "analysedCommit", { pullRequest }), paths) } : {}),
     };
     const runTirion: TirionRunner = async (call) => {
         const input = { cwd: call.cwd, promptFile: call.promptFile, prompt: promptText(call.promptFile), task: call.task, stage: call.stage };

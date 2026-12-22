@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import type { SkepticSonar } from "./agents/skeptic.ts";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
@@ -416,13 +417,22 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
     };
 }
 
+/** The Skeptic's sonar view of a client: gate, PR issues and, when the client has it, the analysed commit. */
+export function skepticSonarFrom(client: SonarClient, token: string): SkepticSonar {
+    return {
+        gateStatus: (target) => client.gateStatus(target),
+        prIssues: createPrIssues(token, PROJECT),
+        ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
+    };
+}
+
 function skepticDeps(options: OnePatientOptions): SkepticDeps {
     if (options.skeptic !== undefined) return options.skeptic;
     const run = options.run;
     return {
         git: createRealGit(run, { log: options.log }),
         github: createRealGithub(run, { log: options.log }),
-        sonar: { gateStatus: (target) => options.sonar.gateStatus(target), prIssues: createPrIssues(options.env.SONAR_TOKEN ?? "", PROJECT) },
+        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? ""),
     };
 }
 

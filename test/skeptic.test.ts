@@ -12,6 +12,7 @@ import { localCommand } from "../src/ward.ts";
 import { memoryAttempts } from "../src/lib/attempts.ts";
 import { NetworkDownError } from "../src/lib/retry.ts";
 import type { CoverageReceipt } from "../src/agents/coverage.ts";
+import type { Confirmation } from "../src/lib/confirm.ts";
 
 const SILENT: NightLog = { event() {} };
 const PIN_FILE = "test/night-ward/AXQ7kz2a.test.ts";
@@ -59,6 +60,7 @@ function fakes() {
             push: async (_worktree, branch) => {
                 pushes.push(branch);
             },
+            head: async () => NEW_SHA,
         },
         github: {
             openPr: async (_worktree, _branch, title) => {
@@ -104,7 +106,106 @@ function optionsFor(
     };
 }
 
+const GONE: Confirmation = { verdict: "gone", judge: "eslint", detail: "0 finding(s) after the fix, 1 before" };
+const STILL: Confirmation = { verdict: "still there", judge: "eslint", detail: "1 finding(s) after the fix" };
+const UNSURE: Confirmation = { verdict: "unknown", judge: "eslint", detail: "judge threw" };
+
+/** Answers the queued confirmations in order; the last one repeats. */
+function confirmSeq(...answers: Confirmation[]): { confirm: () => Promise<Confirmation>; calls: () => number } {
+    const queue = [...answers];
+    let count = 0;
+    return {
+        confirm: async () => {
+            count++;
+            const next = queue.length > 1 ? queue.shift() : queue[0];
+            return next ?? GONE;
+        },
+        calls: () => count,
+    };
+}
+
 describe("verify", () => {
+    test("still there, then gone: the second attempt passes, with one push", async () => {
+        const base = fakes();
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(STILL, GONE).confirm }));
+        assert.equal(receipt.ok, true);
+        assert.equal(base.pushes.length, 1);
+        assert.equal(base.revisions.length, 1);
+        assert.match(base.revisions[0] ?? "", /The original issue is still there: typescript:S1854 at line 1: Remove this useless assignment\. Your fix did not remove it\./);
+        assert.equal(receipt.confirmation?.verdict, "gone");
+    });
+
+    test("still there on every attempt: parked, no push, no PR", async () => {
+        const base = fakes();
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(STILL).confirm }));
+        assert.equal(receipt.ok, false);
+        assert.equal(base.pushes.length, 0);
+        assert.equal(base.opened.length, 0);
+        assert.equal(base.revisions.length, 2);
+        assert.match(receipt.reason ?? "", /still there.*\(after 3 attempts\)$/);
+    });
+
+    test("confirm is asked again after a red gate, and the receipt has the last answer", async () => {
+        const base = fakes();
+        const seq = confirmSeq(GONE, UNSURE);
+        const receipt = await verify(optionsFor(base, gatesOf(ERROR, OK), passing, { confirm: seq.confirm }));
+        assert.equal(receipt.ok, true);
+        assert.equal(seq.calls(), 2);
+        assert.equal(receipt.confirmation?.verdict, "unknown");
+    });
+
+    test("unknown with a green gate is ok, and the PR body says unknown", async () => {
+        const base = fakes();
+        const receipt = await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(UNSURE).confirm }));
+        assert.equal(receipt.ok, true);
+        assert.equal(receipt.confirmation?.verdict, "unknown");
+        assert.match(base.bodies.at(-1) ?? "", /Original issue: gate passed, not confirmed \(unknown: judge threw\)/);
+    });
+
+    test("gone names the judge and the commit in the PR body", async () => {
+        const base = fakes();
+        await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(GONE).confirm }));
+        assert.match(base.bodies.at(-1) ?? "", /Original issue: gone, checked by eslint on e15a1216/);
+    });
+
+    test("no confirm: the receipt is unknown with no check configured", async () => {
+        const base = fakes();
+        const receipt = await verify(optionsFor(base, gatesOf(OK)));
+        assert.deepEqual(receipt.confirmation, { verdict: "unknown", detail: "no check configured" });
+    });
+
+    test("gone with a red gate until the attempts are used up is not ok", async () => {
+        const base = fakes();
+        const receipt = await verify(optionsFor(base, gatesOf(ERROR), passing, { confirm: confirmSeq(GONE).confirm }));
+        assert.equal(receipt.ok, false);
+        assert.equal(base.revisions.length, 2);
+    });
+
+    test("no safe fix from the first revision parks after one revision", async () => {
+        const base = fakes();
+        const surgeon = {
+            revise: async (chart: string) => {
+                base.revisions.push(chart);
+                return { ok: false, reason: "no safe fix: the rule needs an API change", session: SESSION };
+            },
+        };
+        const receipt = await verify(optionsFor(base, gatesOf(ERROR), passing, { surgeon }));
+        assert.equal(receipt.ok, false);
+        assert.equal(base.revisions.length, 1);
+        assert.equal(receipt.reason, "no safe fix: the rule needs an API change");
+    });
+
+    test("a NetworkDownError from confirm is thrown on and costs no attempt", async () => {
+        const base = fakes();
+        const attempts = memoryAttempts({ issueKey: PATIENT.issueKey, log: () => {} });
+        const confirm = async (): Promise<Confirmation> => {
+            throw new NetworkDownError("confirm: network down");
+        };
+        await assert.rejects(verify(optionsFor(base, gatesOf(OK), passing, { confirm, attempts })), NetworkDownError);
+        assert.equal(attempts.history().length, 0);
+        assert.equal(base.revisions.length, 0);
+    });
+
     test("all tests pass and the gate is OK on the first poll", async () => {
         const base = fakes();
         const receipt = await verify(optionsFor(base, gatesOf(OK)));

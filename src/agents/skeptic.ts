@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
+import type { Confirmation } from "../lib/confirm.ts";
 import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
 import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
@@ -57,6 +58,7 @@ export interface VerifyReceipt {
     readonly attempts?: readonly FailedAttempt[];
     readonly provenByRemoval?: boolean;
     readonly sessions?: readonly Session[];
+    readonly confirmation?: Confirmation;
 }
 
 export interface SkepticGit {
@@ -109,6 +111,7 @@ export interface VerifyOptions extends SkepticDeps {
     readonly maxWaitMs?: number;
     readonly attempts?: Attempts;
     readonly coverage?: (record: GateRecord) => Promise<CoverageReceipt>;
+    readonly confirm?: () => Promise<Confirmation>;
 }
 
 interface RunState {
@@ -120,6 +123,8 @@ interface RunState {
     history?: readonly FailedAttempt[];
     coverageTest?: string;
     provenByRemoval?: boolean;
+    confirmation?: Confirmation;
+    sha?: string;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -194,6 +199,7 @@ function prBody(options: VerifyOptions, state: RunState, pr: PrRef, attempt: num
         `Attempts: ${attempt}`,
         ...state.sessions.map((session) => `Model: ${session.model}`),
         ...coverageLines(state),
+        confirmationLine(state),
         `SonarQube PR: https://sonarcloud.io/summary/new_code?id=${options.projectKey}&pullRequest=${pr.number}`,
     ].join("\n");
 }
@@ -213,6 +219,7 @@ async function publish(options: VerifyOptions, state: RunState, attempts: Attemp
     const stat = await options.git.commit(options.worktree, `${subject}\n\n${commitBody(options, state.sessions)}`);
     if (stat !== "") state.stat = stat;
     await options.git.push(options.worktree, options.branch);
+    state.sha = await options.git.head?.(options.worktree);
     const pr = state.pr ?? (await options.github.openPr(options.worktree, options.branch, subject, commitBody(options, state.sessions)));
     state.pr = pr;
     await options.github.editBody(options.worktree, pr.number, prBody(options, state, pr, attempts.current()));
@@ -275,8 +282,34 @@ export function followUpChart(patient: Patient, record: GateRecord): string {
     ].join("\n");
 }
 
+const NO_CHECK: Confirmation = { verdict: "unknown", detail: "no check configured" };
+const NO_SAFE_FIX = "no safe fix: ";
+const SILENCED_DETAIL = "the warning is gone, but";
+
+/** The reason for a still-there answer: the judge's finding, or the silencing detail. */
+function stillThereText(patient: Patient, result: Confirmation): string {
+    if (result.detail.startsWith(SILENCED_DETAIL)) return result.detail;
+    return `The original issue is still there: ${patient.rule} at line ${patient.line}: ${patient.message}. Your fix did not remove it.`;
+}
+
+/** Asks whether the issue is gone; still there is a failure. The last answer stays on the receipt. */
+async function confirmProblem(options: VerifyOptions, state: RunState): Promise<string | undefined> {
+    if (options.confirm === undefined) return undefined;
+    const result = await options.confirm();
+    state.confirmation = result;
+    return result.verdict === "still there" ? stillThereText(options.patient, result) : undefined;
+}
+
+function confirmationLine(state: RunState): string {
+    const check = state.confirmation ?? NO_CHECK;
+    if (check.verdict === "gone") {
+        return `Original issue: gone, checked by ${check.judge ?? "unknown judge"} on ${state.sha?.slice(0, 8) ?? "unknown commit"}`;
+    }
+    return `Original issue: gate passed, not confirmed (${check.verdict}: ${check.detail})`;
+}
+
 function receiptOf(state: RunState, ok: boolean, reason?: string): VerifyReceipt {
-    return { ok, prNumber: state.pr?.number, prUrl: state.pr?.url, gates: state.gates, testRuns: state.testRuns, reason, attempts: state.history ?? [], provenByRemoval: state.provenByRemoval, sessions: state.sessions };
+    return { ok, prNumber: state.pr?.number, prUrl: state.pr?.url, gates: state.gates, testRuns: state.testRuns, reason, attempts: state.history ?? [], provenByRemoval: state.provenByRemoval, sessions: state.sessions, confirmation: state.confirmation };
 }
 
 function parked(options: VerifyOptions, state: RunState, reason: string): VerifyReceipt {
@@ -308,9 +341,10 @@ async function round(options: VerifyOptions, state: RunState, attempts: Attempts
     if (testFailure !== undefined) return { kind: "fail", failure: { stage: "tests", reason: testFailure } };
     const lint = await lintProblem(options);
     if (lint !== undefined) return { kind: "fail", failure: { stage: "lint", reason: lint } };
+    const confirmed = await confirmProblem(options, state);
+    if (confirmed !== undefined) return { kind: "fail", failure: { stage: "confirm", reason: confirmed } };
     const pr = await publish(options, state, attempts);
-    const sha = await options.git.head?.(options.worktree);
-    const gate = await awaitGate(options, pr.number, sha);
+    const gate = await awaitGate(options, pr.number, state.sha);
     if (gate.status !== "OK" && gate.status !== "ERROR") return { kind: "park", reason: await pendingNote(options, pr.number, gate) };
     const record = await gateRecord(options, gate, pr.number);
     state.gates.push(record);
@@ -376,7 +410,12 @@ async function decide(options: VerifyOptions, state: RunState, attempts: Attempt
         const revision = await options.surgeon.revise(chartFor(options.patient, failure, attempts), attempts.current());
         state.sessions.push(revision.session);
         if (revision.ok) return undefined;
-        const park = failAttempt(state, attempts, "revise", revision.reason ?? "Surgeon changed nothing");
+        const reason = revision.reason ?? "Surgeon changed nothing";
+        if (reason.startsWith(NO_SAFE_FIX)) {
+            attempts.giveUp(reason);
+            return reason;
+        }
+        const park = failAttempt(state, attempts, "revise", reason);
         if (park !== undefined) return park;
     }
 }
@@ -384,7 +423,7 @@ async function decide(options: VerifyOptions, state: RunState, attempts: Attempt
 /** Proves the fix with three runs of each test, opens or updates the PR, and follows its SonarQube gate, retrying failures while attempts are left. */
 export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
     const attempts = options.attempts ?? memoryAttempts({ issueKey: options.patient.issueKey, log: (line) => options.log.event("skeptic", line) });
-    const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "", history: attempts.history() };
+    const state: RunState = { testRuns: [], gates: [], sessions: [...options.sessions], stat: "", history: attempts.history(), confirmation: options.confirm === undefined ? NO_CHECK : undefined };
     for (;;) {
         const outcome = await round(options, state, attempts);
         if (outcome.kind === "ok") return receiptOf(state, true);

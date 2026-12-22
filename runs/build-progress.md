@@ -235,6 +235,7 @@ After the official run ends (15:14 IST):
 - 15:26:19 IST: finish build 10e0b-judge-real-plugins, exit 0, 46 s
 - 15:26:19 IST: start tests for 10e0b-judge-real-plugins (6236 MB available)
 - 15:27:25 IST: finish tests for 10e0b-judge-real-plugins, exit 0, 66 s
+- 15:28:19 IST: start build 10e2b-confirm-before-merging (6233 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

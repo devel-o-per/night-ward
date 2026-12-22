@@ -21,7 +21,7 @@ On Dec 22 three PRs were merged with a green gate, and SonarQube still listed th
    ```json
    { "typescript:S8786": { "judge": "eslint", "plugin": "eslint-plugin-sonarjs", "rule": "super-linear-regex", "options": [] },
      "typescript:S7773": { "judge": "eslint", "plugin": "eslint-plugin-unicorn", "rule": "prefer-number-properties", "options": [{ "checkInfinity": false, "checkNaN": true }] },
-     "typescript:S9383": { "judge": "eslint", "plugin": "@typescript-eslint/eslint-plugin", "rule": "no-floating-promises", "options": [{ "checkThenables": false, "ignoreIIFE": false, "ignoreVoid": true }] } }
+     "typescript:S9383": { "judge": "eslint", "plugin": "@typescript-eslint/eslint-plugin", "rule": "no-floating-promises", "options": [{ "checkThenables": false, "ignoreIIFE": false, "ignoreVoid": false }] } }
    ```
    A rule that is not in the
    table, an unknown judge name, a missing file, and a judge that throws are all `unknown` with the reason. **Nothing but a judge's own answer ever gives `gone`.** A `NetworkDownError` is thrown on.

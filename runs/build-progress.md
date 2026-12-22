@@ -19,7 +19,7 @@ handover reads. If Haiku leaves the
 same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
 Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
 Done this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, first part of `14e4`. **Order from here (owner, 12:25): `14e7`, `14e6`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`.** Each is split so that one part fits one Haiku session:
-`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; **`10e`, `10e2`, `10e3` (healed needs proof, owner, 13:32)**; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
+`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; **`10e`, `10e1` (a silenced warning is no fix), `10e1b` (the Surgeon is told first), `10e2`, `10e3` (healed needs proof, owner, 13:32)**; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
 `13` (ts-jest) moved to the very end, **only if everything else is ready by 20:30** (owner, 13:32); `11` (memory between nights) comes before it. The reviewer stays.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
@@ -43,7 +43,7 @@ After the official run ends (15:14 IST):
    **Proof that issues are gone** (owner, 13:32; definition in `runs/second-run-definition.md`), after the run and its evidence:
    a. Install `eslint-plugin-sonarjs` in its own folder, outside every project. Test it on known fixes: gone in PRs 27-30, 37, 39, 41, 47, 49, 50, 53; still there in 36, 45, 46. It has S8786, S2871, S2310, S3516, S2201 and S4335.
       For the other two, checked in SonarSource's own source (13:36): **S7773** is `prefer-number-properties` of `eslint-plugin-unicorn`, unchanged; **S9383** is `no-floating-promises` of typescript-eslint, plus one exception (no report when a rejection handler has the type `any`).
-      SonarSource sets no options, so the defaults of the pinned versions count: `ignoreVoid: true`, `ignoreIIFE: false`, `checkThenables: false`; `checkInfinity: false`, `checkNaN: true`. Install the same versions: eslint 9.39.5, unicorn 65.0.1, typescript-eslint 8.76.0.
+      SonarSource sets no options, so the defaults of the pinned versions count (our check is stricter in one point, `ignoreVoid: false`): `ignoreVoid: true`, `ignoreIIFE: false`, `checkThenables: false`; `checkInfinity: false`, `checkNaN: true`. Install the same versions: eslint 9.39.5, unicorn 65.0.1, typescript-eslint 8.76.0.
       SonarQube Cloud may run another version than that source, so the test on known fixes still decides. Use a check only for rules it judges correctly.
    b. A public scratch project on SonarQube Cloud, free plan. Analyse the commit before today's merges, then today's master, and compare with the same known cases. If right, merge the open PR branches into one throwaway branch, analyse that as the scratch project's main branch, and see which issues are gone.
       Include the older open originals too (2, 3, 4, 5, 6, 8, 10, 12): an unconfirmed one would be treatable tonight. Branches that conflict are analysed one after another. **If time is short: once, for all open PRs together, not once per patient** (owner, 13:36). Never merge the throwaway branch; never change node-casbin's own project or gate.
@@ -173,7 +173,10 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - SonarQube's PR results do not show the difference: fixed and unfixed PRs both report zero issues. So the 11 open PRs need another check, first of all 33, 34 and 35, which are S8786 too.
   - Master itself is healthy at 13:26: CI green, gate OK, 36 open issues, 14 of them in test files. To be checked again, with the full tests, before the rehearsal.
 - **13:36, `void`:** of the 7 S9383 fixes among the 16, five only put `void` in front of the call (PRs 22, 23, 26, 28, 30); PRs 27 and 29 use `await`. PR 50, a repeat, uses `void` too, and PR 47 uses `.catch(() => undefined)`. SonarQube accepts these and closes the issue, but an error in the
-  call is still not handled. Asked the owner whether that may count as healed tonight.
+  call is still not handled. **The owner decided (13:37): it counts as "still there" tonight.** Merged ones are not reverted; the report lists PRs 28, 30 and 50 as "warning silenced, error still not handled". PR 47, merged too, has a handler that ignores the error and belongs in the same list.
+- **13:39, all 16 fixes read:** PRs 31 and 32 (S2310) only silence the warning too: `i += end - i` instead of `i = end`. So do the repeats 48 and 49 (49 is merged). **Seven of the 16 only silenced it: 22, 23, 26, 28, 30, 31, 32.**
+  - Confirmed gone by SonarQube on master so far: 5 (PRs 27, 28, 29, 30, 37), of which 28 and 30 only silenced it. Real and confirmed: 3 (27, 29, 37).
+  - Still to be checked after the run: 6 (19, 33, 34, 35, 40, 42). So the first run really healed between 3 and 9 of 26.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 

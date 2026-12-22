@@ -1,6 +1,6 @@
 # Task 10e2: healed needs a green gate and proof
 
-Needs 10e and 10b3. Edit only `src/agents/skeptic.ts`, `src/agents/charge-nurse.ts`, `src/ward.ts`, `test/skeptic.test.ts`, `test/charge-nurse.test.ts` and `test/ward.test.ts`.
+Needs 10e, 10e1 and 10b3. Edit only `src/agents/skeptic.ts`, `src/agents/charge-nurse.ts`, `src/ward.ts`, `test/skeptic.test.ts`, `test/charge-nurse.test.ts` and `test/ward.test.ts`.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -8,7 +8,7 @@ Write each file in several small edits (no single write over 150 lines), and do 
 
 ## What to change
 1. `VerifyOptions` gets `confirm?: () => Promise<Confirmation>`. In `verify`, call it after lint and before the push, in every round.
-   - `still there`: a failed attempt with the text `The original issue is still there: <rule> at line <n>: <message>. Your fix did not remove it.` It goes to `surgeon.revise` like other failures, and nothing is pushed. With no attempt left, park with that text.
+   - `still there`: a failed attempt with the text `The original issue is still there: <rule> at line <n>: <message>. Your fix did not remove it.`, or for a silenced warning the `detail` of the confirmation. It goes to `surgeon.revise` like other failures, and nothing is pushed. With no attempt left, park with that text.
    - `gone` or `unknown`: go on. The receipt keeps the last `confirmation`.
    - Without `confirm` the receipt has `verdict: "unknown"`, `no check configured`.
 2. `ward.ts` builds it with `createConfirm`. `before` is a throwaway worktree at the base commit, made as `coverage-proof.ts` does; `after` is the patient's worktree. The judge table and the plugin folder come from `OnePatientOptions.confirm`, a function the night sets in task 10e3. The

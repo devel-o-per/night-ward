@@ -21,3 +21,6 @@ Today's official run used the older meaning: 16 of 26 passed every check the cre
 - For every rule it means: a comment that turns a check off (`eslint-disable`, `NOSONAR`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`).
 - The Surgeon is told this in the first chart. If there is no safe fix, for example because a public function would have to change from sync to async, the patient is parked for a human with that reason. It still counts as treatable and not healed.
 - Open PRs of the first run that only add `void` (22, 23 and 26) are not confirmed, so their issues are treatable.
+
+Added at 13:39 IST by the foreman, applying the same rule to `typescript:S2310` (a loop counter changed inside the loop) after reading today's fixes: writing the same assignment in another form, such as `i += end - i` for `i = end`, only silences the warning. PRs 31 and 32 of the first run do
+this, so they are not confirmed and their issues are treatable.

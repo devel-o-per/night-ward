@@ -27,8 +27,10 @@ function configSource(pluginDir: string, root: string, entry: JudgeEntry): strin
     return [
         'import { createRequire } from "node:module";',
         "const load = createRequire(import.meta.url);",
-        `const plugin = load(${JSON.stringify(plugin)});`,
-        `const parser = load(${JSON.stringify(parser)});`,
+        `const loadedPlugin = load(${JSON.stringify(plugin)});`,
+        `const plugin = loadedPlugin.rules ? loadedPlugin : loadedPlugin.default;`,
+        `const loadedParser = load(${JSON.stringify(parser)});`,
+        `const parser = loadedParser.parseForESLint ? loadedParser : loadedParser.default;`,
         "export default [{",
         `  plugins: { ${PLUGIN_KEY}: plugin },`,
         "  languageOptions: { parser, parserOptions: {",

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { silenced, type SilencedInput } from "./silenced.ts";
 
 export type Confirmation = { verdict: "gone" | "still there" | "unknown"; judge?: string; detail: string };
 export type Finding = { line: number; message: string };
@@ -100,6 +101,12 @@ function unknownWith(detail: string, judge?: string): Confirmation {
     return { verdict: "unknown", judge, detail };
 }
 
+type Decided = { result: Confirmation; message: string };
+
+function only(result: Confirmation): Decided {
+    return { result, message: "" };
+}
+
 function isNetworkDown(error: unknown): boolean {
     return error instanceof Error && error.name === "NetworkDownError";
 }
@@ -114,26 +121,53 @@ async function decide(
     before: string,
     after: string,
     diff: string,
-): Promise<Confirmation> {
-    if (deps.table === undefined) return unknownWith("no judge table");
+): Promise<Decided> {
+    if (deps.table === undefined) return only(unknownWith("no judge table"));
     const entry = Object.hasOwn(deps.table, patient.rule) ? deps.table[patient.rule] : undefined;
-    if (!entry) return unknownWith(`rule ${patient.rule} is not in the judge table`);
+    if (!entry) return only(unknownWith(`rule ${patient.rule} is not in the judge table`));
     const judge = deps.judges.get(entry.judge);
-    if (!judge) return unknownWith(`unknown judge "${entry.judge}"`, entry.judge);
+    if (!judge) return only(unknownWith(`unknown judge "${entry.judge}"`, entry.judge));
     try {
         const old = await judge.findings(before, patient.file, patient.rule);
         const now = await judge.findings(after, patient.file, patient.rule);
         const result = compare({ line: patient.line, before: old, after: now, hunks: parseHunks(diff) });
-        return { ...result, judge: entry.judge };
+        const message = old.find((finding) => finding.line === patient.line)?.message ?? "";
+        return { result: { ...result, judge: entry.judge }, message };
     } catch (error) {
         if (isNetworkDown(error)) throw error;
-        return unknownWith(`judge "${entry.judge}" threw: ${errorText(error)}`, entry.judge);
+        return only(unknownWith(`judge "${entry.judge}" threw: ${errorText(error)}`, entry.judge));
     }
+}
+
+// The lines the diff added ("+") or removed ("-"), without the sign.
+function changedLines(diff: string, sign: "+" | "-"): string[] {
+    const header = sign.repeat(3);
+    return diff
+        .split("\n")
+        .filter((line) => line.startsWith(sign) && !line.startsWith(header))
+        .map((line) => line.slice(1));
+}
+
+// A gone warning counts only when the fix does not just silence the check.
+function checkSilenced(result: Confirmation, input: SilencedInput): Confirmation {
+    if (result.verdict !== "gone") return result;
+    const fix = silenced(input);
+    if (fix.verdict === "silenced") {
+        return { ...result, verdict: "still there", detail: `the warning is gone, but the problem is not: ${fix.detail}` };
+    }
+    if (fix.verdict === "unknown") return { ...result, verdict: "unknown", detail: fix.detail };
+    return result;
 }
 
 export function createConfirm(deps: ConfirmDeps): Confirm {
     return async (patient, before, after, diff) => {
-        const result = await decide(deps, patient, before, after, diff);
+        const decided = await decide(deps, patient, before, after, diff);
+        const result = checkSilenced(decided.result, {
+            rule: patient.rule,
+            message: decided.message,
+            added: changedLines(diff, "+"),
+            removed: changedLines(diff, "-"),
+        });
         const judge = result.judge ?? "no judge";
         deps.log.event("confirm", `patient ${patient.key} issue check: ${result.verdict}, ${judge}: ${result.detail}`);
         return result;

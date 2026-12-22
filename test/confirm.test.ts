@@ -138,7 +138,8 @@ describe("createConfirm", () => {
 
     test("gives gone only on the judge's own answer and logs one line", async () => {
         const confirm = createConfirm({ judges: judgesFor(goneJudge), table, log });
-        const result = await confirm(PATIENT, "before", "after", "@@ -83 +83 @@\n");
+        const diff = "@@ -83 +83 @@\n-this.w.update(r);\n+await this.w.update(r);\n";
+        const result = await confirm(PATIENT, "before", "after", diff);
         assert.deepEqual(result, { verdict: "gone", judge: "eslint", detail: "0 finding(s) after the fix, 1 before" });
         assert.deepEqual(lines, [
             "[confirm] patient PR46 issue check: gone, eslint: 0 finding(s) after the fix, 1 before",
@@ -175,6 +176,34 @@ describe("createConfirm", () => {
         const result = await confirm(PATIENT, "before", "after", "");
         assert.equal(result.verdict, "unknown");
         assert.match(result.detail, /unknown judge "eslint"/);
+    });
+
+    test("gone with a fix that only silences the check is still there", async () => {
+        const confirm = createConfirm({ judges: judgesFor(goneJudge), table, log });
+        const diff = "@@ -83 +83 @@\n-old\n+void this.watcher.update();\n";
+        const result = await confirm(PATIENT, "before", "after", diff);
+        assert.equal(result.verdict, "still there");
+        assert.match(result.detail, /^the warning is gone, but the problem is not: /);
+    });
+
+    test("gone with a fix whose effect is unclear is unknown", async () => {
+        const confirm = createConfirm({ judges: judgesFor(goneJudge), table, log });
+        const diff = "@@ -83 +83 @@\n-old\n+.catch(onError);\n";
+        const result = await confirm(PATIENT, "before", "after", diff);
+        assert.equal(result.verdict, "unknown");
+        assert.match(result.detail, /only a name/);
+    });
+
+    test("still there stays still there, even with a silencing fix", async () => {
+        const stillJudge = fakeJudge("eslint", {
+            before: [{ line: 83, message: "floating promise" }],
+            after: [{ line: 83, message: "floating promise" }],
+        });
+        const confirm = createConfirm({ judges: judgesFor(stillJudge), table, log });
+        const diff = "@@ -83 +83 @@\n-old\n+void this.watcher.update();\n";
+        const result = await confirm(PATIENT, "before", "after", diff);
+        assert.equal(result.verdict, "still there");
+        assert.match(result.detail, /line 83: floating promise/);
     });
 
     test("a NetworkDownError is thrown on, not swallowed", async () => {

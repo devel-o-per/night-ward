@@ -1,7 +1,9 @@
-import { test, describe } from "node:test";
+import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { eslintJudge, type RunCommand, type RunResult } from "../src/lib/eslint-judge.ts";
 import type { JudgeTable } from "../src/lib/confirm.ts";
 
@@ -46,6 +48,63 @@ function output(messages: unknown[]): string {
 }
 
 const finding = { ruleId: RULE_ID, line: 83, message: "floating" };
+
+type Config = { plugins: { judge: { rules: Record<string, unknown> } } };
+
+describe("eslintJudge with a plugin that is an ES module", () => {
+    const RULE_NAME = "no-floating-promises";
+    let dir: string;
+
+    function fixture(name: string, files: Record<string, string>): void {
+        const root = join(dir, "node_modules", name);
+        mkdirSync(root, { recursive: true });
+        for (const [file, text] of Object.entries(files)) writeFileSync(join(root, file), text);
+    }
+
+    async function loadConfig(plugin: string): Promise<Config> {
+        const captured = join(dir, "captured.mjs");
+        const table: JudgeTable = { [RULE]: { judge: "eslint", plugin, rule: RULE_NAME, options: [] } };
+        const run: RunCommand = async (_command, args) => {
+            copyFileSync(args[args.indexOf("--config") + 1] ?? "", captured);
+            return { code: 0, stdout: output([]) };
+        };
+        await eslintJudge({ pluginDir: dir, table, run }).findings(ROOT, FILE, RULE);
+        const loaded: { default: Config[] } = await import(pathToFileURL(captured).href);
+        const [config] = loaded.default;
+        assert.ok(config);
+        return config;
+    }
+
+    beforeEach(() => {
+        dir = mkdtempSync(join(tmpdir(), "eslint-judge-esm-"));
+        fixture("@typescript-eslint/parser", {
+            "package.json": '{"main":"index.cjs"}',
+            "index.cjs": "module.exports = { parseForESLint() { return {}; } };\n",
+        });
+    });
+
+    afterEach(() => {
+        rmSync(dir, { recursive: true, force: true });
+    });
+
+    test("a CommonJS plugin gives its rules", async () => {
+        fixture("fake-cjs-plugin", {
+            "package.json": '{"main":"index.cjs"}',
+            "index.cjs": `module.exports = { rules: { "${RULE_NAME}": {} } };\n`,
+        });
+        const config = await loadConfig("fake-cjs-plugin");
+        assert.ok(config.plugins.judge.rules[RULE_NAME]);
+    });
+
+    test("an ES module plugin gives its rules through default", async () => {
+        fixture("fake-esm-plugin", {
+            "package.json": '{"type":"module","main":"index.js"}',
+            "index.js": `export default { rules: { "${RULE_NAME}": {} } };\n`,
+        });
+        const config = await loadConfig("fake-esm-plugin");
+        assert.ok(config.plugins.judge.rules[RULE_NAME]);
+    });
+});
 
 describe("eslintJudge", () => {
     test("runs the plugin's eslint in the checkout with no inline config and reads findings on exit 1", async () => {

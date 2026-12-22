@@ -219,6 +219,10 @@ After the official run ends (15:14 IST):
 - 15:09:34 IST: finish build 10e1-silenced, exit 0, 168 s
 - 15:09:34 IST: start tests for 10e1-silenced (5970 MB available)
 - 15:10:40 IST: finish tests for 10e1-silenced, exit 0, 66 s
+- 15:11:25 IST: start build 10e1c-silenced-gaps (6138 MB available)
+- 15:13:32 IST: finish build 10e1c-silenced-gaps, exit 0, 128 s
+- 15:13:32 IST: start tests for 10e1c-silenced-gaps (6094 MB available)
+- 15:14:34 IST: finish tests for 10e1c-silenced-gaps, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -617,6 +621,8 @@ foreman's recommended options.
 | 2026-12-22 15:05 | 10e0-eslint-judge | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0150, all builds $3.0236 of $4.50 |
 | 2026-12-22 15:06 | 10e0-eslint-judge | built, on build/crew | claude-haiku-5-5 | 10e and 10e0 together; 478 of 480 tests, the other 2 need demo/recording/. Not connected yet; the real plugins are tested after today's run. $0.030 |
 | 2026-12-22 15:09 | 10e1-silenced | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0293, all builds $3.0529 of $4.50 |
+| 2026-12-22 15:13 | 10e1c-silenced-gaps | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0220, all builds $3.0749 of $4.50 |
+| 2026-12-22 15:14 | 10e1c-silenced-gaps | built, on build/crew | claude-haiku-5-5 | 10e1 and 10e1c together; 499 of 501 tests, the other 2 need demo/recording/. My own 22 trial fixes: none that throws the error away counts as real, except the contrived catch (e) { e; }. $0.051 |
 
 ## Gemini usage (builds)
 

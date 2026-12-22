@@ -1,6 +1,6 @@
 # Task 10f2: the morning report at the top, and as the GitHub issue
 
-Needs 10f. Edit only `src/handover/write.ts`, `src/handover/render-md.ts`, `src/handover/render-html.ts`, `test/handover-write.test.ts` and `test/handover-render.test.ts`. If a test file has another name, use the one that tests the same function.
+Needs 10f. Edit only `src/handover/write.ts`, `src/handover/render-md.ts`, `src/handover/render-html.ts`, `test/handover-issue.test.ts` and `test/handover-render.test.ts`.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -20,6 +20,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - `pool.json` is copied; a night without it writes all files and has no link to it.
 - An issue step that fails is logged, and the three files are there.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/morning.test.ts test/handover-write.test.ts test/handover-render.test.ts test/night-json.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/morning.test.ts test/handover-issue.test.ts test/handover-render.test.ts test/night-json.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

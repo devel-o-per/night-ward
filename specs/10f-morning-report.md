@@ -23,7 +23,7 @@ Run 1's handover had 97,839 characters. GitHub refused it as an issue, and nobod
    | a merged fix was reverted | `<n> of my discharges came back. I have stopped signing for that rule.` |
    | nobody healed | `Nobody went home tonight. I will not sign a form that says otherwise.` |
    | more not confirmed than healed | `<n> passed the gate and I still don't believe them.` |
-   | everyone healed | `All <n> went home. I have never seen the ward this quiet.` |
+   | everyone healed | `All <n> went home. That is the whole report.` |
    | a wait for the network | `The network left the building <n> times. The patients did not.` |
    | someone parked | `<n> still in bed. They would like a human.` |
    | more watch time than worked time | `<h> h <m> min of watching nothing happen. Best part of the shift.` |

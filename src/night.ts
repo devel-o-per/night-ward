@@ -9,6 +9,7 @@ import { createRecorder, recordCommand, recordSonar, recordTirion, secretsFromEn
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub } from "./handover/issue.ts";
+import { causeOf } from "./handover/render-md.ts";
 import { writeHandover } from "./handover/write.ts";
 import {
     addSkipped,
@@ -59,6 +60,7 @@ export interface NightSummary {
     readonly receipts: string[];
     readonly quietRounds: number;
     readonly quietMinutes: number;
+    readonly stoppedBy?: string;
 }
 
 const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
@@ -69,10 +71,11 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs"]);
 const RECORD_FLAG = "--record";
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
-	const DEFAULT_ROUND_PAUSE_MS = 120_000;
+const DEFAULT_ROUND_PAUSE_MS = 120_000;
 const DEFAULT_QUIET_CHECK_MS = 600_000;
-	const MAX_FAILURES_PER_NIGHT = 2;
-	const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const MAX_FAILURES_PER_NIGHT = 2;
+const SAME_FAILURE_LIMIT = 3;
+const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
 function todayIst(nowMs: number): string {
     return new Date(nowMs + IST_OFFSET_MS).toISOString().slice(0, 10);
@@ -134,6 +137,11 @@ function startTime(path: string, now: Date): number {
     return now.getTime();
 }
 
+interface Streak {
+    cause?: string;
+    count: number;
+}
+
 interface Night {
     readonly args: NightArgs;
     readonly deps: NightDeps;
@@ -150,6 +158,8 @@ interface Night {
     rounds: number;
     quietRounds: number;
     quietMs: number;
+    streak: Streak;
+    stoppedBy?: string;
 }
 
 function msLeft(n: Night): number {
@@ -202,6 +212,26 @@ async function planRound(n: Night): Promise<WardPlan> {
     return plan;
 }
 
+/** The cause the handover groups this patient's failure under: its last journaled error, normalised. */
+async function failureCause(journal: FsyncJournalStore, issueKey: string): Promise<string> {
+    const failed = (await journal.list({ epochId: "night" })).filter((r) => r.taskId === issueKey && r.status === "failed").at(-1);
+    const error = failed !== undefined && "error" in failed && typeof failed.error === "string" ? failed.error : "";
+    return causeOf(error || "no error recorded");
+}
+
+/** Counts failures in a row with one cause; the third stops new patients for the night. */
+async function trackOutcome(n: Night, issueKey: string, outcome: Outcome | undefined): Promise<void> {
+    if (outcome !== "failed") {
+        n.streak = { count: 0 };
+        return;
+    }
+    const cause = await failureCause(n.journal, issueKey);
+    n.streak = { cause, count: n.streak.cause === cause ? n.streak.count + 1 : 1 };
+    if (n.streak.count < SAME_FAILURE_LIMIT || n.stoppedBy !== undefined) return;
+    n.stoppedBy = cause;
+    n.log.event("night", `same failure ${SAME_FAILURE_LIMIT} times in a row: ${cause}; no new patients tonight`);
+}
+
 const defaultHandlers = (options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Record<Stage, StageHandler> =>
     stageHandlers(options, patient, {}, ledger);
 
@@ -215,19 +245,20 @@ async function runPatient(n: Night, patient: Patient): Promise<void> {
     });
     n.outcomes.push(...summary.outcomes);
     n.receipts.push(worktreePath(n.state, patient));
+    await trackOutcome(n, patient.issueKey, summary.outcomes[0]?.outcome);
 }
 
 async function runRounds(n: Night): Promise<void> {
     while (msLeft(n) > 0) {
         n.rounds++;
-        const patients = msLeft(n) >= MIN_PATIENT_MS ? (await planRound(n)).patients : [];
+        const patients = msLeft(n) >= MIN_PATIENT_MS && n.stoppedBy === undefined ? (await planRound(n)).patients : [];
         if (patients.length === 0) {
             await waitQuiet(n);
             continue;
         }
         const from = n.outcomes.length;
         for (const patient of patients) {
-            if (msLeft(n) < MIN_PATIENT_MS) break;
+            if (msLeft(n) < MIN_PATIENT_MS || n.stoppedBy !== undefined) break;
             await runPatient(n, patient);
         }
         await pauseIfNoProgress(n, from);
@@ -265,6 +296,7 @@ function finish(n: Night, start: number): NightSummary {
         receipts: n.receipts,
         quietRounds: n.quietRounds,
         quietMinutes: n.quietMs / 60_000,
+        ...(n.stoppedBy === undefined ? {} : { stoppedBy: n.stoppedBy }),
     };
     writeFileSync(join(n.state, "night-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     n.log.event(
@@ -311,6 +343,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         rounds: 0,
         quietRounds: 0,
         quietMs: 0,
+        streak: { count: 0 },
     };
     await runRounds(n);
     const summary = finish(n, start);

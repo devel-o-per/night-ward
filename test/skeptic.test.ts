@@ -5,6 +5,7 @@ import type { LintRunner, TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { GateResult } from "../src/lib/sonar.ts";
+import { localCommand } from "../src/ward.ts";
 
 const SILENT: NightLog = { event() {} };
 const PIN_FILE = "test/night-ward/AXQ7kz2a.test.ts";
@@ -205,6 +206,22 @@ describe("GitHub and git calls", () => {
         assert.equal(fake.calls.some((call) => call.args.includes("create")), false);
     });
 
+    test("a runner that keeps the trailing newline still merges against the default branch", async () => {
+        const fake = fakeRunner({ "symbolic-ref": "origin/master\n", "merge-base": "abc123\n" });
+        await createRealGit(fake.run).changedFiles?.("/tmp/wt");
+        assert.deepEqual(fake.calls.find((call) => call.args.includes("merge-base"))?.args.slice(-2), ["HEAD", "origin/master"]);
+    });
+
+    test("localCommand returns trimmed stdout", async () => {
+        assert.equal(await localCommand("printf", ["x\n"], "/tmp"), "x");
+    });
+
+    test("openPr reads PR 7 from gh pr create output that ends in a newline", async () => {
+        const run: CommandRunner = async (_program, args) => (args.includes("create") ? "https://github.com/o/r/pull/7\n" : "[]");
+        const pr = await createRealGithub(async (program, args, cwd) => (await run(program, args, cwd)).trim()).openPr("/tmp/wt", "ward/x", "title", "body");
+        assert.equal(pr.number, 7);
+    });
+
     test("commit with nothing staged makes no commit and returns the branch diff stat", async () => {
         const fake = fakeRunner({
             "symbolic-ref": "origin/main",
@@ -212,7 +229,7 @@ describe("GitHub and git calls", () => {
             "diff --stat abc123 HEAD": " 1 file changed",
         });
         const stat = await createRealGit(fake.run).commit("/tmp/wt", "fix: x");
-        assert.equal(stat, " 1 file changed");
+        assert.equal(stat, "1 file changed");
         assert.equal(fake.calls.some((call) => call.args.includes("commit")), false);
     });
 });

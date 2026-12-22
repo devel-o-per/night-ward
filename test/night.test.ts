@@ -92,6 +92,19 @@ function flakyHandlers(calls: string[], failures: number): (o: OnePatientOptions
     };
 }
 
+/** Each patient's first attempt fails when its turn in `failsFirst` is true; later attempts succeed. The calls list records `<issue>:<stage>`. */
+function sequencedHandlers(calls: string[], failsFirst: boolean[]): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    const turns = [...failsFirst];
+    return (_options, patient) => {
+        const make = (stage: Stage): StageHandler => async () => {
+            calls.push(`${patient.issueKey}:${stage}`);
+            if (stage === "triage" && turns.shift() === true) throw new Error("network drop");
+            return { status: "done", note: stage };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
 function tempRuns(): string {
     const dir = mkdtempSync(join(tmpdir(), "night-test-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
@@ -288,6 +301,30 @@ describe("night loop", () => {
         assert.ok(kinds.includes("sonar"));
         assert.ok(kinds.includes("tirion"));
         assert.ok(kinds.includes("command"));
+    });
+
+    test("three failures in a row with one cause stop new patients and the night still ends at the deadline", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A"), issue("B"), issue("C"), issue("D")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(new Set(calls.map((call) => call.split(":")[0])).size, 3);
+        assert.equal(summary.patients.failed, 3);
+        assert.equal(typeof summary.stoppedBy, "string");
+        assert.ok(summary.quietRounds > 0);
+        assert.equal(summary.end, new Date(BASE + 6 * 60 * MINUTE).toISOString());
+        assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("same failure 3 times in a row:"));
+    });
+
+    test("fail, heal, fail, fail does not stop the night", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A"), issue("B"), issue("C"), issue("D")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: sequencedHandlers(calls, [true, false, true, true]), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(summary.stoppedBy, undefined);
+        assert.ok(calls.includes("A:discharge"));
     });
 
     test("without --record no recording folder is made", async () => {

@@ -274,7 +274,7 @@ const execCommand: CommandRunner = async (program, args, cwd) => {
 };
 
 async function git(run: CommandRunner, cwd: string, args: readonly string[]): Promise<string> {
-    return run("git", ["-C", cwd, ...args], cwd);
+    return (await run("git", ["-C", cwd, ...args], cwd)).trim();
 }
 
 /** The remote's default branch, falling back to origin/main when origin/HEAD is not set. */

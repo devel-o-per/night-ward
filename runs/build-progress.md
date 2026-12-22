@@ -401,6 +401,10 @@ After the official run ends (15:14 IST):
 - 20:36:52 IST: finish build 10f-morning-report, exit 0, 211 s
 - 20:36:52 IST: start tests for 10f-morning-report (5729 MB available)
 - 20:38:14 IST: finish tests for 10f-morning-report, exit 0, 82 s
+- 20:38:56 IST: start build 10f3-morning-report-plain (5709 MB available)
+- 20:41:45 IST: finish build 10f3-morning-report-plain, exit 0, 169 s
+- 20:41:45 IST: start tests for 10f3-morning-report-plain (5710 MB available)
+- 20:43:07 IST: finish tests for 10f3-morning-report-plain, exit 0, 82 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -917,6 +921,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 20:33 | 10f0-nurse-line | built, on build/crew | claude-haiku-5-5 | Unknown patients still read as 0 seen; corrected in 10f |
 | 2026-12-22 20:36 | 10f-morning-report | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0322, all builds $4.2276 of $4.50 |
 | 2026-12-22 20:38 | 10f-morning-report | built, on build/crew | claude-haiku-5-5 | Works on both real nights, but the words mislead; corrected in 10f3 before it is used |
+| 2026-12-22 20:41 | 10f3-morning-report-plain | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0284, all builds $4.2560 of $4.50 |
+| 2026-12-22 20:43 | 10f3-morning-report-plain | built, on build/crew | claude-haiku-5-5 | Read on both real nights. Low-coverage words and some tests follow in 10f4 |
 
 ## Gemini usage (builds)
 

@@ -163,3 +163,4 @@
 {"at":"2026-12-22T14:58:40+00:00","task":"10d2-no-hidden-patients","model":"anthropic:claude-haiku-5-5","usd":0.019926,"input":509905,"cached":465182,"cache_write":44683,"output":19414,"requests":13,"source":"tirion-result"}
 {"at":"2026-12-22T15:01:39+00:00","task":"10f0-nurse-line","model":"anthropic:claude-haiku-5-5","usd":0.014008,"input":282370,"cached":251618,"cache_write":30722,"output":15329,"requests":10,"source":"tirion-result"}
 {"at":"2026-12-22T15:06:48+00:00","task":"10f-morning-report","model":"anthropic:claude-haiku-5-5","usd":0.0322,"input":626804,"cached":564792,"cache_write":61962,"output":37652,"requests":14,"source":"tirion-result"}
+{"at":"2026-12-22T15:11:41+00:00","task":"10f3-morning-report-plain","model":"anthropic:claude-haiku-5-5","usd":0.028369,"input":589083,"cached":531181,"cache_write":57858,"output":31679,"requests":12,"source":"tirion-result"}

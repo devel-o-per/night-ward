@@ -17,6 +17,7 @@ import { MODEL_CHAIN } from "../src/lib/models.ts";
 import type { GateStatus, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
 import type { JudgeTable } from "../src/lib/confirm.ts";
+import type { Behaviour, BehaviourInput } from "../src/lib/behaviour.ts";
 import type { RunCommand } from "../src/lib/eslint-judge.ts";
 
 const SILENT: NightLog = { event() {} };
@@ -355,7 +356,8 @@ function editingWithOtherFile(): TirionRunner {
 
 /** An issue check whose eslint judge reports the issue only where finds(cwd) is true. */
 function judging(finds: (cwd: string) => boolean): ConfirmSetup {
-    const table: JudgeTable = { [ISSUE.rule]: { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] } };
+    const judge = { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] };
+    const table: JudgeTable = { [ISSUE.rule]: judge, [LOGIC.rule]: judge };
     const run: RunCommand = async (_command, args, cwd) => {
         const found = finds(cwd);
         const messages = found ? [{ ruleId: "judge/dead-stores", line: ISSUE.line, message: "found" }] : [];
@@ -377,6 +379,43 @@ function succeededResults(stateDir: string): Record<string, unknown> {
         if (record.status === "succeeded" && record.stepId !== undefined) results[record.stepId] = record.result;
     }
     return results;
+}
+
+const LOGIC: Issue = { ...ISSUE, rule: "typescript:S8786" };
+const CHANGED_DETAIL = 'behaviour changed in f: for ("a") the old code gives true, the new code gives false';
+const SAME_DETAIL = "behaviour is the same on every sampled input";
+const NOT_COMPARED_DETAIL = "no function qualifies for comparison";
+
+interface FakeBehaviour {
+    readonly compare: (input: BehaviourInput) => Promise<Behaviour>;
+    readonly calls: BehaviourInput[];
+}
+
+/** Records each comparison and answers with the next of answers. */
+function comparing(answers: Behaviour[]): FakeBehaviour {
+    const calls: BehaviourInput[] = [];
+    const compare = async (input: BehaviourInput): Promise<Behaviour> => {
+        calls.push(input);
+        const next = answers.shift();
+        if (next === undefined) throw new Error("no behaviour answer left");
+        return next;
+    };
+    return { compare, calls };
+}
+
+/** Like editing(), and keeps the prompt of each fix attempt in charts. */
+function recordingFixes(): { runner: TirionRunner; charts: string[] } {
+    const edit = editing();
+    const charts: string[] = [];
+    let attempt = 1;
+    const runner: TirionRunner = async (call) => {
+        if (call.stage === "pin") return edit(call);
+        charts.push(readFileSync(call.promptFile, "utf8"));
+        attempt += 1;
+        writeFileSync(join(call.cwd, "src", "x.ts"), `export const x = <${attempt}>;\n`);
+        return receipt(true);
+    };
+    return { runner, charts };
 }
 
 describe("runOnePatient", () => {
@@ -545,6 +584,71 @@ describe("runOnePatient", () => {
         assert.equal(charge.merges.length, 1);
     });
 
+    test("a behaviour change on every attempt uses three attempts and merges nothing", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const behaviour = comparing([
+            { verdict: "changed", detail: CHANGED_DETAIL },
+            { verdict: "changed", detail: CHANGED_DETAIL },
+            { verdict: "changed", detail: CHANGED_DETAIL },
+        ]);
+        const fixes = recordingFixes();
+        const charge = fakeCharge();
+        const fake = fakeSkeptic();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, fixes.runner, [LOGIC], fake.deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare });
+        assert.equal(fixes.charts.length, 3);
+        assert.equal(behaviour.calls.length, 3);
+        assert.ok(fixes.charts[1]?.includes('for ("a")'));
+        assert.ok(fixes.charts[1]?.includes("Keep the old answer"));
+        assert.equal(result.outcome, "parked");
+        assert.equal(fake.counts.prs, 0);
+        assert.deepEqual(charge.merges, []);
+    });
+
+    test("a behaviour change then the same answer: healed, with the same detail on the receipt", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const behaviour = comparing([{ verdict: "changed", detail: CHANGED_DETAIL }, { verdict: "same", detail: SAME_DETAIL }]);
+        const fixes = recordingFixes();
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, fixes.runner, [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { behaviour?: string } } };
+        assert.equal(result.outcome, "discharged");
+        assert.equal(fixes.charts.length, 2);
+        assert.equal(behaviour.calls.length, 2);
+        assert.equal(verify.receipt.confirmation.behaviour, SAME_DETAIL);
+    });
+
+    test("a behaviour not compared leaves the fix gone with the detail, and the PR open", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const behaviour = comparing([{ verdict: "not compared", detail: NOT_COMPARED_DETAIL }]);
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; behaviour?: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "gone");
+        assert.equal(verify.receipt.confirmation.behaviour, NOT_COMPARED_DETAIL);
+        assert.equal(result.outcome, "discharged");
+        assert.deepEqual(charge.merges, []);
+        assert.equal(charge.labels.length, 1);
+    });
+
+    test("a fix to a rule that does not rewrite logic is never compared", async () => {
+        const state = tempDir("ward-state-");
+        const behaviour = comparing([]);
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        await runOnePatient({ ...options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: fakeCharge().github }), confirm, compareBehaviour: behaviour.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "gone");
+        assert.equal(behaviour.calls.length, 0);
+    });
+
     test("an issue that is still there is not merged", async () => {
         const state = tempDir("ward-state-");
         const seeded = openLedger(join(state, "trust-ledger.json"));
@@ -556,6 +660,25 @@ describe("runOnePatient", () => {
         assert.equal(verify.receipt.confirmation.verdict, "still there");
         assert.equal(result.outcome, "parked");
         assert.deepEqual(charge.merges, []);
+    });
+
+    test("after a kill at discharge a behaviour compare runs once in total", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const charge = fakeCharge();
+        const failingCharge: ChargeGithub = { ...charge.github, label: async () => {
+            throw new Error("gh down");
+        } };
+        const behaviour = comparing([{ verdict: "same", detail: SAME_DETAIL }]);
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        await runOnePatient({ ...options(repo, state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: failingCharge }), confirm, compareBehaviour: behaviour.compare });
+        const again = await runOnePatient({ ...options(repo, state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; behaviour?: string } } };
+        assert.equal(behaviour.calls.length, 1);
+        assert.equal(verify.receipt.confirmation.behaviour, SAME_DETAIL);
+        assert.equal(again.outcome, "discharged");
     });
 
     test("the check has the packages and cleans up after itself", async () => {

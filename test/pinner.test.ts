@@ -96,7 +96,7 @@ function run(runTirion: TirionRunner, runTests: TestRunner = passing, runLint: L
     return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, runCoverage: passingCoverage, log: SILENT });
 }
 
-async function chartFor(path: string): Promise<string> {
+async function chartFor(path: string, rule: string = PATIENT.rule): Promise<string> {
     const repo = makeTarget();
     const state = tempDir("pinner-state-");
     let chart = "";
@@ -104,7 +104,7 @@ async function chartFor(path: string): Promise<string> {
         targetRepo: repo,
         worktree: join(state, "worktrees", "1-AXQ7kz2a"),
         stateDir: state,
-        patient: { ...PATIENT, path },
+        patient: { ...PATIENT, path, rule },
         rule: RULE,
         runTirion: async (call) => {
             chart = readFileSync(call.promptFile, "utf8");
@@ -225,6 +225,11 @@ describe("pin", () => {
     test("the pin chart names the direct import path of the issue's file", async () => {
         const chart = await chartFor("src/model/model.ts");
         assert.ok(chart.includes("'../../src/model/model'"));
+    });
+
+    test("the pin chart warns about rewritten logic only for a rule that rewrites it", async () => {
+        assert.ok((await chartFor("src/x.ts", "typescript:S2310")).includes("This fix will rewrite logic"));
+        assert.ok(!(await chartFor("src/x.ts", "typescript:S9383")).includes("This fix will rewrite logic"));
     });
 
     test("the pin chart names the direct import path of a root-level file", async () => {

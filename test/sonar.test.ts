@@ -136,6 +136,28 @@ describe("gateStatus", () => {
     });
 });
 
+describe("analysedCommit", () => {
+    test("returns the commit sha of the PR entry whose key matches", async () => {
+        const { fetch, urls } = fakeFetch(() =>
+            jsonResponse({
+                pullRequests: [
+                    { key: "6", commit: { sha: "old000" } },
+                    { key: "16", commit: { sha: "e15a1216" } },
+                ],
+            }),
+        );
+        assert.equal(await client(fetch).analysedCommit?.("16"), "e15a1216");
+        const url = new URL(urls[0] ?? "");
+        assert.equal(url.pathname, "/api/project_pull_requests/list");
+        assert.equal(url.searchParams.get("project"), "nw_app");
+    });
+
+    test("is undefined when no PR entry has the key", async () => {
+        const { fetch } = fakeFetch(() => jsonResponse({ pullRequests: [{ key: "6", commit: { sha: "old000" } }] }));
+        assert.equal(await client(fetch).analysedCommit?.("16"), undefined);
+    });
+});
+
 describe("error handling", () => {
     test("a 401 throws an error that names the API path and not the token", async () => {
         const { fetch } = fakeFetch(() => new Response("unauthorized", { status: 401 }));

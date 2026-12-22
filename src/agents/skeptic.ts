@@ -56,6 +56,7 @@ export interface SkepticGit {
     changedFiles?(worktree: string): Promise<string[]>;
     commit(worktree: string, message: string): Promise<string>;
     push(worktree: string, branch: string): Promise<void>;
+    head?(worktree: string): Promise<string>;
 }
 
 export interface SkepticGithub {
@@ -66,6 +67,7 @@ export interface SkepticGithub {
 export interface SkepticSonar {
     gateStatus(target: GateTarget): Promise<GateResult>;
     prIssues(pullRequest: number): Promise<PrIssue[]>;
+    analysedCommit?(pullRequest: string): Promise<string | undefined>;
 }
 
 export interface ReviseResult {
@@ -213,13 +215,27 @@ async function publish(options: VerifyOptions, state: RunState): Promise<PrRef> 
     return pr;
 }
 
-async function awaitGate(options: VerifyOptions, pullRequest: number): Promise<GateResult> {
+/** Whether SonarQube's analysis of the PR is on sha; true when the client cannot tell. */
+async function analysedOn(options: VerifyOptions, pullRequest: number, sha: string | undefined): Promise<boolean> {
+    if (sha === undefined || options.sonar.analysedCommit === undefined) return true;
+    return (await options.sonar.analysedCommit(String(pullRequest))) === sha;
+}
+
+/** A gate still on an older commit when the wait ends is PENDING, never the old verdict. */
+function unsettledGate(gate: GateResult, onSha: boolean, sha: string | undefined): GateResult {
+    if (onSha || sha === undefined) return gate;
+    return { status: "PENDING", conditions: [], note: `SonarQube has not analysed ${sha.slice(0, 8)} yet` };
+}
+
+/** Polls until the gate is OK or ERROR on the pushed commit, or the wait ends. */
+async function awaitGate(options: VerifyOptions, pullRequest: number, sha: string | undefined): Promise<GateResult> {
     const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
     const deadline = Date.now() + (options.maxWaitMs ?? DEFAULT_MAX_WAIT_MS);
     for (;;) {
+        const onSha = await analysedOn(options, pullRequest, sha);
         const gate = await options.sonar.gateStatus({ pullRequest: String(pullRequest) });
-        if (gate.status === "OK" || gate.status === "ERROR") return gate;
-        if (Date.now() + pollMs > deadline) return gate;
+        if (onSha && (gate.status === "OK" || gate.status === "ERROR")) return gate;
+        if (Date.now() + pollMs > deadline) return unsettledGate(gate, onSha, sha);
         await sleep(pollMs);
     }
 }
@@ -276,8 +292,9 @@ export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
         const lint = await lintProblem(options);
         if (lint !== undefined) return parked(options, state, lint);
         const pr = await publish(options, state);
-        const gate = await awaitGate(options, pr.number);
-        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, "no gate result");
+        const sha = await options.git.head?.(options.worktree);
+        const gate = await awaitGate(options, pr.number, sha);
+        if (gate.status !== "OK" && gate.status !== "ERROR") return parked(options, state, gate.note ?? "no gate result");
         const record = await gateRecord(options, gate, pr.number);
         state.gates.push(record);
         if (gate.status === "OK") return receiptOf(state, true);
@@ -338,6 +355,9 @@ export function createRealGit(run: CommandRunner = execCommand, options: Network
         },
         async push(worktree, branch) {
             await withNetworkRetry(options, () => git(run, worktree, ["push", "origin", branch]));
+        },
+        head(worktree) {
+            return git(run, worktree, ["rev-parse", "HEAD"]);
         },
     };
 }

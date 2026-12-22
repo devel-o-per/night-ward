@@ -131,7 +131,7 @@ async function branchExists(targetRepo: string, branch: string, run: CommandRunn
     }
 }
 
-async function defaultBranch(targetRepo: string, run: CommandRunner): Promise<string> {
+export async function defaultBranch(targetRepo: string, run: CommandRunner): Promise<string> {
     try {
         const head = await git(targetRepo, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], run);
         return head.replace(/^origin\//, "");

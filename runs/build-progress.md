@@ -106,6 +106,7 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
 
 - 11:05 first test: IPv4 failed 10 of 78 (13%), IPv6 7 of 96 (7%), all 17 of 174 (10%)
 - 11:54 second test: IPv4 failed 4 of 110 (4%), IPv6 7 of 104 (7%), all 11 of 214 (5%); 9 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 0%
+- 12:54 hourly test: IPv4 failed 4 of 109 (4%), IPv6 5 of 110 (5%), all 9 of 219 (4%); 12 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -137,6 +138,13 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - 12 from earlier nights (PRs 2-13, all green). The crew treats them again on new branches, so each can get a second PR. The old PRs are not changed.
   - 3 whose last step failed on the network (PRs 36, 39, 41). The crew goes on at that last step.
   - Nobody touches the run. The fix is already in the build branch (`bbf6b25`). Builds stopped at 12:19 and wait for 15 quiet minutes.
+- 12:26: repeats so far: one parked (tests failed), one passed again (PR 43, a duplicate of PR 3, left open), one waiting for its gate (PR 44, a duplicate of PR 4). Rules that earned trust this morning let the crew merge a repeat by itself when its gate is green, so
+  some duplicates may be merged. Repeats also add to a rule's count of clean fixes, although the issue is the same. That count belongs to this run only.
+- **13:00 check.** The main result is unchanged, 16 of 26. PR 36 was merged by the crew at 12:37: "finished later, after the network recovered", outside the 16. Ten repeats are done:
+  - 5 passed and were **merged by the crew** (their rules had earned trust): PR 45 (repeats PR 5), 46 (PR 8), 47 (PR 9), 49 (PR 7), 50 (PR 11). The comment after merging PR 50 was lost to the network, so the crew logged that patient as an error.
+  - 3 passed and are open: PR 43 (repeats PR 3), 48 (PR 6), 51 (PR 10).
+  - 2 parked: the repeat of PR 2 (tests failed, no new PR) and PR 44 (repeats PR 4; red gate).
+  - PR 52 (repeats PR 12) was being checked; PRs 39 and 41 and the repeat of PR 13 were still to come. Cost since 12:19: $0.10, 23 calls. The originals are untouched.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 

@@ -155,6 +155,11 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - 12 repeats: 10 passed, 2 parked. **Merged by the crew: PRs 45, 46, 47, 49, 50 and 53** (repeats of PRs 5, 8, 9, 7, 11 and 13). Open: PRs 43, 48, 51 and 52 (repeats of PRs 3, 6, 10 and 12). Parked: PR 44 (repeats PR 4) and the repeat of PR 2.
   - Finished later, after the network recovered, outside the 16: PR 36 merged 12:37:49, PR 39 merged 13:01:48, PR 41 merged 13:01:52.
   - At 13:06:40 the PR list failed again. This time nobody was planned, because every patient was already finished in this run.
+- **13:30, a gap in what "healed" means.** A green gate says that a PR adds nothing bad. It does not say that the original issue is gone, and the crew never checked that. Read-only, against SonarQube's analysis of the latest master (`f0acb3d9`):
+  - Of today's 16, five were merged (PRs 27, 28, 29, 30, 37), and all five issues are closed. The other 11 PRs are open (19, 22, 23, 26, 31-35, 40, 42), so master cannot confirm that those fixes work. The issues of PRs 40 and 42 are already closed on master, by other merges.
+  - Outside the 16: PR 36 and the repeats 45 and 46 were merged, but their issues are **still open**. All three are `typescript:S8786` (slow regular expressions). The originals of 45 and 46 are PRs 5 and 8.
+  - SonarQube's PR results do not show the difference: fixed and unfixed PRs both report zero issues. So the 11 open PRs need another check, first of all 33, 34 and 35, which are S8786 too.
+  - Master itself is healthy at 13:26: CI green, gate OK, 36 open issues, 14 of them in test files. To be checked again, with the full tests, before the rehearsal.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
@@ -442,6 +447,7 @@ foreman's recommended options.
 | 2026-12-22 12:19 | 14e, 14e3, 14e3b, 14e3c, 14e4 part 1 | built, on build/crew | claude-haiku-5-5 | 346 of 348 tests; the other 2 need demo/recording/. Five sessions, $0.134 |
 | 2026-12-22 13:22 | 14e7-time-limit | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0097, all builds $2.0455 of $4.50 |
 | 2026-12-22 13:24 | 14e7-time-limit | built, on build/crew | claude-haiku-5-5 | 349 of 351 tests; the other 2 need demo/recording/. $0.010 |
+| 2026-12-22 13:27 | 14e7b-one-retry-setting | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $2.0709 of $4.50 |
 
 ## Gemini usage (builds)
 

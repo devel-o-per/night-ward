@@ -139,6 +139,10 @@ After the official run ends (15:14 IST):
 - 13:51:14 IST: finish build 14e6b-safety-network, exit 0, 189 s
 - 13:51:14 IST: start tests for 14e6b-safety-network (6100 MB available)
 - 13:52:15 IST: finish tests for 14e6b-safety-network, exit 0, 61 s
+- 13:52:42 IST: start build 14e2-wait-for-haiku (6121 MB available)
+- 13:55:10 IST: finish build 14e2-wait-for-haiku, exit 0, 147 s
+- 13:55:10 IST: start tests for 14e2-wait-for-haiku (6089 MB available)
+- 13:56:11 IST: finish tests for 14e2-wait-for-haiku, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -147,6 +151,7 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
 - 11:05 first test: IPv4 failed 10 of 78 (13%), IPv6 7 of 96 (7%), all 17 of 174 (10%)
 - 11:54 second test: IPv4 failed 4 of 110 (4%), IPv6 7 of 104 (7%), all 11 of 214 (5%); 9 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 0%
 - 12:54 hourly test: IPv4 failed 4 of 109 (4%), IPv6 5 of 110 (5%), all 9 of 219 (4%); 12 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
+- 13:55 hourly test: IPv4 failed 3 of 126 (2%), IPv6 0 of 140 (0%), all 3 of 266 (1%); 5 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -497,6 +502,8 @@ foreman's recommended options.
 | 2026-12-22 13:47 | 14e6-safety-tests | built, on build/crew | claude-haiku-5-5 | 367 of 369 tests; the other 2 need demo/recording/. $0.025 |
 | 2026-12-22 13:51 | 14e6b-safety-network | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0279, all builds $2.1609 of $4.50 |
 | 2026-12-22 13:52 | 14e6b-safety-network | built, not committed: goes with 14e2 | claude-haiku-5-5 | 374 of 376 tests. Review: a bad recording would be retried for ever, and the test of the PR list proved too little. $0.028 |
+| 2026-12-22 13:55 | 14e2-wait-for-haiku | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0255, all builds $2.1864 of $4.50 |
+| 2026-12-22 13:56 | 14e2-wait-for-haiku | built, on build/crew | claude-haiku-5-5 | 14e6b and 14e2 together; 386 of 388 tests, the other 2 need demo/recording/. The wait is not wired in yet (14e2b). $0.053 |
 
 ## Gemini usage (builds)
 

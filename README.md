@@ -83,7 +83,7 @@ Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the f
 - Only the durable skeleton exists today. No agent treats a real repository yet.
 - If the process is killed during a step, that one step can run twice. Finished steps are not repeated.
 - It has been run only on Linux under WSL2.
-- Vortex (Tirion's SonarQube checks): not used. On 21 December 2026 (19:30 IST) `tirion vortex setup --cloud eu` was tried for both projects and failed with `Vortex is not enabled for the organization "devel-o-per" · nothing was saved`. Sonar's docs say Vortex is a separate subscription on top of a Team (annual) or Enterprise plan, and this project uses the free plan. So the merge gate is the SonarQube Cloud quality gate on each pull request, which the Skeptic reads through the Web API.
+- Vortex (Tirion's SonarQube checks): not used. On 21 December 2026 (19:30 IST) `tirion vortex setup --cloud eu` was tried for both projects and failed with `Vortex is not enabled for the organization "devel-o-per" · nothing was saved`. Sonar's docs say Vortex is a separate, paid subscription on top of a Team (annual) or Enterprise plan, and this project uses the free plan. A hackathon organiser confirmed on Discord on 21 December 2026 that Vortex is not required. So the merge gate is the SonarQube Cloud quality gate on each pull request, which the Skeptic reads through the Web API.
 - By design a model will write the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
 
 ## Built during the hackathon

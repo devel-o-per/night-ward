@@ -205,6 +205,26 @@ foreman's recommended options.
 | 2026-12-22 06:49 | 07b2-trim-and-breaker | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0289, all builds $1.1552 of $4.50 |
 | 2026-12-22 06:51 | 07b2-trim-and-breaker | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0097, all builds $1.1648 of $4.50 |
 | 2026-12-22 06:52 | trial 2 (recorded) | done: 0 healed | haiku | 05:46-06:46 IST: 39 failed at verify, one cause: untrimmed git output after 07b (fixed by 07b2, plus a breaker after 3 identical failures); $0.24 lost; recorder worked (182 calls, no secrets) but lacks replay data (07c); night watch and exact-issue skip worked; cleaned 36 trial worktrees and 24 unpushed branches |
+| 2026-12-22 06:57 | 07c-record-local | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0265, all builds $1.1914 of $4.50 |
+| 2026-12-22 06:59 | 07c-record-local | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0206, all builds $1.2120 of $4.50 |
+| 2026-12-22 07:02 | 07d-replay | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0210, all builds $1.2330 of $4.50 |
+| 2026-12-22 07:04 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0128, all builds $1.2458 of $4.50 |
+| 2026-12-22 07:06 | 07f-gate-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0271, all builds $1.2729 of $4.50 |
+| 2026-12-22 07:10 | 07f-gate-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0331, all builds $1.3059 of $4.50 |
+| 2026-12-22 07:12 | 08a-cleanup-correctness | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0225, all builds $1.3284 of $4.50 |
+| 2026-12-22 07:14 | 08b-cleanup-style | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0156, all builds $1.3440 of $4.50 |
+| 2026-12-22 07:16 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0130, all builds $1.3570 of $4.50 |
+| 2026-12-22 07:18 | 07e1-fixture-night | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0091, all builds $1.3661 of $4.50 |
+| 2026-12-22 07:20 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0060, all builds $1.3721 of $4.50 |
+| 2026-12-22 07:21 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0104, all builds $1.3826 of $4.50 |
+| 2026-12-22 07:25 | 07e1b-fixture-helper | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0306, all builds $1.4132 of $4.50 |
+| 2026-12-22 07:26 | 07e1b-fixture-helper | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0080, all builds $1.4212 of $4.50 |
+| 2026-12-22 07:30 | 07c2-pinner-runner | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0091, all builds $1.4303 of $4.50 |
+| 2026-12-22 07:31 | 07c2-pinner-runner | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0056, all builds $1.4359 of $4.50 |
+| 2026-12-22 07:35 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0299, all builds $1.4658 of $4.50 |
+| 2026-12-22 07:37 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0100, all builds $1.4758 of $4.50 |
+| 2026-12-22 07:40 | 07e3-replay-cursor | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0147, all builds $1.4905 of $4.50 |
+| 2026-12-22 07:42 | 07c-07f, 08a-08b | done | haiku | record local effects; replay; fixture night recorded and replayed through the real stage handlers; npm run demo (SIGKILL + RESUMED, heals after resume); gate drill (live + offline); cleanup: network retry, lint existing files, lesson on park, absolute state; 257/257. Notes: 07e needed 4 sessions and a split (Haiku context); one foreman glue fix (a test path argument), disclosed in 9ad1d70 |
 
 ## Gemini usage (builds)
 

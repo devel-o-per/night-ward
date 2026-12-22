@@ -115,9 +115,9 @@ export function sessionCapUsd(route: ModelRoute, budgetLeft: number): number {
     return route.id === SONNET_ROUTE.id ? Math.min(left, SONNET_CAP_USD) : left;
 }
 
-/** Attempt 3 tries Sonnet first; attempts 1 and 2 never see it. */
+/** Attempts 2 and 3 try Sonnet first; attempt 1 gives the chain (Haiku first) only. */
 export function routesForAttempt(attempt: number, chain: readonly ModelRoute[]): ModelRoute[] {
-    return attempt >= 3 ? [SONNET_ROUTE, ...chain] : [...chain];
+    return attempt >= 2 ? [SONNET_ROUTE, ...chain] : [...chain];
 }
 
 type Env = Readonly<Record<string, string | undefined>>;

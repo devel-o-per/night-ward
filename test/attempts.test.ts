@@ -91,9 +91,10 @@ describe("failure section", () => {
 });
 
 describe("models per attempt", () => {
-    test("attempts 1 and 2 never choose Sonnet; attempt 3 starts with it", T, () => {
+    test("attempt 1 gives Haiku first; attempts 2 and 3 start with Sonnet", T, () => {
+        assert.equal(routesForAttempt(1, MODEL_CHAIN)[0]?.id, MODEL_CHAIN[0]!.id);
         assert.ok(!routesForAttempt(1, MODEL_CHAIN).some((r) => r.id === SONNET_ROUTE.id));
-        assert.ok(!routesForAttempt(2, MODEL_CHAIN).some((r) => r.id === SONNET_ROUTE.id));
+        assert.equal(routesForAttempt(2, MODEL_CHAIN)[0]?.id, SONNET_ROUTE.id);
         assert.equal(routesForAttempt(3, MODEL_CHAIN)[0]?.id, SONNET_ROUTE.id);
     });
 
@@ -102,6 +103,12 @@ describe("models per attempt", () => {
         assert.equal(sessionCapUsd(SONNET_ROUTE, 0.1), 0.1);
         assert.equal(sessionCapUsd(SONNET_ROUTE, -1), 0);
         assert.equal(sessionCapUsd(MODEL_CHAIN[0]!, 1.5), 1.5);
+    });
+
+    test("when the budget left is below a Sonnet session's cost, Sonnet's cap never exceeds what is left", T, () => {
+        for (const left of [0, 0.01, 0.05, 0.29]) {
+            assert.ok(sessionCapUsd(SONNET_ROUTE, left) <= left);
+        }
     });
 });
 

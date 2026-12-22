@@ -34,6 +34,13 @@ function patient(key: string, outcome: string, verdict?: string, gateGreen = fal
 }
 
 describe("healRates", () => {
+    test("36 open issues, 14 of them in test files: the line says 14 issues in test files", () => {
+        const issues = [...keys("t", 22).map((key) => issue(key)), ...keys("f", 14).map((key) => issue(key, "test file"))];
+        const rates = ratesOf(healRates(pool(issues), []));
+        assert.equal(rates.open, 36);
+        assert.ok(rateLines(rates).some((line) => line.includes("14 issues in test files were referred to a human.")));
+    });
+
     test("10 healed of 12 treatable and 20 open give 83% and 50%", () => {
         const issues = [
             ...keys("t", 12).map((key) => issue(key)),

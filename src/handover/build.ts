@@ -4,6 +4,7 @@ import { createLessons } from "../lib/lessons.ts";
 import { NOT_CONFIRMED, totalsFor, type ReviewPatient } from "./review-time.ts";
 import { PROJECT } from "../ward.ts";
 import { isNetworkDownText } from "../lib/retry.ts";
+import { healRates, type HealRates, type PoolLike } from "./heal-rates.ts";
 
 export interface Unknown {
     readonly value: "unknown";
@@ -508,6 +509,53 @@ function watchedBetweenOf(lines: readonly string[]): boolean {
     return quiet !== -1 && lines.slice(quiet + 1).some((line) => line.includes(" triage start"));
 }
 
+export interface HealedAttempt {
+    readonly key: string;
+    readonly attempt: number;
+}
+
+function isPoolLike(value: Json): value is Json & PoolLike {
+    return Array.isArray(value.issues) && Array.isArray(value.openPrs);
+}
+
+function parsePool(text: string): PoolLike | undefined {
+    try {
+        const parsed: unknown = JSON.parse(text);
+        return isJson(parsed) && isPoolLike(parsed) ? parsed : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Heal rates from pool.json; a file that cannot be parsed is unknown. */
+function ratesOf(poolText: string | undefined, patients: PatientRecord[] | Unknown): HealRates | Unknown {
+    if (poolText === undefined) return unknown("pool.json not found");
+    const pool = parsePool(poolText);
+    if (pool === undefined) return unknown("pool.json cannot be parsed");
+    if (isUnknown(patients)) return unknown("no patients: journal missing");
+    return healRates(pool, patients);
+}
+
+/** Failed attempt counts per issue key, from state/attempts.jsonl. */
+function failedAttemptsOf(text: string | undefined): Map<string, number> | Unknown {
+    if (text === undefined) return unknown("state/attempts.jsonl not found");
+    const counts = new Map<string, number>();
+    for (const row of parseJsonl(text)) {
+        const key = stringField(row, "issueKey");
+        if (key !== undefined) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+}
+
+/** The attempt each healed patient was healed on: its failed attempts plus one. */
+function healedAttemptsOf(patients: PatientRecord[] | Unknown, failed: Map<string, number> | Unknown): HealedAttempt[] | Unknown {
+    if (isUnknown(patients)) return unknown("no patients: journal missing");
+    if (isUnknown(failed)) return failed;
+    return patients
+        .filter((p) => p.outcome === "healed")
+        .map((p) => ({ key: p.key, attempt: (failed.get(p.key) ?? 0) + 1 }));
+}
+
 export async function buildNightJson(nightDir: string): Promise<Json> {
     const state = join(nightDir, "state");
     const logText = readText(join(nightDir, "night.log"));
@@ -517,6 +565,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     const patients = patientsOf(journalText, logText, readText(join(nightDir, "recording", "calls.jsonl")));
     const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
     const spendText = readText(join(state, "anthropic-spend.jsonl"));
+    const poolText = readText(join(nightDir, "pool.json")) ?? readText(join(state, "pool.json"));
     return {
         date: basename(nightDir),
         summary: summaryOf(readText(join(state, "night-summary.json"))),
@@ -531,6 +580,8 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
         gemini: geminiOf(readText(join(dirname(nightDir), "gemini-usage.jsonl")), basename(nightDir)),
         reviewTime: review,
         watchedBetween: watchedBetweenOf(real),
+        rates: ratesOf(poolText, patients),
+        attempts: healedAttemptsOf(patients, failedAttemptsOf(readText(join(state, "attempts.jsonl")))),
     };
 }
 

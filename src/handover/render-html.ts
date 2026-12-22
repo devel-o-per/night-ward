@@ -1,4 +1,4 @@
-import { headlineOf, sectionsOf, timeLine, type Night, type Section } from "./render-md.ts";
+import { headlineOf, healRateLines, sectionsOf, timeLine, titleOf, type Night, type Section } from "./render-md.ts";
 
 const STYLE = [
     "body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2328;background:#fbfbf8}",
@@ -53,7 +53,7 @@ function sectionHtml(section: Section): string {
 }
 
 export function renderHtml(night: Night): string {
-    const title = `Night Ward handover: ${night.date}`;
+    const title = titleOf(night);
     const body = sectionsOf(night).map(sectionHtml).join("\n");
     return [
         "<!DOCTYPE html>",
@@ -67,6 +67,7 @@ export function renderHtml(night: Night): string {
         `<h1>${inline(title)}</h1>`,
         `<p class="headline">${inline(headlineOf(night))}</p>`,
         `<p class="time">${inline(timeLine(night))}</p>`,
+        ...healRateLines(night).map((line) => `<p>${inline(line)}</p>`),
         body,
         "</body>",
         "</html>",

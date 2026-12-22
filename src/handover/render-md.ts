@@ -1,4 +1,5 @@
-import { isUnknown, unknown, type Incident, type ParkedGroup, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
+import { isUnknown, unknown, type HealedAttempt, type Incident, type ParkedGroup, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
+import { rateLines, type HealRates } from "./heal-rates.ts";
 import { assumptionsText, NOT_CONFIRMED, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
 
 export interface ModelSpend {
@@ -50,6 +51,8 @@ export interface Night {
     readonly gemini: Maybe<GeminiSummary>;
     readonly reviewTime: Maybe<ReviewTotals>;
     readonly watchedBetween?: boolean;
+    readonly rates?: HealRates | Unknown;
+    readonly attempts?: HealedAttempt[] | Unknown;
 }
 
 export interface Section {
@@ -327,7 +330,36 @@ export function sectionsOf(night: Night): Section[] {
     ];
 }
 
+export function titleOf(night: Night): string {
+    const rates = night.rates;
+    const rehearsal = rates !== undefined && !isUnknown(rates) && rates.rehearsal;
+    return `${rehearsal ? "REHEARSAL, " : ""}Night Ward handover: ${night.date}`;
+}
+
+function costPerHealedLine(night: Night): string {
+    const healed = keysWith(listOf(night.patients), "healed").length;
+    const spend = night.spend;
+    const time = timeWorkedOf(night);
+    const cost = isUnknown(spend) || healed === 0 ? "unknown" : `$${(spend.usd / healed).toFixed(3)}`;
+    const minutes = isUnknown(time) || healed === 0 ? "unknown" : `${Math.round(time.workedMinutes / healed)} min`;
+    return `Cost per healed patient: ${cost}. Worked time per healed patient: ${minutes}.`;
+}
+
+function healedOnLine(night: Night): string {
+    const attempts = night.attempts ?? unknown("attempts not recorded");
+    if (isUnknown(attempts) || attempts.length === 0) return "Healed on attempt: unknown.";
+    const last = Math.max(...attempts.map((a) => a.attempt));
+    const parts = Array.from({ length: last }, (_, i) => `attempt ${i + 1}: ${attempts.filter((a) => a.attempt === i + 1).length}`);
+    return `Healed on ${parts.join(", ")}.`;
+}
+
+/** The heal rates under the time line; an old night.json without rates has none. */
+export function healRateLines(night: Night): string[] {
+    if (night.rates === undefined) return [];
+    return [...rateLines(night.rates), costPerHealedLine(night), healedOnLine(night)];
+}
+
 export function renderMarkdown(night: Night): string {
     const body = sectionsOf(night).map((s) => `## ${s.title}\n\n${s.lines.join("\n")}`);
-    return [`# Night Ward handover: ${night.date}`, headlineOf(night), timeLine(night), ...body].join("\n\n") + "\n";
+    return [`# ${titleOf(night)}`, headlineOf(night), timeLine(night), ...healRateLines(night), ...body].join("\n\n") + "\n";
 }

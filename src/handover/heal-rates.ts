@@ -1,5 +1,6 @@
 import { isUnknown, unknown, type PatientRecord, type Unknown } from "./build.ts";
 import { NOT_CONFIRMED } from "./review-time.ts";
+import type { Decision, IssueClass } from "../lib/pool.ts";
 
 export interface PoolLike {
     readonly rehearsal?: boolean;
@@ -27,21 +28,22 @@ export interface HealRates extends OutcomeCounts {
     readonly open: number;
     readonly treatablePercent: number | undefined;
     readonly openPercent: number | undefined;
-    readonly inTestFiles: readonly PrRef[];
+    readonly inTestFiles: number;
     readonly alreadyTreated: readonly PrRef[];
     readonly closedForRetry: readonly PrRef[];
 }
 
 type Bucket = keyof OutcomeCounts;
 
-const TREATABLE = "treatable";
-const DECISION_TEST_FILE = "referred to a human";
-const DECISION_ALREADY_TREATED = "already treated";
-const DECISION_CLOSED = "closed and retried";
+const TREATABLE: IssueClass = "treatable";
+const TEST_FILE: IssueClass = "test file";
+const DECISION_ALREADY_TREATED: Decision = "already treated";
+const DECISION_CLOSED: Decision = "closed and retried";
 
 function bucketOf(patient: PatientRecord | undefined): Bucket {
     if (patient === undefined) return "notReached";
     const gone = patient.confirmation?.verdict === "gone";
+    if (patient.outcome === "healed") return "healed";
     if (patient.outcome === "discharged") return gone ? "healed" : "notConfirmed";
     if (patient.outcome === NOT_CONFIRMED) return "notConfirmed";
     if (patient.outcome === "parked") return "parked";
@@ -59,7 +61,7 @@ function percentOf(part: number, whole: number): number | undefined {
     return whole === 0 ? undefined : Math.floor((part * 100) / whole);
 }
 
-function prsDecided(pool: PoolLike, decision: string): PrRef[] {
+function prsDecided(pool: PoolLike, decision: Decision): PrRef[] {
     return pool.openPrs
         .filter((pr) => pr.decision === decision)
         .map((pr) => ({ pr: pr.number, url: pr.url }));
@@ -77,7 +79,7 @@ export function healRates(pool: PoolLike | undefined, patients: readonly Patient
         open: pool.issues.length,
         treatablePercent: percentOf(counts.healed, treatableKeys.length),
         openPercent: percentOf(counts.healed, pool.issues.length),
-        inTestFiles: prsDecided(pool, DECISION_TEST_FILE),
+        inTestFiles: pool.issues.filter((issue) => issue.class === TEST_FILE).length,
         alreadyTreated: prsDecided(pool, DECISION_ALREADY_TREATED),
         closedForRetry: prsDecided(pool, DECISION_CLOSED),
     };
@@ -119,11 +121,15 @@ function prLines(heading: string, refs: readonly PrRef[]): string[] {
     return [heading, ...refs.map((ref) => `  PR #${ref.pr}: ${ref.url}`)];
 }
 
+function testFilesText(count: number): string {
+    return count === 1 ? "1 issue in a test file was referred to a human." : `${count} issues in test files were referred to a human.`;
+}
+
 export function rateLines(rates: HealRates | Unknown): string[] {
     if (isUnknown(rates)) return [`Heal rates: unknown (${rates.why})`];
     return [
         headline(rates),
-        `Treatable means every open issue that is not in a test file and has no open PR with a green gate and a confirmed fix. ${rates.inTestFiles.length} issues in test files were referred to a human.`,
+        `Treatable means every open issue that is not in a test file and has no open PR with a green gate and a confirmed fix. ${testFilesText(rates.inTestFiles)}`,
         ...outcomeLines(rates),
         ...prLines(`Already treated, PR open: ${rates.alreadyTreated.length}`, rates.alreadyTreated),
         ...prLines(`Closed for a retry: ${rates.closedForRetry.length}`, rates.closedForRetry),

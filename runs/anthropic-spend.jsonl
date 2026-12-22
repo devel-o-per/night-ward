@@ -154,3 +154,4 @@
 {"at":"2026-12-22T13:33:10+00:00","task":"15c2-behaviour-tests","model":"anthropic:claude-haiku-5-5","usd":0.028928,"input":1106711,"cached":1039513,"cache_write":67126,"output":20332,"requests":21,"source":"tirion-result"}
 {"at":"2026-12-22T13:36:52+00:00","task":"15c3-behaviour-test-fakes","model":"anthropic:claude-haiku-5-5","usd":0.00594,"input":123941,"cached":101638,"cache_write":22287,"output":4289,"requests":5,"source":"tirion-result"}
 {"at":"2026-12-22T13:43:50+00:00","task":"10c-handover-reasons","model":"anthropic:claude-haiku-5-5","usd":0.026474,"input":858401,"cached":801960,"cache_write":56377,"output":22853,"requests":21,"source":"tirion-result"}
+{"at":"2026-12-22T13:49:03+00:00","task":"10c3-time-and-behaviour","model":"anthropic:claude-haiku-5-5","usd":0.014244,"input":107597,"cached":63144,"cache_write":44441,"output":16124,"requests":3,"source":"tirion-result"}

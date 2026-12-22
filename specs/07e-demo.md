@@ -20,7 +20,8 @@ nothing else.
    recording's first `at` and moves forward by each pause (so pauses take 0 real seconds), and `--hours 1`. It never writes
    to `runs/`.
 3. **Kill and resume.** The demo runs the night in a child process (`node src/demo.ts --child <tmp>`). When the child's log
-   shows the first `fix start` of the second patient, the parent kills it with `SIGKILL`, prints that it did, starts the child
+   shows the first `fix start` of the second patient (of the first patient if the recording has only one; the test fixture
+   has one), the parent kills it with `SIGKILL`, prints that it did, starts the child
    again on the same folder and shows its `RESUMED` line (the journal resume). The second run must repeat no finished stage.
 4. **Labels.** Every line the demo prints starts with `[RECORDED, OFFLINE]`. The first lines say the recording's date, the
    target, that waits are shortened, and that the run needs no keys and no network.
@@ -34,3 +35,7 @@ nothing else.
   repeats no finished stage; a missing or changed recording exits 1.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/demo.test.ts`. Both must pass. Report failures honestly.
+
+## Status after the first full attempt
+`src/demo.ts` and `test/demo.test.ts` exist. Two tests fail: the fixture recording has one patient, so the kill (set for the
+second patient) never happens and the demo exits non-zero. Apply the rule above and make both pass.

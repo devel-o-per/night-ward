@@ -536,9 +536,12 @@ function ratesOf(poolText: string | undefined, patients: PatientRecord[] | Unkno
     return healRates(pool, patients);
 }
 
-/** Failed attempt counts per issue key, from state/attempts.jsonl. */
-function failedAttemptsOf(text: string | undefined): Map<string, number> | Unknown {
-    if (text === undefined) return unknown("state/attempts.jsonl not found");
+/**
+ * Failed attempt counts per issue key, from state/attempts.jsonl. The file is only written when an
+ * attempt fails, so a missing file means no attempt failed when the night has a pool.json.
+ */
+function failedAttemptsOf(text: string | undefined, hasPool: boolean): Map<string, number> | Unknown {
+    if (text === undefined) return hasPool ? new Map<string, number>() : unknown("state/attempts.jsonl not found");
     const counts = new Map<string, number>();
     for (const row of parseJsonl(text)) {
         const key = stringField(row, "issueKey");
@@ -565,7 +568,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     const patients = patientsOf(journalText, logText, readText(join(nightDir, "recording", "calls.jsonl")));
     const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
     const spendText = readText(join(state, "anthropic-spend.jsonl"));
-    const poolText = readText(join(nightDir, "pool.json")) ?? readText(join(state, "pool.json"));
+    const poolText = poolTextOf(nightDir);
     return {
         date: basename(nightDir),
         summary: summaryOf(readText(join(state, "night-summary.json"))),
@@ -581,7 +584,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
         reviewTime: review,
         watchedBetween: watchedBetweenOf(real),
         rates: ratesOf(poolText, patients),
-        attempts: healedAttemptsOf(patients, failedAttemptsOf(readText(join(state, "attempts.jsonl")))),
+        attempts: healedAttemptsOf(patients, failedAttemptsOf(readText(join(state, "attempts.jsonl")), poolText !== undefined)),
     };
 }
 
@@ -601,11 +604,16 @@ export function poolIn(nightDir: string): PoolLike | Unknown {
     return parsePool(text) ?? unknown("pool.json cannot be parsed");
 }
 
+/** The night's pool.json text, from the folder or from state/. */
+function poolTextOf(nightDir: string): string | undefined {
+    return readText(join(nightDir, "pool.json")) ?? readText(join(nightDir, "state", "pool.json"));
+}
+
 /** The attempt each healed patient was healed on, for one night. */
 export function healedAttemptsIn(nightDir: string): HealedAttempt[] | Unknown {
     return healedAttemptsOf(
         patientsIn(nightDir),
-        failedAttemptsOf(readText(join(nightDir, "state", "attempts.jsonl"))),
+        failedAttemptsOf(readText(join(nightDir, "state", "attempts.jsonl")), poolTextOf(nightDir) !== undefined),
     );
 }
 

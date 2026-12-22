@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test } from "node:test";
@@ -71,5 +71,39 @@ describe("rates", () => {
     test("a folder without pool.json is an error, not a zero", () => {
         const folder = mkdtempSync(join(tmpdir(), "rates-"));
         assert.throws(() => loadRun(folder), /pool\.json not found/);
+    });
+
+    test("an issue healed in the rehearsal and parked at night is treatable and not healed at night, once in Combined", () => {
+        const before: RunData = { name: "a", openKeys: ["x"], outcomes: [healed("x", 1)], usd: 1 };
+        const after: RunData = { name: "b", openKeys: ["x"], outcomes: [unhealed("x")], usd: 1 };
+        const nightRow = rowOf("Night", after);
+        assert.equal(nightRow.treatable, 1);
+        assert.equal(nightRow.healed, 0);
+        const combined = rowOf("Combined", combineRuns([before, after]));
+        assert.equal(combined.treatable, 1);
+        assert.equal(combined.healed, 1);
+        assert.match(renderReport([before], after), /1 issue was in more than one run/);
+    });
+
+    test("an issue with the class already treated is open at night, not treatable", () => {
+        const folder = mkdtempSync(join(tmpdir(), "rates-"));
+        mkdirSync(join(folder, "state"), { recursive: true });
+        const pool = { issues: [{ key: "t1", class: "treatable" }, { key: "a1", class: "already treated" }], openPrs: [] };
+        writeFileSync(join(folder, "pool.json"), JSON.stringify(pool));
+        const verify = { taskId: "t1", stepId: "verify", status: "succeeded", result: { status: "done", receipt: { gateGreen: true, confirmation: { verdict: "gone", judge: "charge nurse", detail: "closed" } } } };
+        writeFileSync(join(folder, "state", "journal.jsonl"), `${JSON.stringify(verify)}\n`);
+        writeFileSync(join(folder, "state", "anthropic-spend.jsonl"), `${JSON.stringify({ model: "m", usd: 0.5 })}\n`);
+        const run = loadRun(folder);
+        assert.deepEqual(run.openKeys, ["t1", "a1"]);
+        assert.deepEqual(run.outcomes.map((outcome) => outcome.key), ["t1"]);
+    });
+
+    test("without a night there is no Night row and no small-pool line; cost has three decimals", () => {
+        const report = renderReport([rehearsal("2026-12-21")], undefined);
+        assert.doesNotMatch(report, /\| Night \|/);
+        assert.doesNotMatch(report, /Small pool/);
+        assert.match(report, /\| Combined \|/);
+        assert.match(report, /\$2\.000/);
+        assert.match(report, /\$0\.333/);
     });
 });

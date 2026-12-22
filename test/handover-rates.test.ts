@@ -1,10 +1,11 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildNightJson, isUnknown, type PatientRecord } from "../src/handover/build.ts";
 import { healRates, type HealRates } from "../src/handover/heal-rates.ts";
+import { loadRun } from "../src/handover/rates.ts";
 import { renderHtml } from "../src/handover/render-html.ts";
 import { renderMarkdown, type Night } from "../src/handover/render-md.ts";
 import { totalsFor } from "../src/handover/review-time.ts";
@@ -121,5 +122,30 @@ describe("buildNightJson rates and attempts", () => {
         await withNight({ pool: "{not json" }, async (dir) => {
             assert.equal(isUnknown((await buildNightJson(dir)).rates), true);
         });
+    });
+});
+
+/** A night folder with a journal healing t1 and a spend file, and no attempts.jsonl. */
+function nightWithoutAttempts(pool: string | undefined): string {
+    const dir = join(mkdtempSync(join(tmpdir(), "handover-rates-")), DATE);
+    mkdirSync(join(dir, "state"), { recursive: true });
+    writeFileSync(join(dir, "state", "journal.jsonl"), journalFor("t1"));
+    writeFileSync(join(dir, "state", "anthropic-spend.jsonl"), `${JSON.stringify({ model: "m", usd: 0.5 })}\n`);
+    if (pool !== undefined) writeFileSync(join(dir, "pool.json"), pool);
+    return dir;
+}
+
+describe("loadRun attempts without attempts.jsonl", () => {
+    test("with pool.json, a healed patient with no attempts.jsonl was healed on attempt 1", () => {
+        assert.deepEqual(loadRun(nightWithoutAttempts(POOL)).outcomes.map((outcome) => outcome.attempt), [1]);
+    });
+
+    test("without pool.json, the night is an error, not a guess", () => {
+        assert.throws(() => loadRun(nightWithoutAttempts(undefined)), /pool\.json not found/);
+    });
+
+    const real = join(process.cwd(), "runs", "rehearsal", DATE);
+    test("loadRun reads the real rehearsal folder", { skip: !existsSync(join(real, "state")) }, () => {
+        assert.equal(loadRun(real).name, DATE);
     });
 });

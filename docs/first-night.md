@@ -19,7 +19,7 @@
 | Parked: other | 3: two pin tests did not import the code under test; one PR conflicted with `master`, so SonarQube never checked it (PR 38) |
 | Time spent treating those patients | 2 h 9 min |
 | Time lost to [repeats](repeated-patients.md) | 47 min, not useful work |
-| Time keeping watch, with nothing to treat | about 3 h 19 min |
+| Time keeping watch, with nothing to treat | 3 h 15 min |
 | Haiku cost of those patients | $0.25, about $0.015 per patient that passed every check |
 | Haiku cost of the repeats | $0.11 (25 calls, PRs 36, 39 and 41 included) |
 | Code version | tag `single-target-ok` (`fd03ef93`) |

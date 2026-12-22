@@ -361,6 +361,10 @@ After the official run ends (15:14 IST):
 - 19:06:55 IST: finish build 15c3-behaviour-test-fakes, exit 0, 46 s
 - 19:06:55 IST: start tests for 15c3-behaviour-test-fakes (6114 MB available)
 - 19:08:13 IST: finish tests for 15c3-behaviour-test-fakes, exit 0, 77 s
+- 19:11:25 IST: start build 10c-handover-reasons (6143 MB available)
+- 19:13:54 IST: finish build 10c-handover-reasons, exit 0, 149 s
+- 19:13:54 IST: start tests for 10c-handover-reasons (6132 MB available)
+- 19:15:10 IST: finish tests for 10c-handover-reasons, exit 0, 77 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -857,6 +861,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 19:03 | 15c2-behaviour-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0289, all builds $4.0225 of $4.50 |
 | 2026-12-22 19:06 | 15c3-behaviour-test-fakes | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0059, all builds $4.0284 of $4.50 |
 | 2026-12-22 19:11 | 15c3-behaviour-test-fakes | built, on build/crew | claude-haiku-5-5 | 15c2 and 15c3; each rule was broken on purpose and the tests failed as they should. 623 of 625, the other 2 need the demo recording |
+| 2026-12-22 19:13 | 10c-handover-reasons | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0265, all builds $4.0549 of $4.50 |
+| 2026-12-22 19:17 | 10c-handover-reasons | built, on build/crew | claude-haiku-5-5 | Part of 10c; tried on run 1's real files (5 of 9 parked: low coverage). The rest follows in 10c3 and 10c4 |
 
 ## Gemini usage (builds)
 

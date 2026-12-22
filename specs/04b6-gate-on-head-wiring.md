@@ -1,6 +1,7 @@
 # Task 04b6: pass `analysedCommit` through to the Skeptic in the ward and the drill
 
-Edit only `src/ward.ts`, `src/drill/gate-drill.ts`, `test/ward.test.ts` and `test/gate-drill.test.ts`. Edit nothing else.
+Edit only `src/ward.ts`, `src/drill/gate-drill.ts`, `src/lib/replay.ts`, `test/ward.test.ts`, `test/gate-drill.test.ts` and
+`test/replay.test.ts`. Edit nothing else.
 
 Ground rules: TypeScript run directly by Node 22 type stripping. No `any`, no `as unknown as` casts. Functions stay small. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -20,3 +21,9 @@ arrow function that calls it), so the recorder records it and the replay answers
 - The drill's live wiring with a fake client that has `analysedCommit` exposes it.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/ward.test.ts test/gate-drill.test.ts`. Both must pass. Report failures honestly.
+
+## Review note after the first attempt
+Two tests now fail (`test/fixture-night.test.ts` replay, `test/demo.test.ts` resume): the replay's sonar always offers
+`analysedCommit`, so the night calls it, but recordings made by clients without that method have no such entry, and replay
+throws. In `createReplay`, offer `analysedCommit` only when the recording has at least one `sonar` entry named
+`analysedCommit`. Test it in `test/replay.test.ts`.

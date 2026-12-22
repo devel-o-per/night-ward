@@ -1,24 +1,27 @@
 # Build progress
 
-## Plan for the second run (written Dec 22 morning, while the official run is on; no build or test runs until it ends)
+## Plan for the second run (owner's targets, Dec 22; no build or test runs until the official run ends)
 
-Forks set up on Dec 22 (own public SonarQube project, default gate, analysis workflow, label; inherited workflows off):
-sql-formatter 13 open issues (9 in `src/`, 4 in tests), gate OK; ts-jest 12 (all in `src/`), second analysis started 09:1x. Their first
-runs failed only because a first analysis has no baseline, so the gate is `NONE`; nothing in the gate was changed.
+**Target:** heal 90% of treatable patients, 85% at least, under $0.05 per healed patient, nothing merged on a red gate.
+**Treatable:** every open issue not in a test file. Fixed before the run (`specs/14b`). Issues with an open Night Ward PR are counted separately.
+**Never:** weaken the gate, exclude code from coverage, suppress issues, or skip hard patients. Below 85%: report the real number and why.
+**Money:** $6 in total, $1.50 of it kept for the night. Everything before the night must stay under $4.50; tell the owner before it would not.
 
-Order after the official run ends (15:14 IST):
-0. Commit and push its evidence. Then close, unmerged and with a comment, **only** the PRs this night parked for low coverage
-   (`new_coverage` the only failed condition), so the second run can retry them. Leave every other PR alone. List the closed ones here.
-1. `specs/10a-target-setup.md`; `pnpm install --ignore-scripts` and `pnpm run grammar` in `~/ward/sql-formatter`; check its tests take
-   under 2 minutes and lint is clean; add `.night-ward.json` to the fork; heal one real patient there.
-2. `specs/10b-coverage-test.md`, then `10b2` (one try at a real test when only coverage fails). Then `10c` (handover: parked by
-   reason, time worked and time on watch).
-3. `specs/11-memory-between-nights.md`. Seed: copy the official night's `state/memory` to `state/memory` in the repo root (ignored by git).
-4. `specs/12a`, `12b`, `12c` (reviewer). **Dropped if not tested by 19:30 IST.**
-5. `specs/13-pin-test-place.md` and ts-jest, only if time is left; one real patient healed there first.
-6. Full suite, main green, gate OK, go/no-go to the owner. Start 22:00 IST, midnight at the latest.
-- Quality over hours: no support for editing test files, and nothing is slowed down to fill time.
-- The second run needs its own `--runs` folder: `runs/2026-12-22/` is taken, and starting there would resume the first night.
+After the official run ends (15:14 IST):
+1. Commit and push its evidence (never `state/`), after a secret scan.
+2. Report: healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
+3. Close, unmerged and with a comment, the PRs of all parked treatable patients of that night. List them; touch no other PR. Their old branches
+   hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
+4. Build, biggest park reason first (today that is coverage): `14a`, `14b`, `14c`, `14d`, `10b`, `10b2`. Before `14a`: one tiny Tirion call to check that Sonnet
+   works (`claude-sonnet-5-5` is in Tirion's list; use 5.6 if `tirion providers refresh` offers it, same price).
+5. Rehearse on about 8 of today's parked treatable patients with different reasons (`--only`, `--record`, `runs/rehearsal`). Reported apart from the night.
+   Under 85%: fix the top cause and rehearse again.
+6. `10c` (both heal rates, reasons, time worked).
+7. `10a`, then sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
+8. `11` memory between nights. 9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. ts-jest (`13`) is dropped.
+10. Main green, gate OK, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
+- `npm run demo` must use a recording made by the new code (the rehearsal or tonight's run): replay compares prompts exactly, so today's
+  recording will not replay after `14c`.
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -30,6 +33,8 @@ Order after the official run ends (15:14 IST):
 - 09:10 check: running; 1 healed, 1 parked, no errors, $0.04. Parked: PR 20, a **real red gate** (09:07): new coverage 0.0%, 80% needed.
   The crew sent it back to the Surgeon once, Tirion changed nothing, and it was parked. The PR is open and unmerged.
 - 09:12 PR 21 parked the same way (new coverage 0.0%).
+- 09:20 check: 3 healed, 2 parked, no errors, $0.076.
+- Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**
 > State: main `2b30918` is green (CI success, gate OK, 281 tests) and holds multi-target support (09a-09c).

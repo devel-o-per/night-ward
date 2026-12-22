@@ -1,4 +1,4 @@
-# Task 13: a target can say where pin tests go (for ts-jest, only if there is time)
+# Task 13: a target can say where pin tests go (DROPPED, owner, Dec 22: ts-jest is not part of tonight's run)
 
 Edit only `src/agents/surgeon.ts`, `src/agents/pinner.ts`, `src/ward.ts`, `test/surgeon.test.ts`, `test/pinner.test.ts` and `test/ward.test.ts`.
 

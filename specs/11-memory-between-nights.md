@@ -22,8 +22,7 @@ Lessons live in `<night folder>/state/memory`, so every night starts with none.
 5. A failed copy, or a store that cannot be read, never stops the night: log it and go on.
 6. Log one line from `memory`: `<n> lessons from earlier nights`, `no lessons from earlier nights`, or `could not load lessons: <reason>`.
    At the end log `<n> lessons saved for the next night` or `could not save lessons: <reason>`.
-7. Do not change any chart text, heading or the text `recall` returns. Replay compares prompts exactly, so a changed chart
-   would break the recordings we already have.
+7. Do not change any chart text, heading or the text `recall` returns.
 8. Only lessons carry over. The trust ledger still starts empty each night, so no rule is promoted sooner.
 
 ## Tests

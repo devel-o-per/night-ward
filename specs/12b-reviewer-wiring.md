@@ -11,7 +11,8 @@ Task 12a added `src/agents/reviewer.ts` (`Reviewer`, `Review`, `createReviewer`)
 ## What to change
 1. `VerifyOptions` gets `reviewer?: Reviewer` and `VerifyReceipt` gets `reviews?: readonly Review[]`. In `verify`, after the
    tests and lint pass and before `publish`, call the reviewer with the full diff against the merge base (tracked and new
-   files, without the pin test) and the pin test's text. After a revision it is asked again.
+   files, without the pin test) and the pin test's text. It is asked again on every later
+   attempt. An objection parks at once: the reviewer does not hand out retries.
 2. Only `object` changes anything: park with `reviewer objected: <file>: <reason>`. Every other verdict goes on to
    `publish` exactly as today. The gate, tests and lint are never skipped because of a review.
 3. Building the diff can fail too: then log `patient <key> review: failed: <reason>` from `reviewer` and go on.
@@ -27,7 +28,7 @@ Task 12a added `src/agents/reviewer.ts` (`Reviewer`, `Review`, `createReviewer`)
 
 ## Tests
 - `object` parks before any commit, push or PR, and the reason is in the receipt.
-- `no objection` with a red gate still parks after one revision: the reviewer cannot rescue a patient.
+- `no objection` with a red gate still parks when the attempts run out: the reviewer cannot rescue a patient.
 - `failed`, `invalid` and `skipped` each go on to the PR.
 - Without a reviewer the existing tests pass unchanged.
 - A review adds a `stage: "review"` line to the spend file.

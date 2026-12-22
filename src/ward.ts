@@ -86,6 +86,8 @@ export interface OnePatientOptions {
     readonly confirm?: ConfirmSetup;
     /** Compares the old and new behaviour of a fix to a rule that rewrites logic; the real comparison by default. */
     readonly compareBehaviour?: typeof compareBehaviour;
+    /** How often the gate is polled while it is pending; the demo sets 1 so a replay waits no real time. */
+    readonly gatePollMs?: number;
 }
 
 export interface PatientState {
@@ -652,6 +654,7 @@ async function verifyStage(
         attempts,
         coverage: coverageFor(options, runner, patient, worktree, baseOf(state, previous), attempts),
         ...confirmOption(options, patient, worktree, baseOf(state, previous)),
+        ...(options.gatePollMs === undefined ? {} : { pollMs: options.gatePollMs }),
     });
     state.verify = receipt;
     const json = verifyReceiptJson(receipt, { projectKey, targetRepo: options.targetRepo });

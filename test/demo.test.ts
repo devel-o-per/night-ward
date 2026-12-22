@@ -18,7 +18,7 @@ interface Run {
 }
 
 /** Writes calls.jsonl, judges.json and a matching meta.json for a fixture night; returns the demo recording folder. */
-async function fixtureDemo(root: string, sha256Override?: string): Promise<string> {
+async function fixtureDemo(root: string, sha256Override?: string, extra: Record<string, unknown> = {}): Promise<string> {
     const target = await makeFixtureTarget(root);
     const { folder } = await recordFixtureNight(root, target);
     const dir = join(root, "demo-recording");
@@ -32,6 +32,7 @@ async function fixtureDemo(root: string, sha256Override?: string): Promise<strin
         target: "fixture-target",
         patients: 1,
         sha256: sha256Override ?? sha256,
+        ...extra,
     }, null, 2)}\n`);
     return dir;
 }
@@ -87,5 +88,35 @@ describe("npm run demo", () => {
         const run = await runDemo(await fixtureDemo(root, "0".repeat(64)));
         assert.equal(run.code, 1);
         assert.match(run.output, /differs from meta\.json/);
+    });
+
+    test("killAt 1 kills at the first patient", async () => {
+        const root = mkdtempSync(join(tmpdir(), "demo-test-"));
+        const run = await runDemo(await fixtureDemo(root, undefined, { killAt: 1 }));
+        assert.match(run.output, /killed the night with SIGKILL .*\(distinct patient 1\)/);
+    });
+
+    test("killAt 0 and killAt 9 exit 1 with an error that names meta.json", async () => {
+        for (const killAt of [0, 9]) {
+            const root = mkdtempSync(join(tmpdir(), "demo-test-"));
+            const run = await runDemo(await fixtureDemo(root, undefined, { killAt }));
+            assert.equal(run.code, 1, run.output);
+            assert.match(run.output, /meta\.json has a killAt that is not a whole number from 1 to patients/);
+        }
+    });
+
+    test("the pool and log sentences are printed only when those files are there", async () => {
+        const bare = mkdtempSync(join(tmpdir(), "demo-test-"));
+        const bareRun = await runDemo(await fixtureDemo(bare));
+        assert.doesNotMatch(bareRun.output, /its own pool\.json/);
+        assert.doesNotMatch(bareRun.output, /read from the night's log/);
+
+        const root = mkdtempSync(join(tmpdir(), "demo-test-"));
+        const dir = await fixtureDemo(root);
+        writeFileSync(join(dir, "pool.json"), JSON.stringify({ openPrs: [] }));
+        writeFileSync(join(dir, "night.log"), "");
+        const run = await runDemo(dir);
+        assert.match(run.output, /its own pool\.json/);
+        assert.match(run.output, /read from the night's log, not run again/);
     });
 });

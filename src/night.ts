@@ -62,7 +62,7 @@ export interface NightArgs {
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
 
-type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "runCoverage" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey" | "confirm">>;
+type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "runCoverage" | "ping" | "skeptic" | "chargeGithub" | "compareBehaviour" | "revertSource" | "projectKey" | "confirm" | "gatePollMs">>;
 
 export interface NightDeps {
     readonly env: Env;

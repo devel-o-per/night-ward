@@ -375,8 +375,9 @@ function recordedFailuresOf(calls: readonly Json[], prNumber: number | undefined
 function parkedFields(reason: string, path: string | undefined, verify: JournalRecord | undefined, calls: readonly Json[], prNumber: number | undefined): Partial<PatientRecord> {
     const journalFailures = fieldOf(receiptOf(verify), "gateFailures");
     const failures = Array.isArray(journalFailures) ? stringsOf(journalFailures) : recordedFailuresOf(calls, prNumber);
-    const causeRecorded = failures !== undefined || path !== undefined || reason.startsWith("low coverage:");
-    return { parkedGroup: parkedGroupOf(path, failures ?? [], reason), causeRecorded };
+    const group = parkedGroupOf(path, failures ?? [], reason);
+    const causeRecorded = failures !== undefined || group === "issue in a test file" || reason.startsWith("low coverage:") || prNumber === undefined;
+    return { parkedGroup: group, causeRecorded };
 }
 
 function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[], calls: readonly Json[], taskId: string): PatientRecord | undefined {

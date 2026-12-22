@@ -197,6 +197,9 @@ foreman's recommended options.
 | 2026-12-22 05:26 | 06h-handover-receipts | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0246, all builds $1.0449 of $4.50 |
 | 2026-12-22 05:30 | 06h2-handover-facts | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0198, all builds $1.0647 of $4.50 |
 | 2026-12-22 05:30 | 06g-06h2 | done | haiku | unique names, night watch, handover receipts and facts; 207/207; re-rendered the trial handover offline: tokens, sessions and grouping now right |
+| 2026-12-22 05:34 | 07a-recorder | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0180, all builds $1.0827 of $4.50 |
+| 2026-12-22 05:36 | 07b-record-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0261, all builds $1.1087 of $4.50 |
+| 2026-12-22 05:37 | 07a-07b recorder | done | haiku | record.ts with secret scrub; --night --record wires Sonar, Tirion, Skeptic, Charge Nurse, revert check, open-PR list and handover issue; 215/215; $0.044 |
 
 ## Gemini usage (builds)
 

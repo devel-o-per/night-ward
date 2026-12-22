@@ -41,3 +41,5 @@
 {"at":"2026-12-21T23:54:07+00:00","task":"06i-night-watch","model":"anthropic:claude-haiku-5-5","usd":0.01822,"input":271773,"cached":232882,"cache_write":38869,"output":22081,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-21T23:56:43+00:00","task":"06h-handover-receipts","model":"anthropic:claude-haiku-5-5","usd":0.024582,"input":546777,"cached":497186,"cache_write":49555,"output":26863,"requests":12,"source":"tirion-result"}
 {"at":"2026-12-22T00:00:09+00:00","task":"06h2-handover-facts","model":"anthropic:claude-haiku-5-5","usd":0.019772,"input":361808,"cached":310305,"cache_write":51471,"output":20494,"requests":9,"source":"tirion-result"}
+{"at":"2026-12-22T00:04:08+00:00","task":"07a-recorder","model":"anthropic:claude-haiku-5-5","usd":0.017958,"input":491602,"cached":447934,"cache_write":43634,"output":16076,"requests":11,"source":"tirion-result"}
+{"at":"2026-12-22T00:06:54+00:00","task":"07b-record-wiring","model":"anthropic:claude-haiku-5-5","usd":0.02606,"input":600971,"cached":530437,"cache_write":70498,"output":23909,"requests":10,"source":"tirion-result"}

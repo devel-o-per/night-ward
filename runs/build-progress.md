@@ -271,6 +271,14 @@ After the official run ends (15:14 IST):
 - 15:54:56 IST: finish build 10e3a-old-night-tests, exit 0, 128 s
 - 15:54:56 IST: start tests for 10e3a-old-night-tests (6212 MB available)
 - 15:55:58 IST: finish tests for 10e3a-old-night-tests, exit 0, 61 s
+- 15:56:25 IST: start build 10e3d-record-the-check (6198 MB available)
+- 15:58:54 IST: finish build 10e3d-record-the-check, exit 1, 148 s
+- 15:58:54 IST: start build 10e3e-count-once (6189 MB available)
+- 16:00:21 IST: finish build 10e3e-count-once, exit 0, 87 s
+- 16:00:21 IST: start tests for 10e3e-count-once (6190 MB available)
+- 16:01:27 IST: finish tests for 10e3e-count-once, exit 0, 66 s
+- 16:01:40 IST: start fixture and demo tests, failure messages (6193 MB available)
+- 16:02:11 IST: finish fixture and demo tests, failure messages, exit 1, 31 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -736,6 +744,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 15:47 | 10e2f-ward-resume-tests | built, on build/crew | claude-haiku-5-5 | 10e2b to 10e2f together; 529 of 531 tests, the other 2 need demo/recording/. $0.40, of it $0.33 Sonnet (stopped at its cap) |
 | 2026-12-22 15:51 | 10e3-confirm-in-the-night | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0295, all builds $3.5538 of $4.50 |
 | 2026-12-22 15:54 | 10e3a-old-night-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0209, all builds $3.5747 of $4.50 |
+| 2026-12-22 15:58 | 10e3d-record-the-check | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0273, all builds $3.6020 of $4.50 |
+| 2026-12-22 16:00 | 10e3e-count-once | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0122, all builds $3.6142 of $4.50 |
 
 ## Gemini usage (builds)
 

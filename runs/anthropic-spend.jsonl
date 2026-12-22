@@ -109,3 +109,4 @@
 {"at":"2026-12-22T08:56:58+00:00","task":"10b1-coverage-proof","model":"anthropic:claude-haiku-5-5","usd":0.028214,"input":737952,"cached":688894,"cache_write":49004,"output":30436,"requests":18,"source":"tirion-result"}
 {"at":"2026-12-22T09:01:08+00:00","task":"10b2-coverage-wiring","model":"anthropic:claude-haiku-5-5","usd":0.029426,"input":681040,"cached":623922,"cache_write":57070,"output":32145,"requests":16,"source":"tirion-result"}
 {"at":"2026-12-22T09:05:27+00:00","task":"10b2b-refused-revision","model":"anthropic:claude-haiku-5-5","usd":0.028261,"input":872840,"cached":809951,"cache_write":62833,"output":24662,"requests":17,"source":"tirion-result"}
+{"at":"2026-12-22T09:10:20+00:00","task":"10b3-coverage-in-the-ward","model":"anthropic:claude-haiku-5-5","usd":0.026986,"input":976675,"cached":925676,"cache_write":50935,"output":22784,"requests":22,"source":"tirion-result"}

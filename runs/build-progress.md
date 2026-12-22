@@ -32,14 +32,15 @@ After the official run ends (15:14 IST):
    tethering, same phone and operator, so perhaps steadier but the same route to GitHub; (3) if the owner can arrange it, a second phone on another
    operator, or Cloudflare WARP on the laptop. Report each failure rate, GitHub's apart. After every switch check first that WSL has internet (DNS,
    HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
-   **Duplicate PRs from the 12:19 restart** (owner, 12:25): once the evidence is pushed, close them unmerged with a comment naming the original PR and the cause, and list every one. The originals stay open. If a duplicate was merged, tell the owner before
-   touching its original.
+   **Duplicate PRs from the 12:19 restart** (owner, 12:25): once the evidence is pushed, close them unmerged with a comment naming the original PR and the cause, and list every one. The originals stay open. For the six merged duplicates (owner, 13:30): check each original
+   (PRs 5, 7, 8, 9, 11, 13). If its issue is closed in SonarQube on the latest master, close the original unmerged with a comment naming the merged duplicate. If the issue is still open, or anything looks different, leave it open and tell the owner.
    **Report:** 16 of 26 at 11:08 is the main result. Repeats go in their own table, passed and parked, with cost and time, and their time is not counted as useful work. PRs 36, 39 and 41, if the crew completes them itself, are "finished later, after the network recovered",
    with the time, outside the 16.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
+   **Before the rehearsal** (owner, 13:30): node-casbin's master must be healthy after today's merges: CI green, gate OK, full tests passing, and a fresh list of open issues. Tonight's pool is made from that list.
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
 7. Cut the new demo recording from the rehearsal, check that it replays with the new code, and merge code and recording **together**.

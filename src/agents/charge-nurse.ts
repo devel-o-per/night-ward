@@ -6,6 +6,7 @@ import type { LessonInput, Lessons } from "../lib/lessons.ts";
 import type { CommandRunner, VerifyReceipt } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 import { errorText, remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { mayEarnMerge } from "../lib/merge-rules.ts";
 
 const execFileAsync = promisify(execFile);
 const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout;
@@ -118,7 +119,10 @@ async function leaveOpen(input: DischargeInput, pr: number, streakAfter: number)
     const { patient, verifyReceipt, ledger, github } = input;
     const before = ledger.snapshot(patient.rule);
     await github.label(pr, NIGHT_LABEL);
-    await github.comment(pr, `ready for review: ${streakAfter} of ${ledger.promoteAfter} clean fixes toward auto-merge`);
+    const note = mayEarnMerge(patient.rule)
+        ? `ready for review: ${streakAfter} of ${ledger.promoteAfter} clean fixes toward auto-merge`
+        : `ready for review: a person merges fixes for ${patient.rule}, because they can rewrite logic`;
+    await github.comment(pr, note);
     const after = ledger.record(patient.rule, "clean", { pr });
     return { status: "done", note: `PR ${pr} left open for review`, action: "left open", prUrl: prUrlOf(verifyReceipt), ledgerChange: ledgerChange(before, after) };
 }
@@ -135,7 +139,8 @@ async function unconfirmedOutcome(input: DischargeInput, pr: number): Promise<Di
 async function goodOutcome(input: DischargeInput, pr: number): Promise<DischargeResult> {
     if (input.verifyReceipt.confirmation?.verdict !== "gone") return unconfirmedOutcome(input, pr);
     const streakAfter = input.ledger.snapshot(input.patient.rule).streak + 1;
-    if (input.ledger.snapshot(input.patient.rule).promoted) return mergeIfPromoted(input, pr, streakAfter);
+    const mayMerge = input.ledger.snapshot(input.patient.rule).promoted && mayEarnMerge(input.patient.rule);
+    if (mayMerge) return mergeIfPromoted(input, pr, streakAfter);
     return leaveOpen(input, pr, streakAfter);
 }
 

@@ -19,9 +19,9 @@ describe("trust ledger", () => {
         const { path, cleanup } = tempLedger();
         try {
             const ledger = openLedger(path);
-            for (let i = 0; i < 3; i++) ledger.record("typescript:S1854", "clean", { pr: i + 1, merged: true });
-            assert.equal(ledger.ruleStats("typescript:S1854").promoted, true);
-            assert.equal(ledger.snapshot("typescript:S1854").streak, 3);
+            for (let i = 0; i < 3; i++) ledger.record("typescript:S7773", "clean", { pr: i + 1, merged: true });
+            assert.equal(ledger.ruleStats("typescript:S7773").promoted, true);
+            assert.equal(ledger.snapshot("typescript:S7773").streak, 3);
         } finally {
             cleanup();
         }
@@ -31,13 +31,14 @@ describe("trust ledger", () => {
         const { path, cleanup } = tempLedger();
         try {
             const ledger = openLedger(path);
-            for (let i = 0; i < 3; i++) ledger.record("r", "clean", { pr: i + 1, merged: true });
-            ledger.record("r", "reverted", { pr: 2 });
-            assert.equal(ledger.ruleStats("r").promoted, false);
-            for (let i = 0; i < 3; i++) ledger.record("r", "clean", { pr: 10 + i });
-            assert.equal(ledger.ruleStats("r").promoted, false);
-            for (let i = 0; i < 3; i++) ledger.record("r", "clean", { pr: 20 + i });
-            assert.equal(ledger.ruleStats("r").promoted, true);
+            const R = "typescript:S7773";
+            for (let i = 0; i < 3; i++) ledger.record(R, "clean", { pr: i + 1, merged: true });
+            ledger.record(R, "reverted", { pr: 2 });
+            assert.equal(ledger.ruleStats(R).promoted, false);
+            for (let i = 0; i < 3; i++) ledger.record(R, "clean", { pr: 10 + i });
+            assert.equal(ledger.ruleStats(R).promoted, false);
+            for (let i = 0; i < 3; i++) ledger.record(R, "clean", { pr: 20 + i });
+            assert.equal(ledger.ruleStats(R).promoted, true);
         } finally {
             cleanup();
         }
@@ -80,6 +81,29 @@ describe("trust ledger", () => {
             assert.deepEqual(first, [{ rule: "r", pr: 7 }]);
             assert.deepEqual(second, []);
             assert.equal(ledger.snapshot("r").reverted, 1);
+        } finally {
+            cleanup();
+        }
+    });
+
+    test("a rule that may not earn merging keeps its streak but is never promoted", () => {
+        const { path, cleanup } = tempLedger();
+        try {
+            const ledger = openLedger(path);
+            for (let i = 0; i < 6; i++) ledger.record("typescript:S8786", "clean", { pr: i + 1, merged: true });
+            assert.equal(ledger.snapshot("typescript:S8786").streak, 6);
+            assert.equal(ledger.ruleStats("typescript:S8786").promoted, false);
+        } finally {
+            cleanup();
+        }
+    });
+
+    test("typescript:S9383 is promoted after three clean fixes", () => {
+        const { path, cleanup } = tempLedger();
+        try {
+            const ledger = openLedger(path);
+            for (let i = 0; i < 3; i++) ledger.record("typescript:S9383", "clean", { pr: i + 1, merged: true });
+            assert.equal(ledger.ruleStats("typescript:S9383").promoted, true);
         } finally {
             cleanup();
         }

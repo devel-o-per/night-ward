@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discharge, type ChargeGithub } from "../src/agents/charge-nurse.ts";
@@ -9,13 +9,13 @@ import type { Patient } from "../src/agents/triage.ts";
 import { openLedger } from "../src/lib/ledger.ts";
 import { createNightLog } from "../src/lib/log.ts";
 
-const RULE = "typescript:S1854";
+const RULE = "typescript:S7773";
 
-function patientFor(n: number): Patient {
+function patientFor(n: number, rule = RULE): Patient {
     return {
         n,
         issueKey: `AX-${n}`,
-        rule: RULE,
+        rule,
         severity: "MAJOR",
         path: "src/lib/app.ts",
         line: 10,
@@ -111,6 +111,45 @@ describe("charge nurse", () => {
             const before = ledger.snapshot(RULE).streak;
             await discharge({ patient: patientFor(1), verifyReceipt: greenReceipt(60), ledger, github: fakeGithub([]), log });
             assert.equal(ledger.snapshot(RULE).streak, before + 1);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    for (const rule of ["typescript:S8786", "typescript:S2310", "typescript:S3516", "typescript:S1854"]) {
+        test(`six confirmed clean fixes on ${rule} are all left open and never merged`, async () => {
+            const dir = mkdtempSync(join(tmpdir(), "charge-test-"));
+            try {
+                const ledger = openLedger(join(dir, "trust-ledger.json"));
+                const log = createNightLog(join(dir, "night.log"));
+                const calls: string[] = [];
+                const actions: string[] = [];
+                for (let i = 1; i <= 6; i++) {
+                    const result = await discharge({ patient: patientFor(i, rule), verifyReceipt: greenReceipt(200 + i), ledger, github: fakeGithub(calls), log });
+                    actions.push(result.action);
+                }
+                assert.deepEqual(actions, Array.from({ length: 6 }, () => "left open"));
+                assert.equal(calls.filter((c) => c.startsWith("merge ")).length, 0);
+                assert.ok(calls.includes(`comment 206: ready for review: a person merges fixes for ${rule}, because they can rewrite logic`));
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+    }
+
+    test("a ledger file that marks a rule which may not earn merging as promoted still merges nothing", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "charge-test-"));
+        try {
+            const rule = "typescript:S8786";
+            const record = { clean: 9, parked: 0, failed: 0, reverted: 0, streak: 9, promoted: true, gaveUp: 0, probation: false, revertedPrs: [], history: [] };
+            const path = join(dir, "trust-ledger.json");
+            writeFileSync(path, JSON.stringify({ rules: { [rule]: record } }));
+            const ledger = openLedger(path);
+            const calls: string[] = [];
+            const log = createNightLog(join(dir, "night.log"));
+            const result = await discharge({ patient: patientFor(1, rule), verifyReceipt: greenReceipt(70), ledger, github: fakeGithub(calls), log });
+            assert.equal(result.action, "left open");
+            assert.equal(calls.filter((c) => c.startsWith("merge ")).length, 0);
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

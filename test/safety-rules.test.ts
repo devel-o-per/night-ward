@@ -14,7 +14,7 @@ import { openLedger, type TrustLedger } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { localCommand } from "../src/ward.ts";
 
-const RULE = "typescript:S1854";
+const RULE = "typescript:S7773";
 const PATIENT: Patient = {
     n: 1,
     issueKey: "AXQ7kz2abcdef",
@@ -121,6 +121,22 @@ describe("safety rules", () => {
             const { receipt, merges } = await verifyThenDischarge(OK, NEW_SHA, GONE);
             assert.equal(receipt.ok, true);
             assert.equal(merges, 1);
+        });
+
+        test("a fix that can rewrite logic is never merged by the crew", async () => {
+            const dir = mkdtempSync(join(tmpdir(), "safety-rewrite-"));
+            try {
+                const rule = "typescript:S8786";
+                const ledger = openLedger(join(dir, "trust-ledger.json"));
+                for (let i = 1; i <= ledger.promoteAfter; i++) ledger.record(rule, "clean", { pr: 100 + i });
+                const receipt = await verify(verifyOptions(OK, NEW_SHA, GONE));
+                const calls: string[] = [];
+                const result = await discharge({ patient: { ...PATIENT, rule }, verifyReceipt: receipt, ledger, github: countingGithub(calls), log: SILENT });
+                assert.equal(result.action, "left open");
+                assert.equal(calls.filter((call) => call.startsWith("merge ")).length, 0);
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
         });
     });
 

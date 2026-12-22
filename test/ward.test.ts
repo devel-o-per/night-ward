@@ -133,7 +133,7 @@ describe("lineAtBase", () => {
 
 const ISSUE: Issue = {
     key: "AXQ7kz2abcdef",
-    rule: "typescript:S1854",
+    rule: "typescript:S7773",
     severity: "MAJOR",
     component: "devel-o-per_node-casbin:src/x.ts",
     path: "src/x.ts",
@@ -424,7 +424,7 @@ describe("runOnePatient", () => {
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
         assert.deepEqual(charge.merges, []);
         assert.equal(charge.labels.length, 1);
-        assert.equal(summaryLine(result), `patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-${patientSlug("AXQ7kz2abcdef")}, 1 files changed, Tirion session sess-fix on claude-haiku-5-5`);
+        assert.equal(summaryLine(result), `patient AXQ7kz2abcdef: discharged, branch ward/typescript-S7773-${patientSlug("AXQ7kz2abcdef")}, 1 files changed, Tirion session sess-fix on claude-haiku-5-5`);
     });
 
     test("a check whose git worktree add fails is unknown, and the patient is not merged", async () => {

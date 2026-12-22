@@ -1,6 +1,7 @@
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { RuleStats, TriageMemory } from "../agents/triage.ts";
+import { mayEarnMerge } from "./merge-rules.ts";
 
 export const DEFAULT_PROMOTE_AFTER = 3;
 const HISTORY_LIMIT = 20;
@@ -100,6 +101,11 @@ function applyRecord(rec: RuleRecord, event: LedgerEvent, options: RecordOptions
     return { ...next, history, revertedPrs };
 }
 
+/** Only a rule that may earn merging can be promoted; other rules keep their counts and streak. */
+function gated(rule: string, rec: RuleRecord): RuleRecord {
+    return mayEarnMerge(rule) ? rec : { ...rec, promoted: false };
+}
+
 export function revertsPr(message: string, pr: number): boolean {
     return message.startsWith('Revert "') && new RegExp(`#${pr}(?!\\d)`).test(message);
 }
@@ -150,12 +156,13 @@ function pendingReverts(rules: Record<string, RuleRecord>): RevertFinding[] {
 export function openLedger(path: string, promoteAfter: number = DEFAULT_PROMOTE_AFTER): TrustLedger {
     const file = load(path);
     const rules = file.rules;
+    for (const [rule, rec] of Object.entries(rules)) rules[rule] = gated(rule, rec);
     const save = (): void => writeAtomic(path, `${JSON.stringify({ rules }, null, 2)}\n`);
 
     const snapshot = (rule: string): RuleRecord => rules[rule] ?? emptyRecord();
 
     const record = (rule: string, event: LedgerEvent, options: RecordOptions = {}): RuleRecord => {
-        const next = applyRecord(snapshot(rule), event, options, promoteAfter);
+        const next = gated(rule, applyRecord(snapshot(rule), event, options, promoteAfter));
         rules[rule] = next;
         save();
         return next;

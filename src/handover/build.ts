@@ -198,6 +198,9 @@ export interface Confirmation {
 export interface PatientRecord extends ReviewPatient {
     readonly key: string;
     readonly parkedReason?: string;
+    readonly path?: string;
+    readonly parkedGroup?: ParkedGroup;
+    readonly causeRecorded?: boolean;
     readonly redGateRetry: boolean;
     readonly pinTest?: string | Unknown;
     readonly diffStat?: string | Unknown;
@@ -313,7 +316,68 @@ function outcomeFor(records: readonly JournalRecord[], taskId: string): string |
     return undefined;
 }
 
-function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[], taskId: string): PatientRecord | undefined {
+export type ParkedGroup = "low coverage" | "issue in a test file" | "other";
+
+const TEST_DIRS = /(^|\/)(test|tests|__tests__)\//;
+const TEST_FILES = /\.(test|spec)\.(ts|js)$/;
+
+export function isTestPath(path: string): boolean {
+    return TEST_DIRS.test(path) || TEST_FILES.test(path);
+}
+
+/** Test-file issues first, then coverage-only failures; everything else is other. */
+export function parkedGroupOf(path: string | undefined, failures: readonly string[], reason: string): ParkedGroup {
+    if (path !== undefined && isTestPath(path)) return "issue in a test file";
+    if ((failures.length === 1 && failures[0] === "new_coverage") || reason.startsWith("low coverage:")) return "low coverage";
+    return "other";
+}
+
+function stringsOf(value: unknown): string[] {
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+/** The path openIssues reported for an issue key; the last recorded lookup that names it wins. */
+function recordedPathOf(calls: readonly Json[], key: string): string | undefined {
+    let path: string | undefined;
+    for (const call of calls) {
+        const found = fieldOf(call, "output");
+        if (fieldOf(call, "name") !== "openIssues" || !Array.isArray(found)) continue;
+        for (const issue of found) {
+            if (stringField(issue, "key") === key) path = stringField(issue, "path") ?? path;
+        }
+    }
+    return path;
+}
+
+function failedConditionsOf(gate: unknown): string[] {
+    const conditions = fieldOf(gate, "conditions");
+    if (!Array.isArray(conditions)) return [];
+    return conditions.filter((c) => stringField(c, "status") === "ERROR").map((c) => stringField(c, "metricKey") ?? "");
+}
+
+/** The failed conditions of the last recorded gate read for the patient's PR that answered OK or ERROR. */
+function recordedFailuresOf(calls: readonly Json[], prNumber: number | undefined): string[] | undefined {
+    if (prNumber === undefined) return undefined;
+    let failures: string[] | undefined;
+    for (const call of calls) {
+        if (fieldOf(call, "name") !== "gateStatus") continue;
+        if (stringField(fieldOf(fieldOf(call, "input"), "target"), "pullRequest") !== String(prNumber)) continue;
+        const output = fieldOf(call, "output");
+        const status = stringField(output, "status");
+        if (status === "OK" || status === "ERROR") failures = failedConditionsOf(output);
+    }
+    return failures;
+}
+
+/** The parked group and whether its cause is recorded: the verify receipt first, the recording for older nights. */
+function parkedFields(reason: string, path: string | undefined, verify: JournalRecord | undefined, calls: readonly Json[], prNumber: number | undefined): Partial<PatientRecord> {
+    const journalFailures = fieldOf(receiptOf(verify), "gateFailures");
+    const failures = Array.isArray(journalFailures) ? stringsOf(journalFailures) : recordedFailuresOf(calls, prNumber);
+    const causeRecorded = failures !== undefined || path !== undefined || reason.startsWith("low coverage:");
+    return { parkedGroup: parkedGroupOf(path, failures ?? [], reason), causeRecorded };
+}
+
+function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[], calls: readonly Json[], taskId: string): PatientRecord | undefined {
     const outcome = outcomeFor(records, taskId);
     if (outcome === undefined) return undefined;
     const pin = succeededStep(records, taskId, "pin");
@@ -321,7 +385,11 @@ function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[
     const verify = succeededStep(records, taskId, "verify");
     const changedLines = changedLinesOf(fix);
     const parked = parkedReason(records, taskId);
+    const path = stringField(receiptOf(succeededStep(records, taskId, "triage")), "path") ?? recordedPathOf(calls, taskId);
+    const prNumber = numberField(receiptOf(verify), "prNumber");
     return {
+        ...(path === undefined ? {} : { path }),
+        ...(parked === undefined ? {} : parkedFields(parked, path, verify, calls, prNumber)),
         key: taskId,
         outcome,
         changedLines: typeof changedLines === "number" ? changedLines : "unknown",
@@ -345,13 +413,14 @@ function verifyFlag(verify: JournalRecord | undefined): boolean | "unknown" {
 }
 
 /** Patients the journal recorded an outcome for; DRILL lines were already removed from the journal text. */
-export function patientsOf(journalText: string | undefined, logText: string | undefined): PatientRecord[] | Unknown {
+export function patientsOf(journalText: string | undefined, logText: string | undefined, callsText?: string): PatientRecord[] | Unknown {
     if (journalText === undefined) return unknown("journal.jsonl not found");
     const records = journalRecords(journalText);
     const events = logText === undefined ? [] : logEvents(logText);
+    const calls = parseJsonl(callsText ?? "");
     const found: PatientRecord[] = [];
     for (const taskId of taskIds(records)) {
-        const patient = patientOf(records, events, taskId);
+        const patient = patientOf(records, events, calls, taskId);
         if (patient !== undefined) found.push(patient);
     }
     return found;
@@ -436,7 +505,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     const journalText = readText(join(state, "journal.jsonl"));
     const { real, drills } = splitDrills(logText ?? "");
     const events = logEvents(logText ?? "");
-    const patients = patientsOf(journalText, logText);
+    const patients = patientsOf(journalText, logText, readText(join(nightDir, "recording", "calls.jsonl")));
     const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
     const spendText = readText(join(state, "anthropic-spend.jsonl"));
     return {

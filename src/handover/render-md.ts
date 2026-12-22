@@ -1,4 +1,4 @@
-import { isUnknown, unknown, type Incident, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
+import { isUnknown, unknown, type Incident, type ParkedGroup, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
 import { assumptionsText, NOT_CONFIRMED, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
 
 export interface ModelSpend {
@@ -100,7 +100,7 @@ function failedLines(patients: readonly PatientRecord[], reverted: readonly stri
     }
     const lines = [...groups].map(([cause, keys]) => `- ${keys.length} × ${cause}: ${keys.join(", ")}`);
     const all = [...lines, ...reverted.map((rule) => `- Reverted: ${rule}`)];
-    return all.length === 0 ? ["Nothing broke that I could not put back."] : all;
+    return all.length === 0 ? ["Nothing that my checks can see."] : all;
 }
 
 function gateText(p: PatientRecord): string {
@@ -169,10 +169,40 @@ function notConfirmedSection(patients: Maybe<PatientRecord[]>): string[] {
     return found.length === 0 ? ["- No patient passed the gate without confirmation."] : found.flatMap(notConfirmedLines);
 }
 
+const GROUPS: ParkedGroup[] = ["low coverage", "issue in a test file", "other"];
+
+function groupOf(p: PatientRecord): ParkedGroup {
+    return p.parkedGroup ?? "other";
+}
+
+function countsLine(patients: readonly PatientRecord[]): string {
+    const count = (group: ParkedGroup): number => patients.filter((p) => groupOf(p) === group).length;
+    return `Low coverage: ${count("low coverage")}. Issue in a test file: ${count("issue in a test file")}. Other: ${count("other")}.`;
+}
+
+/** The Other group broken down by its reason, largest first. */
+function otherByReason(patients: readonly PatientRecord[]): string[] {
+    const counts = new Map<string, number>();
+    for (const p of patients.filter((item) => groupOf(item) === "other")) {
+        const reason = p.parkedReason ?? "no reason recorded";
+        counts.set(reason, (counts.get(reason) ?? 0) + 1);
+    }
+    return [...counts].sort((a, b) => b[1] - a[1]).map(([reason, n]) => `- ${n} × ${reason}`);
+}
+
+function parkedItem(p: PatientRecord): string {
+    const cause = p.causeRecorded === false ? " (cause not recorded)" : "";
+    const pr = p.prUrl === undefined ? "" : ` ${p.prUrl}`;
+    return `- ${p.key}: ${p.parkedReason ?? "no reason recorded"}${cause}${pr}`;
+}
+
 function parkedLines(patients: readonly PatientRecord[]): string[] {
-    return patients.length === 0
-        ? ["- No patient parked."]
-        : patients.map((p) => `- ${p.key}: ${p.parkedReason ?? "no reason recorded"}`);
+    const lists = GROUPS.flatMap((group) => {
+        const members = patients.filter((p) => groupOf(p) === group);
+        return members.length === 0 ? [] : [`${group}:`, ...members.map(parkedItem)];
+    });
+    const other = otherByReason(patients);
+    return [countsLine(patients), ...(other.length === 0 ? [] : ["Other, by reason:", ...other]), ...lists];
 }
 
 function unsureLines(patients: readonly PatientRecord[]): string[] {

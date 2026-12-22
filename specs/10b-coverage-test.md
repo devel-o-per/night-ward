@@ -48,3 +48,5 @@ settings are never changed, and no coverage exclusion or ignore comment is ever 
 - The patient's worktree is unchanged except for the new test, and the check worktree is gone afterwards, also after a failure.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/coverage.test.ts test/pinner.test.ts`. Both must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

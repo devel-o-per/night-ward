@@ -49,3 +49,5 @@ objection just means the normal checks go on. Code decides whether an objection 
 - Every case logs exactly one `reviewer` line.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/reviewer.test.ts`. Both must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -32,3 +32,5 @@ Needs 14a (`attempts.ts`), 14c, 14d and 10b (`onlyCoverage`, `addCoverageTest`).
 - `provenByRemoval: false` appears in the PR body and the receipt.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/skeptic.test.ts test/ward.test.ts test/gate-drill.test.ts`. All must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -49,6 +49,8 @@ export async function makeFixtureTarget(dir: string): Promise<string> {
     mkdirSync(join(target, "node_modules"));
     await git(target, ["add", "."]);
     await git(target, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-m", "fixture"]);
+    await git(target, ["config", "user.name", "Fixture"]);
+    await git(target, ["config", "user.email", "fixture@example.test"]);
     await git(target, ["push", "-u", "origin", "master"]);
     await git(target, ["remote", "set-head", "origin", "master"]);
     return target;

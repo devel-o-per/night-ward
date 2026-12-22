@@ -40,6 +40,7 @@ export interface NightArgs {
     readonly date: string;
     readonly runs: string;
     readonly record?: boolean;
+    readonly only?: readonly string[];
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
@@ -78,7 +79,7 @@ const MIN_PATIENT_MS = 10 * 60_000;
 const DEFAULT_HOURS = 6;
 const DEFAULT_CAP = 15;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs"]);
+const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs", "--only"]);
 const RECORD_FLAG = "--record";
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
 const DEFAULT_ROUND_PAUSE_MS = 120_000;
@@ -129,6 +130,14 @@ function parseTargets(values: string[]): TargetsParse {
     return { ok: true, targets };
 }
 
+/** The `--only` value is a comma-separated list of issue keys; an empty key is an error. */
+function parseOnly(value: string | undefined): { ok: true; keys?: string[] } | { ok: false; error: string } {
+    if (value === undefined) return { ok: true };
+    const keys = value.split(",");
+    if (keys.some((key) => key === "")) return { ok: false, error: `Invalid --only value: ${value}` };
+    return { ok: true, keys };
+}
+
 export function parseNightFlags(args: string[]): NightParse {
     const pairs = readFlagPairs(args);
     if (!pairs.ok) return pairs;
@@ -142,7 +151,9 @@ export function parseNightFlags(args: string[]): NightParse {
     if (!Number.isInteger(cap) || cap < 1) return { ok: false, error: "Invalid --cap value" };
     const date = pairs.flags.get("--date") ?? todayIst(Date.now());
     if (!DATE.test(date)) return { ok: false, error: `Invalid --date value: ${date}` };
-    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record } };
+    const only = parseOnly(pairs.flags.get("--only"));
+    if (!only.ok) return only;
+    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record, ...(only.keys === undefined ? {} : { only: only.keys }) } };
 }
 
 /** The night's folder, made absolute against the working directory. */
@@ -234,17 +245,38 @@ function withoutExhausted(n: Night, issues: Issue[]): Issue[] {
     });
 }
 
+/** Every `only` key must be an open issue of the first target or already finished; an unknown key throws before any patient runs. */
+function checkOnly(n: Night, target: TargetRun, issues: readonly Issue[], done: ReadonlySet<string>): void {
+    if (n.args.only === undefined || target !== n.targets[0]) return;
+    const known = new Set(issues.map((issue) => issue.key));
+    const unknown = n.args.only.filter((key) => !known.has(key) && !done.has(key));
+    if (unknown.length > 0) throw new Error(`--only names issues that are not open on ${target.name}: ${unknown.join(", ")}`);
+}
+
+/** With `only`, the cap must not cut out a named patient, so it is at least the number of open issues. */
+function planCap(n: Night, issueCount: number): number {
+    return n.args.only === undefined ? n.args.cap : Math.max(n.args.cap, issueCount);
+}
+
+/** Keeps the planned patients named by `only`, in the order the full plan gives them, so their numbers stay the same. */
+function onlyPatients(n: Night, plan: WardPlan): WardPlan {
+    const only = n.args.only;
+    if (only === undefined) return plan;
+    return { ...plan, patients: plan.patients.filter((patient) => only.includes(patient.issueKey)) };
+}
+
 async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
     await checkRevertsSafely(target.options, n.ledger);
     const issues: Issue[] = await target.sonar.openIssues();
     const done = await finishedKeys(n.journal);
+    checkOnly(n, target, issues, done);
     const open = await skipOpenWardPrs(target.options, issues);
-    const plan = addSkipped(triage({
+    const plan = onlyPatients(n, addSkipped(triage({
         issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,
-        cap: n.args.cap,
+        cap: planCap(n, open.kept.length),
         budgetMinutes: Math.floor(msLeft(n) / 60_000),
-    }), open.skipped);
+    }), open.skipped));
     const wardFile = target === n.targets[0] ? "ward.json" : `ward-${target.name}.json`;
     writeWardPlan(join(n.dir, wardFile), plan);
     n.log.event("triage", `round ${n.rounds} on ${target.name}: ${plan.patients.length} patients planned`);
@@ -314,6 +346,7 @@ async function runRounds(n: Night): Promise<void> {
         n.rounds++;
         const round = msLeft(n) >= MIN_PATIENT_MS ? await nextRound(n) : undefined;
         if (round === undefined) {
+            if (n.args.only !== undefined) break;
             await waitQuiet(n);
             for (const target of n.targets) target.idle = false;
             continue;

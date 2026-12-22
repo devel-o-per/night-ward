@@ -62,8 +62,9 @@ describe("npm run demo", () => {
     test("the kill happens and the second run repeats no finished stage", async () => {
         const root = mkdtempSync(join(tmpdir(), "demo-test-"));
         const run = await runDemo(await fixtureDemo(root));
-        assert.match(run.output, /SIGKILL/);
-        assert.match(run.output, /RESUMED/);
+        assert.match(run.output, /killed the night with SIGKILL/);
+        assert.match(run.output, /RESUMED at \w+ of patient/);
+        assert.ok(run.output.search(/RESUMED at \w+ of patient/) > run.output.indexOf("killed the night with SIGKILL"), run.output);
     });
 
     test("after the kill, the resumed night heals the patient", async () => {

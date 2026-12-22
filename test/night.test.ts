@@ -111,6 +111,17 @@ function tempRuns(): string {
     return dir;
 }
 
+/** Records each patient the night hands to its handlers, in order, so tests can compare the plans of two nights. */
+function recordingPatients(f: Fixture, seen: Patient[]): NightDeps {
+    return {
+        ...f.deps,
+        handlersFor: (options, patient) => {
+            seen.push(patient);
+            return fakeHandlers(f.clock, f.calls)(options, patient);
+        },
+    };
+}
+
 function args(runs: string, hours = 6): NightArgs {
     return { target: "/unused/target", hours, cap: 15, date: "2026-12-21", runs };
 }
@@ -208,6 +219,42 @@ describe("night loop", () => {
         const plan: { skipped: { issueKey: string; reason: string }[] } = JSON.parse(readFileSync(join(runs, "2026-12-21", "ward.json"), "utf8"));
         assert.ok(plan.skipped.some((s) => s.issueKey === "A" && s.reason === `open Night Ward PR waiting for review: ${branch}`));
         assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes(`patient A skipped: open Night Ward PR waiting for review: ${branch}`));
+    });
+
+    test("--only plans exactly the named issues, with the patient numbers the full plan gives them", async () => {
+        const full: Patient[] = [];
+        await runNight(args(tempRuns()), recordingPatients(fixture([[issue("A"), issue("B"), issue("C")]]), full));
+        const only: Patient[] = [];
+        await runNight({ ...args(tempRuns()), only: ["B", "C"] }, recordingPatients(fixture([[issue("A"), issue("B"), issue("C")]]), only));
+        assert.deepEqual(only, full.filter((patient) => patient.issueKey !== "A"));
+    });
+
+    test("--only with a cap below the named patient's rank still treats it, under its full-plan number", async () => {
+        const full: Patient[] = [];
+        await runNight(args(tempRuns()), recordingPatients(fixture([[issue("A"), issue("B"), issue("C")]]), full));
+        const only: Patient[] = [];
+        await runNight({ ...args(tempRuns()), cap: 1, only: ["C"] }, recordingPatients(fixture([[issue("A"), issue("B"), issue("C")]]), only));
+        assert.deepEqual(only, full.filter((patient) => patient.issueKey === "C"));
+    });
+
+    test("--only ends the night as soon as the named patients are done, without a quiet wait", async () => {
+        const summary = await runNight({ ...args(tempRuns()), only: ["A"] }, fixture([[issue("A"), issue("B")]]).deps);
+        assert.equal(summary.quietRounds, 0);
+        assert.equal(summary.patients.discharged, 1);
+    });
+
+    test("--only with a key that is not open is an error before any patient runs", async () => {
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        await assert.rejects(runNight({ ...args(tempRuns()), only: ["Z"] }, f.deps), /not open/);
+        assert.deepEqual(calls, []);
+    });
+
+    test("parseNightFlags reads --only as a list and rejects an empty key", () => {
+        const parsed = parseNightFlags(["--target", "/t", "--only", "A,B"]);
+        assert.ok(parsed.ok);
+        assert.deepEqual(parsed.options.only, ["A", "B"]);
+        assert.deepEqual(parseNightFlags(["--target", "/t", "--only", "A,,B"]), { ok: false, error: "Invalid --only value: A,,B" });
     });
 
     test("an open PR on the pre-slug branch name does not skip its issue", async () => {

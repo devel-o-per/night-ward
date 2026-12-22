@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { nightFolder, runNight, type NightArgs, type NightDeps } from "./night.ts";
+import { realOpenWardPrs } from "./ward.ts";
 import { createReplay, loadRecording, markCheckpoint, RecordingError, type Recording } from "./lib/replay.ts";
 
 const LABEL = "[RECORDED, OFFLINE]";
@@ -20,6 +21,7 @@ interface DemoMeta {
     readonly target: string;
     readonly patients: number;
     readonly sha256: string;
+    readonly only?: string[];
 }
 
 interface Demo {
@@ -39,6 +41,10 @@ function demoDir(): string {
     return process.env.NIGHT_WARD_DEMO_RECORDING ?? join(ROOT, "demo", "recording");
 }
 
+function isStringList(value: unknown): value is string[] {
+    return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 function readMeta(dir: string): DemoMeta {
     const file = join(dir, "meta.json");
     if (!existsSync(file)) throw new RecordingError(`no demo recording: ${file} is missing`, file);
@@ -53,6 +59,7 @@ function readMeta(dir: string): DemoMeta {
         || typeof meta.patients !== "number" || typeof meta.sha256 !== "string") {
         throw new RecordingError(`${file} is not { recordedAt, night, target, patients, sha256 }`, file);
     }
+    if (meta.only !== undefined && !isStringList(meta.only)) throw new RecordingError(`${file} has an only that is not a list of issue keys`, file);
     return meta as DemoMeta;
 }
 
@@ -94,7 +101,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
     const { meta, recording } = loadDemo(dir);
     const target = join(tmp, "target");
     mkdirSync(target, { recursive: true });
-    const args: NightArgs = { target, hours: 1, cap: 15, date: meta.night, runs: join(tmp, "runs") };
+    const args: NightArgs = { target, hours: 1, cap: 15, date: meta.night, runs: join(tmp, "runs"), ...(meta.only === undefined ? {} : { only: meta.only }) };
     const clock = demoClock(recording);
     const cursorFile = join(tmp, "replay-cursor.txt");
     const replay = createReplay(recording, { night: nightFolder(args), target }, { cursorFile });
@@ -103,7 +110,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         sonar: replay.sonar,
         now: clock.now,
         pause: clock.pause,
-        openWardPrs: async () => [],
+        openWardPrs: meta.only === undefined ? async () => [] : realOpenWardPrs(target, replay.run),
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
         ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint },
     };
@@ -152,7 +159,8 @@ function runChildOnce(tmp: string, dir: string, killAt: number | undefined): Pro
 async function runParent(): Promise<number> {
     const dir = demoDir();
     const { meta } = loadDemo(dir);
-    say(`recording of the night ${meta.night} (recorded ${meta.recordedAt}); target ${meta.target}; ${meta.patients} patient(s)`);
+    const covered = meta.only === undefined ? `${meta.patients} patient(s)` : `${meta.only.length} of the night's patients, a stretch of a longer night`;
+    say(`recording of the night ${meta.night} (recorded ${meta.recordedAt}); target ${meta.target}; ${covered}`);
     say("waits are shortened: each pause moves a fake clock, so no real time passes");
     say("this run needs no keys and no network: every SonarQube, Tirion, gh, git, jest and eslint call is answered from the recording");
     const tmp = mkdtempSync(join(tmpdir(), "night-ward-demo-"));

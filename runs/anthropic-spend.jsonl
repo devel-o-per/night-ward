@@ -165,3 +165,4 @@
 {"at":"2026-12-22T15:06:48+00:00","task":"10f-morning-report","model":"anthropic:claude-haiku-5-5","usd":0.0322,"input":626804,"cached":564792,"cache_write":61962,"output":37652,"requests":14,"source":"tirion-result"}
 {"at":"2026-12-22T15:11:41+00:00","task":"10f3-morning-report-plain","model":"anthropic:claude-haiku-5-5","usd":0.028369,"input":589083,"cached":531181,"cache_write":57858,"output":31679,"requests":12,"source":"tirion-result"}
 {"at":"2026-12-22T15:16:02+00:00","task":"10f4-morning-tests","model":"anthropic:claude-haiku-5-5","usd":0.025106,"input":888224,"cached":841882,"cache_write":46272,"output":21860,"requests":25,"source":"tirion-result"}
+{"at":"2026-12-22T15:21:22+00:00","task":"10f2-morning-report-in-place","model":"anthropic:claude-haiku-5-5","usd":0.022411,"input":550745,"cached":503708,"cache_write":46995,"output":23028,"requests":13,"source":"tirion-result"}

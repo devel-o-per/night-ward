@@ -409,6 +409,10 @@ After the official run ends (15:14 IST):
 - 20:46:05 IST: finish build 10f4-morning-tests, exit 0, 148 s
 - 20:46:05 IST: start tests for 10f4-morning-tests (5866 MB available)
 - 20:47:22 IST: finish tests for 10f4-morning-tests, exit 0, 77 s
+- 20:48:15 IST: start build 10f2-morning-report-in-place (5893 MB available)
+- 20:51:25 IST: finish build 10f2-morning-report-in-place, exit 0, 190 s
+- 20:51:25 IST: start tests for 10f2-morning-report-in-place (5896 MB available)
+- 20:52:47 IST: finish tests for 10f2-morning-report-in-place, exit 0, 82 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -929,6 +933,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 20:43 | 10f3-morning-report-plain | built, on build/crew | claude-haiku-5-5 | Read on both real nights. Low-coverage words and some tests follow in 10f4 |
 | 2026-12-22 20:46 | 10f4-morning-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0251, all builds $4.2811 of $4.50 |
 | 2026-12-22 20:47 | 10f4-morning-tests | built, on build/crew | claude-haiku-5-5 | 716 of 720; 1 skipped, 2 need the demo recording, and the known lock timing test failed once and passed 3 of 3 alone |
+| 2026-12-22 20:51 | 10f2-morning-report-in-place | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0224, all builds $4.3035 of $4.50 |
+| 2026-12-22 20:53 | 10f2-morning-report-in-place | built, on build/crew | claude-haiku-5-5 | 723 of 726; 1 skipped, 2 need the demo recording |
 
 ## Gemini usage (builds)
 

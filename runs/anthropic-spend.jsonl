@@ -161,3 +161,4 @@
 {"at":"2026-12-22T14:50:41+00:00","task":"15d-sonnet-from-attempt-2","model":"anthropic:claude-haiku-5-5","usd":0.006306,"input":88312,"cached":57459,"cache_write":30839,"output":3759,"requests":4,"source":"tirion-result"}
 {"at":"2026-12-22T14:54:37+00:00","task":"10d-three-rates","model":"anthropic:claude-haiku-5-5","usd":0.023008,"input":456850,"cached":413782,"cache_write":43030,"output":27012,"requests":12,"source":"tirion-result"}
 {"at":"2026-12-22T14:58:40+00:00","task":"10d2-no-hidden-patients","model":"anthropic:claude-haiku-5-5","usd":0.019926,"input":509905,"cached":465182,"cache_write":44683,"output":19414,"requests":13,"source":"tirion-result"}
+{"at":"2026-12-22T15:01:39+00:00","task":"10f0-nurse-line","model":"anthropic:claude-haiku-5-5","usd":0.014008,"input":282370,"cached":251618,"cache_write":30722,"output":15329,"requests":10,"source":"tirion-result"}

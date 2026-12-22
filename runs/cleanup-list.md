@@ -37,3 +37,4 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - 10e1c: `silenced` calls `catch (e) { e; }` real because the body names `e`; `function () {}` handlers and catch blocks with only a comment are "not confirmed" instead of "silenced" (safe, they are never healed). An added line that starts with `++` is skipped, because the diff shows it as `+++`.
 - `awaitGate` logs nothing while it waits for SonarQube, up to 20 minutes (the gap in run 1's log). One line every 5 minutes would explain it.
 - `test/lock.test.ts` "a live holder ... at least 3 x ttlMs" failed once at 15:39 under load and passed in every other run (15 of 15 alone): its lock times are very short. The real lock uses longer ones.
+- `meta.json`'s checksum covers `calls.jsonl` only; it could cover `judges.json` too.

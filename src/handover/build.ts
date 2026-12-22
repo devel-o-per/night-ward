@@ -585,6 +585,37 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     };
 }
 
+/** The night's patients, read the same way buildNightJson reads them. */
+export function patientsIn(nightDir: string): PatientRecord[] | Unknown {
+    return patientsOf(
+        readText(join(nightDir, "state", "journal.jsonl")),
+        readText(join(nightDir, "night.log")),
+        readText(join(nightDir, "recording", "calls.jsonl")),
+    );
+}
+
+/** The night's pool.json; missing or unparsable is unknown, never an empty pool. */
+export function poolIn(nightDir: string): PoolLike | Unknown {
+    const text = readText(join(nightDir, "pool.json"));
+    if (text === undefined) return unknown("pool.json not found");
+    return parsePool(text) ?? unknown("pool.json cannot be parsed");
+}
+
+/** The attempt each healed patient was healed on, for one night. */
+export function healedAttemptsIn(nightDir: string): HealedAttempt[] | Unknown {
+    return healedAttemptsOf(
+        patientsIn(nightDir),
+        failedAttemptsOf(readText(join(nightDir, "state", "attempts.jsonl"))),
+    );
+}
+
+/** Anthropic spend for one night in USD. */
+export function spendUsdIn(nightDir: string): number | Unknown {
+    const spend = spendOf(readText(join(nightDir, "state", "anthropic-spend.jsonl")), budgetUsdOf());
+    if (isUnknown(spend)) return spend;
+    return typeof spend.usd === "number" ? spend.usd : unknown("spend has no usd total");
+}
+
 export async function writeNightJson(nightDir: string): Promise<string> {
     const path = join(nightDir, "night.json");
     writeFileSync(path, `${JSON.stringify(await buildNightJson(nightDir), null, 2)}\n`);

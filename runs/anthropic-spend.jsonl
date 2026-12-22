@@ -144,3 +144,5 @@
 {"at":"2026-12-22T11:09:19+00:00","task":"14b3-close-and-retry","model":"anthropic:claude-haiku-5-5","usd":0.03534,"input":752794,"cached":686587,"cache_write":66157,"output":40449,"requests":15,"source":"tirion-result"}
 {"at":"2026-12-22T11:13:18+00:00","task":"14b3b-never-park-tonights-work","model":"anthropic:claude-haiku-5-5","usd":0.022701,"input":653561,"cached":603461,"cache_write":50052,"output":20857,"requests":15,"source":"tirion-result"}
 {"at":"2026-12-22T11:17:32+00:00","task":"14b4-leftover-branches","model":"anthropic:claude-haiku-5-5","usd":0.025184,"input":530551,"cached":470542,"cache_write":59965,"output":25995,"requests":13,"source":"tirion-result"}
+{"at":"2026-12-22T11:22:40+00:00","task":"14b4b-pool-never-shrinks","model":"anthropic:claude-haiku-5-5","usd":0.024711,"input":507465,"cached":454869,"cache_write":52554,"output":27216,"requests":13,"source":"tirion-result"}
+{"at":"2026-12-22T11:25:53+00:00","task":"14b4c-clearing-at-night","model":"anthropic:claude-haiku-5-5","usd":0.024414,"input":787449,"cached":724139,"cache_write":63254,"output":18571,"requests":17,"source":"tirion-result"}

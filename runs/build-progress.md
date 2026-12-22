@@ -329,6 +329,14 @@ After the official run ends (15:14 IST):
 - 16:47:36 IST: finish build 14b4-leftover-branches, exit 0, 188 s
 - 16:47:36 IST: start tests for 14b4-leftover-branches (6138 MB available)
 - 16:48:47 IST: finish tests for 14b4-leftover-branches, exit 0, 72 s
+- 16:49:34 IST: start build 14b4b-pool-never-shrinks (6194 MB available)
+- 16:52:43 IST: finish build 14b4b-pool-never-shrinks, exit 0, 189 s
+- 16:52:43 IST: start tests for 14b4b-pool-never-shrinks (6203 MB available)
+- 16:53:50 IST: finish tests for 14b4b-pool-never-shrinks, exit 0, 66 s
+- 16:53:50 IST: start build 14b4c-clearing-at-night (6142 MB available)
+- 16:55:57 IST: finish build 14b4c-clearing-at-night, exit 0, 127 s
+- 16:55:57 IST: start tests for 14b4c-clearing-at-night (6205 MB available)
+- 16:57:03 IST: finish tests for 14b4c-clearing-at-night, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -811,6 +819,9 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:39 | 14b3-close-and-retry | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0353, all builds $3.8120 of $4.50 |
 | 2026-12-22 16:43 | 14b3b-never-park-tonights-work | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0227, all builds $3.8347 of $4.50 |
 | 2026-12-22 16:47 | 14b4-leftover-branches | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0252, all builds $3.8598 of $4.50 |
+| 2026-12-22 16:52 | 14b4b-pool-never-shrinks | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0247, all builds $3.8846 of $4.50 |
+| 2026-12-22 16:55 | 14b4c-clearing-at-night | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0244, all builds $3.9090 of $4.50 |
+| 2026-12-22 16:57 | 14b4c-clearing-at-night | built, on build/crew | claude-haiku-5-5 | with 14b3, 14b3b, 14b4 and 14b4b; 599 of 601 tests, the other 2 need the demo recording |
 
 ## Gemini usage (builds)
 

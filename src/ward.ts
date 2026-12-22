@@ -51,6 +51,7 @@ const BUDGET_MINUTES = 60;
 
 export interface OnePatientOptions {
     readonly targetRepo: string;
+    readonly projectKey?: string;
     readonly stateDir: string;
     readonly env: Env;
     readonly sonar: SonarClient;
@@ -155,6 +156,8 @@ async function fixStage(
     const receipt: Receipt = {
         branch: surgery.branch,
         base: surgery.base,
+        projectKey: options.projectKey ?? PROJECT,
+        targetRepo: options.targetRepo,
         diffStat: surgery.diffStat,
         changedFiles: [...surgery.changedFiles],
         ...tirionFields(surgery.tirion),
@@ -391,9 +394,11 @@ function baseOf(state: PatientState, previous: Previous): string {
     return state.surgery?.base ?? textField(previous.fix?.receipt, "base") ?? "HEAD";
 }
 
-function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[]): Receipt {
+function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[], where: { projectKey: string; targetRepo: string }): Receipt {
     const statuses = receipt.gates.map((gate) => gate.status);
     return {
+        projectKey: where.projectKey,
+        targetRepo: where.targetRepo,
         prNumber: receipt.prNumber ?? null,
         prUrl: receipt.prUrl ?? null,
         gateGreen: statuses.at(-1) === "OK",
@@ -418,10 +423,10 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
 }
 
 /** The Skeptic's sonar view of a client: gate, PR issues and, when the client has it, the analysed commit. */
-export function skepticSonarFrom(client: SonarClient, token: string): SkepticSonar {
+export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT): SkepticSonar {
     return {
         gateStatus: (target) => client.gateStatus(target),
-        prIssues: createPrIssues(token, PROJECT),
+        prIssues: createPrIssues(token, projectKey),
         ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
     };
 }
@@ -432,7 +437,7 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
     return {
         git: createRealGit(run, { log: options.log }),
         github: createRealGithub(run, { log: options.log }),
-        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? ""),
+        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? "", options.projectKey ?? PROJECT),
     };
 }
 
@@ -447,13 +452,14 @@ async function verifyStage(
     const worktree = worktreePath(options.stateDir, patient);
     const deps = skepticDeps(options);
     const sessions = sessionsOf(state, previous);
+    const projectKey = options.projectKey ?? PROJECT;
     const receipt = await verify({
         ...deps,
         worktree,
         patient,
         branch: branchName(patient.rule, patient.issueKey),
         pinFile: pinTestFile(patient),
-        projectKey: PROJECT,
+        projectKey,
         sessions,
         runTests: options.runTests ?? runJest,
         runLint: options.runLint ?? realLint,
@@ -461,7 +467,7 @@ async function verifyStage(
         log: options.log,
     });
     state.verify = receipt;
-    const json = verifyReceiptJson(receipt, sessions);
+    const json = verifyReceiptJson(receipt, sessions, { projectKey, targetRepo: options.targetRepo });
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK`, receipt: json };
     const reason = receipt.reason ?? "verify failed";
     await parkLesson(patient, lessons, state, "verify", reason);

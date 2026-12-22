@@ -166,7 +166,7 @@ function options(
     runTirion: TirionRunner,
     issues: Issue[],
     skeptic: SkepticDeps,
-    extra: Partial<Pick<OnePatientOptions, "chargeGithub" | "revertSource">> = {},
+    extra: Partial<Pick<OnePatientOptions, "chargeGithub" | "revertSource" | "projectKey">> = {},
 ): OnePatientOptions {
     return {
         targetRepo: repo,
@@ -195,10 +195,11 @@ function succeededResults(stateDir: string): Record<string, unknown> {
 
 describe("runOnePatient", () => {
     test("one patient runs all five stages; with a fresh ledger the PR is left open", async () => {
+        const repo = makeTarget();
         const state = tempDir("ward-state-");
         const fake = fakeSkeptic();
         const charge = fakeCharge();
-        const result = await runOnePatient(options(makeTarget(), state, sessionedEditing(), [ISSUE], fake.deps, { chargeGithub: charge.github }));
+        const result = await runOnePatient(options(repo, state, sessionedEditing(), [ISSUE], fake.deps, { chargeGithub: charge.github }));
         assert.equal(result.outcome, "discharged");
         assert.ok(fake.messages[0]?.includes("Tirion-session: sess-pin"));
         assert.ok(fake.messages[0]?.includes("Tirion-session: sess-fix"));
@@ -212,7 +213,15 @@ describe("runOnePatient", () => {
         assert.deepEqual(results.verify, {
             status: "done",
             note: "PR https://github.example/pull/1, gate OK",
-            receipt: { prNumber: 1, prUrl: "https://github.example/pull/1", gateGreen: true, gates: ["OK"], sessionIds: ["sess-pin", "sess-fix"] },
+            receipt: {
+                projectKey: "devel-o-per_node-casbin",
+                targetRepo: repo,
+                prNumber: 1,
+                prUrl: "https://github.example/pull/1",
+                gateGreen: true,
+                gates: ["OK"],
+                sessionIds: ["sess-pin", "sess-fix"],
+            },
         });
         assert.equal((results.discharge as { note: string }).note, "PR 1 left open for review");
         assert.equal((results.discharge as { receipt: { action: string } }).receipt.action, "left open");
@@ -220,6 +229,18 @@ describe("runOnePatient", () => {
         assert.deepEqual(charge.merges, []);
         assert.equal(charge.labels.length, 1);
         assert.equal(summaryLine(result), `patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-${patientSlug("AXQ7kz2abcdef")}, 1 files changed, Tirion session sess-fix on claude-haiku-5-5`);
+    });
+
+    test("a patient run with projectKey other_project gives the Skeptic that project and records it", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const result = await runOnePatient(
+            options(repo, state, sessionedEditing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: fakeCharge().github, projectKey: "other_project" }),
+        );
+        assert.equal(result.outcome, "discharged");
+        const verify = succeededResults(state).verify as { receipt: { projectKey: string; targetRepo: string } };
+        assert.equal(verify.receipt.projectKey, "other_project");
+        assert.equal(verify.receipt.targetRepo, repo);
     });
 
     test("a second run does not repeat finished stages", async () => {

@@ -6,7 +6,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
-import type { OnePatientOptions } from "../src/ward.ts";
+import { PROJECT, type OnePatientOptions } from "../src/ward.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
 import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
@@ -263,6 +263,25 @@ describe("night loop", () => {
         const summary = await runNight(args(runs, 0.75), deps);
         assert.deepEqual(pauses, [10 * MINUTE, 10 * MINUTE, 10 * MINUTE, 10 * MINUTE, 5 * MINUTE]);
         assert.equal(summary.quietMinutes, 45);
+    });
+
+    test("--target may repeat: a bare path uses the default project, path=key sets it", () => {
+        const parsed = parseNightFlags(["--target", "a", "--target", "b=key_b", "--date", "2026-12-21"]);
+        assert.equal(parsed.ok, true);
+        if (!parsed.ok) return;
+        assert.equal(parsed.options.target, "a");
+        assert.deepEqual(parsed.options.targets, [{ repo: "a", projectKey: PROJECT }, { repo: "b", projectKey: "key_b" }]);
+    });
+
+    test("two targets each run their own patient and the summary counts per target", async () => {
+        const f = fixture([]);
+        const sonarA = fakeSonar([[issue("A")]]);
+        const sonarB = fakeSonar([[issue("B")]]);
+        const deps: NightDeps = { ...f.deps, sonarFor: (key) => (key === "key_a" ? sonarA : sonarB) };
+        const targets = [{ repo: "/unused/a", projectKey: "key_a" }, { repo: "/unused/b", projectKey: "key_b" }];
+        const summary = await runNight({ ...args(tempRuns()), target: "/unused/a", targets }, deps);
+        assert.ok(f.calls.includes("A:discharge") && f.calls.includes("B:discharge"));
+        assert.deepEqual(summary.targets.map((t) => [t.repo, t.patients.discharged]), [["/unused/a", 1], ["/unused/b", 1]]);
     });
 
     test("--night without --target is refused", () => {

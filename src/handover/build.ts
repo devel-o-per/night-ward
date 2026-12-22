@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { createLessons } from "../lib/lessons.ts";
 import { totalsFor, type ReviewPatient } from "./review-time.ts";
+import { PROJECT } from "../ward.ts";
 
 export interface Unknown {
     readonly value: "unknown";
@@ -195,14 +196,13 @@ export interface PatientRecord extends ReviewPatient {
     readonly tirionSessions?: TirionSession[];
     readonly prNumber?: number;
     readonly prUrl?: string;
+    readonly project?: string;
     readonly sonarUrl?: string;
     readonly gates?: unknown;
     readonly dischargeAction?: string;
     readonly ledgerChange?: string;
     readonly error?: string;
 }
-
-const SONAR_PROJECT = "devel-o-per_node-casbin";
 
 function numberField(value: unknown, field: string): number | undefined {
     if (!isJson(value)) return undefined;
@@ -232,8 +232,8 @@ function sessionsOf(records: readonly JournalRecord[], taskId: string): TirionSe
     return sessions;
 }
 
-function sonarUrlFor(prNumber: number): string {
-    return `https://sonarcloud.io/summary/new_code?id=${SONAR_PROJECT}&pullRequest=${prNumber}`;
+function sonarUrlFor(project: string, prNumber: number): string {
+    return `https://sonarcloud.io/summary/new_code?id=${project}&pullRequest=${prNumber}`;
 }
 
 /** The receipts the stages saved, copied onto the patient so night.json and the handover can show them. */
@@ -243,13 +243,15 @@ function receiptsOf(records: readonly JournalRecord[], taskId: string): Partial<
     const verify = succeededStep(records, taskId, "verify");
     const discharge = succeededStep(records, taskId, "discharge");
     const prNumber = numberField(receiptOf(verify), "prNumber");
+    const project = stringField(receiptOf(verify), "projectKey") ?? stringField(receiptOf(fix), "projectKey") ?? PROJECT;
     return {
+        project,
         pinTest: stringField(receiptOf(pin), "testFile") ?? unknown("the pin stage recorded no test file"),
         diffStat: stringField(receiptOf(fix), "diffStat") ?? unknown("the fix stage recorded no diff stat"),
         tirionSessions: sessionsOf(records, taskId),
         prNumber,
         prUrl: stringField(receiptOf(verify), "prUrl"),
-        sonarUrl: prNumber === undefined ? undefined : sonarUrlFor(prNumber),
+        sonarUrl: prNumber === undefined ? undefined : sonarUrlFor(project, prNumber),
         gates: fieldOf(receiptOf(verify), "gates"),
         dischargeAction: stringField(receiptOf(discharge), "action"),
         ledgerChange: stringField(receiptOf(discharge), "ledgerChange"),

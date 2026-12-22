@@ -19,7 +19,7 @@ The models for these 26 cost $0.25, or about $0.035 for each patient really heal
 
 **See for yourself:** [the log](runs/2026-12-22/night.log) · [all files of the run, and how to read them](runs/2026-12-22/README.md) · [every patient](runs/2026-12-22/patients.json) · [node-casbin in SonarQube](https://sonarcloud.io/project/overview?id=devel-o-per_node-casbin) · [Night Ward's own code in SonarQube](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward) · [the night in full](docs/first-night.md)
 
-Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and about 3 h 19 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
+Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and 3 h 15 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
 
 **Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But one of the eight, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which today's code blocks. A person found it, not the crew. [Every patient, with cost and attempts](runs/rehearsal/README.md).
 

@@ -254,6 +254,14 @@ After the official run ends (15:14 IST):
 - 15:39:58 IST: start tests for 10e2f-ward-resume-tests (6220 MB available)
 - 15:40:58 IST: finish tests for 10e2f-ward-resume-tests, exit 0, 61 s
 - 15:42:05 IST: start build 10e2e-ward-confirm-tests (6195 MB available)
+- 15:44:13 IST: finish build 10e2e-ward-confirm-tests, exit 0, 128 s
+- 15:44:13 IST: start tests for 10e2e-ward-confirm-tests (6166 MB available)
+- 15:45:14 IST: finish tests for 10e2e-ward-confirm-tests, exit 0, 61 s
+- 15:45:14 IST: start build 10e2f-ward-resume-tests (6161 MB available)
+- 15:46:20 IST: finish build 10e2f-ward-resume-tests, exit 0, 66 s
+- 15:46:20 IST: start tests for 10e2f-ward-resume-tests (6210 MB available)
+- 15:47:27 IST: finish tests for 10e2f-ward-resume-tests, exit 0, 66 s
+- 15:47:28 IST: start scratch analysis on SonarQube Cloud (6122 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -714,6 +722,9 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 15:37 | 10e2d-confirm-tests-rest | stopped at its cap, 2 of 3 parts done | claude-sonnet-5-5 | $0.33. The tests that prove 'no merge without a confirmation' are written and pass (17 of 17). The ward tests go back to Haiku as 10e2e and 10e2f |
 | 2026-12-22 15:38 | 10e2e-ward-confirm-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0041, all builds $3.4913 of $4.50 |
 | 2026-12-22 15:39 | 10e2f-ward-resume-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0036, all builds $3.4949 of $4.50 |
+| 2026-12-22 15:44 | 10e2e-ward-confirm-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0204, all builds $3.5152 of $4.50 |
+| 2026-12-22 15:46 | 10e2f-ward-resume-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0091, all builds $3.5243 of $4.50 |
+| 2026-12-22 15:47 | 10e2f-ward-resume-tests | built, on build/crew | claude-haiku-5-5 | 10e2b to 10e2f together; 529 of 531 tests, the other 2 need demo/recording/. $0.40, of it $0.33 Sonnet (stopped at its cap) |
 
 ## Gemini usage (builds)
 

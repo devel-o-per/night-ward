@@ -189,6 +189,14 @@ foreman's recommended options.
 | 2026-12-22 04:34 | 06f skip open PRs | done | haiku | 190/190 suite; $0.015; real call lists PR 2's branch |
 | 2026-12-22 04:37 | 6 trial run | started | haiku | npm run night, 1 hour, node-casbin, night folder runs/trial/2026-12-22, Haiku capped at $0.30 for the trial (counts as build spend) |
 | 2026-12-22 05:17 | 6 trial run | done (ended early) | haiku | 04:37-05:15 IST: 11 healed (PRs 3-13, CI and gate green), 26 failed (all one cause: branch-name collision, fixed by 06g), ended at 39 min with no patient left (06i: keep watch until the deadline); handover missing receipts (06h); trial Haiku $0.102 for 11 patients |
+| 2026-12-22 05:18 | 06g-unique-patient-names | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0147, all builds $0.9903 of $4.50 |
+| 2026-12-22 05:19 | 06g-unique-patient-names | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0043, all builds $0.9946 of $4.50 |
+| 2026-12-22 05:21 | 06g-unique-patient-names | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0075, all builds $1.0021 of $4.50 |
+| 2026-12-22 05:21 | 06g unique patient names | done | haiku | 195/195 suite; $0.027 over three sessions (the spec first forgot to allow test/ward.test.ts) |
+| 2026-12-22 05:24 | 06i-night-watch | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0182, all builds $1.0204 of $4.50 |
+| 2026-12-22 05:26 | 06h-handover-receipts | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0246, all builds $1.0449 of $4.50 |
+| 2026-12-22 05:30 | 06h2-handover-facts | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0198, all builds $1.0647 of $4.50 |
+| 2026-12-22 05:30 | 06g-06h2 | done | haiku | unique names, night watch, handover receipts and facts; 207/207; re-rendered the trial handover offline: tokens, sessions and grouping now right |
 
 ## Gemini usage (builds)
 

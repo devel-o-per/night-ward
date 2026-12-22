@@ -227,6 +227,14 @@ foreman's recommended options.
 | 2026-12-22 07:42 | 07c-07f, 08a-08b | done | haiku | record local effects; replay; fixture night recorded and replayed through the real stage handlers; npm run demo (SIGKILL + RESUMED, heals after resume); gate drill (live + offline); cleanup: network retry, lint existing files, lesson on park, absolute state; 257/257. Notes: 07e needed 4 sessions and a split (Haiku context); one foreman glue fix (a test path argument), disclosed in 9ad1d70 |
 | 2026-12-22 07:49 | 07f2-sort-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0051, all builds $1.4956 of $4.50 |
 | 2026-12-22 07:52 | main gate red, fixed | done | haiku | 07:42-07:50 IST: merging 07c-08b turned main red twice: CI tests failed (fixture repo had no git identity on CI; foreman glue: two config values) and the gate failed on a real CRITICAL bug, typescript:S2871, a sort without a compare function in src/drill/gate-drill.ts:271; fixed by 07f2 (Tirion); gate not changed; green at run 50952918317 |
+| 2026-12-22 07:53 | 07f3-drill-base | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0094, all builds $1.5050 of $4.50 |
+| 2026-12-22 07:58 | 07f4-drill-worktree | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0101, all builds $1.5150 of $4.50 |
+| 2026-12-22 08:03 | 07f5-drill-prettier | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0045, all builds $1.5196 of $4.50 |
+| 2026-12-22 08:13 | 04b5-gate-on-head | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0197, all builds $1.5393 of $4.50 |
+| 2026-12-22 08:15 | 04b5-gate-on-head | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0108, all builds $1.5501 of $4.50 |
+| 2026-12-22 08:24 | 04b6-gate-on-head-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0108, all builds $1.5609 of $4.50 |
+| 2026-12-22 08:26 | 04b6-gate-on-head-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0070, all builds $1.5680 of $4.50 |
+| 2026-12-22 08:35 | gate drill (live) | done | haiku | DRILL runs on the fork: 07:52 failed before GitHub (origin/main hard-coded, 07f3); 07:57 parked, no node_modules in drill worktree (07f4); 08:01 parked on target lint (07f5); those three folders were removed, nothing reached GitHub. 08:07 PR 16: red gate, revise, but the Skeptic read the old commit's gate (bug, 04b5); 08:18 PR 17: same, fix not wired (04b6); 08:28 PR 18: red gate -> Surgeon revise -> Skeptic waits for the new commit's analysis -> green -> closed unmerged. All three PRs closed unmerged, logs in runs/drills/ |
 
 ## Gemini usage (builds)
 

@@ -1,0 +1,134 @@
+{
+    "prNumber": 16,
+    "prUrl": "https://github.com/devel-o-per/node-casbin/pull/16",
+    "gates": [
+        {
+            "status": "ERROR",
+            "conditions": [
+                {
+                    "status": "ERROR",
+                    "metricKey": "new_reliability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "4"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_security_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_maintainability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "80",
+                    "actualValue": "100.0"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_security_hotspots_reviewed",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "100",
+                    "actualValue": "100.0"
+                }
+            ],
+            "issues": []
+        },
+        {
+            "status": "ERROR",
+            "conditions": [
+                {
+                    "status": "ERROR",
+                    "metricKey": "new_reliability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "4"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_security_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_maintainability_rating",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "1",
+                    "actualValue": "1"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "80",
+                    "actualValue": "100.0"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "periodIndex": 1,
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                },
+                {
+                    "status": "OK",
+                    "metricKey": "new_security_hotspots_reviewed",
+                    "comparator": "LT",
+                    "periodIndex": 1,
+                    "errorThreshold": "100",
+                    "actualValue": "100.0"
+                }
+            ],
+            "issues": [
+                {
+                    "key": "AaKbnj9o9TbrS5qrS_Kl",
+                    "rule": "typescript:S2871",
+                    "message": "Provide a compare function to avoid sorting elements alphabetically.",
+                    "path": "src/nightWardDrill.ts",
+                    "line": 2
+                }
+            ]
+        }
+    ],
+    "findings": [
+        "# Revise DRILL-GATE\n\n## Red gate\n- new_reliability_rating ERROR (actual 4)\n\n## New issues on the PR\n\n## Instructions\n- Fix only the findings above in the source. Do not change tests.\n- Report what you changed and the test result.\n"
+    ],
+    "sessions": [
+        {
+            "id": "sess_45a7cebed9a884e4",
+            "model": "claude-haiku-5-5"
+        }
+    ],
+    "outcome": "parked",
+    "reason": "gate ERROR after one revision: new_reliability_rating ERROR (actual 4)",
+    "closedUnmerged": true
+}

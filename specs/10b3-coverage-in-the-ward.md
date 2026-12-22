@@ -13,6 +13,7 @@ Write each file in several small edits (no single write over 150 lines), and do 
 3. A coverage test's Tirion session joins the receipt's sessions (in `answer` in `skeptic.ts`). The PR body gets `Attempts: <n>`, the model of each session, `Coverage test: <file>` when there is one, and `Coverage test not proven by removal: the code does not compile without the changed lines` when that applies.
 
 ## Tests
+- Two left over from 10b2 and 10b2b: in `test/ward.test.ts` the third attempt of a revision reaches `runTirion` with `attempt: 3` and stage `revise`; in `test/skeptic.test.ts` a `NetworkDownError` from the push is thrown on and `attempts.history()` stays empty.
 - In the ward: a red gate on coverage alone, a good coverage test, a green gate: the patient is healed, and the PR body and receipt have the lines above.
 - `provenByRemoval: false` appears in both.
 - Three red gates: parked, and no merge call.

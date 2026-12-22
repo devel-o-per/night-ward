@@ -161,6 +161,10 @@ After the official run ends (15:14 IST):
 - 14:14:38 IST: finish build 14e2f-network-turn-healed-once, exit 0, 128 s
 - 14:14:38 IST: start tests for 14e2f-network-turn-healed-once (6011 MB available)
 - 14:15:38 IST: finish tests for 14e2f-network-turn-healed-once, exit 0, 61 s
+- 14:16:19 IST: start build 14e2g-network-turn-fake (6107 MB available)
+- 14:18:06 IST: finish build 14e2g-network-turn-fake, exit 0, 107 s
+- 14:18:06 IST: start tests for 14e2g-network-turn-fake (6095 MB available)
+- 14:19:08 IST: finish tests for 14e2g-network-turn-fake, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -534,6 +538,8 @@ foreman's recommended options.
 | 2026-12-22 14:11 | 14e2e-network-count-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0168, all builds $2.5732 of $4.50 |
 | 2026-12-22 14:14 | 14e2f-network-turn-healed-once | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0244, all builds $2.5976 of $4.50 |
 | 2026-12-22 14:16 | 14e2e, 14e2f | 14e2e done; one test of 14e2f failed, corrected by 14e2g | claude-haiku-5-5 | 404 of 407 tests. The fake outage also blocked the label that is set when the PR is opened. The crew's code was right. $0.041 for both |
+| 2026-12-22 14:18 | 14e2g-network-turn-fake | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0169, all builds $2.6145 of $4.50 |
+| 2026-12-22 14:19 | 14e2g-network-turn-fake | built, on build/crew | claude-haiku-5-5 | 14e2b to 14e2g together; 405 of 407 tests, the other 2 need demo/recording/. $0.43, of it $0.31 Sonnet |
 
 ## Gemini usage (builds)
 

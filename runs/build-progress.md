@@ -349,6 +349,7 @@ After the official run ends (15:14 IST):
 - 18:54:22 IST: finish build 15b-behaviour-compare, exit 0, 292 s
 - 18:54:22 IST: start tests for 15b-behaviour-compare (6187 MB available)
 - 18:55:38 IST: finish tests for 15b-behaviour-compare, exit 0, 77 s
+- 18:56:53 IST: start build 15c-behaviour-in-the-check (6174 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

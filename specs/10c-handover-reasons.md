@@ -26,6 +26,10 @@ Write each file in several small edits (no single write over 150 lines), and do 
    `end - start` minus that. If the quiet time was not all at the end, say `and kept watch` instead of `then kept watch`; the
    log's `ward quiet` lines and patient lines show the order. Without the summary: `Time worked: unknown (<why>)`.
 
+## What I broke
+6. The sentence `Nothing broke that I could not put back.` becomes `Nothing that my checks can see.` in Markdown and HTML. In the rehearsal the old sentence stood above PR 61, which changes behaviour.
+7. A healed patient whose confirmation has `behaviour` (task 15c) shows it as one more line: `- Behaviour: <behaviour>`.
+
 ## Tests
 - One parked patient of each group gives the right counts and lists, in Markdown and HTML.
 - A test-file issue that also failed on coverage counts once, as `issue in a test file`.

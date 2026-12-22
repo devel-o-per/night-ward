@@ -33,6 +33,8 @@ Run 1's handover had 97,839 characters. GitHub refused it as an issue, and nobod
 6. The links: `[Full report] · [Log] · [Every issue of the night]`. A missing one is left out.
 7. Titles from SonarQube and error texts are cut to 100 characters, and a line never contains a line break, `|`, `<` or a raw `@name`.
 
+8. A healed PR whose `confirmation.behaviour` does not start with `same answers` comes right after the fixes that were not confirmed in `Needs you`, with `old and new code were not compared` in its line. A patient that was parked because its fix changed behaviour says so in plain words in `What went wrong`.
+
 ## Tests
 - A night with every kind of patient: all parts in this order, the counts add up, at most 5 items, and the one that matters most is first.
 - **60 patients with the longest titles and reasons that can occur: less than 5,000 characters**, and `and <n> more in the full report` has the right number.

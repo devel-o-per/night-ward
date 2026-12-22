@@ -58,5 +58,47 @@
   "commit": "34485549e43508a025138a70204febdd2f77dd7d",
   "verdict": "gone",
   "judge": "eslint, SonarQube scratch project"
+ },
+ {
+  "pr": 54,
+  "commit": "4cc3776ca0528a2fd7c784aac478b4d49ea758cc",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 55,
+  "commit": "add290070785039babf7a7fde4a28895e6888f38",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 56,
+  "commit": "09cddd8980bfc7717ef119cabbc625a99f136555",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 58,
+  "commit": "9cb5ccf23ee8441604f440d179dc32149d889ac6",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 59,
+  "commit": "2439c21588f17b7240a6b52af05415be2ffedb9d",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 60,
+  "commit": "223dd9f90a8e427276cdd60a989cda161eb8edd6",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 61,
+  "commit": "59e35c08b30c5542026e3d3ce6b8df404ebc340f",
+  "verdict": "gone",
+  "judge": "eslint"
  }
 ]

@@ -299,6 +299,14 @@ After the official run ends (15:14 IST):
 - 16:20:18 IST: finish build 10e3c-confirm-in-the-handover, exit 0, 128 s
 - 16:20:18 IST: start tests for 10e3c-confirm-in-the-handover (6225 MB available)
 - 16:21:24 IST: finish tests for 10e3c-confirm-in-the-handover, exit 0, 66 s
+- 16:21:46 IST: start build 14b-treatable (6242 MB available)
+- 16:22:52 IST: finish build 14b-treatable, exit 0, 66 s
+- 16:22:52 IST: start tests for 14b-treatable (6224 MB available)
+- 16:23:58 IST: finish tests for 14b-treatable, exit 0, 66 s
+- 16:23:58 IST: start build 14b2-pool-file (6088 MB available)
+- 16:27:07 IST: finish build 14b2-pool-file, exit 0, 189 s
+- 16:27:07 IST: start tests for 14b2-pool-file (6125 MB available)
+- 16:28:12 IST: finish tests for 14b2-pool-file, exit 0, 65 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -774,6 +782,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:18 | 10e3h-line-at-base | built, on build/crew | claude-haiku-5-5 | with 10e3b and 10e3g; 550 of 552 tests, the other 2 need the demo recording |
 | 2026-12-22 16:20 | 10e3c-confirm-in-the-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0223, all builds $3.7132 of $4.50 |
 | 2026-12-22 16:21 | 10e3c-confirm-in-the-handover | built, on build/crew | claude-haiku-5-5 | 556 of 558 tests, the other 2 need the demo recording |
+| 2026-12-22 16:22 | 14b-treatable | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0072, all builds $3.7204 of $4.50 |
+| 2026-12-22 16:27 | 14b2-pool-file | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0282, all builds $3.7486 of $4.50 |
 
 ## Gemini usage (builds)
 

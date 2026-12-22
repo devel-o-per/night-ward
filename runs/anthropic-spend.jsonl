@@ -138,3 +138,5 @@
 {"at":"2026-12-22T10:42:24+00:00","task":"10e3g-analysed-main","model":"anthropic:claude-haiku-5-5","usd":0.010064,"input":205951,"cached":174891,"cache_write":31036,"output":8889,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-22T10:46:35+00:00","task":"10e3h-line-at-base","model":"anthropic:claude-haiku-5-5","usd":0.032069,"input":1016549,"cached":950321,"cache_write":66162,"output":28638,"requests":21,"source":"tirion-result"}
 {"at":"2026-12-22T10:50:14+00:00","task":"10e3c-confirm-in-the-handover","model":"anthropic:claude-haiku-5-5","usd":0.022329,"input":582782,"cached":531792,"cache_write":50942,"output":21327,"requests":15,"source":"tirion-result"}
+{"at":"2026-12-22T10:52:48+00:00","task":"14b-treatable","model":"anthropic:claude-haiku-5-5","usd":0.00719,"input":151738,"cached":129834,"cache_write":21880,"output":6331,"requests":6,"source":"tirion-result"}
+{"at":"2026-12-22T10:57:03+00:00","task":"14b2-pool-file","model":"anthropic:claude-haiku-5-5","usd":0.028223,"input":758950,"cached":698840,"cache_write":60060,"output":27494,"requests":16,"source":"tirion-result"}

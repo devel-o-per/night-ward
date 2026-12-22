@@ -105,6 +105,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
     const clock = demoClock(recording);
     const cursorFile = join(tmp, "replay-cursor.txt");
     const replay = createReplay(recording, { night: nightFolder(args), target }, { cursorFile });
+    const confirm = recording.judges === undefined ? undefined : { table: recording.judges, pluginDir: "", run: replay.judge };
     const deps: NightDeps = {
         env: {},
         sonar: replay.sonar,
@@ -112,7 +113,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         pause: clock.pause,
         openWardPrs: meta.only === undefined ? async () => [] : realOpenWardPrs(target, replay.run),
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
-        ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage },
+        ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage, ...(confirm === undefined ? {} : { confirm }) },
     };
     const stopCheckpoints = checkpointOnFinish(cursorFile);
     let summary;

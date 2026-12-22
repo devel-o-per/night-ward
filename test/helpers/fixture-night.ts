@@ -9,6 +9,8 @@ import type { TirionRunner } from "../../src/agents/surgeon.ts";
 import { patientSlug } from "../../src/agents/surgeon.ts";
 import type { HandoverGithub } from "../../src/handover/issue.ts";
 import type { CoverageRunner } from "../../src/agents/test-quality.ts";
+import type { RunCommand } from "../../src/lib/eslint-judge.ts";
+import type { JudgeTable } from "../../src/lib/confirm.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -183,6 +185,7 @@ export interface Boundary {
     readonly runTests: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
     readonly runLint: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
     readonly runCoverage: CoverageRunner;
+    readonly judge: RunCommand;
 }
 
 export interface BoundaryOptions {
@@ -190,6 +193,8 @@ export interface BoundaryOptions {
     readonly coverageGate?: boolean;
     /** The client has no prIssues, so the night must supply the real one through fetchJson. */
     readonly withoutPrIssues?: boolean;
+    /** The night has no check: confirm is left out of ward, so no judges.json is written. */
+    readonly withoutCheck?: boolean;
 }
 
 /** The coverage test passes on the old code and fails once the fix's lines are gone. */
@@ -199,6 +204,17 @@ function coverageTests(): Boundary["runTests"] {
         if (!worktree.endsWith("-check")) return { passed: true, output: "" };
         checks += 1;
         return checks === 1 ? { passed: true, output: "" } : { passed: false, output: "coverage test fails without the fix" };
+    };
+}
+
+const FIXTURE_JUDGE: JudgeTable = { [RULE]: { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] } };
+
+/** A fake eslint that finds the issue only in the -confirm folder, so the patient's own worktree is judged clean. */
+function fakeJudge(): RunCommand {
+    return async (_command, args, cwd) => {
+        const found = cwd.endsWith("-confirm");
+        const messages = found ? [{ ruleId: "judge/dead-stores", line: 2, message: "found" }] : [];
+        return { code: found ? 1 : 0, stdout: JSON.stringify([{ filePath: join(cwd, args.at(-1) ?? ""), messages }]) };
     };
 }
 
@@ -214,6 +230,7 @@ export function fakeBoundary(options: BoundaryOptions = {}): Boundary {
         runTests: options.coverageGate === true ? coverageTests() : pass,
         runLint: pass,
         runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 2, end: 2, hits: 1 }] }),
+        judge: fakeJudge(),
     };
 }
 
@@ -250,6 +267,7 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
             runTests: boundary.runTests,
             runLint: boundary.runLint,
             runCoverage: boundary.runCoverage,
+            confirm: { table: FIXTURE_JUDGE, pluginDir: "", run: boundary.judge },
         },
     };
 }
@@ -257,6 +275,8 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
 /** Runs one recorded night against the target; returns its folder and summary. */
 export async function recordFixtureNight(dir: string, target: string, options: BoundaryOptions = {}): Promise<{ folder: string; summary: NightSummary }> {
     const args: NightArgs = { target, hours: 1, cap: 1, date: "night", runs: join(dir, "runs"), record: true };
-    const summary = await runNight(args, fixtureDeps(fakeBoundary({ coverageGate: true, ...options }), fakeClock(START_MS)));
+    const deps = fixtureDeps(fakeBoundary({ coverageGate: true, ...options }), fakeClock(START_MS));
+    const ward = options.withoutCheck === true ? { ...deps.ward, confirm: undefined } : deps.ward;
+    const summary = await runNight(args, { ...deps, ward });
     return { folder: join(dir, "runs", "night"), summary };
 }

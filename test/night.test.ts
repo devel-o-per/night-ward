@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
@@ -58,7 +58,7 @@ function fakeHandlers(clock: { now: number }, calls: string[]): (o: OnePatientOp
         const make = (stage: Stage): StageHandler => async () => {
             clock.now += MINUTE;
             calls.push(`${patient.issueKey}:${stage}`);
-            return { status: "done", note: stage };
+            return stage === "discharge" ? { status: "done", note: stage, receipt: { action: "merged" } } : { status: "done", note: stage };
         };
         return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
     };
@@ -92,7 +92,7 @@ function flakyHandlers(calls: string[], failures: number): (o: OnePatientOptions
                 left--;
                 throw new Error("network drop");
             }
-            return { status: "done", note: stage };
+            return stage === "discharge" ? { status: "done", note: stage, receipt: { action: "merged" } } : { status: "done", note: stage };
         };
         return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
     };
@@ -105,7 +105,7 @@ function sequencedHandlers(calls: string[], failsFirst: boolean[]): (o: OnePatie
         const make = (stage: Stage): StageHandler => async () => {
             calls.push(`${patient.issueKey}:${stage}`);
             if (stage === "triage" && turns.shift() === true) throw new Error("network drop");
-            return { status: "done", note: stage };
+            return stage === "discharge" ? { status: "done", note: stage, receipt: { action: "merged" } } : { status: "done", note: stage };
         };
         return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
     };
@@ -122,11 +122,78 @@ function scriptedHandlers(calls: string[], script: Array<"net" | "bad">, afterSc
             if (step !== undefined && script.length === 0) afterScript();
             if (step === "net") throw new Error(NETWORK_TEXT);
             if (step === "bad") throw new Error("ordinary failure");
-            return { status: "done", note: stage };
+            return stage === "discharge" ? { status: "done", note: stage, receipt: { action: "merged" } } : { status: "done", note: stage };
         };
         return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
     };
 }
+
+type Script = { discharge?: string; parked?: boolean; broken?: boolean };
+
+/** Per patient: the discharge receipt action (none when absent), a parked triage, or an ordinary triage failure. */
+function scriptedOutcomes(calls: string[], scripts: Record<string, Script>): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    return (_options, patient) => {
+        const script = scripts[patient.issueKey] ?? {};
+        const make = (stage: Stage): StageHandler => async () => {
+            calls.push(`${patient.issueKey}:${stage}`);
+            if (stage === "triage" && script.broken === true) throw new Error("ordinary failure");
+            if (stage === "triage" && script.parked === true) return { status: "parked", note: "parked" };
+            if (stage !== "discharge" || script.discharge === undefined) return { status: "done", note: stage };
+            return { status: "done", note: stage, receipt: { action: script.discharge } };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
+describe("the night counts only confirmed fixes as healed", () => {
+    test("one confirmed, one not confirmed, one parked, one failed: the summary and the log count them", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A"), issue("B"), issue("C"), issue("D")]]);
+        const scripts: Record<string, Script> = { A: { discharge: "merged" }, B: { discharge: "left open, not confirmed" }, C: { parked: true }, D: { broken: true } };
+        const summary = await runNight(args(runs, 2), { ...f.deps, handlersFor: scriptedOutcomes(f.calls, scripts) });
+        assert.equal(summary.patients.discharged, 1);
+        assert.equal(summary.patients.unconfirmed, 1);
+        assert.equal(summary.patients.parked, 1);
+        assert.equal(summary.patients.failed, 1);
+        const log = readFileSync(join(nightFolder(args(runs, 2)), "night.log"), "utf8");
+        const end = /night end: (\d+) patients, (\d+) healed, (\d+) passed the gate but not confirmed, (\d+) parked, (\d+) failed, quiet rounds: \d+/.exec(log);
+        assert.ok(end !== null);
+        const [total, healed, notConfirmed, parked, failed] = [1, 2, 3, 4, 5].map((i) => Number(end[i]));
+        assert.equal(healed, summary.patients.discharged);
+        assert.equal(notConfirmed, summary.patients.unconfirmed);
+        assert.equal(parked, summary.patients.parked);
+        assert.equal(failed, summary.patients.failed);
+        assert.equal(healed + notConfirmed + parked + failed, total);
+        assert.equal(total, 4);
+    });
+
+    test("without --judges a green patient is not healed, and the log says why", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")]]);
+        const summary = await runNight(args(runs, 1), { ...f.deps, handlersFor: scriptedOutcomes(f.calls, { A: { discharge: "left open, not confirmed" } }) });
+        assert.equal(summary.patients.discharged, 0);
+        assert.equal(summary.patients.unconfirmed, 1);
+        const log = readFileSync(join(nightFolder(args(runs, 1)), "night.log"), "utf8");
+        assert.match(log, /no issue check configured: nothing can be counted as healed/);
+    });
+
+    test("--judges with a missing file stops the night before any patient, naming the file", async () => {
+        const runs = tempRuns();
+        const plugins = tempRuns();
+        const f = fixture([[issue("A")]]);
+        await assert.rejects(runNight({ ...args(runs, 1), judges: join(runs, "missing.json") }, { ...f.deps, env: { NIGHT_WARD_PLUGIN_DIR: plugins } }), /cannot read the judge table .*missing\.json/);
+        assert.deepEqual(f.calls, []);
+    });
+
+    test("--judges with a missing plugin folder stops the night before any patient, naming the folder", async () => {
+        const runs = tempRuns();
+        const judges = join(runs, "judges.json");
+        writeFileSync(judges, "{}");
+        const f = fixture([[issue("A")]]);
+        await assert.rejects(runNight({ ...args(runs, 1), judges }, { ...f.deps, env: { NIGHT_WARD_PLUGIN_DIR: join(runs, "no-plugins") } }), /plugin folder.*no-plugins/);
+        assert.deepEqual(f.calls, []);
+    });
+});
 
 function tempRuns(): string {
     const dir = mkdtempSync(join(tmpdir(), "night-test-"));
@@ -189,6 +256,20 @@ describe("night loop", () => {
         assert.equal(calls.length, 5);
     });
 
+    test("a night started again on the same folder runs no patient again and never counts an unconfirmed one as healed", async () => {
+        const runs = tempRuns();
+        const scripts: Record<string, Script> = { A: { discharge: "merged" }, B: { discharge: "left open, not confirmed" } };
+        const f = fixture([[issue("A"), issue("B")]], { now: BASE });
+        const first = await runNight(args(runs), { ...f.deps, handlersFor: scriptedOutcomes(f.calls, scripts) });
+        const callsAfterFirst = f.calls.length;
+        const second = await runNight(args(runs), { ...f.deps, handlersFor: scriptedOutcomes(f.calls, scripts) });
+        assert.equal(f.calls.length, callsAfterFirst);
+        assert.equal(first.patients.discharged, 1);
+        assert.equal(first.patients.unconfirmed, 1);
+        assert.equal(second.patients.unconfirmed, 0);
+        assert.equal(second.patients.discharged, 0);
+    });
+
     test("a relative --runs is made absolute", () => {
         const parsed = parseNightFlags(["--target", "/t", "--runs", "rel-runs", "--date", "2026-12-21"]);
         assert.equal(parsed.ok, true);
@@ -205,7 +286,7 @@ describe("night loop", () => {
         const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
         const summary = await runNight(args(runs), deps);
         assert.equal(calls.filter((call) => call === "A:triage").length, 2);
-        assert.equal(summary.patients.failed, 2);
+        assert.equal(summary.patients.failed, 1);
         assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("patient A skipped: failed twice tonight"));
     });
 
@@ -225,7 +306,7 @@ describe("night loop", () => {
         const f = fixture([[issue("A")]], { now: BASE }, calls);
         const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, 1), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
         const summary = await runNight(args(runs), deps);
-        assert.equal(summary.patients.failed, 1);
+        assert.equal(summary.patients.failed, 0);
         assert.equal(summary.patients.discharged, 1);
         assert.ok(calls.includes("A:discharge"));
     });

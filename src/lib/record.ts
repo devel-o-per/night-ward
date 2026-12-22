@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
 import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
+import type { RunCommand, RunResult } from "./eslint-judge.ts";
 import type { TirionCall, TirionRunner } from "../agents/surgeon.ts";
 import type { SonarClient } from "./sonar.ts";
 
@@ -229,6 +230,11 @@ export function recordCoverage(runner: CoverageRunner, recorder: Recorder): Cove
 
 export function recordLint(runner: LintRunner, recorder: Recorder): LintRunner {
     return (worktree, files) => recordRun("lint", "eslint", recorder, worktree, files, () => runner(worktree, files));
+}
+
+/** The judge's eslint run, keyed by its folder and the judged file; the config file and plugin path differ per run, so they are left out. */
+export function recordJudge(run: RunCommand, recorder: Recorder): RunCommand {
+    return (command, args, cwd) => tracked<RunResult>(recorder, { kind: "lint", name: "judge", input: { cwd, file: args.at(-1) ?? "" } }, () => run(command, args, cwd));
 }
 
 /** The non-empty secret values in the environment, so none of them reaches a recording. */

@@ -17,13 +17,14 @@ interface Run {
     readonly ms: number;
 }
 
-/** Writes calls.jsonl and a matching meta.json for a fixture night; returns the demo recording folder. */
+/** Writes calls.jsonl, judges.json and a matching meta.json for a fixture night; returns the demo recording folder. */
 async function fixtureDemo(root: string, sha256Override?: string): Promise<string> {
     const target = await makeFixtureTarget(root);
     const { folder } = await recordFixtureNight(root, target);
     const dir = join(root, "demo-recording");
     mkdirSync(dir, { recursive: true });
     copyFileSync(join(folder, "recording", "calls.jsonl"), join(dir, "calls.jsonl"));
+    copyFileSync(join(folder, "recording", "judges.json"), join(dir, "judges.json"));
     const sha256 = loadRecording(dir).sha256;
     writeFileSync(join(dir, "meta.json"), `${JSON.stringify({
         recordedAt: "2026-01-05T20:00:00Z",

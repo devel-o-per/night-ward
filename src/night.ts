@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { basename, join, resolve } from "node:path";
 import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
@@ -7,8 +9,10 @@ import { createNightLog, type NightLog } from "./lib/log.ts";
 import { isNetworkDownText, NetworkDownError } from "./lib/retry.ts";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createOutage, type Outage } from "./lib/online.ts";
+import { readJudgeTable, type JudgeTable } from "./lib/confirm.ts";
+import type { RunCommand } from "./lib/eslint-judge.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
-import { createRecorder, recordCommand, recordCoverage, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
+import { createRecorder, recordCommand, recordCoverage, recordJudge, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { runJest, runLint } from "./agents/pinner.ts";
 import { createPrIssues } from "./agents/skeptic.ts";
 import { runCoverage } from "./agents/test-quality.ts";
@@ -29,6 +33,7 @@ import {
     type Env,
     localCommand,
     realTirion,
+    type ConfirmSetup,
     type OnePatientOptions,
     type OpenWardPrs,
 } from "./ward.ts";
@@ -48,11 +53,12 @@ export interface NightArgs {
     readonly runs: string;
     readonly record?: boolean;
     readonly only?: readonly string[];
+    readonly judges?: string;
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
 
-type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "runCoverage" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey">>;
+type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "runCoverage" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey" | "confirm">>;
 
 export interface NightDeps {
     readonly env: Env;
@@ -71,15 +77,17 @@ export interface NightDeps {
     readonly fetchJson?: typeof fetch;
 }
 
+type Tally = Outcome | "unconfirmed";
+
 export interface NightSummary {
     readonly start: string;
     readonly end: string;
     readonly rounds: number;
-    readonly patients: Record<Outcome, number>;
+    readonly patients: Record<Tally, number>;
     readonly receipts: string[];
     readonly quietRounds: number;
     readonly quietMinutes: number;
-    readonly targets: Array<{ repo: string; patients: Record<Outcome, number>; stoppedBy?: string }>;
+    readonly targets: Array<{ repo: string; patients: Record<Tally, number>; stoppedBy?: string }>;
     readonly stoppedBy?: string;
 }
 
@@ -88,11 +96,14 @@ const MIN_PATIENT_MS = 10 * 60_000;
 const DEFAULT_HOURS = 6;
 const DEFAULT_CAP = 15;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs", "--only"]);
+const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs", "--only", "--judges"]);
 const RECORD_FLAG = "--record";
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
 const DEFAULT_ROUND_PAUSE_MS = 120_000;
 const DEFAULT_QUIET_CHECK_MS = 600_000;
+const CONFIRM_LIMIT_MS = 2 * 60_000;
+const UNCONFIRMED_ACTION = "left open, not confirmed";
+const execFileAsync = promisify(execFile);
 const MAX_FAILURES_PER_NIGHT = 2;
 const SAME_FAILURE_LIMIT = 3;
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
@@ -162,7 +173,8 @@ export function parseNightFlags(args: string[]): NightParse {
     if (!DATE.test(date)) return { ok: false, error: `Invalid --date value: ${date}` };
     const only = parseOnly(pairs.flags.get("--only"));
     if (!only.ok) return only;
-    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record, ...(only.keys === undefined ? {} : { only: only.keys }) } };
+    const judges = pairs.flags.get("--judges");
+    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record, ...(only.keys === undefined ? {} : { only: only.keys }), ...(judges === undefined ? {} : { judges }) } };
 }
 
 /** The night's folder, made absolute against the working directory. */
@@ -212,7 +224,7 @@ interface Night {
     readonly journal: FsyncJournalStore;
     readonly deadline: number;
     /** `network` marks a failure whose own error was a network outage. */
-    readonly outcomes: Array<{ issueKey: string; outcome: Outcome; repo: string; network: boolean }>;
+    readonly outcomes: Array<{ issueKey: string; outcome: Tally; repo: string; network: boolean }>;
     /** Ordinary failures per patient, from the journal at start and added to as the night goes. */
     readonly ordinaryFailures: Map<string, number>;
     /** Patients whose last journaled error is a network outage: not failures, and kept in later rounds. */
@@ -355,7 +367,8 @@ async function runPatient(n: Night, target: TargetRun, patient: Patient): Promis
     });
     const outcome = summary.outcomes[0]?.outcome;
     const network = outcome === "failed" && isNetworkDownText(await lastErrorOf(n.journal, patient.issueKey));
-    n.outcomes.push(...summary.outcomes.map((o) => ({ ...o, repo: target.repo, network })));
+    const unconfirmed = await dischargeUnconfirmed(n.journal, patient.issueKey);
+    n.outcomes.push(...summary.outcomes.map((o) => ({ ...o, outcome: tallyOf(o.outcome, unconfirmed), repo: target.repo, network })));
     n.receipts.push(worktreePath(n.state, patient));
     await trackOutcome(n, target, patient.issueKey, outcome, network);
 }
@@ -430,13 +443,21 @@ async function pauseIfNoProgress(n: Night, from: number): Promise<void> {
     await (n.deps.pause ?? sleep)(ms);
 }
 
-/** A network failure is not counted once the same patient has a later outcome. */
+/** Each patient counts once per target: its last outcome. */
 function countable(outcomes: Night["outcomes"]): Night["outcomes"] {
-    return outcomes.filter((o, i) => !o.network || !outcomes.slice(i + 1).some((later) => later.issueKey === o.issueKey));
+    const seen = new Set<string>();
+    const kept: Night["outcomes"] = [];
+    for (const o of [...outcomes].reverse()) {
+        const key = `${o.repo}\n${o.issueKey}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        kept.push(o);
+    }
+    return kept.reverse();
 }
 
-function tally(outcomes: Night["outcomes"]): Record<Outcome, number> {
-    const counts: Record<Outcome, number> = { discharged: 0, parked: 0, failed: 0 };
+function tally(outcomes: Night["outcomes"]): Record<Tally, number> {
+    const counts: Record<Tally, number> = { discharged: 0, unconfirmed: 0, parked: 0, failed: 0 };
     for (const { outcome } of outcomes) counts[outcome]++;
     return counts;
 }
@@ -469,7 +490,7 @@ function finish(n: Night, start: number): NightSummary {
     writeFileSync(join(n.state, "night-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     n.log.event(
         "night",
-        `night end: ${counted.length} patients, ${patients.discharged} healed, ${patients.parked} parked, ${patients.failed} failed, quiet rounds: ${n.quietRounds}`
+        `night end: ${counted.length} patients, ${patients.discharged} healed, ${patients.unconfirmed} passed the gate but not confirmed, ${patients.parked} parked, ${patients.failed} failed, quiet rounds: ${n.quietRounds}`
     );
     return summary;
 }
@@ -483,6 +504,7 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
         runTests: recordTests(options.runTests ?? runJest, recorder),
         runLint: recordLint(options.runLint ?? runLint, recorder),
         runCoverage: recordCoverage(options.runCoverage ?? runCoverage, recorder),
+        ...(options.confirm === undefined ? {} : { confirm: { ...options.confirm, run: recordJudge(options.confirm.run, recorder) } }),
     };
 }
 
@@ -504,7 +526,7 @@ function withRecorder(deps: NightDeps, dir: string, targets: readonly string[]):
 }
 
 /** One target's own client, options and same-failure breaker; the client is the test fake when `sonarFor` is given. */
-function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget, deadline: number, outage: Outage): TargetRun {
+function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget, deadline: number, outage: Outage, confirm: ConfirmSetup | undefined): TargetRun {
     const retry: RetryOptions = { log, now: () => deps.now().getTime(), sleep: deps.pause, deadline };
     const sonar = deps.sonarFor?.(spec.projectKey, retry) ?? deps.sonar;
     const plain: OnePatientOptions = {
@@ -517,20 +539,83 @@ function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTar
         openWardPrs: deps.openWardPrs,
         projectKey: spec.projectKey,
         retry,
+        ...(confirm === undefined ? {} : { confirm }),
         outage,
     };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     return { repo: spec.repo, name: basename(spec.repo), sonar, options, streak: { count: 0 }, idle: false };
 }
 
+/** A judge command: exit code 1 is an answer; a command that cannot start throws. */
+const runJudgeCommand: RunCommand = async (command, args, cwd) => {
+    try {
+        const { stdout } = await execFileAsync(command, [...args], { cwd, timeout: CONFIRM_LIMIT_MS, maxBuffer: 32 * 1024 * 1024 });
+        return { code: 0, stdout };
+    } catch (error) {
+        const exit = exitOf(error);
+        if (exit === undefined) throw error;
+        return exit;
+    }
+};
+
+function exitOf(error: unknown): { code: number; stdout: string } | undefined {
+    if (typeof error !== "object" || error === null || !("code" in error) || typeof error.code !== "number") return undefined;
+    const stdout = "stdout" in error && typeof error.stdout === "string" ? error.stdout : "";
+    return { code: error.code, stdout };
+}
+
+function judgeTableOf(path: string): JudgeTable {
+    try {
+        return readJudgeTable(path);
+    } catch (error) {
+        throw new Error(`cannot read the judge table ${path}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+}
+
+/** The issue check the night runs; without --judges there is none, and a bad table or plugin folder throws before any patient. */
+function confirmSetupFor(args: NightArgs, env: Env): ConfirmSetup | undefined {
+    if (args.judges === undefined) return undefined;
+    const pluginDir = env.NIGHT_WARD_PLUGIN_DIR;
+    if (pluginDir === undefined || !existsSync(pluginDir)) {
+        throw new Error(`--judges needs NIGHT_WARD_PLUGIN_DIR to name an existing plugin folder; missing: ${pluginDir ?? "NIGHT_WARD_PLUGIN_DIR is not set"}`);
+    }
+    return { table: judgeTableOf(args.judges), pluginDir, run: runJudgeCommand };
+}
+
+function actionOf(result: unknown): string | undefined {
+    if (typeof result !== "object" || result === null || !("receipt" in result)) return undefined;
+    const receipt: unknown = result.receipt;
+    if (typeof receipt !== "object" || receipt === null || !("action" in receipt)) return undefined;
+    return typeof receipt.action === "string" ? receipt.action : undefined;
+}
+
+/** The action on the patient's last successful discharge receipt; undefined when there is none or it cannot be read. */
+async function dischargeAction(journal: FsyncJournalStore, issueKey: string): Promise<string | undefined> {
+    const record = (await journal.list({ epochId: "night" })).filter((r) => r.taskId === issueKey && r.stepId === "discharge" && r.status === "succeeded").at(-1);
+    return record === undefined || !("result" in record) ? undefined : actionOf(record.result);
+}
+
+/** A discharge with no readable action, or one saying not confirmed, is not healed. */
+async function dischargeUnconfirmed(journal: FsyncJournalStore, issueKey: string): Promise<boolean> {
+    const action = await dischargeAction(journal, issueKey);
+    return action === undefined || action === UNCONFIRMED_ACTION;
+}
+
+function tallyOf(outcome: Outcome, unconfirmed: boolean): Tally {
+    return outcome === "discharged" && unconfirmed ? "unconfirmed" : outcome;
+}
+
 async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, state: string): Promise<NightSummary> {
     const log = createNightLog(join(dir, "night.log"));
+    const confirm = confirmSetupFor(args, deps.env) ?? deps.ward?.confirm;
+    if (confirm === undefined) log.event("night", "no issue check configured: nothing can be counted as healed");
     if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
+    if (deps.recorder !== undefined && confirm?.table !== undefined) writeFileSync(join(dir, "recording", "judges.json"), `${JSON.stringify(confirm.table, null, 4)}\n`);
     const start = startTime(join(state, "night-start.json"), deps.now());
     const deadline = start + args.hours * 3_600_000;
     const specs = args.targets ?? [{ repo: args.target, projectKey: PROJECT }];
     const outage = createOutage({ log, now: () => deps.now().getTime(), sleep: deps.pause, deadline });
-    const targets = specs.map((spec) => targetRun(deps, log, state, spec, deadline, outage));
+    const targets = specs.map((spec) => targetRun(deps, log, state, spec, deadline, outage, confirm));
     const first = targets[0];
     if (first === undefined) throw new Error("--night needs --target <repo>");
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));

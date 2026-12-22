@@ -13,11 +13,14 @@ Write each file in several small edits (no single write over 150 lines), and do 
 4. A recording without a `judges.json` replays as before: no check configured, nobody healed.
 5. The fixture night and the demo give their check through `deps.ward.confirm`; it counts as a configured check, so the line `no issue check configured` is not logged then. `--judges` wins when both are given. `recordedOptions` wraps whichever is used.
 
+6. `Boundary` in `test/helpers/fixture-night.ts` gets `judge`, a fake `run` of the check that finds the issue only in the folder that ends in `-confirm` (see `judging` in `test/ward.test.ts`). `fixtureDeps` puts it into `ward.confirm` with a one-rule table. `test/network-turn.test.ts` and `test/safety-network.test.ts` use `fixtureDeps`, so their patients are confirmed too, without a change there.
+
 ## Tests
+- All tests of the files below that failed before because nobody was confirmed pass again, with their old counts.
 - The recorded fixture night has a patient whose issue the judge calls gone, with a fake ESLint that finds the issue in the `-confirm` folder and not in the patient's worktree. It is healed when recorded, and healed when replayed, with no entry missing.
 - The recording has no absolute path of this computer in the judge's entries.
 - A recording without `judges.json` replays to the end with nobody healed.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/fixture-night.test.ts test/demo.test.ts test/night.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/fixture-night.test.ts test/demo.test.ts test/night.test.ts test/network-turn.test.ts test/safety-network.test.ts test/record.test.ts test/replay.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { branchFor, closeUnmerged, drillBase, drillGithub, drillLog, drillWorktree, newestRecording, removeDrillWorktree, stampOf } from "../src/drill/gate-drill.ts";
+import { SRC_TEXT, TEST_TEXT, branchFor, closeUnmerged, drillBase, drillGithub, drillLog, drillWorktree, newestRecording, removeDrillWorktree, stampOf } from "../src/drill/gate-drill.ts";
 import { prepareWorktree } from "../src/agents/surgeon.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { SkepticGithub } from "../src/agents/skeptic.ts";
@@ -12,6 +12,11 @@ function collect(): { lines: string[]; log: NightLog } {
     const lines: string[] = [];
     return { lines, log: { event: (actor, message) => lines.push(`[${actor}] ${message}`) } };
 }
+
+test("the drill files use 2-space indents and single quotes, as node-casbin's Prettier lint requires", () => {
+    assert.equal(SRC_TEXT, "export function sortNumbers(values: number[]): number[] {\n  return [...values].sort();\n}\n");
+    assert.equal(TEST_TEXT, "import { sortNumbers } from '../../src/nightWardDrill';\n\ntest('sortNumbers sorts numbers', () => {\n  expect(sortNumbers([1, 2, 3])).toEqual([1, 2, 3]);\n});\n");
+});
 
 test("every line of a drill log contains DRILL", () => {
     const { lines, log } = collect();

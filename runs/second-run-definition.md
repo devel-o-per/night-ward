@@ -13,3 +13,11 @@ Written on Dec 22, 2026 at 13:32 IST, before the second run and before its rehea
 - **Never:** weaken the gate, exclude code, suppress an issue, or leave out a hard patient.
 
 Today's official run used the older meaning: 16 of 26 passed every check the crew had. The number confirmed is reported beside it.
+
+## Added at 13:37 IST, before the check was built and before the rehearsal. Decided by the owner.
+
+- **A fix that only silences the warning is not healed.** It counts as "still there" and costs an attempt, for every rule. This also holds when SonarQube closes the issue because of it; it is the one case where SonarQube's answer is not enough.
+- For `typescript:S9383` (a promise nobody waits for) that means: only adding `void`, an empty handler, or a handler that ignores the error, such as `() => undefined`. If the check cannot tell whether a handler does something with the error, the result is "gate passed, not confirmed".
+- For every rule it means: a comment that turns a check off (`eslint-disable`, `NOSONAR`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`).
+- The Surgeon is told this in the first chart. If there is no safe fix, for example because a public function would have to change from sync to async, the patient is parked for a human with that reason. It still counts as treatable and not healed.
+- Open PRs of the first run that only add `void` (22, 23 and 26) are not confirmed, so their issues are treatable.

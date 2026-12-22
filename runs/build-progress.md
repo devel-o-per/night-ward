@@ -15,7 +15,7 @@ until a new recording replays cleanly with it, from a clean clone.
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
 patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
-handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4` (every GitHub call), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5` (every GitHub call), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -29,7 +29,7 @@ After the official run ends (15:14 IST):
    HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -82,6 +82,10 @@ After the official run ends (15:14 IST):
 - 12:10:09 IST: finish build 14e3b-github-tests, exit 0, 225 s
 - 12:10:09 IST: start tests for 14e3b-github-tests (5987 MB available)
 - 12:11:04 IST: finish tests for 14e3b-github-tests, exit 0, 55 s
+- 12:11:44 IST: start build 14e3c-lost-reply-tests (6090 MB available)
+- 12:14:10 IST: finish build 14e3c-lost-reply-tests, exit 0, 145 s
+- 12:14:10 IST: start tests for 14e3c-lost-reply-tests (6064 MB available)
+- 12:15:10 IST: finish tests for 14e3c-lost-reply-tests, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -397,6 +401,7 @@ foreman's recommended options.
 | 2026-12-22 12:00 | 14e-fresh-base-and-network | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0353, all builds $1.9372 of $4.50 |
 | 2026-12-22 12:04 | 14e3-every-github-call | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0232, all builds $1.9605 of $4.50 |
 | 2026-12-22 12:10 | 14e3b-github-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0361, all builds $1.9966 of $4.50 |
+| 2026-12-22 12:14 | 14e3c-lost-reply-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0268, all builds $2.0234 of $4.50 |
 
 ## Gemini usage (builds)
 

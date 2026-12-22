@@ -377,6 +377,10 @@ After the official run ends (15:14 IST):
 - 19:27:11 IST: finish build 10c2a-rates-from-the-pool, exit 0, 128 s
 - 19:27:11 IST: start tests for 10c2a-rates-from-the-pool (6088 MB available)
 - 19:28:37 IST: finish tests for 10c2a-rates-from-the-pool, exit 0, 87 s
+- 19:30:11 IST: start build 10c2b-rates-in-the-handover (6131 MB available)
+- 19:33:21 IST: finish build 10c2b-rates-in-the-handover, exit 0, 190 s
+- 19:33:21 IST: start tests for 10c2b-rates-in-the-handover (5905 MB available)
+- 19:34:53 IST: finish tests for 10c2b-rates-in-the-handover, exit 0, 92 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -881,6 +885,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 19:24 | 10c4-parked-tests | built, on build/crew | claude-haiku-5-5 | 641 of 643, the other 2 need the demo recording |
 | 2026-12-22 19:27 | 10c2a-rates-from-the-pool | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0180, all builds $4.0986 of $4.50 |
 | 2026-12-22 19:29 | 10c2a-rates-from-the-pool | built, on build/crew | claude-haiku-5-5 | Not used yet. Known fault: test-file issues are counted from PRs; corrected first thing in 10c2b |
+| 2026-12-22 19:33 | 10c2b-rates-in-the-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0336, all builds $4.1322 of $4.50 |
+| 2026-12-22 19:39 | 10c2b-rates-in-the-handover | built, on build/crew | claude-haiku-5-5 | Right on the rehearsal's real files: 8 of 8, 0.037 dollars, attempts 6/0/2. 658 of 660, the other 2 need the demo recording |
 
 ## Gemini usage (builds)
 

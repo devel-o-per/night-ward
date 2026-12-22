@@ -157,3 +157,4 @@
 {"at":"2026-12-22T13:49:03+00:00","task":"10c3-time-and-behaviour","model":"anthropic:claude-haiku-5-5","usd":0.014244,"input":107597,"cached":63144,"cache_write":44441,"output":16124,"requests":3,"source":"tirion-result"}
 {"at":"2026-12-22T13:52:44+00:00","task":"10c4-parked-tests","model":"anthropic:claude-haiku-5-5","usd":0.011434,"input":227273,"cached":195970,"cache_write":31277,"output":11148,"requests":8,"source":"tirion-result"}
 {"at":"2026-12-22T13:57:07+00:00","task":"10c2a-rates-from-the-pool","model":"anthropic:claude-haiku-5-5","usd":0.018014,"input":226464,"cached":189115,"cache_write":37327,"output":22930,"requests":7,"source":"tirion-result"}
+{"at":"2026-12-22T14:03:18+00:00","task":"10c2b-rates-in-the-handover","model":"anthropic:claude-haiku-5-5","usd":0.0336,"input":362433,"cached":280807,"cache_write":81602,"output":41202,"requests":7,"source":"tirion-result"}

@@ -130,6 +130,7 @@ After the official run ends (15:14 IST):
 - 13:42:02 IST: start tests for 14e7d-sonar-test-clock (6075 MB available)
 - 13:43:03 IST: finish tests for 14e7d-sonar-test-clock, exit 0, 61 s
 - 13:43:29 IST: start build 14e6-safety-tests (6100 MB available)
+- 13:44:14 IST: finish build 14e6-safety-tests, exit 1, 46 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -482,6 +483,8 @@ foreman's recommended options.
 | 2026-12-22 13:40 | 14e7c-sonar-retries | stopped by the foreman at 13:41 | claude-haiku-5-5 | An old test waited 15 minutes for real, because server errors are now repeated. Every test now has a 2-minute limit. Goes on in 14e7d. $0.022 |
 | 2026-12-22 13:41 | 14e7d-sonar-test-clock | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0094, all builds $2.1020 of $4.50 |
 | 2026-12-22 13:43 | 14e7d-sonar-test-clock | built, on build/crew | claude-haiku-5-5 | 14e7b, 14e7c and 14e7d together; only the 2 tests that need demo/recording/ fail. $0.057 |
+| 2026-12-22 13:44 | 14e6-safety-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0063, all builds $2.1083 of $4.50 |
+| 2026-12-22 13:44 | 14e6-safety-tests | session ended by Tirion's permission check at 13:44, nothing written; started again | claude-haiku-5-5 | The builder tried a command that cannot be checked in advance. The permission setting stays as it is. $0.006 |
 
 ## Gemini usage (builds)
 

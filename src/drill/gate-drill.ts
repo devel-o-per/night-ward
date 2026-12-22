@@ -36,8 +36,8 @@ const PATIENT: Patient = {
     reason: "gate drill",
 };
 
-const SRC_TEXT = `export function sortNumbers(values: number[]): number[] {\n    return [...values].sort();\n}\n`;
-const TEST_TEXT = `import { sortNumbers } from "../../src/nightWardDrill";\n\ntest("sortNumbers sorts numbers", () => {\n    expect(sortNumbers([1, 2, 3])).toEqual([1, 2, 3]);\n});\n`;
+export const SRC_TEXT = `export function sortNumbers(values: number[]): number[] {\n  return [...values].sort();\n}\n`;
+export const TEST_TEXT = `import { sortNumbers } from '../../src/nightWardDrill';\n\ntest('sortNumbers sorts numbers', () => {\n  expect(sortNumbers([1, 2, 3])).toEqual([1, 2, 3]);\n});\n`;
 
 /** Every line the drill writes carries DRILL, so no drill line can reach a night's log. */
 export function drillLog(base: NightLog): NightLog {

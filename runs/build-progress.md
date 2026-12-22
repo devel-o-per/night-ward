@@ -117,6 +117,10 @@ After the official run ends (15:14 IST):
 - 13:27:55 IST: start tests for 14e7b-one-retry-setting (6071 MB available)
 - 13:28:51 IST: finish tests for 14e7b-one-retry-setting, exit 0, 56 s
 - 13:29:43 IST: start build 14e7c-sonar-retries (6096 MB available)
+- 13:40:35 IST: start build 14e7d-sonar-test-clock (6100 MB available)
+- 13:42:02 IST: finish build 14e7d-sonar-test-clock, exit 0, 87 s
+- 13:42:02 IST: start tests for 14e7d-sonar-test-clock (6075 MB available)
+- 13:43:03 IST: finish tests for 14e7d-sonar-test-clock, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -467,6 +471,8 @@ foreman's recommended options.
 | 2026-12-22 13:27 | 14e7b-one-retry-setting | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $2.0709 of $4.50 |
 | 2026-12-22 13:29 | 14e7b-one-retry-setting | built, not committed: goes with 14e7c | claude-haiku-5-5 | 350 of 353; one new test fails because the spec was wrong (the handover is written after the deadline). $0.025 |
 | 2026-12-22 13:40 | 14e7c-sonar-retries | stopped by the foreman at 13:41 | claude-haiku-5-5 | An old test waited 15 minutes for real, because server errors are now repeated. Every test now has a 2-minute limit. Goes on in 14e7d. $0.022 |
+| 2026-12-22 13:41 | 14e7d-sonar-test-clock | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0094, all builds $2.1020 of $4.50 |
+| 2026-12-22 13:43 | 14e7d-sonar-test-clock | built, on build/crew | claude-haiku-5-5 | 14e7b, 14e7c and 14e7d together; only the 2 tests that need demo/recording/ fail. $0.057 |
 
 ## Gemini usage (builds)
 

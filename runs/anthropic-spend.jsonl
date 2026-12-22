@@ -93,3 +93,4 @@
 {"at":"2026-12-22T07:52:59+00:00","task":"14e7-time-limit","model":"anthropic:claude-haiku-5-5","usd":0.009685,"input":188751,"cached":157177,"cache_write":31552,"output":8355,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-22T07:57:52+00:00","task":"14e7b-one-retry-setting","model":"anthropic:claude-haiku-5-5","usd":0.025379,"input":900510,"cached":843842,"cache_write":56614,"output":19774,"requests":18,"source":"tirion-result"}
 {"at":"2026-12-22T08:10:27+00:00","task":"14e7c-sonar-retries","model":"anthropic:claude-haiku-5-5","usd":0.02177,"input":493608,"cached":429646,"cache_write":63926,"output":18987,"source":"tirion-result, added by hand: the session was stopped"}
+{"at":"2026-12-22T08:11:59+00:00","task":"14e7d-sonar-test-clock","model":"anthropic:claude-haiku-5-5","usd":0.009369,"input":261887,"cached":230797,"cache_write":31062,"output":6376,"requests":8,"source":"tirion-result"}

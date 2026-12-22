@@ -32,6 +32,15 @@ describe("replay", () => {
         assert.deepEqual(await replay.sonar.rule("k"), { file: join(paths.night, "a.md") });
     });
 
+    test("two targets map <target> and <target2> back to their real paths", async () => {
+        const night = tempDir();
+        const first = tempDir();
+        const second = tempDir();
+        const calls = [{ seq: 1, at: "t", kind: "sonar", name: "rule", input: { key: "k" }, output: { file: "<target2>/b.md", dir: "<target>", night: "<night>" } }];
+        const replay = createReplay(recordingOf(calls), { night, targets: [first, second] });
+        assert.deepEqual(await replay.sonar.rule("k"), { file: join(second, "b.md"), dir: first, night });
+    });
+
     test("a recorded error is rethrown", async () => {
         const paths = pathsOf();
         const calls = [{ seq: 1, at: "t", kind: "command", name: "git", input: { args: ["status"], cwd: "<target>" }, error: "fatal in <target>" }];
@@ -156,6 +165,16 @@ describe("loadRecording", () => {
     test("a malformed line throws RecordingError with its line number", () => {
         const dir = folderWith([validEntry, "{not json"]);
         assert.throws(() => loadRecording(dir), (error: unknown) => error instanceof RecordingError && error.line === 2);
+    });
+
+    test("a recording without paths.json has one target", () => {
+        assert.equal(loadRecording(folderWith([validEntry])).targets, 1);
+    });
+
+    test("paths.json names the target count", () => {
+        const dir = folderWith([validEntry]);
+        writeFileSync(join(dir, "paths.json"), JSON.stringify({ targets: 3 }));
+        assert.equal(loadRecording(dir).targets, 3);
     });
 
     test("the recording carries the sha256 of its file", () => {

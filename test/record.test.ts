@@ -130,6 +130,18 @@ describe("record", () => {
         assert.equal(entry.output, "<target>/x <night>/y ~/z");
     });
 
+    test("two targets are recorded as <target> and <target2>, and paths.json names two targets", async () => {
+        const night = tempDir();
+        const first = tempDir();
+        const second = tempDir();
+        const dir = tempDir();
+        const echo: CommandRunner = async () => `${first}/x ${second}/y ${night}/z`;
+        const recorder = createRecorder({ dir, secrets: [], paths: { night, targets: [first, second], home: "/no/home" } });
+        await recordCommand(echo, recorder)("git", ["status"], first);
+        assert.equal(firstEntry(dir).output, "<target>/x <target2>/y <night>/z");
+        assert.deepEqual(JSON.parse(readFileSync(join(dir, "paths.json"), "utf8")), { targets: 2 });
+    });
+
     test("recordTests and recordLint record a test or lint run with its worktree, files and result", async () => {
         const dir = tempDir();
         const passing: TestRunner = async () => ({ passed: true, output: "ok" });

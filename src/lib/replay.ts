@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
 import type { TirionRunner } from "../agents/surgeon.ts";
-import type { CallEntry, CallKind, RecordedFile } from "./record.ts";
+import { targetNames, targetPlaceholder, type CallEntry, type CallKind, type RecordedFile } from "./record.ts";
 import type { GateResult, GateTarget, Issue, OpenIssuesOptions, RuleInfo, SonarClient } from "./sonar.ts";
 import type { TirionReceipt } from "./tirion.ts";
 
@@ -32,11 +32,13 @@ export interface RecordedEntry extends CallEntry {
 export interface Recording {
     readonly entries: readonly RecordedEntry[];
     readonly sha256: string;
+    readonly targets: number;
 }
 
 export interface ReplayPaths {
     readonly night: string;
-    readonly target: string;
+    readonly target?: string;
+    readonly targets?: readonly string[];
 }
 
 export interface Replay {
@@ -71,6 +73,22 @@ function parseLine(line: string, file: string, number: number): RecordedEntry {
     return value;
 }
 
+/** The target count paths.json names; a recording without that file has one target. */
+function readTargetCount(dir: string): number {
+    const file = join(dir, "paths.json");
+    if (!existsSync(file)) return 1;
+    let value: unknown;
+    try {
+        value = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+        throw new RecordingError(`${file} does not parse: ${errorText(error)}`, file);
+    }
+    if (typeof value === "object" && value !== null && "targets" in value && Number.isInteger(value.targets) && Number(value.targets) >= 1) {
+        return Number(value.targets);
+    }
+    throw new RecordingError(`${file} does not name a target count`, file);
+}
+
 /** Reads a recording folder's calls.jsonl; a missing, empty or malformed file throws RecordingError. */
 export function loadRecording(dir: string): Recording {
     const file = join(dir, "calls.jsonl");
@@ -85,7 +103,7 @@ export function loadRecording(dir: string): Recording {
         if (line.trim() !== "") entries.push(parseLine(line, file, index + 1));
     });
     if (entries.length === 0) throw new RecordingError(`${file} holds no calls`, file);
-    return { entries, sha256: createHash("sha256").update(text).digest("hex") };
+    return { entries, sha256: createHash("sha256").update(text).digest("hex"), targets: readTargetCount(dir) };
 }
 
 function mapStrings(value: unknown, change: (text: string) => string): unknown {
@@ -97,12 +115,19 @@ function mapStrings(value: unknown, change: (text: string) => string): unknown {
     return value;
 }
 
+/** Each real target path with its placeholder, longest path first. */
+function targetPairs(paths: ReplayPaths): Array<[string, string]> {
+    return targetNames(paths).map((target, index): [string, string] => [target, targetPlaceholder(index)]).sort((a, b) => b[0].length - a[0].length);
+}
+
 function toRecordedText(text: string, paths: ReplayPaths): string {
-    return text.split(paths.night).join("<night>").split(paths.target).join("<target>");
+    const pairs: Array<[string, string]> = [[paths.night, "<night>"], ...targetPairs(paths)];
+    return pairs.reduce((out, [from, to]) => out.split(from).join(to), text);
 }
 
 function restoreText(text: string, paths: ReplayPaths): string {
-    return text.split("<night>").join(paths.night).split("<target>").join(paths.target);
+    const pairs: Array<[string, string]> = [["<night>", paths.night], ...targetPairs(paths).map(([target, placeholder]): [string, string] => [placeholder, target])];
+    return pairs.reduce((out, [from, to]) => out.split(from).join(to), text);
 }
 
 /** The input as the recorder stored it: JSON-normal, with the night and target paths placeholdered. */

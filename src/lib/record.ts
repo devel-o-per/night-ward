@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -34,7 +34,8 @@ export interface CallEntry {
 
 export interface RecorderPaths {
     readonly night: string;
-    readonly target: string;
+    readonly target?: string;
+    readonly targets?: readonly string[];
     readonly home?: string;
 }
 
@@ -57,11 +58,26 @@ interface Scrub {
     readonly replacements: ReadonlyArray<readonly [string, string]>;
 }
 
-/** The night folder, the target and the home folder, longest first, so a path inside another is replaced whole. */
+/** The placeholder for the target at index: <target>, <target2>, <target3> and so on. */
+export function targetPlaceholder(index: number): string {
+    return index === 0 ? "<target>" : `<target${index + 1}>`;
+}
+
+/** The target repos in order: `targets`, or the lone `target` when only that is given. */
+export function targetNames(paths: { readonly target?: string; readonly targets?: readonly string[] }): string[] {
+    if (paths.targets !== undefined) return [...paths.targets];
+    return paths.target === undefined ? [] : [paths.target];
+}
+
+function targetPairs(paths: RecorderPaths): Array<[string, string]> {
+    return targetNames(paths).map((target, index): [string, string] => [target, targetPlaceholder(index)]);
+}
+
+/** The night folder, the targets and the home folder, longest first, so a path inside another is replaced whole. */
 function replacementsOf(paths: RecorderPaths): Array<[string, string]> {
     const pairs: Array<[string, string]> = [
         [paths.night, "<night>"],
-        [paths.target, "<target>"],
+        ...targetPairs(paths),
         [paths.home ?? homedir(), "~"],
     ];
     return pairs.filter(([from]) => from !== "").sort((a, b) => b[0].length - a[0].length);
@@ -93,6 +109,7 @@ export function createRecorder(options: RecorderOptions): Recorder {
     const scrub: Scrub = { secrets: options.secrets, replacements: replacementsOf(options.paths) };
     let seq = 0;
     mkdirSync(options.dir, { recursive: true });
+    writeFileSync(join(options.dir, "paths.json"), `${JSON.stringify({ targets: Math.max(1, targetNames(options.paths).length) })}\n`);
     return {
         record(entry) {
             seq += 1;

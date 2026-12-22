@@ -391,8 +391,8 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
     };
 }
 
-function withRecorder(deps: NightDeps, dir: string, target: string): NightDeps {
-    const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), paths: { night: dir, target } });
+function withRecorder(deps: NightDeps, dir: string, targets: readonly string[]): NightDeps {
+    const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), paths: { night: dir, targets } });
     const sonarFor = deps.sonarFor;
     return {
         ...deps,
@@ -464,7 +464,7 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
     mkdirSync(state, { recursive: true });
     const release = await acquireLock(join(state, "lock.sqlite"));
     try {
-        return await runLockedNight(args, args.record ? withRecorder(deps, dir, args.target) : deps, dir, state);
+        return await runLockedNight(args, args.record ? withRecorder(deps, dir, args.targets?.map((target) => target.repo) ?? [args.target]) : deps, dir, state);
     } finally {
         await release.release();
     }

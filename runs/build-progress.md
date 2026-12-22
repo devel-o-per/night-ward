@@ -49,6 +49,11 @@ After the official run ends (15:14 IST):
 - 09:20 check: 3 healed, 2 parked, no errors, $0.076.
 - 09:25: the 12 older PRs (2-13) and today's 19, 22 and 23 are green on their latest commit; 20, 21 and 24 are red, each only on new coverage 0.0%.
 - 10:00 check: 11 healed, 5 parked (4 new coverage 0.0%, 1 pin test that does not import the module), no failures, 1 in progress, 9 not started, of 26. $0.195, 37 Haiku calls. Round 2 began 09:54.
+- 11:00 check: 15 healed, 6 parked, 2 errors, 1 in progress, 2 not started, of 26. $0.238, 47 Haiku calls. The network has been unreliable since 10:04.
+  - Errors: PRs 36 and 39 have a green gate, but the merge (36) and the comment (39) timed out. Neither is merged.
+  - PR 38 parked: it conflicts with `master`, because its branch started from an old local `master` after PR 37 was merged. SonarQube never saw it.
+  - Haiku was skipped five times on `fetch failed`; NVIDIA's free `poolside/laguna-xs-2.1` did four pin tests and one fix instead.
+  - Fix for tonight: `specs/14e` (not built).
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**

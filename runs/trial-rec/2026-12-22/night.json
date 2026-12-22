@@ -1,0 +1,1083 @@
+{
+  "date": "2026-12-22",
+  "summary": {
+    "start": "2026-12-22T00:16:47.666Z",
+    "end": "2026-12-22T01:16:47.672Z",
+    "rounds": 4,
+    "patients": {
+      "discharged": 0,
+      "parked": 0,
+      "failed": 39
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfO-afa788",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxb--36d20b",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxb--0a6563",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxb--9fae9c",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxb--d9bb2f",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxb--1048bd",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxb--863478",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxb--8cad47",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxb--ca842f",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/10-AaKYuxb--1b4e6d",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/11-AaKYuxb--3a5222",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/12-AaKYuxb--014af3",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/13-AaKYuxb--178881",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/14-AaKYuxfK-44ace4",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/15-AaKYuxfO-6484a5",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfO-afa788",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxb--36d20b",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxb--0a6563",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxb--9fae9c",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxb--d9bb2f",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxb--1048bd",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxb--863478",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxb--8cad47",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxb--ca842f",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/10-AaKYuxb--1b4e6d",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/11-AaKYuxb--3a5222",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/12-AaKYuxb--014af3",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/13-AaKYuxb--178881",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/14-AaKYuxfK-44ace4",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/15-AaKYuxfO-6484a5",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfS-8483a3",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxfS-72797c",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxfS-da1917",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxfS-89b018",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxfS-253599",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxfS-88a6b7",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxfQ-c56d80",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxfQ-e8123f",
+      "/home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxfQ-7ca5b6"
+    ],
+    "quietRounds": 1,
+    "quietMinutes": 7.38055
+  },
+  "patients": [
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y-",
+      "outcome": "failed",
+      "changedLines": 5,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfO-afa788.test.ts",
+      "diffStat": "src/util/util.ts | 5 ++++-\n 1 file changed, 4 insertions(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_5e7b50a4e38e4428",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_2d942802f5b1d250",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfO-afa788 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y1",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--36d20b.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_2b669f60c0bf9af7",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_1ebd7bfd02bb30c0",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxb--36d20b merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y2",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--0a6563.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_5e20888dfa02a935",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_d6a12a146937101c",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxb--0a6563 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--9fae9c.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_896f4fa50a1ecf4e",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_ecb53a9237eded20",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxb--9fae9c merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yr",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--d9bb2f.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_69194d75e7e52732",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_64ee3986d4b6e6b1",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxb--d9bb2f merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5ys",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--1048bd.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_542fb8578e4cab97",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_2fb3a029d04acf80",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxb--1048bd merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yt",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--863478.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_be58e880fe7ea0cb",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_76423dba5dd2d6c8",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxb--863478 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yu",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--8cad47.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_1df54f9efc044cf4",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_77678e8832b3a5b7",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxb--8cad47 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yv",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--ca842f.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_b23198f2b5e79647",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_c88b46c131991b55",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxb--ca842f merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yw",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--1b4e6d.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_666ffee32bbf69ef",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_545abbbbfe938d52",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/10-AaKYuxb--1b4e6d merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yx",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--3a5222.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_f798fedf9ef37ee0",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_30a85b8cb512b190",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/11-AaKYuxb--3a5222 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yy",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--014af3.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_387eb24934a14eee",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_d2d22c453cea3943",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/12-AaKYuxb--014af3 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yz",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxb--178881.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_f5a5463be436c9e9",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_290d75259c2f7739",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/13-AaKYuxb--178881 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y7",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfK-44ace4.test.ts",
+      "diffStat": "src/matcherIndex.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_16496f22c9334b3d",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_faf63fe9d97bcbe2",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/14-AaKYuxfK-44ace4 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y9",
+      "outcome": "failed",
+      "changedLines": 7,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfO-6484a5.test.ts",
+      "diffStat": "src/util/util.ts | 7 +++++--\n 1 file changed, 5 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_01b136037c5fef60",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_915e0a8e42a3104f",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/15-AaKYuxfO-6484a5 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "outcome": "failed",
+      "changedLines": 4,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-8483a3.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_285769281c754d29",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_ae1cfa48ff109d47",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfS-8483a3 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-72797c.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_70baa36b9aa2da69",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_7c6b91384ba08114",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxfS-72797c merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zJ",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-da1917.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_4adfc8b6532bbefe",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_4e0763f659df32d3",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxfS-da1917 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-89b018.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_6252caafd4461f66",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_a1a393a6ee9cfc38",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxfS-89b018 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zL",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-253599.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_bf504572d24aaec7",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_1d35f9cc890c3470",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxfS-253599 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zM",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfS-88a6b7.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_ef22fede1ec3e806",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_0872e8c16860eb26",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxfS-88a6b7 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zC",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfQ-c56d80.test.ts",
+      "diffStat": "src/util/ip.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_851ad54094df93e2",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_7fd33d9f97576875",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxfQ-c56d80 merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zD",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfQ-e8123f.test.ts",
+      "diffStat": "src/util/ip.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_4a0d6c31ee1ec4bc",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_b7c5addd49deb8ef",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxfQ-e8123f merge-base HEAD origin/master"
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zE",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "pinTest": "test/night-ward/AaKYuxfQ-7ca5b6.test.ts",
+      "diffStat": "src/util/ip.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_518bdfc339e4c73f",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_8c6b5820d110d73c",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxfQ-7ca5b6 merge-base HEAD origin/master"
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T05:46:49+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:13:53+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:14:25+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:14:57+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:15:30+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:16:02+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:16:34+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:17:06+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:17:39+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:18:12+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:18:44+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:19:17+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:19:49+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:20:22+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:20:54+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-22T06:21:27+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y7 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y9 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yv skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yw skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yr skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5ys skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yt skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yy skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yz skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y1 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y2 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T06:24:01+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yx skipped: failed twice tonight"
+    }
+  ],
+  "drills": [],
+  "logLines": 393,
+  "sessions": [
+    "sess_5e7b50a4e38e4428",
+    "sess_2d942802f5b1d250",
+    "sess_2b669f60c0bf9af7",
+    "sess_1ebd7bfd02bb30c0",
+    "sess_5e20888dfa02a935",
+    "sess_d6a12a146937101c",
+    "sess_896f4fa50a1ecf4e",
+    "sess_ecb53a9237eded20",
+    "sess_69194d75e7e52732",
+    "sess_64ee3986d4b6e6b1",
+    "sess_542fb8578e4cab97",
+    "sess_2fb3a029d04acf80",
+    "sess_be58e880fe7ea0cb",
+    "sess_76423dba5dd2d6c8",
+    "sess_1df54f9efc044cf4",
+    "sess_77678e8832b3a5b7",
+    "sess_b23198f2b5e79647",
+    "sess_c88b46c131991b55",
+    "sess_666ffee32bbf69ef",
+    "sess_545abbbbfe938d52",
+    "sess_f798fedf9ef37ee0",
+    "sess_30a85b8cb512b190",
+    "sess_387eb24934a14eee",
+    "sess_d2d22c453cea3943",
+    "sess_f5a5463be436c9e9",
+    "sess_290d75259c2f7739",
+    "sess_16496f22c9334b3d",
+    "sess_faf63fe9d97bcbe2",
+    "sess_01b136037c5fef60",
+    "sess_915e0a8e42a3104f",
+    "sess_285769281c754d29",
+    "sess_ae1cfa48ff109d47",
+    "sess_70baa36b9aa2da69",
+    "sess_7c6b91384ba08114",
+    "sess_4adfc8b6532bbefe",
+    "sess_4e0763f659df32d3",
+    "sess_6252caafd4461f66",
+    "sess_a1a393a6ee9cfc38",
+    "sess_bf504572d24aaec7",
+    "sess_1d35f9cc890c3470",
+    "sess_ef22fede1ec3e806",
+    "sess_0872e8c16860eb26",
+    "sess_851ad54094df93e2",
+    "sess_7fd33d9f97576875",
+    "sess_4a0d6c31ee1ec4bc",
+    "sess_b7c5addd49deb8ef",
+    "sess_518bdfc339e4c73f",
+    "sess_8c6b5820d110d73c"
+  ],
+  "ledger": {
+    "value": "unknown",
+    "why": "state/trust-ledger.json not found"
+  },
+  "lessonsSaved": [],
+  "spend": {
+    "model": "claude-haiku",
+    "calls": 48,
+    "usd": 0.240024,
+    "budgetUsd": 0.3,
+    "inputTokens": 6321151,
+    "cachedTokens": 5552339,
+    "outputTokens": 177731
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 0,
+    "savedMinutes": 0,
+    "countedPrs": 0
+  }
+}

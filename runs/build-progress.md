@@ -202,6 +202,9 @@ foreman's recommended options.
 | 2026-12-22 05:37 | 07a-07b recorder | done | haiku | record.ts with secret scrub; --night --record wires Sonar, Tirion, Skeptic, Charge Nurse, revert check, open-PR list and handover issue; 215/215; $0.044 |
 | 2026-12-22 05:41 | 06j-open-pr-by-issue | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0175, all builds $1.1263 of $4.50 |
 | 2026-12-22 05:42 | 06j open PR by issue | done | haiku | trial showed 26 distinct issues hidden behind 11 PRs by the 8-char branch match; now matched on the PR body's Issue line; 218/218 |
+| 2026-12-22 06:49 | 07b2-trim-and-breaker | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0289, all builds $1.1552 of $4.50 |
+| 2026-12-22 06:51 | 07b2-trim-and-breaker | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0097, all builds $1.1648 of $4.50 |
+| 2026-12-22 06:52 | trial 2 (recorded) | done: 0 healed | haiku | 05:46-06:46 IST: 39 failed at verify, one cause: untrimmed git output after 07b (fixed by 07b2, plus a breaker after 3 identical failures); $0.24 lost; recorder worked (182 calls, no secrets) but lacks replay data (07c); night watch and exact-issue skip worked; cleaned 36 trial worktrees and 24 unpushed branches |
 
 ## Gemini usage (builds)
 

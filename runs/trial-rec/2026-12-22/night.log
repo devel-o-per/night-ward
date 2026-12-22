@@ -1,0 +1,394 @@
+2026-12-22T05:46:47+05:30 [night] recording to /home/suraj/night-ward/runs/trial-rec/2026-12-22/recording
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+2026-12-22T05:46:49+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T05:46:49+05:30 [triage] round 1: 15 patients planned
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- triage start
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- triage finish
+2026-12-22T05:46:49+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- pin start
+2026-12-22T05:46:50+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y- pin start
+2026-12-22T05:47:11+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y- pin finish: test/night-ward/AaKYuxfO-afa788.test.ts passes on unchanged code
+2026-12-22T05:47:11+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- pin finish
+2026-12-22T05:47:11+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- fix start
+2026-12-22T05:47:12+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y- fix start on ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-22T05:47:35+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y- fix finish: changed src/util/util.ts
+2026-12-22T05:47:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- fix finish
+2026-12-22T05:47:35+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- verify start
+2026-12-22T05:48:11+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfO-afa788 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:48:11+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 triage start
+2026-12-22T05:48:11+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 triage finish
+2026-12-22T05:48:11+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 pin start
+2026-12-22T05:48:12+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y1 pin start
+2026-12-22T05:49:00+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y1 pin finish: test/night-ward/AaKYuxb--36d20b.test.ts passes on unchanged code
+2026-12-22T05:49:00+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 pin finish
+2026-12-22T05:49:00+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 fix start
+2026-12-22T05:49:01+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y1 fix start on ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-22T05:49:39+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y1 fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:49:39+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 fix finish
+2026-12-22T05:49:39+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 verify start
+2026-12-22T05:50:15+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxb--36d20b merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:50:15+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 triage start
+2026-12-22T05:50:15+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 triage finish
+2026-12-22T05:50:15+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 pin start
+2026-12-22T05:50:16+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y2 pin start
+2026-12-22T05:50:57+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y2 pin finish: test/night-ward/AaKYuxb--0a6563.test.ts passes on unchanged code
+2026-12-22T05:50:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 pin finish
+2026-12-22T05:50:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 fix start
+2026-12-22T05:50:58+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y2 fix start on ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-22T05:51:29+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y2 fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:51:29+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 fix finish
+2026-12-22T05:51:29+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 verify start
+2026-12-22T05:52:04+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxb--0a6563 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:52:04+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage start
+2026-12-22T05:52:04+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage finish
+2026-12-22T05:52:04+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 pin start
+2026-12-22T05:52:05+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y3 pin start
+2026-12-22T05:52:57+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y3 pin finish: test/night-ward/AaKYuxb--9fae9c.test.ts passes on unchanged code
+2026-12-22T05:52:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 pin finish
+2026-12-22T05:52:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix start
+2026-12-22T05:52:58+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y3 fix start on ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-22T05:53:20+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y3 fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:53:20+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix finish
+2026-12-22T05:53:20+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 verify start
+2026-12-22T05:53:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxb--9fae9c merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:53:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr triage start
+2026-12-22T05:53:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr triage finish
+2026-12-22T05:53:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr pin start
+2026-12-22T05:53:56+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yr pin start
+2026-12-22T05:54:35+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yr pin finish: test/night-ward/AaKYuxb--d9bb2f.test.ts passes on unchanged code
+2026-12-22T05:54:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr pin finish
+2026-12-22T05:54:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr fix start
+2026-12-22T05:54:36+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yr fix start on ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-22T05:54:57+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yr fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:54:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr fix finish
+2026-12-22T05:54:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr verify start
+2026-12-22T05:55:31+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxb--d9bb2f merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:55:31+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys triage start
+2026-12-22T05:55:31+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys triage finish
+2026-12-22T05:55:32+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys pin start
+2026-12-22T05:55:33+05:30 [pinner] patient AaKYuxb--VPDTCjKO5ys pin start
+2026-12-22T05:56:14+05:30 [pinner] patient AaKYuxb--VPDTCjKO5ys pin finish: test/night-ward/AaKYuxb--1048bd.test.ts passes on unchanged code
+2026-12-22T05:56:14+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys pin finish
+2026-12-22T05:56:14+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys fix start
+2026-12-22T05:56:15+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5ys fix start on ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-22T05:56:34+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5ys fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:56:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys fix finish
+2026-12-22T05:56:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys verify start
+2026-12-22T05:57:09+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxb--1048bd merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:57:09+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt triage start
+2026-12-22T05:57:09+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt triage finish
+2026-12-22T05:57:09+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt pin start
+2026-12-22T05:57:10+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yt pin start
+2026-12-22T05:57:49+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yt pin finish: test/night-ward/AaKYuxb--863478.test.ts passes on unchanged code
+2026-12-22T05:57:49+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt pin finish
+2026-12-22T05:57:49+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt fix start
+2026-12-22T05:57:50+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yt fix start on ward/typescript-S9383-AaKYuxb--863478
+2026-12-22T05:58:08+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yt fix finish: changed src/internalEnforcer.ts
+2026-12-22T05:58:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt fix finish
+2026-12-22T05:58:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt verify start
+2026-12-22T05:58:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxb--863478 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T05:58:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu triage start
+2026-12-22T05:58:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu triage finish
+2026-12-22T05:58:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu pin start
+2026-12-22T05:58:44+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yu pin start
+2026-12-22T05:59:37+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yu pin finish: test/night-ward/AaKYuxb--8cad47.test.ts passes on unchanged code
+2026-12-22T05:59:37+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu pin finish
+2026-12-22T05:59:37+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu fix start
+2026-12-22T05:59:37+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yu fix start on ward/typescript-S9383-AaKYuxb--8cad47
+2026-12-22T06:00:01+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yu fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:00:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu fix finish
+2026-12-22T06:00:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu verify start
+2026-12-22T06:00:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxb--8cad47 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:00:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv triage start
+2026-12-22T06:00:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv triage finish
+2026-12-22T06:00:35+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv pin start
+2026-12-22T06:00:36+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yv pin start
+2026-12-22T06:01:13+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yv pin finish: test/night-ward/AaKYuxb--ca842f.test.ts passes on unchanged code
+2026-12-22T06:01:13+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv pin finish
+2026-12-22T06:01:13+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv fix start
+2026-12-22T06:01:14+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yv fix start on ward/typescript-S9383-AaKYuxb--ca842f
+2026-12-22T06:01:33+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yv fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:01:33+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv fix finish
+2026-12-22T06:01:33+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv verify start
+2026-12-22T06:02:07+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxb--ca842f merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:02:07+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw triage start
+2026-12-22T06:02:07+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw triage finish
+2026-12-22T06:02:07+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw pin start
+2026-12-22T06:02:09+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yw pin start
+2026-12-22T06:02:59+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yw pin finish: test/night-ward/AaKYuxb--1b4e6d.test.ts passes on unchanged code
+2026-12-22T06:02:59+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw pin finish
+2026-12-22T06:02:59+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw fix start
+2026-12-22T06:03:00+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yw fix start on ward/typescript-S9383-AaKYuxb--1b4e6d
+2026-12-22T06:03:20+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yw fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:03:20+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw fix finish
+2026-12-22T06:03:20+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw verify start
+2026-12-22T06:03:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/10-AaKYuxb--1b4e6d merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:03:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx triage start
+2026-12-22T06:03:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx triage finish
+2026-12-22T06:03:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx pin start
+2026-12-22T06:03:57+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yx pin start
+2026-12-22T06:04:43+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yx pin finish: test/night-ward/AaKYuxb--3a5222.test.ts passes on unchanged code
+2026-12-22T06:04:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx pin finish
+2026-12-22T06:04:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx fix start
+2026-12-22T06:04:44+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yx fix start on ward/typescript-S9383-AaKYuxb--3a5222
+2026-12-22T06:05:06+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yx fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:05:06+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx fix finish
+2026-12-22T06:05:06+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx verify start
+2026-12-22T06:05:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/11-AaKYuxb--3a5222 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:05:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy triage start
+2026-12-22T06:05:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy triage finish
+2026-12-22T06:05:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy pin start
+2026-12-22T06:05:42+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yy pin start
+2026-12-22T06:06:22+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yy pin finish: test/night-ward/AaKYuxb--014af3.test.ts passes on unchanged code
+2026-12-22T06:06:22+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy pin finish
+2026-12-22T06:06:22+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy fix start
+2026-12-22T06:06:23+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yy fix start on ward/typescript-S9383-AaKYuxb--014af3
+2026-12-22T06:06:43+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yy fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:06:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy fix finish
+2026-12-22T06:06:43+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy verify start
+2026-12-22T06:07:18+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/12-AaKYuxb--014af3 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:07:18+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz triage start
+2026-12-22T06:07:18+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz triage finish
+2026-12-22T06:07:18+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz pin start
+2026-12-22T06:07:19+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yz pin start
+2026-12-22T06:07:54+05:30 [pinner] patient AaKYuxb--VPDTCjKO5yz pin finish: test/night-ward/AaKYuxb--178881.test.ts passes on unchanged code
+2026-12-22T06:07:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz pin finish
+2026-12-22T06:07:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz fix start
+2026-12-22T06:07:55+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yz fix start on ward/typescript-S9383-AaKYuxb--178881
+2026-12-22T06:08:11+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5yz fix finish: changed src/internalEnforcer.ts
+2026-12-22T06:08:11+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz fix finish
+2026-12-22T06:08:11+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz verify start
+2026-12-22T06:08:46+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/13-AaKYuxb--178881 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:08:46+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 triage start
+2026-12-22T06:08:46+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 triage finish
+2026-12-22T06:08:46+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 pin start
+2026-12-22T06:08:47+05:30 [pinner] patient AaKYuxfK-VPDTCjKO5y7 pin start
+2026-12-22T06:09:11+05:30 [pinner] patient AaKYuxfK-VPDTCjKO5y7 pin finish: test/night-ward/AaKYuxfK-44ace4.test.ts passes on unchanged code
+2026-12-22T06:09:11+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 pin finish
+2026-12-22T06:09:11+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 fix start
+2026-12-22T06:09:15+05:30 [surgeon] patient AaKYuxfK-VPDTCjKO5y7 fix start on ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-22T06:09:52+05:30 [surgeon] patient AaKYuxfK-VPDTCjKO5y7 fix finish: changed src/matcherIndex.ts
+2026-12-22T06:09:52+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 fix finish
+2026-12-22T06:09:52+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 verify start
+2026-12-22T06:10:27+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/14-AaKYuxfK-44ace4 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:10:27+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 triage start
+2026-12-22T06:10:27+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 triage finish
+2026-12-22T06:10:27+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 pin start
+2026-12-22T06:10:29+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y9 pin start
+2026-12-22T06:10:54+05:30 [pinner] patient AaKYuxfO-VPDTCjKO5y9 pin finish: test/night-ward/AaKYuxfO-6484a5.test.ts passes on unchanged code
+2026-12-22T06:10:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 pin finish
+2026-12-22T06:10:54+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 fix start
+2026-12-22T06:10:55+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y9 fix start on ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-22T06:11:15+05:30 [surgeon] patient AaKYuxfO-VPDTCjKO5y9 fix finish: changed src/util/util.ts
+2026-12-22T06:11:15+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 fix finish
+2026-12-22T06:11:15+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 verify start
+2026-12-22T06:11:50+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/15-AaKYuxfO-6484a5 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:11:50+05:30 [night] no progress in round 1; pausing 120 s
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+2026-12-22T06:13:53+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T06:13:53+05:30 [triage] round 2: 15 patients planned
+2026-12-22T06:13:53+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:13:53+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- verify start
+2026-12-22T06:14:25+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfO-afa788 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:14:25+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:14:25+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 verify start
+2026-12-22T06:14:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxb--36d20b merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:14:57+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:14:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 verify start
+2026-12-22T06:15:30+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxb--0a6563 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:15:30+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:15:30+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 verify start
+2026-12-22T06:16:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxb--9fae9c merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:16:02+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:16:02+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr verify start
+2026-12-22T06:16:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxb--d9bb2f merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:16:34+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:16:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys verify start
+2026-12-22T06:17:06+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxb--1048bd merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:17:06+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:17:06+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt verify start
+2026-12-22T06:17:39+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxb--863478 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:17:39+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:17:39+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu verify start
+2026-12-22T06:18:12+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxb--8cad47 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:18:12+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:18:12+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv verify start
+2026-12-22T06:18:44+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxb--ca842f merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:18:44+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:18:44+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw verify start
+2026-12-22T06:19:17+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/10-AaKYuxb--1b4e6d merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:19:17+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:19:17+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx verify start
+2026-12-22T06:19:49+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/11-AaKYuxb--3a5222 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:19:49+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:19:49+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy verify start
+2026-12-22T06:20:22+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/12-AaKYuxb--014af3 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:20:22+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:20:22+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz verify start
+2026-12-22T06:20:54+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/13-AaKYuxb--178881 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:20:54+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:20:54+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 verify start
+2026-12-22T06:21:27+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/14-AaKYuxfK-44ace4 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:21:27+05:30 [ward] RESUMED at verify of patient 1/1; skipped 3 finished steps
+2026-12-22T06:21:27+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 verify start
+2026-12-22T06:21:59+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/15-AaKYuxfO-6484a5 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:21:59+05:30 [night] no progress in round 2; pausing 120 s
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+2026-12-22T06:24:01+05:30 [ward] patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yv skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yw skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yu skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yy skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yz skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxb--VPDTCjKO5yx skipped: failed twice tonight
+2026-12-22T06:24:01+05:30 [triage] round 3: 11 patients planned
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage start
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage finish
+2026-12-22T06:24:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH pin start
+2026-12-22T06:24:02+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH pin start
+2026-12-22T06:24:29+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH pin finish: test/night-ward/AaKYuxfS-8483a3.test.ts passes on unchanged code
+2026-12-22T06:24:29+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH pin finish
+2026-12-22T06:24:29+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH fix start
+2026-12-22T06:24:30+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH fix start on ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-22T06:25:01+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:25:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH fix finish
+2026-12-22T06:25:01+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH verify start
+2026-12-22T06:25:37+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/1-AaKYuxfS-8483a3 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:25:37+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage start
+2026-12-22T06:25:37+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage finish
+2026-12-22T06:25:37+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI pin start
+2026-12-22T06:25:38+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zI pin start
+2026-12-22T06:26:02+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zI pin finish: test/night-ward/AaKYuxfS-72797c.test.ts passes on unchanged code
+2026-12-22T06:26:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI pin finish
+2026-12-22T06:26:02+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI fix start
+2026-12-22T06:26:03+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zI fix start on ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-22T06:26:29+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zI fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:26:29+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI fix finish
+2026-12-22T06:26:29+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI verify start
+2026-12-22T06:27:05+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/2-AaKYuxfS-72797c merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:27:05+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ triage start
+2026-12-22T06:27:05+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ triage finish
+2026-12-22T06:27:05+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ pin start
+2026-12-22T06:27:06+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zJ pin start
+2026-12-22T06:27:28+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zJ pin finish: test/night-ward/AaKYuxfS-da1917.test.ts passes on unchanged code
+2026-12-22T06:27:28+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ pin finish
+2026-12-22T06:27:28+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ fix start
+2026-12-22T06:27:29+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zJ fix start on ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-22T06:27:56+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zJ fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:27:56+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ fix finish
+2026-12-22T06:27:56+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ verify start
+2026-12-22T06:28:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/3-AaKYuxfS-da1917 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:28:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage start
+2026-12-22T06:28:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage finish
+2026-12-22T06:28:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK pin start
+2026-12-22T06:28:32+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zK pin start
+2026-12-22T06:28:59+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zK pin finish: test/night-ward/AaKYuxfS-89b018.test.ts passes on unchanged code
+2026-12-22T06:28:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK pin finish
+2026-12-22T06:28:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK fix start
+2026-12-22T06:29:00+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zK fix start on ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-22T06:29:24+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zK fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:29:24+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK fix finish
+2026-12-22T06:29:24+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK verify start
+2026-12-22T06:29:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/4-AaKYuxfS-89b018 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:29:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL triage start
+2026-12-22T06:29:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL triage finish
+2026-12-22T06:29:59+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL pin start
+2026-12-22T06:30:01+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zL pin start
+2026-12-22T06:30:23+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zL pin finish: test/night-ward/AaKYuxfS-253599.test.ts passes on unchanged code
+2026-12-22T06:30:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL pin finish
+2026-12-22T06:30:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL fix start
+2026-12-22T06:30:24+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zL fix start on ward/typescript-S8786-AaKYuxfS-253599
+2026-12-22T06:30:55+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zL fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:30:55+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL fix finish
+2026-12-22T06:30:55+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL verify start
+2026-12-22T06:31:30+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zL error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/5-AaKYuxfS-253599 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:31:30+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM triage start
+2026-12-22T06:31:30+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM triage finish
+2026-12-22T06:31:30+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM pin start
+2026-12-22T06:31:32+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zM pin start
+2026-12-22T06:32:00+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zM pin finish: test/night-ward/AaKYuxfS-88a6b7.test.ts passes on unchanged code
+2026-12-22T06:32:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM pin finish
+2026-12-22T06:32:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM fix start
+2026-12-22T06:32:01+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zM fix start on ward/typescript-S8786-AaKYuxfS-88a6b7
+2026-12-22T06:32:25+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zM fix finish: changed src/util/builtinOperators.ts
+2026-12-22T06:32:25+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM fix finish
+2026-12-22T06:32:25+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM verify start
+2026-12-22T06:33:00+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zM error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/6-AaKYuxfS-88a6b7 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:33:00+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC triage start
+2026-12-22T06:33:00+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC triage finish
+2026-12-22T06:33:00+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC pin start
+2026-12-22T06:33:02+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zC pin start
+2026-12-22T06:33:37+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zC pin finish: test/night-ward/AaKYuxfQ-c56d80.test.ts passes on unchanged code
+2026-12-22T06:33:37+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC pin finish
+2026-12-22T06:33:37+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC fix start
+2026-12-22T06:33:38+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zC fix start on ward/typescript-S7773-AaKYuxfQ-c56d80
+2026-12-22T06:33:54+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zC fix finish: changed src/util/ip.ts
+2026-12-22T06:33:54+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC fix finish
+2026-12-22T06:33:54+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC verify start
+2026-12-22T06:34:30+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zC error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/7-AaKYuxfQ-c56d80 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:34:30+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD triage start
+2026-12-22T06:34:30+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD triage finish
+2026-12-22T06:34:30+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD pin start
+2026-12-22T06:34:31+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zD pin start
+2026-12-22T06:34:53+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zD pin finish: test/night-ward/AaKYuxfQ-e8123f.test.ts passes on unchanged code
+2026-12-22T06:34:53+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD pin finish
+2026-12-22T06:34:53+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD fix start
+2026-12-22T06:34:54+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zD fix start on ward/typescript-S7773-AaKYuxfQ-e8123f
+2026-12-22T06:35:10+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zD fix finish: changed src/util/ip.ts
+2026-12-22T06:35:10+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD fix finish
+2026-12-22T06:35:10+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD verify start
+2026-12-22T06:35:45+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zD error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/8-AaKYuxfQ-e8123f merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:35:45+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE triage start
+2026-12-22T06:35:45+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE triage finish
+2026-12-22T06:35:45+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE pin start
+2026-12-22T06:35:47+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zE pin start
+2026-12-22T06:36:31+05:30 [pinner] patient AaKYuxfQ-VPDTCjKO5zE pin finish: test/night-ward/AaKYuxfQ-7ca5b6.test.ts passes on unchanged code
+2026-12-22T06:36:31+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE pin finish
+2026-12-22T06:36:31+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE fix start
+2026-12-22T06:36:32+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zE fix start on ward/typescript-S7773-AaKYuxfQ-7ca5b6
+2026-12-22T06:36:49+05:30 [surgeon] patient AaKYuxfQ-VPDTCjKO5zE fix finish: changed src/util/ip.ts
+2026-12-22T06:36:49+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE fix finish
+2026-12-22T06:36:49+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE verify start
+2026-12-22T06:37:24+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zE error: Command failed: git -C /home/suraj/night-ward/runs/trial-rec/2026-12-22/state/worktrees/9-AaKYuxfQ-7ca5b6 merge-base HEAD origin/master  fatal: Not a valid object name origin/master
+2026-12-22T06:37:24+05:30 [night] no progress in round 3; pausing 120 s
+2026-12-22T06:39:24+05:30 [ward] ward quiet: no patient to plan; next check in 8 min
+2026-12-22T06:46:47+05:30 [night] night end: 39 patients, 0 healed, 0 parked, 39 failed, quiet rounds: 1
+2026-12-22T06:46:49+05:30 [handover] handover issue created for 2026-12-22

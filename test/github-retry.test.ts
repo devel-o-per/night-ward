@@ -96,7 +96,7 @@ const CASES: readonly Case[] = [
     },
     {
         call: "commit list",
-        act: (fake, retry) => realRevertSource(CWD, fake.run, retry).commitMessages("main"),
+        act: (fake, retry) => realRevertSource(CWD, fake.run, retry).commitMessages(),
         check: (_fake, result) => assert.deepEqual(result, []),
     },
     {

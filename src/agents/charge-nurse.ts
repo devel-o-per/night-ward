@@ -78,8 +78,8 @@ export function realChargeGithub(cwd: string, run: CommandRunner = localCommand,
 /** Commit messages on the default branch, for the ledger's revert check. */
 export function realRevertSource(cwd: string, run: CommandRunner = localCommand, options: RetryOptions = {}): RevertSource {
     return {
-        commitMessages: async (branch) => {
-            const out = await withNetworkRetry({ ...options, name: "commit list" }, () => gh(run, cwd, ["api", `repos/{owner}/{repo}/commits?sha=${branch}&per_page=100`]));
+        commitMessages: async () => {
+            const out = await withNetworkRetry({ ...options, name: "commit list" }, () => gh(run, cwd, ["api", `repos/{owner}/{repo}/commits?per_page=100`]));
             const commits: { commit: { message: string } }[] = JSON.parse(out);
             return commits.map((item) => item.commit.message);
         },

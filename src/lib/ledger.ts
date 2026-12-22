@@ -3,7 +3,6 @@ import { dirname } from "node:path";
 import type { RuleStats, TriageMemory } from "../agents/triage.ts";
 
 export const DEFAULT_PROMOTE_AFTER = 3;
-export const DEFAULT_BRANCH = "main";
 const HISTORY_LIMIT = 20;
 
 export type LedgerEvent = "clean" | "parked" | "failed" | "reverted";
@@ -34,7 +33,7 @@ export interface RecordOptions {
 }
 
 export interface RevertSource {
-    commitMessages(branch: string): Promise<string[]>;
+    commitMessages(): Promise<string[]>;
 }
 
 export interface RevertFinding {
@@ -170,7 +169,7 @@ export function openLedger(path: string, promoteAfter: number = DEFAULT_PROMOTE_
     const checkReverts = async ({ github }: { github: RevertSource }): Promise<RevertFinding[]> => {
         const pending = pendingReverts(rules);
         if (pending.length === 0) return [];
-        const messages = await github.commitMessages(DEFAULT_BRANCH);
+        const messages = await github.commitMessages();
         const found = pending.filter((item) => messages.some((message) => revertsPr(message, item.pr)));
         for (const item of found) record(item.rule, "reverted", { pr: item.pr });
         return found;

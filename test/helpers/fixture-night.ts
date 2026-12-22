@@ -136,7 +136,7 @@ function fakeGh(args: readonly string[], prs: FakePr[]): string {
     if (/^api repos\/\{owner\}\/\{repo\}\/pulls\/\d+$/.test(route)) return JSON.stringify({ merged: false });
     if (route.endsWith("/comments") && route.includes("/issues/") && !route.includes("--method")) return "";
     if (route.startsWith("api --method POST repos/{owner}/{repo}/issues/")) return "";
-    if (route.startsWith("api repos/{owner}/{repo}/commits?sha=")) return "[]";
+    if (route.startsWith("api repos/{owner}/{repo}/commits?per_page=")) return "[]";
     throw new Error(`fixture gh has no answer for: ${route}`);
 }
 

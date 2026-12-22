@@ -1,0 +1,580 @@
+{
+  "date": "2026-12-22",
+  "summary": {
+    "start": "2026-12-22T12:15:00.752Z",
+    "end": "2026-12-22T12:52:53.332Z",
+    "rounds": 2,
+    "patients": {
+      "discharged": 8,
+      "unconfirmed": 0,
+      "parked": 0,
+      "failed": 0
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/1-AaKYuxb--36d20b",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/3-AaKYuxb--d9bb2f",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/4-AaKYuxb--1048bd",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/6-AaKYuxb--1b4e6d",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/7-AaKYuxeo-b56bc1",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/8-AaKYuxfK-44ace4",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/9-AaKYuxfO-6484a5",
+      "/home/suraj/night-ward/runs/rehearsal/2026-12-22/state/worktrees/10-AaKYuxfS-8483a3"
+    ],
+    "quietRounds": 0,
+    "quietMinutes": 0,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/node-casbin",
+        "patients": {
+          "discharged": 8,
+          "unconfirmed": 0,
+          "parked": 0,
+          "failed": 0
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "key": "AaKYuxb--VPDTCjKO5y1",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--36d20b.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_b9553978c1ce5fd1",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_ae279f2743e933da",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 54,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/54",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=54",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "10 finding(s) after the fix, 11 before"
+      }
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yr",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--d9bb2f.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_55b2b7dce97f9306",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_2b70d3c1abeb67e3",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 55,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/55",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=55",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "10 finding(s) after the fix, 11 before"
+      }
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5ys",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--1048bd.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_13e17d14090bb9c6",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_46707a64a2b5c2c3",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 56,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/56",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=56",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 2 → 3, promoted",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "10 finding(s) after the fix, 11 before"
+      }
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yw",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--1b4e6d.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_194f269d6bf93c59",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_20d64dd5f6cfa82b",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 57,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/57",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=57",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "merged",
+      "ledgerChange": "streak 3 → 4",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "10 finding(s) after the fix, 11 before"
+      }
+    },
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y4",
+      "outcome": "healed",
+      "changedLines": 47,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxeo-b56bc1.test.ts",
+      "diffStat": "src/model/model.ts                      |  5 ++--\n test/night-ward/AaKYuxeo-b56bc1.test.ts | 42 +++++++++++++++++++++++++--------\n 2 files changed, 35 insertions(+), 12 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_d61fdcfeec0e3a1c",
+          "model": "claude-sonnet-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_cf2a7f45cc110beb",
+          "model": "claude-sonnet-5-5"
+        }
+      ],
+      "prNumber": 58,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/58",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=58",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "0 finding(s) after the fix, 1 before"
+      }
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y7",
+      "outcome": "healed",
+      "changedLines": 10,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfK-44ace4.test.ts",
+      "diffStat": "src/matcherIndex.ts | 10 +++++++---\n 1 file changed, 7 insertions(+), 3 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_5a7f21ce0b0d32f6",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_ed9d646256f5aaf1",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 59,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/59",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=59",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "1 finding(s) after the fix, 2 before"
+      }
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y9",
+      "outcome": "healed",
+      "changedLines": 7,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfO-6484a5.test.ts",
+      "diffStat": "src/util/util.ts | 7 +++++--\n 1 file changed, 5 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_fc18e893f1cf6659",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_0a80e98e165e9cbc",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 60,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/60",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=60",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "0 finding(s) after the fix, 1 before"
+      }
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-8483a3.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_0596c750927d99df",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_aa99d81b8655b4cb",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 61,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/61",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=61",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "3 finding(s) after the fix, 5 before"
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T17:47:33+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-22T18:22:53+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917"
+    }
+  ],
+  "drills": [],
+  "logLines": 196,
+  "sessions": [
+    "sess_b9553978c1ce5fd1",
+    "sess_ae279f2743e933da",
+    "sess_55b2b7dce97f9306",
+    "sess_2b70d3c1abeb67e3",
+    "sess_13e17d14090bb9c6",
+    "sess_46707a64a2b5c2c3",
+    "sess_194f269d6bf93c59",
+    "sess_20d64dd5f6cfa82b",
+    "sess_d61fdcfeec0e3a1c",
+    "sess_cf2a7f45cc110beb",
+    "sess_5a7f21ce0b0d32f6",
+    "sess_ed9d646256f5aaf1",
+    "sess_fc18e893f1cf6659",
+    "sess_0a80e98e165e9cbc",
+    "sess_0596c750927d99df",
+    "sess_aa99d81b8655b4cb",
+    "sess_a0254cad59c41b8e",
+    "sess_29cd71d94212ad55",
+    "sess_b8366c655bee279a",
+    "sess_ca1053067a9708d3"
+  ],
+  "ledger": {
+    "promoted": [
+      "typescript:S9383"
+    ],
+    "demoted": [],
+    "reverted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S9383 in src/internalEnforcer.ts: PR 54 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 55 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 56 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: merged PR 57",
+    "typescript:S8786 in src/model/model.ts: PR 58 left open for review",
+    "typescript:S2310 in src/matcherIndex.ts: PR 59 left open for review",
+    "typescript:S2310 in src/util/util.ts: PR 60 left open for review",
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 61 left open for review"
+  ],
+  "spend": {
+    "calls": 20,
+    "usd": 0.297815,
+    "inputTokens": 2172486,
+    "cachedTokens": 1861371,
+    "outputTokens": 58919,
+    "budgetUsd": 0.4,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 17,
+        "usd": 0.074524,
+        "inputTokens": 1893353,
+        "cachedTokens": 1638067,
+        "outputTokens": 52777
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "calls": 3,
+        "usd": 0.223291,
+        "inputTokens": 279133,
+        "cachedTokens": 223304,
+        "outputTokens": 6142
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 30.799999999999997,
+    "savedMinutes": 88,
+    "countedPrs": 8
+  }
+}

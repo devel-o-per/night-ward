@@ -339,6 +339,10 @@ After the official run ends (15:14 IST):
 - 16:57:03 IST: finish tests for 14b4c-clearing-at-night, exit 0, 66 s
 - 16:57:58 IST: start node-casbin master, full tests and lint (6181 MB available)
 - 16:58:18 IST: finish node-casbin master, full tests and lint, exit 0, 20 s
+- 18:43:40 IST: start build 15a-simple-rules-merge (6292 MB available)
+- 18:46:08 IST: finish build 15a-simple-rules-merge, exit 0, 149 s
+- 18:46:08 IST: start tests for 15a-simple-rules-merge (6241 MB available)
+- 18:47:15 IST: finish tests for 15a-simple-rules-merge, exit 0, 67 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -824,6 +828,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:52 | 14b4b-pool-never-shrinks | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0247, all builds $3.8846 of $4.50 |
 | 2026-12-22 16:55 | 14b4c-clearing-at-night | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0244, all builds $3.9090 of $4.50 |
 | 2026-12-22 16:57 | 14b4c-clearing-at-night | built, on build/crew | claude-haiku-5-5 | with 14b3, 14b3b, 14b4 and 14b4b; 599 of 601 tests, the other 2 need the demo recording |
+| 2026-12-22 18:46 | 15a-simple-rules-merge | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0222, all builds $3.9312 of $4.50 |
+| 2026-12-22 18:47 | 15a-simple-rules-merge | built, on build/crew | claude-haiku-5-5 | Only S9383 and S7773 can be merged by the crew; all other rules wait for a person |
 
 ## Gemini usage (builds)
 

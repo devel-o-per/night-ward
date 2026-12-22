@@ -64,6 +64,7 @@ const NETWORK_PATTERNS: readonly RegExp[] = [
 const NETWORK_PATTERNS_EXTRA: readonly RegExp[] = [
     /unexpected EOF|early EOF|RPC failed|hung up unexpectedly|SSL_ERROR_SYSCALL|GnuTLS recv error/,
     /Empty reply|context deadline exceeded|connection lost|secondary rate limit/i,
+    /^terminated$/m,
     /: EOF$/m,
     /The requested URL returned error: 5\d\d/,
 ];

@@ -156,7 +156,7 @@ function retryableStatus(status: number): boolean {
     return status === 408 || status === 429 || status >= 500;
 }
 
-function send(ctx: Context, apiPath: string, params: Record<string, string>): Promise<Response> {
+function send<T>(ctx: Context, apiPath: string, params: Record<string, string>, read: (res: Response) => Promise<T>): Promise<T> {
     const query = new URLSearchParams(params).toString();
     return withNetworkRetry({ ...ctx.retry, name: `SonarQube ${apiPath}` }, async () => {
         const res = await ctx.fetch(`${API_BASE}${apiPath}?${query}`, {
@@ -164,14 +164,15 @@ function send(ctx: Context, apiPath: string, params: Record<string, string>): Pr
             signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
         if (retryableStatus(res.status)) throw httpError(res.status, apiPath);
-        return res;
+        return read(res);
     });
 }
 
-async function getJson<T>(ctx: Context, apiPath: string, params: Record<string, string>): Promise<T> {
-    const res = await send(ctx, apiPath, params);
-    if (!res.ok) throw httpError(res.status, apiPath);
-    return (await res.json()) as T;
+function getJson<T>(ctx: Context, apiPath: string, params: Record<string, string>): Promise<T> {
+    return send(ctx, apiPath, params, async (res) => {
+        if (!res.ok) throw httpError(res.status, apiPath);
+        return (await res.json()) as T;
+    });
 }
 
 async function fetchIssues(ctx: Context, pageSize: number, maxPages: number): Promise<Issue[]> {
@@ -202,14 +203,15 @@ function gateParams(ctx: Context, target: GateTarget): Record<string, string> {
     return params;
 }
 
-async function fetchGate(ctx: Context, target: GateTarget): Promise<GateResult> {
+function fetchGate(ctx: Context, target: GateTarget): Promise<GateResult> {
     const apiPath = "/qualitygates/project_status";
-    const res = await send(ctx, apiPath, gateParams(ctx, target));
-    // The analysis for a new PR or branch is not ready until SonarQube has processed it.
-    if (res.status === 404) return { status: "PENDING", conditions: [] };
-    if (!res.ok) throw httpError(res.status, apiPath);
-    const body = (await res.json()) as GateResponse;
-    return { status: body.projectStatus.status, conditions: body.projectStatus.conditions ?? [] };
+    return send(ctx, apiPath, gateParams(ctx, target), async (res): Promise<GateResult> => {
+        // The analysis for a new PR or branch is not ready until SonarQube has processed it.
+        if (res.status === 404) return { status: "PENDING", conditions: [] };
+        if (!res.ok) throw httpError(res.status, apiPath);
+        const body = (await res.json()) as GateResponse;
+        return { status: body.projectStatus.status, conditions: body.projectStatus.conditions ?? [] };
+    });
 }
 
 async function fetchAnalysedCommit(ctx: Context, pullRequest: string): Promise<string | undefined> {

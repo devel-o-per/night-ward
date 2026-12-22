@@ -24,7 +24,7 @@ import { acquireLock } from "./lib/lock.ts";
 import { createLessons, type Lessons } from "./lib/lessons.ts";
 import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
-import { remoteLimit, withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
+import { errorText, NetworkDownError, remoteLimit, withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
 import {
     anthropicSpent,
     runTirion,
@@ -300,9 +300,24 @@ function openPrFor(issue: Issue, prs: readonly OpenPr[]): OpenPr | undefined {
     return prs.find((pr) => pr.issueKey === issue.key || pr.branch === branch);
 }
 
+/** A target that cannot be planned right now: the night logs why, plans nobody there and asks again next round. */
+export class PlanBlockedError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "PlanBlockedError";
+    }
+}
+
 /** Splits out the issues whose Night Ward PR is still open. A failed listing is thrown, never read as no PRs, so issues with a PR are not planned again. */
 export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
-    const prs: OpenPr[] = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run, options.retry))();
+    let prs: OpenPr[];
+    try {
+        prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run, options.retry))();
+    } catch (error) {
+        rethrowRecordingError(error);
+        if (error instanceof NetworkDownError) throw error;
+        throw new PlanBlockedError(errorText(error));
+    }
     const kept: Issue[] = [];
     const skipped: Skipped[] = [];
     for (const issue of issues) {

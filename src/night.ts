@@ -20,6 +20,7 @@ import {
     ORG,
     PROJECT,
     checkRevertsSafely,
+    PlanBlockedError,
     skipOpenWardPrs,
     stageHandlers,
     type Env,
@@ -342,7 +343,7 @@ async function nextRound(n: Night): Promise<RoundPlan | undefined> {
             patients = [...(await planTarget(n, target)).patients];
         } catch (error) {
             // A parked network is not a failed patient: this target plans nothing now and is asked again next round.
-            if (!(error instanceof NetworkDownError)) throw error;
+            if (!(error instanceof NetworkDownError) && !(error instanceof PlanBlockedError)) throw error;
             n.parked = true;
             n.log.event("triage", `round ${n.rounds} on ${target.name}: planning parked, ${error.message}`);
             continue;

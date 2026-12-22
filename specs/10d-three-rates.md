@@ -10,7 +10,7 @@ Needs `pool.json` (14b) and the heal rates (10c).
 
 ## What to write
 `node src/handover/rates.ts <rehearsal folder>... --night <night folder>` prints Markdown with three rows: `Rehearsal`, `Night` and `Combined`. Each row
-has healed, treatable, the rate, all open issues, that rate, healed on attempts 1, 2 and 3, cost, and cost per healed patient. Every rate
+has healed (confirmed fixes only, see `runs/second-run-definition.md`), `gate passed, not confirmed`, treatable, the rate, all open issues, that rate, healed on attempts 1, 2 and 3, cost, and cost per healed patient. Every rate
 is shown with its raw counts, as `7 of 8 (87%)`.
 - Percentages are rounded down. Raw counts always come first.
 - More than one rehearsal: one row each, none left out, and all of them count in `Combined`.

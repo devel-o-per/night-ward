@@ -8,8 +8,8 @@ Write each file in several small edits (no single write over 150 lines), and do 
 
 ## What to write
 `closeForRetry(pool, options)` runs right after the pool is written, before the first patient. For each PR whose decision is `closed and retried`, in this order:
-1. Read the PR and its gate again. If it now is green on its latest commit, leave it alone and log that; `pool.json` is not changed.
-2. Comment `Closed unmerged by Night Ward: the gate was <status> on <sha8> (<failed conditions>). The fix will be retried tonight.`, unless the PR already has that comment.
+1. Read the PR and its gate again. If it now is green on its latest commit and confirmed, leave it alone and log that; `pool.json` is not changed.
+2. Comment `Closed unmerged by Night Ward: the gate was <status> on <sha8> (<failed conditions, or "the fix was not confirmed: <reason>">). The fix will be retried tonight.`, unless the PR already has that comment.
 3. Close it. **Never merge it.** Never touch a PR without the label `night-ward` and the line `Issue <key>:`.
 4. Move its branch out of the way, so the retry starts from clean code and no commit is lost: create `parked/<night date>/<branch>` on the remote at the same commit, check that it is there, and only then delete the old name on the remote. Rename the local branch
    the same way when it exists. If a worktree still uses that branch, remove the worktree first.
@@ -20,7 +20,7 @@ Every step first looks whether it is already done, so a resumed night, or a repl
 ## Tests (the fake GitHub, and a real temporary repository with a local remote)
 - A red PR: one comment, closed, not merged; the new branch name has the same commit locally and on the remote, and the old name is gone.
 - A PR that is `already treated`, and one without the label, are not touched.
-- A PR that turned green in the meantime is left open.
+- A PR that turned green in the meantime, with a confirmed fix, is left open.
 - A night that stops after any one of the steps and starts again ends in the same state, with one comment.
 - If the new branch name is not on the remote, the old one is not deleted.
 

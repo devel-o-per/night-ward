@@ -1,0 +1,35 @@
+# Task 10e: is the original issue really gone?
+
+Create `src/lib/confirm.ts` and `test/confirm.test.ts`. Edit nothing else. Task 10e2 connects it.
+
+Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
+
+Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
+
+## Why
+On Dec 22 three PRs were merged with a green gate, and SonarQube still listed their issues. A green gate says a PR adds nothing bad. It does not say the original issue is gone.
+
+## What to write
+1. Types: `Confirmation = { verdict: "gone" | "still there" | "unknown"; judge?: string; detail: string }`, `Finding = { line: number; message: string }`, and
+   `Judge = { name: string; findings: (root: string, file: string, rule: string) => Promise<readonly Finding[]> }`. `root` is a checkout, `file` a path in it.
+2. `compare(input): Confirmation` is pure. Input: the patient's line, the findings of its rule in its file before and after the fix, and the diff hunks of the file (`git diff -U0`).
+   - No finding on the patient's line before the fix: `unknown`, `the check did not see the original issue`. A check that is blind to the issue cannot confirm anything.
+   - A finding after the fix on the same line, moved by the hunks, or inside a hunk that changed that line: `still there`, with the finding's line and message.
+   - Not fewer findings than before: `still there`. The fix moved the issue, or made a new one.
+   - Otherwise `gone`.
+3. `createConfirm({ judges, table, log })` returns `(patient, before, after, diff) => Promise<Confirmation>`; `before` and `after` are the two checkouts. `table` maps a rule to a judge's name and comes from a JSON file, read by `readJudgeTable(path)`: `{ "typescript:S8786": "eslint" }`. A rule that is not in the
+   table, an unknown judge name, a missing file, and a judge that throws are all `unknown` with the reason. **Nothing but a judge's own answer ever gives `gone`.** A `NetworkDownError` is thrown on.
+4. `eslintJudge({ pluginDir, run })`: runs `node_modules/.bin/eslint` in `pluginDir` on the file with a config file it writes to a temporary folder: only the plugin `sonarjs`, the TypeScript parser with the checkout's `tsconfig.json`, and one rule. The rule's name is
+   found by its key: in `pluginDir`, `cjs/<S-number>/generated-meta.js` of the package `eslint-plugin-sonarjs` exports `eslintId`. Output as JSON. A parse error in that output is thrown, never read as "no findings". ESLint ends with exit code 1 when it finds something; that is not an error.
+   Inline `eslint-disable` comments are ignored (`--no-inline-config`), so a fix cannot hide the issue with one.
+5. Log one line: `patient <key> issue check: <verdict>, <judge or "no judge">: <detail>`.
+
+## Tests (fake judges and a fake `run`; no network, no real plugin)
+- Each branch of `compare`, also with lines moved by a hunk above, and with an issue that only moved to the next line.
+- The real case of PR 46: a finding on line 83 before, and one on line 83 after the line was rewritten: `still there`.
+- A rule without a judge, a judge that throws and a missing table: `unknown`.
+- `eslintJudge` passes `--no-inline-config`, reads findings with exit code 1, and throws on a parse error.
+
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

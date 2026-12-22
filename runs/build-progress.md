@@ -19,8 +19,8 @@ handover reads. If Haiku leaves the
 same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
 Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
 Done this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, first part of `14e4`. **Order from here (owner, 12:25): `14e7`, `14e6`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`.** Each is split so that one part fits one Haiku session:
-`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
-If time gets tight, drop `13` (ts-jest) first, then `11` (memory between nights). The reviewer stays.
+`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; **`10e`, `10e2`, `10e3` (healed needs proof, owner, 13:35)**; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
+`13` (ts-jest) moved to the very end, **only if everything else is ready by 20:30** (owner, 13:35); `11` (memory between nights) comes before it. The reviewer stays.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -40,6 +40,11 @@ After the official run ends (15:14 IST):
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
+   **Proof that issues are gone** (owner, 13:35; definition in `runs/second-run-definition.md`), after the run and its evidence:
+   a. Install `eslint-plugin-sonarjs` in its own folder, outside every project. Test it on known fixes: gone in PRs 27-30, 37, 39, 41, 47, 49, 50, 53; still there in 36, 45, 46. It has S8786, S2871, S2310, S3516, S2201 and S4335, but not S9383 or S7773. Use it only for rules it judges correctly.
+   b. A public scratch project on SonarQube Cloud, free plan. Analyse the commit before today's merges, then today's master, and compare with the same known cases. If right, merge the open PR branches into one throwaway branch, analyse that as the scratch project's main branch, and see which issues are gone.
+      Include the older open originals too (2, 3, 4, 5, 6, 8, 10, 12): an unconfirmed one would be treatable tonight. Branches that conflict are analysed one after another. Never merge the throwaway branch; never change node-casbin's own project or gate.
+   c. Save the results as `confirmed.json` and the judge table, with the test that justifies it.
    **Before the rehearsal** (owner, 13:30): node-casbin's master must be healthy after today's merges: CI green, gate OK, full tests passing, and a fresh list of open issues. Tonight's pool is made from that list.
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -108,6 +113,7 @@ After the official run ends (15:14 IST):
 - 13:27:55 IST: finish build 14e7b-one-retry-setting, exit 0, 209 s
 - 13:27:55 IST: start tests for 14e7b-one-retry-setting (6071 MB available)
 - 13:28:51 IST: finish tests for 14e7b-one-retry-setting, exit 0, 56 s
+- 13:29:43 IST: start build 14e7c-sonar-retries (6096 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

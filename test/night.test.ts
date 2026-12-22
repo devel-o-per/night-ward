@@ -592,6 +592,54 @@ describe("night loop", () => {
     });
 });
 
+describe("the round's planned commit comes from analysedMain", () => {
+    test("the handlers get the analysed commit as plannedAt", async () => {
+        const f = fixture([[issue("A")]]);
+        const seen: Array<string | undefined> = [];
+        const sonar: SonarClient = { ...f.deps.sonar, analysedMain: async () => "f0acb3d9" };
+        const deps: NightDeps = { ...f.deps, sonar, handlersFor: (options, patient) => {
+            seen.push(options.plannedAt);
+            return fakeHandlers(f.clock, f.calls)(options, patient);
+        } };
+        const summary = await runNight({ ...args(tempRuns()), only: ["A"] }, deps);
+        assert.ok(seen.length > 0);
+        assert.ok(seen.every((planned) => planned === "f0acb3d9"));
+        assert.equal(summary.patients.discharged, 1);
+    });
+
+    test("an ordinary analysedMain error is logged and the patients are still treated, with no plannedAt", async () => {
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const sonar: SonarClient = { ...f.deps.sonar, analysedMain: async () => { throw new Error("sonar: HTTP 500"); } };
+        const seen: Array<string | undefined> = [];
+        const deps: NightDeps = { ...f.deps, sonar, handlersFor: (options, patient) => {
+            seen.push(options.plannedAt);
+            return fakeHandlers(f.clock, f.calls)(options, patient);
+        } };
+        const summary = await runNight({ ...args(tempRuns()), only: ["A"] }, deps);
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.ok(seen.every((planned) => planned === undefined));
+    });
+
+    test("a NetworkDownError from analysedMain parks the planning; the next round treats the patients", async () => {
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        let parked = true;
+        const sonar: SonarClient = { ...f.deps.sonar, analysedMain: async () => {
+            if (parked) {
+                parked = false;
+                throw new NetworkDownError("sonar: network down");
+            }
+            return "f0acb3d9";
+        } };
+        const summary = await runNight({ ...args(tempRuns()), only: ["A"] }, { ...f.deps, sonar });
+        assert.equal(parked, false);
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+    });
+});
+
 function triageCalls(calls: string[], key: string): number {
     return calls.filter((call) => call === `${key}:triage`).length;
 }

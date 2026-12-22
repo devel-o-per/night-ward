@@ -70,6 +70,7 @@ export interface SonarClient {
     rule(key: string): Promise<RuleInfo>;
     gateStatus(target: GateTarget): Promise<GateResult>;
     analysedCommit?(pullRequest: string): Promise<string | undefined>;
+    analysedMain?(): Promise<string | undefined>;
     prIssues?(pullRequest: number): Promise<PrIssue[]>;
 }
 
@@ -112,6 +113,10 @@ interface GateResponse {
 
 interface ProjectPullRequestsResponse {
     readonly pullRequests: readonly { readonly key: string; readonly commit?: { readonly sha: string } }[];
+}
+
+interface ProjectBranchesResponse {
+    readonly branches: readonly { readonly name: string; readonly isMain: boolean; readonly commit?: { readonly sha: string } }[];
 }
 
 interface Context {
@@ -221,6 +226,11 @@ async function fetchAnalysedCommit(ctx: Context, pullRequest: string): Promise<s
     return body.pullRequests.find((entry) => entry.key === pullRequest)?.commit?.sha;
 }
 
+async function fetchAnalysedMain(ctx: Context): Promise<string | undefined> {
+    const body = await getJson<ProjectBranchesResponse>(ctx, "/project_branches/list", { project: ctx.projectKey });
+    return body.branches.find((branch) => branch.isMain)?.commit?.sha;
+}
+
 export function createSonarClient(options: SonarClientOptions): SonarClient {
     const ctx: Context = {
         token: options.token,
@@ -234,5 +244,6 @@ export function createSonarClient(options: SonarClientOptions): SonarClient {
         rule: (key) => fetchRule(ctx, key),
         gateStatus: (target) => fetchGate(ctx, target),
         analysedCommit: (pullRequest) => fetchAnalysedCommit(ctx, pullRequest),
+        analysedMain: () => fetchAnalysedMain(ctx),
     };
 }

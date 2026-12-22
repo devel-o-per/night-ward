@@ -188,15 +188,23 @@ async function addWorktree(targetRepo: string, worktree: string, branch: string,
         await git(targetRepo, ["worktree", "add", worktree, branch], run);
         return;
     }
+    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, await startPoint(targetRepo, run, retry)], run);
+}
+
+/** The default branch as the start of new work: with a remote it is fetched and origin's, since the local one is never updated. */
+async function startPoint(targetRepo: string, run: CommandRunner, retry: RetryOptions): Promise<string> {
     const base = await defaultBranch(targetRepo, run);
-    // The local default branch is never updated, so with a remote the new branch starts from the remote's.
     const remotes = await git(targetRepo, ["remote"], run);
-    let start = base;
-    if (remotes.split("\n").includes("origin")) {
-        await withNetworkRetry({ ...retry, name: "git fetch" }, () => git(targetRepo, ["fetch", "origin", base], run));
-        start = `origin/${base}`;
-    }
-    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, start], run);
+    if (!remotes.split("\n").includes("origin")) return base;
+    await withNetworkRetry({ ...retry, name: "git fetch" }, () => git(targetRepo, ["fetch", "origin", base], run));
+    return `origin/${base}`;
+}
+
+/** The commit a patient's work is based on: where its ward branch forked, or the start point when there is no branch yet. */
+export async function startCommit(targetRepo: string, branch: string, run: CommandRunner = defaultRun, retry: RetryOptions = {}): Promise<string> {
+    const start = await startPoint(targetRepo, run, retry);
+    if (await branchExists(targetRepo, branch, run)) return git(targetRepo, ["merge-base", branch, start], run);
+    return git(targetRepo, ["rev-parse", start], run);
 }
 
 // Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.

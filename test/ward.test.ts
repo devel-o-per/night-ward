@@ -7,8 +7,9 @@ import { dirname, join } from "node:path";
 import { branchName, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
+import type { Patient } from "../src/agents/triage.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
-import { healthCheckFor, localCommand, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type ConfirmSetup, type OnePatientOptions } from "../src/ward.ts";
+import { healthCheckFor, lineAtBase, localCommand, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type ConfirmSetup, type OnePatientOptions } from "../src/ward.ts";
 import type { CommandRunner } from "../src/agents/skeptic.ts";
 import { openLedger, type RevertSource } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
@@ -23,6 +24,111 @@ const cleanups: Array<() => void> = [];
 
 afterEach(() => {
     while (cleanups.length > 0) cleanups.pop()?.();
+});
+
+describe("lineAtBase", () => {
+    const PATIENT: Patient = { n: 1, issueKey: "K1", rule: "typescript:S1854", severity: "MAJOR", path: "src/x.ts", line: 10, message: "dead store", score: 1, reason: "test" };
+
+    /** Line N is `const vN = N;`, so line 10 is `const v10 = 10;`. */
+    function lines(count: number): string {
+        return `${Array.from({ length: count }, (_, index) => `const v${index + 1} = ${index + 1};`).join("\n")}\n`;
+    }
+
+    function addTwoAtTop(dir: string): void {
+        writeFileSync(join(dir, "src", "x.ts"), `const a = 1;\nconst b = 2;\n${lines(12)}`);
+    }
+
+    function commitAll(dir: string, message: string): void {
+        git(dir, ["add", "-A"]);
+        git(dir, ["commit", "-q", "-m", message]);
+    }
+
+    /** A bare origin with src/x.ts, a checkout left at the old commit, and a second clone that pushes `change` to main. */
+    function fixture(change: (dir: string) => void = addTwoAtTop): { checkout: string; old: string; pushed: string } {
+        const root = tempDir("line-at-base-");
+        const origin = join(root, "origin.git");
+        git(root, ["init", "-q", "--bare", "-b", "main", origin]);
+        const seed = join(root, "seed");
+        git(root, ["clone", "-q", origin, seed]);
+        mkdirSync(join(seed, "src"), { recursive: true });
+        writeFileSync(join(seed, "src", "x.ts"), lines(12));
+        commitAll(seed, "seed");
+        git(seed, ["push", "-q", "origin", "HEAD:main"]);
+        const checkout = join(root, "checkout");
+        git(root, ["clone", "-q", origin, checkout]);
+        const old = git(checkout, ["rev-parse", "HEAD"]);
+        const pusher = join(root, "pusher");
+        git(root, ["clone", "-q", origin, pusher]);
+        change(pusher);
+        commitAll(pusher, "pushed");
+        git(pusher, ["push", "-q", "origin", "HEAD:main"]);
+        return { checkout, old, pushed: git(pusher, ["rev-parse", "HEAD"]) };
+    }
+
+    function spy(calls: string[]): CommandRunner {
+        return (program, args, cwd) => {
+            calls.push(args.join(" "));
+            return localCommand(program, args, cwd);
+        };
+    }
+
+    function sourceAt(checkout: string, plannedAt: string | undefined, events: string[], run: CommandRunner = localCommand) {
+        const log: NightLog = { event: (_stage: string, message: string) => { events.push(message); } };
+        return { plannedAt, targetRepo: checkout, run, log };
+    }
+
+    test("the planned commit is the old one: line 10 becomes 12, and the log says so", async () => {
+        const { checkout, old } = fixture();
+        const events: string[] = [];
+        const moved = await lineAtBase(sourceAt(checkout, old, events), PATIENT);
+        assert.equal(moved.line, 12);
+        assert.deepEqual(events, ["patient K1 line 10 is now line 12"]);
+    });
+
+
+    test("the planned commit is the new one: the line stays and no diff runs", async () => {
+        const { checkout, pushed } = fixture();
+        const events: string[] = [];
+        const calls: string[] = [];
+        const same = await lineAtBase(sourceAt(checkout, pushed, events, spy(calls)), PATIENT);
+        assert.equal(same.line, 10);
+        assert.deepEqual(events, []);
+        assert.equal(calls.some((call) => call.includes(" diff ")), false);
+    });
+
+    test("a ward branch made from the old commit is the base: line 12 becomes 10", async () => {
+        const { checkout, old, pushed } = fixture();
+        git(checkout, ["branch", branchName(PATIENT.rule, PATIENT.issueKey), old]);
+        const events: string[] = [];
+        const moved = await lineAtBase(sourceAt(checkout, pushed, events), { ...PATIENT, line: 12 });
+        assert.equal(moved.line, 10);
+        assert.deepEqual(events, ["patient K1 line 12 is now line 10"]);
+    });
+
+    test("the pushed commit changes the patient's line itself: the old line is kept, one log line", async () => {
+        const { checkout, old } = fixture((dir) => writeFileSync(join(dir, "src", "x.ts"), lines(12).replace("const v10 = 10;", "const v10 = 99;")));
+        const events: string[] = [];
+        const kept = await lineAtBase(sourceAt(checkout, old, events), PATIENT);
+        assert.equal(kept.line, 10);
+        assert.equal(events.length, 1);
+    });
+
+    test("the pushed commit deletes the file: the old line is kept, one log line", async () => {
+        const { checkout, old } = fixture((dir) => rmSync(join(dir, "src", "x.ts")));
+        const events: string[] = [];
+        const kept = await lineAtBase(sourceAt(checkout, old, events), PATIENT);
+        assert.equal(kept.line, 10);
+        assert.equal(events.length, 1);
+    });
+
+    test("a planned commit git does not know: the old line is kept, one log line, no error", async () => {
+        const { checkout } = fixture();
+        const events: string[] = [];
+        const kept = await lineAtBase(sourceAt(checkout, "0".repeat(40), events), PATIENT);
+        assert.equal(kept.line, 10);
+        assert.equal(events.length, 1);
+        assert.match(events[0] ?? "", /kept/);
+    });
 });
 
 const ISSUE: Issue = {

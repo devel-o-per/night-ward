@@ -6,7 +6,7 @@ import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
-import { isNetworkDownText, NetworkDownError } from "./lib/retry.ts";
+import { errorText, isNetworkDownText, NetworkDownError } from "./lib/retry.ts";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createOutage, type Outage } from "./lib/online.ts";
 import { readJudgeTable, type JudgeTable } from "./lib/confirm.ts";
@@ -36,6 +36,7 @@ import {
     type ConfirmSetup,
     type OnePatientOptions,
     type OpenWardPrs,
+    lineAtBase,
 } from "./ward.ts";
 import { runWard, STAGES, type Outcome, type Stage, type StageHandler } from "./workflow.ts";
 
@@ -357,8 +358,10 @@ async function trackOutcome(n: Night, target: TargetRun, issueKey: string, outco
 const defaultHandlers = (options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Record<Stage, StageHandler> =>
     stageHandlers(options, patient, {}, ledger);
 
-async function runPatient(n: Night, target: TargetRun, patient: Patient): Promise<void> {
-    const handlers = (n.deps.handlersFor ?? defaultHandlers)(target.options, patient, n.ledger);
+async function runPatient(n: Night, target: TargetRun, patient: Patient, plannedAt: string | undefined): Promise<void> {
+    const options = { ...target.options, ...(plannedAt === undefined ? {} : { plannedAt }) };
+    const current = await lineAtBase(options, patient);
+    const handlers = (n.deps.handlersFor ?? defaultHandlers)(options, current, n.ledger);
     const summary = await runWard({
         patients: [{ issueKey: patient.issueKey, ruleKey: patient.rule, title: patient.message }],
         handlers,
@@ -376,6 +379,19 @@ async function runPatient(n: Night, target: TargetRun, patient: Patient): Promis
 interface RoundPlan {
     readonly target: TargetRun;
     readonly patients: readonly Patient[];
+    readonly plannedAt: string | undefined;
+}
+
+/** The commit main was analysed at, which the round's lines belong to; undefined when the client cannot say. A network outage still parks the planning. */
+async function analysedAt(n: Night, target: TargetRun): Promise<string | undefined> {
+    if (target.sonar.analysedMain === undefined) return undefined;
+    try {
+        return await target.sonar.analysedMain();
+    } catch (error) {
+        if (error instanceof NetworkDownError) throw error;
+        n.log.event("triage", `round ${n.rounds} on ${target.name}: analysed commit unknown, ${errorText(error).split("\n")[0]}`);
+        return undefined;
+    }
 }
 
 /** Plans the next target in turn that is neither stopped nor idle; a target that plans none is idle until the quiet check. */
@@ -387,7 +403,9 @@ async function nextRound(n: Night): Promise<RoundPlan | undefined> {
         const target = n.targets[index];
         if (target === undefined || target.stoppedBy !== undefined || target.idle) continue;
         let patients: Patient[];
+        let plannedAt: string | undefined;
         try {
+            plannedAt = await analysedAt(n, target);
             patients = [...(await planTarget(n, target)).patients];
         } catch (error) {
             // A parked network is not a failed patient: this target plans nothing now and is asked again next round.
@@ -398,7 +416,7 @@ async function nextRound(n: Night): Promise<RoundPlan | undefined> {
         }
         if (patients.length > 0) {
             n.turn = (index + 1) % count;
-            return { target, patients };
+            return { target, patients, plannedAt };
         }
         target.idle = true;
     }
@@ -422,7 +440,7 @@ async function runRounds(n: Night): Promise<void> {
         const from = n.outcomes.length;
         for (const patient of round.patients) {
             if (msLeft(n) < MIN_PATIENT_MS || round.target.stoppedBy !== undefined) break;
-            await runPatient(n, round.target, patient);
+            await runPatient(n, round.target, patient, round.plannedAt);
         }
         await pauseIfNoProgress(n, from);
     }

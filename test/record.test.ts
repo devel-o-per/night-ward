@@ -167,6 +167,20 @@ describe("record", () => {
         assert.equal(recordSonar(fakeSonar, recorder).analysedCommit, undefined);
     });
 
+    test("analysedMain is recorded with empty input, and absent when the client has none", async () => {
+        const dir = tempDir();
+        const recorder = createRecorder({ dir, secrets: [], paths: NO_PATHS });
+        const onlyMain: SonarClient = { ...fakeSonar, analysedMain: async () => "f0acb3d9" };
+        const recorded = recordSonar(onlyMain, recorder);
+        assert.equal(await recorded.analysedMain?.(), "f0acb3d9");
+        assert.equal(recorded.analysedCommit, undefined);
+        const entry = firstEntry(dir);
+        assert.equal(entry.name, "analysedMain");
+        assert.deepEqual(entry.input, {});
+        assert.equal(entry.output, "f0acb3d9");
+        assert.equal(recordSonar(fakeSonar, recorder).analysedMain, undefined);
+    });
+
     test("secretsFromEnv keeps only the non-empty secret values", () => {
         const secrets = secretsFromEnv({ SONAR_TOKEN: "abc", GH_TOKEN: "", GITHUB_TOKEN: "abc", UNRELATED: "x" });
         assert.deepEqual(secrets, ["abc"]);

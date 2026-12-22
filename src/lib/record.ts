@@ -189,10 +189,11 @@ export function recordSonar(client: SonarClient, recorder: Recorder): SonarClien
         ...(issues === undefined ? {} : { prIssues: (pullRequest: number) => tracked(recorder, { kind: "sonar", name: "prIssues", input: { pullRequest } }, () => issues(pullRequest)) }),
     };
     const analysed = client.analysedCommit;
-    if (analysed === undefined) return recorded;
+    const main = client.analysedMain;
     return {
         ...recorded,
-        analysedCommit: (pullRequest) => tracked(recorder, { kind: "sonar", name: "analysedCommit", input: { pullRequest } }, () => analysed(pullRequest)),
+        ...(analysed === undefined ? {} : { analysedCommit: (pullRequest: string) => tracked(recorder, { kind: "sonar", name: "analysedCommit", input: { pullRequest } }, () => analysed(pullRequest)) }),
+        ...(main === undefined ? {} : { analysedMain: () => tracked(recorder, { kind: "sonar", name: "analysedMain", input: {} }, () => main()) }),
     };
 }
 

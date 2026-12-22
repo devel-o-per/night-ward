@@ -166,6 +166,28 @@ describe("analysedCommit", () => {
     });
 });
 
+describe("analysedMain", () => {
+    test("returns the commit sha of the main branch", async () => {
+        const { fetch, urls } = fakeFetch(() =>
+            jsonResponse({
+                branches: [
+                    { name: "feature", isMain: false, type: "SHORT", commit: { sha: "aaa111" } },
+                    { name: "master", isMain: true, type: "LONG", commit: { sha: "f0acb3d9" } },
+                ],
+            }),
+        );
+        assert.equal(await client(fetch).analysedMain?.(), "f0acb3d9");
+        const url = new URL(urls[0] ?? "");
+        assert.equal(url.pathname, "/api/project_branches/list");
+        assert.equal(url.searchParams.get("project"), "nw_app");
+    });
+
+    test("is undefined when no branch is main", async () => {
+        const { fetch } = fakeFetch(() => jsonResponse({ branches: [{ name: "feature", isMain: false, commit: { sha: "aaa111" } }] }));
+        assert.equal(await client(fetch).analysedMain?.(), undefined);
+    });
+});
+
 describe("error handling", () => {
     test("a 401 throws an error that names the API path and not the token", async () => {
         const { fetch } = fakeFetch(() => new Response("unauthorized", { status: 401 }));

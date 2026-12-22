@@ -22,7 +22,7 @@ function oldEnd(hunk: Hunk): number {
 }
 
 // Where the patient's old line sits in the new file: moved by the hunks above it, or inside a changed hunk.
-function locate(line: number, hunks: readonly Hunk[]): Spot {
+export function locate(line: number, hunks: readonly Hunk[]): Spot {
     let shift = 0;
     for (const hunk of hunks) {
         if (hunk.oldCount > 0 && line >= hunk.oldStart && line <= oldEnd(hunk)) return { kind: "changed", hunk };

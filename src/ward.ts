@@ -2,12 +2,12 @@ import { execFile } from "node:child_process";
 import type { SkepticSonar } from "./agents/skeptic.ts";
 import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { branchName, linkNodeModules, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, linkNodeModules, operate, revise, startCommit, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
 import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
 import { proveTest } from "./agents/coverage-proof.ts";
-import { createConfirm, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
+import { createConfirm, locate, parseHunks, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
 import { eslintJudge, type RunCommand } from "./lib/eslint-judge.ts";
 import {
     createPrIssues,
@@ -59,6 +59,8 @@ const BUDGET_MINUTES = 60;
 
 export interface OnePatientOptions {
     readonly targetRepo: string;
+    /** The commit of the target the round was planned against; a patient whose base differs has its line moved by the diff between them. */
+    readonly plannedAt?: string;
     readonly projectKey?: string;
     readonly stateDir: string;
     readonly env: Env;
@@ -237,6 +239,31 @@ export function stageHandlers(
         verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
+}
+
+export type LineSource = Pick<OnePatientOptions, "plannedAt" | "targetRepo" | "run" | "retry" | "log">;
+
+/** The patient with its line as it is at the base it starts from: merges since the round was planned may have moved it. The old line stays when the diff changed it, or when git cannot say. */
+export async function lineAtBase(source: LineSource, patient: Patient): Promise<Patient> {
+    const planned = source.plannedAt;
+    if (planned === undefined) return patient;
+    const run = source.run ?? localCommand;
+    try {
+        const base = await startCommit(source.targetRepo, branchName(patient.rule, patient.issueKey), run, source.retry);
+        if (base === planned) return patient;
+        const diff = await run("git", ["diff", "-U0", planned, base, "--", patient.path], source.targetRepo);
+        const spot = locate(patient.line, parseHunks(diff));
+        if (spot.kind === "changed") {
+            source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} was changed by a merge; kept`);
+            return patient;
+        }
+        if (spot.line === patient.line) return patient;
+        source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} is now line ${spot.line}`);
+        return { ...patient, line: spot.line };
+    } catch (error) {
+        source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} kept: ${errorText(error).split("\n")[0]}`);
+        return patient;
+    }
 }
 
 async function runPatient(options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Promise<OnePatientResult> {

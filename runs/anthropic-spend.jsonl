@@ -159,3 +159,4 @@
 {"at":"2026-12-22T13:57:07+00:00","task":"10c2a-rates-from-the-pool","model":"anthropic:claude-haiku-5-5","usd":0.018014,"input":226464,"cached":189115,"cache_write":37327,"output":22930,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-22T14:03:18+00:00","task":"10c2b-rates-in-the-handover","model":"anthropic:claude-haiku-5-5","usd":0.0336,"input":362433,"cached":280807,"cache_write":81602,"output":41202,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-22T14:50:41+00:00","task":"15d-sonnet-from-attempt-2","model":"anthropic:claude-haiku-5-5","usd":0.006306,"input":88312,"cached":57459,"cache_write":30839,"output":3759,"requests":4,"source":"tirion-result"}
+{"at":"2026-12-22T14:54:37+00:00","task":"10d-three-rates","model":"anthropic:claude-haiku-5-5","usd":0.023008,"input":456850,"cached":413782,"cache_write":43030,"output":27012,"requests":12,"source":"tirion-result"}

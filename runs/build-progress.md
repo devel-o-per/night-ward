@@ -385,6 +385,10 @@ After the official run ends (15:14 IST):
 - 20:20:44 IST: finish build 15d-sonnet-from-attempt-2, exit 0, 46 s
 - 20:20:44 IST: start tests for 15d-sonnet-from-attempt-2 (5880 MB available)
 - 20:22:01 IST: finish tests for 15d-sonnet-from-attempt-2, exit 0, 77 s
+- 20:22:13 IST: start build 10d-three-rates (5821 MB available)
+- 20:24:41 IST: finish build 10d-three-rates, exit 0, 148 s
+- 20:24:41 IST: start tests for 10d-three-rates (5836 MB available)
+- 20:25:57 IST: finish tests for 10d-three-rates, exit 0, 76 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -893,6 +897,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 19:39 | 10c2b-rates-in-the-handover | built, on build/crew | claude-haiku-5-5 | Right on the rehearsal's real files: 8 of 8, 0.037 dollars, attempts 6/0/2. 658 of 660, the other 2 need the demo recording |
 | 2026-12-22 20:20 | 15d-sonnet-from-attempt-2 | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0063, all builds $4.1385 of $4.50 |
 | 2026-12-22 20:22 | 15d-sonnet-from-attempt-2 | built, on build/crew | claude-haiku-5-5 | Owner's decision after the rehearsal; cap 1.50 dollars unchanged. First build after the move to E: |
+| 2026-12-22 20:24 | 10d-three-rates | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0230, all builds $4.1615 of $4.50 |
+| 2026-12-22 20:26 | 10d-three-rates | built, on build/crew | claude-haiku-5-5 | Known fault: the night's row leaves out issues healed in the rehearsal; corrected next in 10d2 |
 
 ## Gemini usage (builds)
 

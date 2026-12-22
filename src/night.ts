@@ -9,7 +9,7 @@ import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, re
 import { runJest, runLint } from "./agents/pinner.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
-import { realHandoverGithub } from "./handover/issue.ts";
+import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
 import { causeOf } from "./handover/render-md.ts";
 import { writeHandover } from "./handover/write.ts";
 import {
@@ -46,6 +46,7 @@ export interface NightDeps {
     readonly now: () => Date;
     readonly ward?: WardOverrides;
     readonly openWardPrs?: OpenWardPrs;
+    readonly handoverGithub?: HandoverGithub;
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
@@ -353,7 +354,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     await writeHandover({
         nightDir: dir,
         date: args.date,
-        github: realHandoverGithub(args.target, options.run),
+        github: deps.handoverGithub ?? realHandoverGithub(args.target, options.run),
         log: (message) => log.event("handover", message),
     });
     return summary;

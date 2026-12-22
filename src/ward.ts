@@ -159,6 +159,7 @@ async function fixStage(
         lessons,
         run: options.run,
         attempts,
+        retry: options.retry,
     });
     state.surgery = surgery;
     const receipt: Receipt = {
@@ -199,6 +200,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         lessons,
         run: options.run,
         attempts,
+        retry: options.retry,
     });
     state.pin = receipt;
     const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, attempts: receipt.attempts, ...tirionFields(receipt.tirion) };
@@ -245,7 +247,7 @@ function rethrowRecordingError(error: unknown): void {
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
 export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
-        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run) });
+        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run, options.retry) });
     } catch (error) {
         rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
@@ -429,10 +431,10 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
 }
 
 /** The Skeptic's sonar view of a client: gate, PR issues and, when the client has it, the analysed commit. */
-export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT): SkepticSonar {
+export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT, retry?: RetryOptions): SkepticSonar {
     return {
         gateStatus: (target) => client.gateStatus(target),
-        prIssues: createPrIssues(token, projectKey),
+        prIssues: createPrIssues(token, projectKey, fetch, retry),
         ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
     };
 }
@@ -441,9 +443,9 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
     if (options.skeptic !== undefined) return options.skeptic;
     const run = options.run;
     return {
-        git: createRealGit(run, { log: options.log }),
-        github: createRealGithub(run, { log: options.log }),
-        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? "", options.projectKey ?? PROJECT),
+        git: createRealGit(run, { ...options.retry, log: options.log }),
+        github: createRealGithub(run, { ...options.retry, log: options.log }),
+        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? "", options.projectKey ?? PROJECT, options.retry),
     };
 }
 
@@ -490,7 +492,7 @@ async function dischargeStage(
 ): Promise<StageResult> {
     const verifyReceipt = state.verify ?? verifyFromReceipt(previous.verify?.receipt);
     if (verifyReceipt === undefined) return { status: "parked", note: "no verify receipt in this run" };
-    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo, options.run);
+    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo, options.run, options.retry);
     const result = await discharge({ patient, verifyReceipt, ledger, github, log: options.log, lessons });
     return {
         status: result.status,

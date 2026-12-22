@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
 import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
+import type { RetryOptions } from "../lib/retry.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
@@ -61,6 +62,8 @@ export interface PinOptions {
     readonly run?: CommandRunner;
     /** The patient's attempts over all stages; a fresh in-memory count when not given. */
     readonly attempts?: Attempts;
+    /** The clock, pause and deadline the network retries use when the worktree is prepared. */
+    readonly retry?: RetryOptions;
 }
 
 export function pinTestFile(patient: Patient): string {
@@ -257,7 +260,7 @@ async function resetPin(attempt: PinAttempt): Promise<void> {
 export async function pin(options: PinOptions): Promise<PinReceipt> {
     const { targetRepo, worktree, stateDir, patient, rule, runTirion, log } = options;
     const testFile = pinTestFile(patient);
-    await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey), options.run);
+    await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey), options.run, options.retry);
     const lessons = await lessonLines(options.lessons, patient.rule);
     const base = await git(worktree, ["rev-parse", "HEAD"], options.run);
     const attempts = options.attempts ?? memoryAttempts({ issueKey: patient.issueKey, log: (line) => log.event("pinner", line) });

@@ -32,6 +32,11 @@ function ranOutOfTime(error: unknown): boolean {
     return killed === true && signal === "SIGTERM";
 }
 
+/** Node's own timer cancels a fetch with a TimeoutError or AbortError. */
+function abortedByTimer(error: unknown): boolean {
+    return error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
+}
+
 export interface RetryOptions {
     /** Short name of the call, for the log line. */
     readonly name?: string;
@@ -64,6 +69,7 @@ const NETWORK_PATTERNS_EXTRA: readonly RegExp[] = [
 ];
 const HTTP_5XX = /\bHTTP\s*5\d\d\b|\b5\d\d\s+(Internal Server Error|Bad Gateway|Service Unavailable|Gateway Timeout)\b/i;
 const HTTP_RETRYABLE_4XX = /\bHTTP\s*(408|429)\b/i;
+const SONAR_RETRYABLE = /SonarQube API (408|429|5\d\d) /;
 const HTTP_4XX = /\bHTTP\s*4\d\d\b/i;
 
 /** The text of a failed command: stderr and cause when stderr is set, since execFile's message repeats the whole command, body included. */
@@ -79,9 +85,9 @@ export function errorText(error: unknown): string {
 /** Whether the error is a network failure worth repeating; a 4xx is an answer, except 408 and 429. */
 export function isNetworkError(error: unknown): boolean {
     if (error instanceof NetworkDownError) return false;
-    if (ranOutOfTime(error)) return true;
+    if (ranOutOfTime(error) || abortedByTimer(error)) return true;
     const text = errorText(error);
-    if (HTTP_RETRYABLE_4XX.test(text)) return true;
+    if (HTTP_RETRYABLE_4XX.test(text) || SONAR_RETRYABLE.test(text)) return true;
     if (HTTP_4XX.test(text)) return false;
     return HTTP_5XX.test(text) || NETWORK_PATTERNS.some((pattern) => pattern.test(text)) || NETWORK_PATTERNS_EXTRA.some((pattern) => pattern.test(text));
 }

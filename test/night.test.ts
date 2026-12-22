@@ -334,6 +334,57 @@ describe("night loop", () => {
         assert.equal(summary.rounds, 37);
     });
 
+    test("a night whose first gh call is down twice waits only through the fake pause", async () => {
+        const runs = tempRuns();
+        const f = fixture([[]]);
+        const pauses: number[] = [];
+        let ghCalls = 0;
+        const run = async (program: string) => {
+            if (program === "gh" && ghCalls++ < 2) throw Object.assign(new Error("gh"), { stderr: "Could not resolve host: api.github.com" });
+            return "[]";
+        };
+        const deps: NightDeps = { ...f.deps, openWardPrs: undefined, ward: { ...f.deps.ward, run }, pause: async (ms) => { pauses.push(ms); f.clock.now += ms; } };
+        const started = Date.now();
+        await runNight(args(runs, 1), deps);
+        assert.ok(Date.now() - started < 5000);
+        assert.equal(pauses.filter((ms) => ms === 30_000).length, 2);
+        assert.ok(ghCalls >= 3);
+    });
+
+    test("after the night's deadline no gh call is repeated", async () => {
+        const runs = tempRuns();
+        const f = fixture([[]]);
+        const deadline = BASE + 60 * MINUTE;
+        const times: number[] = [];
+        const run = async (program: string) => {
+            if (program !== "gh") return "[]";
+            times.push(f.clock.now);
+            throw Object.assign(new Error("gh"), { stderr: "Could not resolve host: api.github.com" });
+        };
+        const deps: NightDeps = { ...f.deps, openWardPrs: undefined, handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} }, ward: { ...f.deps.ward, run } };
+        await runNight(args(runs, 1), deps);
+        assert.ok(times.length > 0);
+        assert.ok(times.every((time) => time <= deadline));
+    });
+
+    test("the handover issue is created once when gh fails twice after the deadline", async () => {
+        const runs = tempRuns();
+        const f = fixture([[]]);
+        let finds = 0;
+        let creates = 0;
+        const run = async (program: string, argv: readonly string[]) => {
+            if (program !== "gh") return "[]";
+            if (argv.some((arg) => arg.includes("night-ward-handover")) && finds++ < 2) {
+                throw Object.assign(new Error("gh"), { stderr: "Could not resolve host: api.github.com" });
+            }
+            if (argv.includes("POST") && argv.some((arg) => arg.endsWith("/issues"))) creates++;
+            return "[]";
+        };
+        const deps: NightDeps = { ...f.deps, openWardPrs: undefined, ward: { ...f.deps.ward, run }, pause: async (ms) => { f.clock.now += ms; } };
+        await runNight(args(runs, 1), deps);
+        assert.equal(creates, 1);
+    });
+
     test("the last quiet wait is cut to the time left", async () => {
         const runs = tempRuns();
         const f = fixture([[]]);

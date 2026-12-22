@@ -1,3 +1,5 @@
+import { withNetworkRetry, type RetryOptions } from "./retry.ts";
+
 export type Severity = "BLOCKER" | "CRITICAL" | "MAJOR" | "MINOR" | "INFO";
 export type GateStatus = "OK" | "ERROR" | "NONE" | "PENDING";
 
@@ -44,6 +46,7 @@ export type GateTarget = { readonly pullRequest: string } | { readonly branch: s
 
 export interface SonarRequestInit {
     readonly headers: Record<string, string>;
+    readonly signal?: AbortSignal;
 }
 
 export type FetchLike = (url: string, init: SonarRequestInit) => Promise<Response>;
@@ -53,6 +56,7 @@ export interface SonarClientOptions {
     readonly organization: string;
     readonly projectKey: string;
     readonly fetch?: FetchLike;
+    readonly retry?: RetryOptions;
 }
 
 export interface OpenIssuesOptions {
@@ -113,6 +117,7 @@ interface Context {
     readonly organization: string;
     readonly projectKey: string;
     readonly fetch: FetchLike;
+    readonly retry: RetryOptions;
 }
 
 // Component keys look like "<projectKey>:<path>", and the path may itself contain ":".
@@ -145,10 +150,21 @@ function httpError(status: number, apiPath: string): Error {
     return new Error(`SonarQube API ${status} on ${apiPath}`);
 }
 
+const REQUEST_TIMEOUT_MS = 120_000;
+
+function retryableStatus(status: number): boolean {
+    return status === 408 || status === 429 || status >= 500;
+}
+
 function send(ctx: Context, apiPath: string, params: Record<string, string>): Promise<Response> {
     const query = new URLSearchParams(params).toString();
-    return ctx.fetch(`${API_BASE}${apiPath}?${query}`, {
-        headers: { Authorization: `Bearer ${ctx.token}`, Accept: "application/json" },
+    return withNetworkRetry({ ...ctx.retry, name: `SonarQube ${apiPath}` }, async () => {
+        const res = await ctx.fetch(`${API_BASE}${apiPath}?${query}`, {
+            headers: { Authorization: `Bearer ${ctx.token}`, Accept: "application/json" },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+        if (retryableStatus(res.status)) throw httpError(res.status, apiPath);
+        return res;
     });
 }
 
@@ -207,6 +223,7 @@ export function createSonarClient(options: SonarClientOptions): SonarClient {
         organization: options.organization,
         projectKey: options.projectKey,
         fetch: options.fetch ?? globalThis.fetch,
+        retry: options.retry ?? {},
     };
     return {
         openIssues: ({ pageSize = 100, maxPages = 5 } = {}) => fetchIssues(ctx, pageSize, maxPages),

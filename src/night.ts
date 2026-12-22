@@ -12,6 +12,7 @@ import { runCoverage } from "./agents/test-quality.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
+import type { RetryOptions } from "./lib/retry.ts";
 import { causeOf } from "./handover/render-md.ts";
 import { writeHandover } from "./handover/write.ts";
 import {
@@ -52,7 +53,7 @@ type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runT
 export interface NightDeps {
     readonly env: Env;
     readonly sonar: SonarClient;
-    readonly sonarFor?: (projectKey: string) => SonarClient;
+    readonly sonarFor?: (projectKey: string, retry?: RetryOptions) => SonarClient;
     readonly now: () => Date;
     readonly ward?: WardOverrides;
     readonly openWardPrs?: OpenWardPrs;
@@ -449,14 +450,15 @@ function withRecorder(deps: NightDeps, dir: string, targets: readonly string[]):
     return {
         ...deps,
         sonar: recordSonar(deps.sonar, recorder),
-        ...(sonarFor === undefined ? {} : { sonarFor: (projectKey: string) => recordSonar(sonarFor(projectKey), recorder) }),
+        ...(sonarFor === undefined ? {} : { sonarFor: (projectKey: string, retry?: RetryOptions) => recordSonar(sonarFor(projectKey, retry), recorder) }),
         recorder,
     };
 }
 
 /** One target's own client, options and same-failure breaker; the client is the test fake when `sonarFor` is given. */
-function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget): TargetRun {
-    const sonar = deps.sonarFor?.(spec.projectKey) ?? deps.sonar;
+function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget, deadline: number): TargetRun {
+    const retry: RetryOptions = { log, now: () => deps.now().getTime(), sleep: deps.pause, deadline };
+    const sonar = deps.sonarFor?.(spec.projectKey, retry) ?? deps.sonar;
     const plain: OnePatientOptions = {
         targetRepo: spec.repo,
         stateDir: state,
@@ -466,7 +468,7 @@ function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTar
         ...deps.ward,
         openWardPrs: deps.openWardPrs,
         projectKey: spec.projectKey,
-        retry: { log, now: () => deps.now().getTime(), sleep: deps.pause },
+        retry,
     };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     return { repo: spec.repo, name: basename(spec.repo), sonar, options, streak: { count: 0 }, idle: false };
@@ -476,8 +478,9 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     const log = createNightLog(join(dir, "night.log"));
     if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
     const start = startTime(join(state, "night-start.json"), deps.now());
+    const deadline = start + args.hours * 3_600_000;
     const specs = args.targets ?? [{ repo: args.target, projectKey: PROJECT }];
-    const targets = specs.map((spec) => targetRun(deps, log, state, spec));
+    const targets = specs.map((spec) => targetRun(deps, log, state, spec, deadline));
     const first = targets[0];
     if (first === undefined) throw new Error("--night needs --target <repo>");
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
@@ -491,7 +494,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         ledger: openLedger(join(state, "trust-ledger.json")),
         journal,
         priorFailures: await failuresFromJournal(journal),
-        deadline: start + args.hours * 3_600_000,
+        deadline,
         outcomes: [],
         receipts: [],
         rounds: 0,
@@ -505,7 +508,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     await writeHandover({
         nightDir: dir,
         date: args.date,
-        github: deps.handoverGithub ?? realHandoverGithub(first.repo, first.options.run),
+        github: deps.handoverGithub ?? realHandoverGithub(first.repo, first.options.run, { ...first.options.retry, deadline: undefined }),
         log: (message) => log.event("handover", message),
     });
     return summary;
@@ -528,7 +531,7 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
 export async function runNightCommand(args: NightArgs, env: Env = process.env): Promise<number> {
     const token = env.SONAR_TOKEN;
     if (token === undefined || token.trim() === "") throw new Error("SONAR_TOKEN is not set");
-    const sonarFor = (projectKey: string): SonarClient => createSonarClient({ token, organization: ORG, projectKey });
+    const sonarFor = (projectKey: string, retry?: RetryOptions): SonarClient => createSonarClient({ token, organization: ORG, projectKey, retry });
     await runNight(args, { env, sonar: sonarFor(PROJECT), sonarFor, now: () => new Date() });
     return 0;
 }

@@ -405,10 +405,10 @@ async function openPrFor(run: CommandRunner, worktree: string, branch: string): 
 export const realGithub: SkepticGithub = createRealGithub();
 
 /** SonarQube's open issues on one pull request, through the Web API. */
-export function createPrIssues(token: string, projectKey: string, fetchJson: typeof fetch = fetch): SkepticSonar["prIssues"] {
+export function createPrIssues(token: string, projectKey: string, fetchJson: typeof fetch = fetch, retry?: RetryOptions): SkepticSonar["prIssues"] {
     return async (pullRequest) => {
         const query = new URLSearchParams({ pullRequest: String(pullRequest), componentKeys: projectKey });
-        const res = await withNetworkRetry({ name: "SonarQube issues" }, () =>
+        const res = await withNetworkRetry({ ...retry, name: "SonarQube issues" }, () =>
             fetchJson(`${SONAR_API}/issues/search?${query}`, {
                 headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
             }),

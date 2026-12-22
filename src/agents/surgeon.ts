@@ -39,6 +39,8 @@ export interface OperateOptions {
     readonly run?: CommandRunner;
     /** The patient's attempts over all stages; a fresh in-memory count when not given. */
     readonly attempts?: Attempts;
+    /** The clock, pause and deadline the network retries use on the branch push and PR calls. */
+    readonly retry?: RetryOptions;
 }
 
 export interface SurgeryReceipt {
@@ -272,7 +274,7 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
     const run = options.run ?? defaultRun;
     const branch = branchName(patient.rule, patient.issueKey);
     const worktree = worktreePath(stateDir, patient);
-    await prepareWorktree(targetRepo, worktree, branch, run);
+    await prepareWorktree(targetRepo, worktree, branch, run, options.retry);
     const lessons = await lessonLines(options.lessons, patient.rule);
     const base = await git(worktree, ["rev-parse", "HEAD"], run);
     const alreadyChanged = await changedFiles(worktree, base, run);

@@ -36,6 +36,14 @@ function client(fetch: FetchLike) {
     return createSonarClient({ token: TOKEN, organization: "night-ward", projectKey: "nw_app", fetch });
 }
 
+// A fake clock: each pause moves time on, so the 15-minute limit is reached without waiting.
+function retried(fetch: FetchLike) {
+    const pauses: number[] = [];
+    let now = 0;
+    const retry = { now: () => now, sleep: async (ms: number) => { pauses.push(ms); now += ms; } };
+    return { pauses, client: createSonarClient({ token: TOKEN, organization: "night-ward", projectKey: "nw_app", fetch, retry }) };
+}
+
 describe("openIssues", () => {
     test("follows pages until a short page", async () => {
         const pages = [
@@ -170,8 +178,61 @@ describe("error handling", () => {
         });
     });
 
-    test("a 500 from gateStatus throws with the path, not PENDING", async () => {
+    test("a 500 from gateStatus is repeated for 15 minutes, then NetworkDownError, never PENDING", async () => {
         const { fetch } = fakeFetch(() => new Response("boom", { status: 500 }));
-        await assert.rejects(client(fetch).gateStatus({ branch: "main" }), /500 on \/qualitygates\/project_status/);
+        const { client: sonar } = retried(fetch);
+        await assert.rejects(sonar.gateStatus({ branch: "main" }), /network down for 15 minutes/);
+    });
+
+    test("a 403 from gateStatus is thrown at once, with the path", async () => {
+        const { fetch } = fakeFetch(() => new Response("forbidden", { status: 403 }));
+        const { pauses, client: sonar } = retried(fetch);
+        await assert.rejects(sonar.gateStatus({ branch: "main" }), /403 on \/qualitygates\/project_status/);
+        assert.deepEqual(pauses, []);
+    });
+});
+
+describe("retries", () => {
+    test("503 twice, then an answer: the issues come back after two pauses", async () => {
+        const answers = [new Response("busy", { status: 503 }), new Response("busy", { status: 503 }), jsonResponse({ issues: [rawIssue(1, "nw_app:src/a.ts")] })];
+        let call = 0;
+        const { fetch } = fakeFetch(() => answers[call++] ?? jsonResponse({ issues: [] }));
+        const { pauses, client: sonar } = retried(fetch);
+        const issues = await sonar.openIssues();
+        assert.deepEqual(pauses, [30_000, 30_000]);
+        assert.deepEqual(issues.map((issue) => issue.key), ["AX-1"]);
+    });
+
+    test("fetch failed twice, then an answer: the issues come back after two pauses", async () => {
+        let call = 0;
+        const { fetch } = fakeFetch(() => {
+            if (call++ < 2) throw new TypeError("fetch failed");
+            return jsonResponse({ issues: [rawIssue(1, "nw_app:src/a.ts")] });
+        });
+        const { pauses, client: sonar } = retried(fetch);
+        assert.equal((await sonar.openIssues()).length, 1);
+        assert.deepEqual(pauses, [30_000, 30_000]);
+    });
+
+    test("a 401 is thrown at once, with no pause", async () => {
+        const { fetch } = fakeFetch(() => new Response("unauthorized", { status: 401 }));
+        const { pauses, client: sonar } = retried(fetch);
+        await assert.rejects(sonar.openIssues(), /401/);
+        assert.deepEqual(pauses, []);
+    });
+
+    test("a gate that answers 404 is PENDING, with no pause", async () => {
+        const { fetch } = fakeFetch(() => new Response("not found", { status: 404 }));
+        const { pauses, client: sonar } = retried(fetch);
+        assert.deepEqual(await sonar.gateStatus({ pullRequest: "42" }), { status: "PENDING", conditions: [] });
+        assert.deepEqual(pauses, []);
+    });
+
+    test("fifteen minutes of fetch failed ends in NetworkDownError", async () => {
+        const { fetch } = fakeFetch(() => {
+            throw new TypeError("fetch failed");
+        });
+        const { client: sonar } = retried(fetch);
+        await assert.rejects(sonar.openIssues(), /network down for 15 minutes/);
     });
 });

@@ -39,3 +39,5 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - `test/lock.test.ts` "a live holder ... at least 3 x ttlMs" failed once at 15:39 under load and passed in every other run (15 of 15 alone): its lock times are very short. The real lock uses longer ones.
 - `meta.json`'s checksum covers `calls.jsonl` only; it could cover `judges.json` too.
 - `test/ward.test.ts`, "the planned commit is the new one": it looks for `" diff "` in the calls, but the call starts with `diff`; compare with `startsWith("diff")`. Also a night-level test that the handlers get the moved line.
+- Run 2's opening log line says "6 PRs to close"; it closed 5. PR 38's issue was already solved, so it was left open, but `pool.json` still calls it "closed and retried".
+- Run 2's frozen code (`feda888`) starts the old-and-new comparison with the crew's environment, keys included. Fixed on `build/crew` in 15f, after the run started.

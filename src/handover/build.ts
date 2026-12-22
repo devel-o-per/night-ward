@@ -3,6 +3,7 @@ import { basename, dirname, join } from "node:path";
 import { createLessons } from "../lib/lessons.ts";
 import { totalsFor, type ReviewPatient } from "./review-time.ts";
 import { PROJECT } from "../ward.ts";
+import { isNetworkDownText } from "../lib/retry.ts";
 
 export interface Unknown {
     readonly value: "unknown";
@@ -271,6 +272,7 @@ function logErrorOf(events: readonly LogEvent[], taskId: string): string | undef
 /** The failure reason: the journal's failed record first, then night.log's ward line for the patient. */
 function failureOf(records: readonly JournalRecord[], events: readonly LogEvent[], taskId: string): string {
     const failed = records.filter((r) => r.taskId === taskId && r.status === "failed").at(-1);
+    if (isNetworkDownText(failed?.error ?? "") && succeededStep(records, taskId, "verify")) return "passed the gate, last step failed on the network";
     const message = failed?.error ?? logErrorOf(events, taskId) ?? "";
     return firstLine(message) || "no error recorded";
 }

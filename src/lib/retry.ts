@@ -8,6 +8,13 @@ export class NetworkDownError extends Error {
     }
 }
 
+const NETWORK_DOWN_TEXT = /network down (for 15 minutes|past the night's deadline)/;
+
+/** Whether a journaled error text is one of the two messages a NetworkDownError carries. */
+export function isNetworkDownText(text: string): boolean {
+    return NETWORK_DOWN_TEXT.test(text);
+}
+
 const REMOTE_TIMEOUT_MS = 120_000;
 
 /** The time limit for a call that talks to GitHub or a remote: gh, git fetch and git push. */

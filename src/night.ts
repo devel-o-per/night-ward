@@ -4,7 +4,9 @@ import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
-import { NetworkDownError } from "./lib/retry.ts";
+import { isNetworkDownText, NetworkDownError } from "./lib/retry.ts";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+import { createOutage, type Outage } from "./lib/online.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
 import { createRecorder, recordCommand, recordCoverage, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { runJest, runLint } from "./agents/pinner.ts";
@@ -206,8 +208,12 @@ interface Night {
     readonly ledger: TrustLedger;
     readonly journal: FsyncJournalStore;
     readonly deadline: number;
-    readonly outcomes: Array<{ issueKey: string; outcome: Outcome; repo: string }>;
-    readonly priorFailures: Map<string, number>;
+    /** `network` marks a failure whose own error was a network outage. */
+    readonly outcomes: Array<{ issueKey: string; outcome: Outcome; repo: string; network: boolean }>;
+    /** Ordinary failures per patient, from the journal at start and added to as the night goes. */
+    readonly ordinaryFailures: Map<string, number>;
+    /** Patients whose last journaled error is a network outage: not failures, and kept in later rounds. */
+    readonly networkDown: Set<string>;
     readonly receipts: string[];
     rounds: number;
     quietRounds: number;
@@ -231,16 +237,30 @@ async function finishedKeys(journal: FsyncJournalStore): Promise<Set<string>> {
 async function failuresFromJournal(journal: FsyncJournalStore): Promise<Map<string, number>> {
     const counts = new Map<string, number>();
     for (const record of await journal.list({ epochId: "night" })) {
-        if (record.taskId !== undefined && record.status === "failed") {
+        if (record.taskId !== undefined && record.status === "failed" && !isNetworkDownText(journaledError(record))) {
             counts.set(record.taskId, (counts.get(record.taskId) ?? 0) + 1);
         }
     }
     return counts;
 }
 
+/** The patients whose last journaled failure was a network outage. */
+async function networkDownFromJournal(journal: FsyncJournalStore): Promise<Set<string>> {
+    const down = new Set<string>();
+    for (const record of await journal.list({ epochId: "night" })) {
+        if (record.taskId === undefined || record.status !== "failed") continue;
+        if (isNetworkDownText(journaledError(record))) down.add(record.taskId);
+        else down.delete(record.taskId);
+    }
+    return down;
+}
+
+function journaledError(record: object): string {
+    return "error" in record && typeof record.error === "string" ? record.error : "";
+}
+
 function failuresTonight(n: Night, issueKey: string): number {
-    const failedHere = n.outcomes.filter((o) => o.issueKey === issueKey && o.outcome === "failed").length;
-    return (n.priorFailures.get(issueKey) ?? 0) + failedHere;
+    return n.ordinaryFailures.get(issueKey) ?? 0;
 }
 
 function withoutExhausted(n: Night, issues: Issue[]): Issue[] {
@@ -276,7 +296,7 @@ async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
     const issues: Issue[] = await target.sonar.openIssues();
     const done = await finishedKeys(n.journal);
     checkOnly(n, target, issues, done);
-    const open = await skipOpenWardPrs(target.options, issues);
+    const open = await skipOpenWardPrs(target.options, issues, n.networkDown);
     const plan = onlyPatients(n, addSkipped(triage({
         issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,
@@ -290,18 +310,28 @@ async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
 }
 
 /** The cause the handover groups this patient's failure under: its last journaled error, normalised. */
-async function failureCause(journal: FsyncJournalStore, issueKey: string): Promise<string> {
+async function lastErrorOf(journal: FsyncJournalStore, issueKey: string): Promise<string> {
     const failed = (await journal.list({ epochId: "night" })).filter((r) => r.taskId === issueKey && r.status === "failed").at(-1);
-    const error = failed !== undefined && "error" in failed && typeof failed.error === "string" ? failed.error : "";
-    return causeOf(error || "no error recorded");
+    return failed === undefined ? "" : journaledError(failed);
+}
+
+async function failureCause(journal: FsyncJournalStore, issueKey: string): Promise<string> {
+    return causeOf((await lastErrorOf(journal, issueKey)) || "no error recorded");
 }
 
 /** Counts failures in a row with one cause; the third stops new patients for the night. */
-async function trackOutcome(n: Night, target: TargetRun, issueKey: string, outcome: Outcome | undefined): Promise<void> {
+async function trackOutcome(n: Night, target: TargetRun, issueKey: string, outcome: Outcome | undefined, network: boolean): Promise<void> {
     if (outcome !== "failed") {
+        n.networkDown.delete(issueKey);
         target.streak = { count: 0 };
         return;
     }
+    if (network) {
+        n.networkDown.add(issueKey);
+        return;
+    }
+    n.networkDown.delete(issueKey);
+    n.ordinaryFailures.set(issueKey, (n.ordinaryFailures.get(issueKey) ?? 0) + 1);
     const cause = await failureCause(n.journal, issueKey);
     target.streak = { cause, count: target.streak.cause === cause ? target.streak.count + 1 : 1 };
     if (target.streak.count < SAME_FAILURE_LIMIT || target.stoppedBy !== undefined) return;
@@ -320,9 +350,11 @@ async function runPatient(n: Night, target: TargetRun, patient: Patient): Promis
         journal: n.journal,
         log: n.log,
     });
-    n.outcomes.push(...summary.outcomes.map((o) => ({ ...o, repo: target.repo })));
+    const outcome = summary.outcomes[0]?.outcome;
+    const network = outcome === "failed" && isNetworkDownText(await lastErrorOf(n.journal, patient.issueKey));
+    n.outcomes.push(...summary.outcomes.map((o) => ({ ...o, repo: target.repo, network })));
     n.receipts.push(worktreePath(n.state, patient));
-    await trackOutcome(n, target, patient.issueKey, summary.outcomes[0]?.outcome);
+    await trackOutcome(n, target, patient.issueKey, outcome, network);
 }
 
 interface RoundPlan {
@@ -395,6 +427,11 @@ async function pauseIfNoProgress(n: Night, from: number): Promise<void> {
     await (n.deps.pause ?? sleep)(ms);
 }
 
+/** A network failure is not counted once the same patient has a later outcome. */
+function countable(outcomes: Night["outcomes"]): Night["outcomes"] {
+    return outcomes.filter((o, i) => !o.network || !outcomes.slice(i + 1).some((later) => later.issueKey === o.issueKey));
+}
+
 function tally(outcomes: Night["outcomes"]): Record<Outcome, number> {
     const counts: Record<Outcome, number> = { discharged: 0, parked: 0, failed: 0 };
     for (const { outcome } of outcomes) counts[outcome]++;
@@ -408,7 +445,8 @@ function nightStoppedBy(n: Night): string | undefined {
 }
 
 function finish(n: Night, start: number): NightSummary {
-    const patients = tally(n.outcomes);
+    const counted = countable(n.outcomes);
+    const patients = tally(counted);
     const stoppedBy = nightStoppedBy(n);
     const summary: NightSummary = {
         start: new Date(start).toISOString(),
@@ -420,7 +458,7 @@ function finish(n: Night, start: number): NightSummary {
         quietMinutes: n.quietMs / 60_000,
         targets: n.targets.map((t) => ({
             repo: t.repo,
-            patients: tally(n.outcomes.filter((o) => o.repo === t.repo)),
+            patients: tally(counted.filter((o) => o.repo === t.repo)),
             ...(t.stoppedBy === undefined ? {} : { stoppedBy: t.stoppedBy }),
         })),
         ...(stoppedBy === undefined ? {} : { stoppedBy }),
@@ -428,7 +466,7 @@ function finish(n: Night, start: number): NightSummary {
     writeFileSync(join(n.state, "night-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     n.log.event(
         "night",
-        `night end: ${n.outcomes.length} patients, ${patients.discharged} healed, ${patients.parked} parked, ${patients.failed} failed, quiet rounds: ${n.quietRounds}`
+        `night end: ${counted.length} patients, ${patients.discharged} healed, ${patients.parked} parked, ${patients.failed} failed, quiet rounds: ${n.quietRounds}`
     );
     return summary;
 }
@@ -457,7 +495,7 @@ function withRecorder(deps: NightDeps, dir: string, targets: readonly string[]):
 }
 
 /** One target's own client, options and same-failure breaker; the client is the test fake when `sonarFor` is given. */
-function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget, deadline: number): TargetRun {
+function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget, deadline: number, outage: Outage): TargetRun {
     const retry: RetryOptions = { log, now: () => deps.now().getTime(), sleep: deps.pause, deadline };
     const sonar = deps.sonarFor?.(spec.projectKey, retry) ?? deps.sonar;
     const plain: OnePatientOptions = {
@@ -470,6 +508,7 @@ function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTar
         openWardPrs: deps.openWardPrs,
         projectKey: spec.projectKey,
         retry,
+        outage,
     };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     return { repo: spec.repo, name: basename(spec.repo), sonar, options, streak: { count: 0 }, idle: false };
@@ -481,7 +520,8 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     const start = startTime(join(state, "night-start.json"), deps.now());
     const deadline = start + args.hours * 3_600_000;
     const specs = args.targets ?? [{ repo: args.target, projectKey: PROJECT }];
-    const targets = specs.map((spec) => targetRun(deps, log, state, spec, deadline));
+    const outage = createOutage({ log, now: () => deps.now().getTime(), sleep: deps.pause, deadline });
+    const targets = specs.map((spec) => targetRun(deps, log, state, spec, deadline, outage));
     const first = targets[0];
     if (first === undefined) throw new Error("--night needs --target <repo>");
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
@@ -494,7 +534,8 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         targets,
         ledger: openLedger(join(state, "trust-ledger.json")),
         journal,
-        priorFailures: await failuresFromJournal(journal),
+        ordinaryFailures: await failuresFromJournal(journal),
+        networkDown: await networkDownFromJournal(journal),
         deadline,
         outcomes: [],
         receipts: [],
@@ -517,6 +558,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
 
 /** Runs the night under the state directory's lock; a second night for the same date is refused. */
 export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightSummary> {
+    setDefaultAutoSelectFamilyAttemptTimeout(2500);
     const dir = nightFolder(args);
     const state = join(dir, "state");
     mkdirSync(state, { recursive: true });

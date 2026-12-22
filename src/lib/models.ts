@@ -7,6 +7,7 @@ import {
     type ModelRequest,
 } from "@future-agi/omega-core";
 import type { UsageKind, UsageLedger } from "./usage.ts";
+import type { Outage } from "./online.ts";
 
 export type CrewSize = "small" | "large";
 export type ProviderName = "anthropic" | "nvidia" | "google" | "groq";
@@ -276,6 +277,7 @@ export interface HealthOptions {
     readonly anthropicSpent: () => Promise<number>;
     readonly budgetUsd: number;
     readonly gemini?: UsageLedger;
+    readonly outage?: Outage;
 }
 
 function replyReason(reply: string): string | undefined {
@@ -308,12 +310,35 @@ async function skipReason(route: ModelRoute, apiKey: string | undefined, opts: H
     return budgetSkip(route, await opts.anthropicSpent(), opts.budgetUsd);
 }
 
+async function pingRoute(route: ModelRoute, apiKey: string, opts: HealthOptions): Promise<string | undefined> {
+    if (opts.outage === undefined || route.provider !== "anthropic") return pingWithLimit(route, apiKey, opts);
+    return opts.outage.ask(route.id, () => pingWithLimit(route, apiKey, opts));
+}
+
+const lastChoice = new WeakMap<Outage, string>();
+
+/** Logs a switch between models while the night's outage tracker is in use, in either direction. */
+function logSwitch(opts: HealthOptions, routes: readonly ModelRoute[], route: ModelRoute, skips: readonly Skip[]): void {
+    const outage = opts.outage;
+    if (outage === undefined) return;
+    const planned = routes[0]?.id;
+    const from = lastChoice.get(outage) ?? planned;
+    if (route.id === planned) lastChoice.delete(outage);
+    else lastChoice.set(outage, route.id);
+    if (from === undefined || from === route.id) return;
+    const reason = skips.find((skip) => skip.id === from)?.reason ?? "available again";
+    opts.log(`model switch: ${from} -> ${route.id}, ${reason}, unavailable ${Math.round(outage.unavailableMinutes)} min with the internet up`);
+}
+
 export async function healthCheck(routes: readonly ModelRoute[], opts: HealthOptions): Promise<HealthResult> {
     const skips: Skip[] = [];
     for (const route of routes) {
         const apiKey = opts.keyFor(route);
-        const reason = (await skipReason(route, apiKey, opts)) ?? (apiKey === undefined ? undefined : await pingWithLimit(route, apiKey, opts));
-        if (reason === undefined) return { route, skips };
+        const reason = (await skipReason(route, apiKey, opts)) ?? (apiKey === undefined ? undefined : await pingRoute(route, apiKey, opts));
+        if (reason === undefined) {
+            logSwitch(opts, routes, route, skips);
+            return { route, skips };
+        }
         skips.push({ id: route.id, reason });
         logEvent(opts.log, opts.task, "skip", route.id, reason);
     }

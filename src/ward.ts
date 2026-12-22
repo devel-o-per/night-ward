@@ -25,6 +25,7 @@ import { createLessons, type Lessons } from "./lib/lessons.ts";
 import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import { errorText, NetworkDownError, remoteLimit, withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
+import type { Outage } from "./lib/online.ts";
 import {
     anthropicSpent,
     runTirion,
@@ -72,6 +73,7 @@ export interface OnePatientOptions {
     readonly run?: CommandRunner;
     /** The clock and pause the network retries use; defaults to the real ones. */
     readonly retry?: RetryOptions;
+    readonly outage?: Outage;
 }
 
 export interface PatientState {
@@ -102,6 +104,7 @@ export interface HealthOptions {
     readonly log: NightLog;
     readonly task: string;
     readonly ping: PingFn;
+    readonly outage?: Outage;
 }
 
 /** The router's health check for Tirion, with the night's Anthropic spend read from the state directory. */
@@ -118,6 +121,7 @@ export function healthCheckFor(options: HealthOptions): HealthCheck {
             keyFor: (route) => keyFromEnv(route, options.env),
             anthropicSpent: () => anthropicSpent(spendFile),
             budgetUsd: budgetUsd(options.env),
+            outage: options.outage,
         });
 }
 
@@ -128,6 +132,7 @@ export function realTirion(options: OnePatientOptions): TirionRunner {
         log: options.log,
         task: "tirion",
         ping: options.ping ?? defaultPing,
+        outage: options.outage,
     });
     return (call) =>
         runTirion({
@@ -309,7 +314,7 @@ export class PlanBlockedError extends Error {
 }
 
 /** Splits out the issues whose Night Ward PR is still open. A failed listing is thrown, never read as no PRs, so issues with a PR are not planned again. */
-export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
+export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[], keep: ReadonlySet<string> = new Set()): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
     let prs: OpenPr[];
     try {
         prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run, options.retry))();
@@ -322,7 +327,7 @@ export async function skipOpenWardPrs(options: OnePatientOptions, issues: readon
     const skipped: Skipped[] = [];
     for (const issue of issues) {
         const pr = openPrFor(issue, prs);
-        if (pr === undefined) {
+        if (pr === undefined || keep.has(issue.key)) {
             kept.push(issue);
             continue;
         }

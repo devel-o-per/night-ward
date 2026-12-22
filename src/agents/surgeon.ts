@@ -24,6 +24,8 @@ export interface TirionCall {
     readonly stage: string;
     /** 1-based attempt number for this patient; attempt 3 tries Sonnet first. */
     readonly attempt?: number;
+    /** Puts the files back before a lost session is repeated. */
+    readonly beforeRepeat?: () => Promise<void>;
 }
 
 export type TirionRunner = (call: TirionCall) => Promise<TirionReceipt>;
@@ -288,7 +290,7 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
     let reason: string | undefined = attempts.history().at(-1)?.reason ?? "no attempt left";
     while (attempts.left()) {
         chart = writeChart(stateDir, patient, rule, lessons, attempts.history());
-        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix", attempt: attempts.current() });
+        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix", attempt: attempts.current(), beforeRepeat: () => resetAttempt(worktree, base, before, run) });
         const pinFile = changedPin(worktree, pinHashes);
         files = (await changedFiles(worktree, base, run)).filter((file) => !alreadyChanged.includes(file));
         reason = problemOf(tirion, files, pinFile);

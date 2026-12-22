@@ -11,10 +11,14 @@ import {
 } from "@future-agi/omega-core";
 import { priceOf, routesForAttempt, sessionCapUsd, usdOf, type HealthResult, type ModelEvent, type ModelLog, type ModelRoute } from "./models.ts";
 import { MAX_ATTEMPTS } from "./attempts.ts";
+import { waitable } from "./online.ts";
 
 const execFileAsync = promisify(execFile);
 const USAGE_EXITS = new Set([2, 3]);
 const CANCEL_EXITS = new Set([130, 143]);
+const PROVIDER_ERROR = "error: provider request failed:";
+const STATUS_CODE = /\b(408|429|5\d\d)\b/;
+const OVERLOADED = /overloaded/i;
 const SESSION_LINE = /^tirion: session (\S+)/m;
 const TOOL_LINE = /(^|\n)tool: /;
 const DEFAULT_TIMEOUT_SEC = 900;
@@ -22,6 +26,8 @@ const DEFAULT_STALL_MS = 480_000;
 const RUNNER_GRACE_SEC = 60;
 const WATCH_MAX_MS = 5_000;
 const WATCH_MIN_MS = 50;
+
+const MAX_LOST_SESSIONS = 3;
 
 export type HealthCheck = (routes: readonly ModelRoute[]) => Promise<HealthResult>;
 
@@ -34,6 +40,8 @@ export interface TirionRunOptions {
     /** 1-based attempt number for this patient; attempt 3 tries Sonnet first. */
     readonly attempt?: number;
     readonly healthCheck: HealthCheck;
+    /** Puts the patient's files back before a lost session is repeated. */
+    readonly beforeRepeat?: () => Promise<void>;
     readonly log: ModelLog;
     readonly timeoutSec?: number;
     readonly stallMs?: number;
@@ -95,6 +103,7 @@ interface AttemptOutcome {
     readonly exitCode: number;
     readonly stalled: boolean;
     readonly refused: boolean;
+    readonly stderr: string;
     readonly sessionId?: string;
     readonly result?: ResultJson;
     readonly seconds: number;
@@ -117,6 +126,7 @@ interface Run {
     readonly attempts: TirionAttempt[];
     readonly failures: Map<string, number>;
     readonly dropped: Set<string>;
+    lost: number;
     last?: { readonly route: ModelRoute; readonly outcome: AttemptOutcome };
 }
 
@@ -327,6 +337,7 @@ function outcomeOf(sup: Supervised, seconds: number): AttemptOutcome {
         exitCode: sup.result?.exitCode ?? 1,
         stalled: sup.stalled,
         refused: isRefusal(sup.stderr),
+        stderr: sup.stderr,
         sessionId: parsed?.session_id ?? sup.stderr.match(SESSION_LINE)?.[1],
         result: parsed,
         seconds,
@@ -422,6 +433,7 @@ async function openRun(options: TirionRunOptions): Promise<Run> {
         attempts: [],
         failures: new Map(),
         dropped: new Set(),
+        lost: 0,
     };
 }
 
@@ -437,10 +449,31 @@ export async function runTirion(options: TirionRunOptions): Promise<TirionReceip
     }
 }
 
+/** A failed Anthropic session whose stderr is a lost connection; the first three per call are repeated, not counted. */
+function isLostSession(run: Run, route: ModelRoute, outcome: AttemptOutcome): boolean {
+    if (route.provider !== "anthropic" || outcome.exitCode === 0 || outcome.stalled || outcome.refused) return false;
+    if (USAGE_EXITS.has(outcome.exitCode) || CANCEL_EXITS.has(outcome.exitCode)) return false;
+    return run.lost < MAX_LOST_SESSIONS && providerLines(outcome.stderr).some(isLostText);
+}
+
+function providerLines(stderr: string): string[] {
+    return stderr.split("\n").filter((line) => line.startsWith(PROVIDER_ERROR)).map((line) => line.slice(PROVIDER_ERROR.length));
+}
+
+function isLostText(text: string): boolean {
+    return waitable(text) || STATUS_CODE.test(text) || OVERLOADED.test(text);
+}
+
 async function drive(run: Run): Promise<TirionReceipt> {
     let route = await nextRoute(run);
     while (route !== undefined) {
         const outcome = await attempt(run, route);
+        if (isLostSession(run, route, outcome)) {
+            run.lost++;
+            await run.options.beforeRepeat?.();
+            route = await nextRoute(run);
+            continue;
+        }
         const step = verdictOf(run, route, outcome);
         if (step === "done") return receiptOf(run, true);
         if (step === "stop") return receiptOf(run, false);

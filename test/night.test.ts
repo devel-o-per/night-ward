@@ -111,6 +111,23 @@ function sequencedHandlers(calls: string[], failsFirst: boolean[]): (o: OnePatie
     };
 }
 
+const NETWORK_TEXT = "gh: network down for 15 minutes";
+
+/** The next scripted triage call fails with a network or an ordinary error; once the script is empty every call succeeds. */
+function scriptedHandlers(calls: string[], script: Array<"net" | "bad">, afterScript: () => void = () => {}): (o: OnePatientOptions, p: Patient) => Record<Stage, StageHandler> {
+    return (_options, patient) => {
+        const make = (stage: Stage): StageHandler => async () => {
+            calls.push(`${patient.issueKey}:${stage}`);
+            const step = stage === "triage" ? script.shift() : undefined;
+            if (step !== undefined && script.length === 0) afterScript();
+            if (step === "net") throw new Error(NETWORK_TEXT);
+            if (step === "bad") throw new Error("ordinary failure");
+            return { status: "done", note: stage };
+        };
+        return { triage: make("triage"), pin: make("pin"), fix: make("fix"), verify: make("verify"), discharge: make("discharge") };
+    };
+}
+
 function tempRuns(): string {
     const dir = mkdtempSync(join(tmpdir(), "night-test-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
@@ -491,5 +508,72 @@ describe("night loop", () => {
         const runs = tempRuns();
         await runNight(args(runs), fixture([[issue("A")]]).deps);
         assert.equal(existsSync(join(runs, "2026-12-21", "recording")), false);
+    });
+});
+
+function triageCalls(calls: string[], key: string): number {
+    return calls.filter((call) => call === `${key}:triage`).length;
+}
+
+describe("the network never uses a turn", () => {
+    test("four patients, three network drops: the fourth is still treated and discharged, with no stop", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A"), issue("B"), issue("C"), issue("D")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: scriptedHandlers(calls, ["net", "net", "net"]) };
+        const summary = await runNight(args(runs), deps);
+        assert.ok(calls.includes("D:discharge"));
+        assert.equal(summary.stoppedBy, undefined);
+    });
+
+    test("one patient, network drop then ordinary failure: treated a third time and discharged", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: scriptedHandlers(calls, ["net", "bad"]) };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(triageCalls(calls, "A"), 3);
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.stoppedBy, undefined);
+    });
+
+    test("one patient, ordinary failure, network drop, ordinary failure: its night ends there", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, handlersFor: scriptedHandlers(calls, ["bad", "net", "bad"]) };
+        await runNight(args(runs), deps);
+        assert.equal(triageCalls(calls, "A"), 3);
+        assert.equal(calls.includes("A:discharge"), false);
+    });
+
+    test("network drop then ordinary failure, then a restart: the next night still treats the patient", async () => {
+        const runs = tempRuns();
+        const calls1: string[] = [];
+        const f1 = fixture([[issue("A")]], { now: BASE }, calls1);
+        const afterFirst = () => {
+            f1.clock.now = BASE + 7 * 60 * MINUTE;
+        };
+        await runNight(args(runs), { ...f1.deps, handlersFor: scriptedHandlers(calls1, ["net", "bad"], afterFirst) });
+        const calls2: string[] = [];
+        const f2 = fixture([[issue("A")]], { now: BASE }, calls2);
+        const summary = await runNight(args(runs), { ...f2.deps, handlersFor: scriptedHandlers(calls2, []) });
+        assert.ok(calls2.includes("A:discharge"));
+        assert.equal(summary.stoppedBy, undefined);
+    });
+
+    test("ordinary failure, network drop, then a restart: the journal keeps the count so the patient ends its night", async () => {
+        const runs = tempRuns();
+        const calls1: string[] = [];
+        const f1 = fixture([[issue("A")]], { now: BASE }, calls1);
+        const afterFirst = () => {
+            f1.clock.now = BASE + 7 * 60 * MINUTE;
+        };
+        await runNight(args(runs), { ...f1.deps, handlersFor: scriptedHandlers(calls1, ["bad", "net"], afterFirst) });
+        const calls2: string[] = [];
+        const f2 = fixture([[issue("A")]], { now: BASE }, calls2);
+        await runNight(args(runs), { ...f2.deps, handlersFor: scriptedHandlers(calls2, ["bad"]) });
+        assert.equal(triageCalls(calls1, "A") + triageCalls(calls2, "A"), 3);
+        assert.equal(calls2.includes("A:discharge"), false);
     });
 });

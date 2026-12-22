@@ -142,6 +142,93 @@ describe("runTirion", () => {
         }
     });
 
+    test("on attempt 3 the health check is asked for Sonnet, then Haiku, then the free model, and fails over in that order", T, async () => {
+        const t = setup();
+        try {
+            const bin = fake(t.dir, "order", `if [[ "$*" == *"--build-base-model claude-sonnet-5-5"* || "$*" == *"--build-base-model claude-haiku-5-5"* ]]; then exit 1; fi\n${resultLine("sess-5")}`);
+            const asked: string[][] = [];
+            const spy: HealthCheck = async (routes) => {
+                asked.push(routes.map((r) => r.id));
+                return { route: routes[0], skips: [] };
+            };
+            const chain = [route("claude-haiku-5-5", "anthropic"), route("free-model")];
+            const receipt = await runTirion(options(t.dir, bin, chain, t.log, { attempt: 3, healthCheck: spy }));
+            assert.deepEqual(asked[0], ["claude-sonnet-5-5", "claude-haiku-5-5", "free-model"]);
+            assert.equal(receipt.model, "free-model");
+            assert.equal(receipt.ok, true);
+        } finally {
+            t.done();
+        }
+    });
+
+    test("a lost anthropic session is repeated after beforeRepeat and uses no attempt", T, async () => {
+        const t = setup();
+        try {
+            const counter = join(t.dir, "lost");
+            const bin = fake(t.dir, "lost-bin", `n=$(cat "${counter}" 2>/dev/null || echo 0); echo $((n+1)) > "${counter}"; if [ "$n" -lt 2 ]; then echo "error: provider request failed: fetch failed" >&2; exit 1; fi\n${resultLine("sess-lost")}`);
+            let resets = 0;
+            const receipt = await runTirion(options(t.dir, bin, [route("claude", "anthropic", "claude-haiku-5-5")], t.log, { beforeRepeat: async () => { resets++; } }));
+            assert.equal(receipt.ok, true);
+            assert.equal(resets, 2);
+            assert.deepEqual(receipt.attempts.map((a) => a.model), ["claude-haiku-5-5", "claude-haiku-5-5", "claude-haiku-5-5"]);
+        } finally {
+            t.done();
+        }
+    });
+
+    test("the fourth lost anthropic session counts as a plain failure", T, async () => {
+        const t = setup();
+        try {
+            const bin = fake(t.dir, "always-lost", `echo "error: provider request failed: fetch failed" >&2; exit 1`);
+            let resets = 0;
+            const receipt = await runTirion(options(t.dir, bin, [route("claude", "anthropic", "claude-haiku-5-5")], t.log, { beforeRepeat: async () => { resets++; } }));
+            assert.equal(receipt.ok, false);
+            assert.equal(resets, 3);
+            assert.equal(receipt.attempts.length, 5);
+        } finally {
+            t.done();
+        }
+    });
+
+    test("an ordinary failure that prints a network-looking tool line is not repeated", T, async () => {
+        const t = setup();
+        try {
+            const bin = fake(t.dir, "ordinary", `echo "tool: shell · node --test --test-timeout=120000" >&2\necho "error: something else" >&2\nexit 1`);
+            let resets = 0;
+            const receipt = await runTirion(options(t.dir, bin, [route("claude", "anthropic", "claude-haiku-5-5")], t.log, { beforeRepeat: async () => { resets++; } }));
+            assert.equal(receipt.ok, false);
+            assert.equal(resets, 0);
+        } finally {
+            t.done();
+        }
+    });
+
+    for (const [label, message] of [["an idle stream time-out", "no response headers within the stream idle timeout (300000 ms)"], ["a 529 overload", "529 Overloaded"]] as const) {
+        test(`${label} is a lost session and is repeated`, T, async () => {
+            const t = setup();
+            try {
+                const bin = fake(t.dir, "lost-text", `echo "error: provider request failed: ${message}" >&2; exit 1`);
+                let resets = 0;
+                await runTirion(options(t.dir, bin, [route("claude", "anthropic", "claude-haiku-5-5")], t.log, { beforeRepeat: async () => { resets++; } }));
+                assert.equal(resets, 3);
+            } finally {
+                t.done();
+            }
+        });
+    }
+
+    test("a content-safety rejection is not a lost session", T, async () => {
+        const t = setup();
+        try {
+            const bin = fake(t.dir, "refused-422", `echo "error: provider request failed: OpenAI-compatible (custom) 422 Unprocessable Entity: input rejected by content safety screening" >&2; exit 1`);
+            let resets = 0;
+            await runTirion(options(t.dir, bin, [route("claude", "anthropic", "claude-haiku-5-5")], t.log, { beforeRepeat: async () => { resets++; } }));
+            assert.equal(resets, 0);
+        } finally {
+            t.done();
+        }
+    });
+
     test("session id comes from stderr when stdout is empty", T, async () => {
         const t = setup();
         try {

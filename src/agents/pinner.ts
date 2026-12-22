@@ -279,7 +279,7 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     let check: PinCheck = { reason: attempts.history().at(-1)?.reason ?? "no attempt left", passedOnOldCode: false };
     while (attempts.left()) {
         const chart = writeChart(stateDir, patient, rule, testFile, lessons, attempts.history());
-        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin", attempt: attempts.current() });
+        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin", attempt: attempts.current(), beforeRepeat: () => resetPin(attempt) });
         check = await checkPin(attempt, tirion);
         if (check.reason === undefined) break;
         attempts.fail({ stage: "pin", model: tirion.model ?? "none", reason: reasonOf(check) });

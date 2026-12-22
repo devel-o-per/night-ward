@@ -58,6 +58,10 @@ After the official run ends (15:14 IST):
 - 11:39:38 IST: finish build 14c-pin-runs-the-line, exit 0, 165 s
 - 11:39:38 IST: start tests for 14c-pin-runs-the-line (6071 MB available)
 - 11:40:28 IST: finish tests for 14c-pin-runs-the-line, exit 0, 50 s
+- 11:41:09 IST: start build 14c2-coverage-wiring (6070 MB available)
+- 11:45:54 IST: finish build 14c2-coverage-wiring, exit 0, 285 s
+- 11:45:54 IST: start tests for 14c2-coverage-wiring (6079 MB available)
+- 11:46:54 IST: finish tests for 14c2-coverage-wiring, exit 0, 60 s
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -357,6 +361,7 @@ foreman's recommended options.
 | 2026-12-22 11:35 | 14a-attempts-and-sonnet | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0333, all builds $1.7764 of $4.50 |
 | 2026-12-22 11:36 | 14a-attempts-and-sonnet | built, on build/crew | claude-haiku-5-5 | 296 of 298 tests; the other 2 need demo/recording/. $0.033 |
 | 2026-12-22 11:39 | 14c-pin-runs-the-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0285, all builds $1.8049 of $4.50 |
+| 2026-12-22 11:45 | 14c2-coverage-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0266, all builds $1.8315 of $4.50 |
 
 ## Gemini usage (builds)
 

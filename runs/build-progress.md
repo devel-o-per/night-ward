@@ -262,6 +262,11 @@ After the official run ends (15:14 IST):
 - 15:46:20 IST: start tests for 10e2f-ward-resume-tests (6210 MB available)
 - 15:47:27 IST: finish tests for 10e2f-ward-resume-tests, exit 0, 66 s
 - 15:47:28 IST: start scratch analysis on SonarQube Cloud (6122 MB available)
+- 15:48:30 IST: finish scratch analysis on SonarQube Cloud, exit 0, 61 s
+- 15:48:31 IST: start build 10e3-confirm-in-the-night (6169 MB available)
+- 15:51:20 IST: finish build 10e3-confirm-in-the-night, exit 0, 168 s
+- 15:51:20 IST: start tests for 10e3-confirm-in-the-night (6208 MB available)
+- 15:52:21 IST: finish tests for 10e3-confirm-in-the-night, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -725,6 +730,7 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 15:44 | 10e2e-ward-confirm-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0204, all builds $3.5152 of $4.50 |
 | 2026-12-22 15:46 | 10e2f-ward-resume-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0091, all builds $3.5243 of $4.50 |
 | 2026-12-22 15:47 | 10e2f-ward-resume-tests | built, on build/crew | claude-haiku-5-5 | 10e2b to 10e2f together; 529 of 531 tests, the other 2 need demo/recording/. $0.40, of it $0.33 Sonnet (stopped at its cap) |
+| 2026-12-22 15:51 | 10e3-confirm-in-the-night | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0295, all builds $3.5538 of $4.50 |
 
 ## Gemini usage (builds)
 

@@ -1,0 +1,278 @@
+{
+ "checkedAt": "2026-12-22, 15:25 to 15:50 IST",
+ "what": "The crew's issue check (src/lib/confirm.ts, table config/issue-checks.json) on the PRs of run 1, next to SonarQube's own answer: master for merged PRs, a separate public scratch project for open ones. SonarQube stops listing an issue when a fix only silences it; our check does not accept that.",
+ "scratchProject": "https://sonarcloud.io/project/overview?id=devel-o-per_night-ward-scratch-judge",
+ "rows": [
+  {
+   "pr": 19,
+   "rule": "typescript:S2871",
+   "line": 131,
+   "ourCheck": "gone",
+   "detail": "0 finding(s) after the fix, 2 before",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 20,
+   "rule": "typescript:S9383",
+   "line": 281,
+   "ourCheck": "gone",
+   "detail": "12 finding(s) after the fix, 13 before"
+  },
+  {
+   "pr": 21,
+   "rule": "typescript:S9383",
+   "line": 318,
+   "ourCheck": "still there",
+   "detail": "line 318: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler."
+  },
+  {
+   "pr": 22,
+   "rule": "typescript:S9383",
+   "line": 320,
+   "ourCheck": "still there",
+   "detail": "line 320: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 23,
+   "rule": "typescript:S9383",
+   "line": 64,
+   "ourCheck": "still there",
+   "detail": "line 64: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 24,
+   "rule": "typescript:S9383",
+   "line": 66,
+   "ourCheck": "still there",
+   "detail": "line 66: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler."
+  },
+  {
+   "pr": 25,
+   "rule": "typescript:S9383",
+   "line": 107,
+   "ourCheck": "still there",
+   "detail": "line 107: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler."
+  },
+  {
+   "pr": 26,
+   "rule": "typescript:S9383",
+   "line": 109,
+   "ourCheck": "still there",
+   "detail": "line 109: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 27,
+   "rule": "typescript:S9383",
+   "line": 154,
+   "ourCheck": "gone",
+   "detail": "12 finding(s) after the fix, 13 before",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 28,
+   "rule": "typescript:S9383",
+   "line": 201,
+   "ourCheck": "still there",
+   "detail": "line 201: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 29,
+   "rule": "typescript:S9383",
+   "line": 238,
+   "ourCheck": "gone",
+   "detail": "12 finding(s) after the fix, 13 before",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 30,
+   "rule": "typescript:S9383",
+   "line": 240,
+   "ourCheck": "still there",
+   "detail": "line 240: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 31,
+   "rule": "typescript:S2310",
+   "line": 236,
+   "ourCheck": "still there",
+   "detail": "the warning is gone, but the problem is not: i += ... - i is the same as assigning i",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 32,
+   "rule": "typescript:S2310",
+   "line": 76,
+   "ourCheck": "still there",
+   "detail": "the warning is gone, but the problem is not: i += ... - i is the same as assigning i",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 33,
+   "rule": "typescript:S8786",
+   "line": 83,
+   "ourCheck": "still there",
+   "detail": "line 83: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+   "sonarqubeScratch": "still listed"
+  },
+  {
+   "pr": 34,
+   "rule": "typescript:S8786",
+   "line": 162,
+   "ourCheck": "still there",
+   "detail": "line 162: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+   "sonarqubeScratch": "still listed"
+  },
+  {
+   "pr": 35,
+   "rule": "typescript:S8786",
+   "line": 162,
+   "ourCheck": "gone",
+   "detail": "5 finding(s) after the fix, 7 before",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 36,
+   "rule": "typescript:S8786",
+   "line": 195,
+   "ourCheck": "still there",
+   "detail": "line 195: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+   "sonarqubeMaster": "still listed"
+  },
+  {
+   "pr": 37,
+   "rule": "typescript:S8786",
+   "line": 238,
+   "ourCheck": "gone",
+   "detail": "5 finding(s) after the fix, 7 before",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 38,
+   "rule": "typescript:S8786",
+   "line": 238,
+   "ourCheck": "gone",
+   "detail": "5 finding(s) after the fix, 7 before"
+  },
+  {
+   "pr": 39,
+   "rule": "typescript:S7773",
+   "line": 85,
+   "ourCheck": "gone",
+   "detail": "4 finding(s) after the fix, 5 before",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 40,
+   "rule": "typescript:S7773",
+   "line": 250,
+   "ourCheck": "gone",
+   "detail": "4 finding(s) after the fix, 5 before",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 41,
+   "rule": "typescript:S7773",
+   "line": 253,
+   "ourCheck": "gone",
+   "detail": "0 finding(s) after the fix, 5 before",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 42,
+   "rule": "typescript:S7773",
+   "line": 305,
+   "ourCheck": "gone",
+   "detail": "4 finding(s) after the fix, 5 before",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 43,
+   "rule": "typescript:S2871",
+   "line": 131,
+   "ourCheck": "gone",
+   "detail": "0 finding(s) after the fix, 2 before"
+  },
+  {
+   "pr": 44,
+   "rule": "typescript:S9383",
+   "line": 279,
+   "ourCheck": "gone",
+   "detail": "12 finding(s) after the fix, 13 before"
+  },
+  {
+   "pr": 45,
+   "rule": "typescript:S8786",
+   "line": 112,
+   "ourCheck": "still there",
+   "detail": "line 112: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+   "sonarqubeMaster": "still listed"
+  },
+  {
+   "pr": 46,
+   "rule": "typescript:S8786",
+   "line": 83,
+   "ourCheck": "still there",
+   "detail": "line 83: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+   "sonarqubeMaster": "still listed"
+  },
+  {
+   "pr": 47,
+   "rule": "typescript:S9383",
+   "line": 263,
+   "ourCheck": "still there",
+   "detail": "the warning is gone, but the problem is not: the handler only gives back undefined",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 48,
+   "rule": "typescript:S2310",
+   "line": 164,
+   "ourCheck": "still there",
+   "detail": "the warning is gone, but the problem is not: i += ... - i is the same as assigning i"
+  },
+  {
+   "pr": 49,
+   "rule": "typescript:S2310",
+   "line": 37,
+   "ourCheck": "still there",
+   "detail": "the warning is gone, but the problem is not: i += ... - i is the same as assigning i",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 50,
+   "rule": "typescript:S9383",
+   "line": 50,
+   "ourCheck": "still there",
+   "detail": "line 50: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.",
+   "sonarqubeMaster": "closed"
+  },
+  {
+   "pr": 51,
+   "rule": "typescript:S2201",
+   "line": 42,
+   "ourCheck": "gone",
+   "detail": "0 finding(s) after the fix, 1 before",
+   "sonarqubeScratch": "not listed"
+  },
+  {
+   "pr": 52,
+   "rule": "typescript:S7773",
+   "line": 44,
+   "ourCheck": "gone",
+   "detail": "4 finding(s) after the fix, 5 before"
+  },
+  {
+   "pr": 53,
+   "rule": "typescript:S7773",
+   "line": 332,
+   "ourCheck": "gone",
+   "detail": "0 finding(s) after the fix, 2 before",
+   "sonarqubeMaster": "closed"
+  }
+ ]
+}

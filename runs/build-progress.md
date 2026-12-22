@@ -253,6 +253,7 @@ After the official run ends (15:14 IST):
 - 15:39:58 IST: finish build 10e2f-ward-resume-tests, exit 0, 26 s
 - 15:39:58 IST: start tests for 10e2f-ward-resume-tests (6220 MB available)
 - 15:40:58 IST: finish tests for 10e2f-ward-resume-tests, exit 0, 61 s
+- 15:42:05 IST: start build 10e2e-ward-confirm-tests (6195 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

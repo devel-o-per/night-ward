@@ -1,5 +1,31 @@
 # Build progress
 
+> **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**
+> State: main `2b30918` is green (CI success, gate OK, 281 tests) and holds multi-target support (09a-09c).
+> Fallback tag `single-target-ok` = `fd03ef93` (green, 273 tests, everything up to 04b6 and the drill evidence, no 09a-09c).
+> Second target: **none qualifies**. class-validator was forked and analysed: 4 open issues (needs 30+); it stays OUT of
+> the official run (fork, SonarQube project `devel-o-per_class-validator` and clone `~/ward/class-validator` left as they
+> are). Search until 08:52 IST: 19 repos checked, 7 measured with eslint-plugin-sonarjs (sonarjs-only findings; calibration:
+> node-casbin 51 vs 52 real, class-validator 15 vs 4 real): sql-formatter 31, ts-jest 25, type-graphql 18, typegoose 12,
+> routing-controllers 9. Most TS repos in range use vitest; the crew drives jest + eslint. Owner's rule applies: the
+> official night runs from `single-target-ok` on node-casbin alone.
+> 1. Make a worktree at the tag: `git worktree add ~/night-ward-official single-target-ok`, then
+>    `cp -al ~/night-ward/node_modules ~/night-ward-official/node_modules` (hard links, as for the crew).
+> 2. Pre-flight: `cd ~/night-ward-official && nice -n 10 npm test` (expect 273 pass); node-casbin clone clean
+>    (`git -C ~/ward/node-casbin status`, only the 12 open-PR `ward/*` branches, no stray worktrees); gh default repo
+>    `devel-o-per/node-casbin`; nothing else running.
+> 3. Send the owner the go/no-go: main gate status, test count, Haiku budget left for the night ($1.50 night budget,
+>    $4.00 left under the $6 cap after $2.00 spent: builds $1.65, trials $0.34, drills $0.01), target and issue count
+>    (node-casbin: 52 open, 12 held by open PRs 2-13, about 40 plannable, about 2.5-3 h of work; then it keeps watch).
+> 4. On go, in tmux session `night` (not a Claude background shell), deadline 6 h 15 min:
+>    `tmux new-session -d -s night 'cd ~/night-ward-official && NIGHT_WARD_ANTHROPIC_BUDGET_USD=1.50 nice -n 10 node --env-file=/home/suraj/night-ward/.env src/main.ts --night --target /home/suraj/ward/node-casbin --hours 6.25 --runs /home/suraj/night-ward/runs --record 2>&1 | tee -a /home/suraj/night-ward/runs/official-console.log'`
+>    (`--hours` takes any positive number; 6.25 = 6 h 15 min.)
+> 5. During the run: do not change code or touch the crew. Only watch (`tail -f runs/<date>/night.log`) and log
+>    observations here with timestamps. Tonight stays free as the backup slot.
+> 6. After: commit `runs/<date>/` (not `state/`) after a secret scan; the handover must say plainly how long the ward was
+>    idle (quiet rounds and minutes are in night-summary.json); then copy the recording into `demo/recording/` with its
+>    `meta.json` (sha256) for `npm run demo`, and the README evidence (spec 09-readme-evidence).
+
 > **Step 1 merged at 00:43 IST Dec 22, ahead of the 08:00 checkpoint (gate OK on main, CI green). The plan below stays in force.**
 > Earlier note: the 08:00 checkpoint was at risk.
 > Why: every NVIDIA model was down on the night of Dec 21 (Ultra HTTP 404/DEGRADED; Kimi, step-5, glm silent; Laguna

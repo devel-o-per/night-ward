@@ -1,5 +1,10 @@
 # Cleanup list
 
+**Status Dec 22, 09:00 IST:** done in 08a (network retry, lint only existing files, absolute stateDir, lesson on park,
+summary line, injectable handover GitHub) and 08b (test casts, S8786 tag-strip scanner, night.json test from real
+handlers); resume receipts done in 06a2. Still open: `stallLimited` does not cancel a stalled request (no AbortSignal
+reaches Omega's provider); goes to Honest limits.
+
 Style issues found in review (owner, Dec 22: they do not block a build). One cleanup spec fixes them all before the
 official run. Each line: file, what, found in which review.
 

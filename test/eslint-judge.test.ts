@@ -78,7 +78,7 @@ describe("eslintJudge with a plugin that is an ES module", () => {
     beforeEach(() => {
         dir = mkdtempSync(join(tmpdir(), "eslint-judge-esm-"));
         fixture("@typescript-eslint/parser", {
-            "package.json": '{"main":"index.cjs"}',
+            "package.json": '{"exports":{".":{"default":"./index.cjs"}}}',
             "index.cjs": "module.exports = { parseForESLint() { return {}; } };\n",
         });
     });
@@ -122,12 +122,14 @@ describe("eslintJudge", () => {
         assert.deepEqual(got, []);
     });
 
-    test("config names the plugin and parser by absolute path and sets project and tsconfigRootDir", async () => {
+    test("config loads the plugin and parser by name from the plugin's package.json and sets files, project and tsconfigRootDir", async () => {
         const calls: Call[] = [];
         await judgeWith(fakeRun({ code: 0, stdout: output([]) }, calls)).findings(ROOT, FILE, RULE);
         const text = first(calls).configText;
-        assert.ok(text.includes(JSON.stringify(join(PLUGIN_DIR, "node_modules", "@typescript-eslint/eslint-plugin"))));
-        assert.ok(text.includes(JSON.stringify(join(PLUGIN_DIR, "node_modules", "@typescript-eslint", "parser"))));
+        assert.ok(text.includes(JSON.stringify(join(PLUGIN_DIR, "package.json"))));
+        assert.ok(text.includes('load("@typescript-eslint/eslint-plugin")'));
+        assert.ok(text.includes('load("@typescript-eslint/parser")'));
+        assert.ok(text.includes('files: ["**/*.ts"'));
         assert.ok(text.includes(`project: ${JSON.stringify(join(ROOT, "tsconfig.json"))}`));
         assert.ok(text.includes(`tsconfigRootDir: ${JSON.stringify(ROOT)}`));
         assert.ok(text.includes(JSON.stringify({ [RULE_ID]: ["error", { ignoreVoid: true }] }).slice(1, -1)));

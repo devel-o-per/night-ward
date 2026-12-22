@@ -21,17 +21,18 @@ function isLintFile(value: unknown): value is LintFile {
 }
 
 function configSource(pluginDir: string, root: string, entry: JudgeEntry): string {
-    const plugin = join(pluginDir, "node_modules", entry.plugin);
-    const parser = join(pluginDir, "node_modules", "@typescript-eslint", "parser");
+    const manifest = join(pluginDir, "package.json");
+    const files = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"];
     const rules = { [`${PLUGIN_KEY}/${entry.rule}`]: ["error", ...entry.options] };
     return [
         'import { createRequire } from "node:module";',
-        "const load = createRequire(import.meta.url);",
-        `const loadedPlugin = load(${JSON.stringify(plugin)});`,
+        `const load = createRequire(${JSON.stringify(manifest)});`,
+        `const loadedPlugin = load(${JSON.stringify(entry.plugin)});`,
         `const plugin = loadedPlugin.rules ? loadedPlugin : loadedPlugin.default;`,
-        `const loadedParser = load(${JSON.stringify(parser)});`,
+        'const loadedParser = load("@typescript-eslint/parser");',
         `const parser = loadedParser.parseForESLint ? loadedParser : loadedParser.default;`,
         "export default [{",
+        `  files: ${JSON.stringify(files)},`,
         `  plugins: { ${PLUGIN_KEY}: plugin },`,
         "  languageOptions: { parser, parserOptions: {",
         `    project: ${JSON.stringify(join(root, "tsconfig.json"))}, tsconfigRootDir: ${JSON.stringify(root)} } },`,

@@ -114,3 +114,99 @@ test("a title with @someone, <script> and a line break is harmless", () => {
     assert.ok(!out.includes("<script>"));
     assert.ok(!out.includes("|"));
 });
+
+test("the low coverage group says the tests do not run the changed lines well enough, whatever the reason", () => {
+    const out = morningReport(night({
+        patients: [patient("1", "parked", { parkedGroup: "low coverage", parkedReason: "Surgeon could not revise after the red gate" })],
+    }), {});
+    assert.ok(out.includes("parked: the tests do not run the changed lines well enough."));
+});
+
+test("a parked reason that does not import gives the table's cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "does not import the module" })] }), {});
+    assert.ok(out.includes("parked: the test did not load the code it should test."));
+});
+
+test("a parked reason that has not analysed gives the SonarQube cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "has not analysed the change" })] }), {});
+    assert.ok(out.includes("parked: SonarQube did not answer in time."));
+});
+
+test("a parked reason with behaviour changed gives the behaviour cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "behaviour changed in the fix" })] }), {});
+    assert.ok(out.includes("parked: the fix changed what the code does."));
+});
+
+test("a parked reason with still there gives the unremoved-issue cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "the issue is still there" })] }), {});
+    assert.ok(out.includes("parked: the fix did not remove the issue."));
+});
+
+test("a parked reason that starts with tests failed gives the tests-failed cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "tests failed: 3 cases" })] }), {});
+    assert.ok(out.includes("parked: the tests failed with the fix."));
+});
+
+test("a merged healed patient is not waiting for a person", () => {
+    const out = morningReport(night({
+        patients: [patient("1", "healed", { dischargeAction: "merged", confirmation: SAME })],
+    }), {});
+    assert.ok(!out.includes("for a person to merge"));
+});
+
+test("typescript:S9383 without a behaviour waits for a merge, not for a comparison", () => {
+    const out = morningReport(night({
+        patients: [patient("1", "healed", { rule: "typescript:S9383", confirmation: { verdict: "gone", detail: "" } })],
+    }), {});
+    assert.ok(out.includes("for a person to merge"));
+    assert.ok(!out.includes("not compared"));
+});
+
+test("typescript:S8786 with no function qualifies is not compared", () => {
+    const out = morningReport(night({
+        patients: [patient("1", "healed", { rule: "typescript:S8786", confirmation: { verdict: "gone", behaviour: "no function qualifies", detail: "" } })],
+    }), {});
+    assert.ok(out.includes("old and new code were not compared"));
+});
+
+test("typescript:S8786 with same answers on 5 inputs waits for a merge", () => {
+    const out = morningReport(night({
+        patients: [patient("1", "healed", { rule: "typescript:S8786", confirmation: { verdict: "gone", behaviour: "same answers on 5 inputs: f", detail: "" } })],
+    }), {});
+    assert.ok(out.includes("for a person to merge"));
+    assert.ok(!out.includes("not compared"));
+});
+
+test("a not confirmed fix without a recorded verdict says nobody checked", () => {
+    const out = morningReport(night({ patients: [patient("1", NOT_CONFIRMED)] }), {});
+    assert.ok(out.includes("passed the gate, but nobody checked whether the issue is gone"));
+});
+
+test("a failed GitHub command is named as a GitHub call, not echoed", () => {
+    const out = morningReport(night({ patients: [patient("1", "failed", { error: "Command failed: gh pr view 12" })] }), {});
+    assert.ok(out.includes("lost to an error: a GitHub call failed."));
+    assert.ok(!out.includes("gh pr view"));
+});
+
+test("a failed git command is named as a git command, not echoed", () => {
+    const out = morningReport(night({ patients: [patient("1", "failed", { error: "Command failed: git worktree add /x" })] }), {});
+    assert.ok(out.includes("lost to an error: a git command failed."));
+    assert.ok(!out.includes("worktree add"));
+});
+
+test("each incident kind gives its plain words, and model-skip gives no line", () => {
+    const at = "2026-05-01T21:00:00Z";
+    const incidents = [
+        { kind: "rate-limit", at, actor: "network", text: "429" },
+        { kind: "stall", at, actor: "crew", text: "stall" },
+        { kind: "model-switch", at, actor: "crew", text: "switch" },
+        { kind: "flaky", at, actor: "crew", text: "flaky" },
+        { kind: "model-skip", at, actor: "crew", text: "skip" },
+    ];
+    const out = morningReport(night({ incidents }), {});
+    assert.ok(out.includes("A model was busy 1 time."));
+    assert.ok(out.includes("A session hung 1 time and was stopped."));
+    assert.ok(out.includes("The crew changed to another model 1 time."));
+    assert.ok(out.includes("Tests gave different answers 1 time."));
+    assert.ok(!out.includes("model-skip"));
+});

@@ -18,8 +18,9 @@ const SAME_ANSWERS = "same answers";
 const NO_SAFE_FIX = /no safe fix/i;
 const NO_VERDICT = "no verdict recorded";
 
+const LOW_COVERAGE_CAUSE = "the tests do not run the changed lines well enough";
+const TESTS_FAILED_CAUSE = "the tests failed with the fix";
 const PARKED_CAUSES: ReadonlyArray<readonly [string, string]> = [
-    ["low coverage", "the tests do not run the changed lines well enough"],
     ["does not import", "the test did not load the code it should test"],
     ["has not analysed", "SonarQube did not answer in time"],
     ["behaviour changed", "the fix changed what the code does"],
@@ -43,7 +44,12 @@ export function plain(text: string, max = TEXT_MAX): string {
         .replace(/@(\w)/g, "$1")
         .replace(/\s+/g, " ")
         .trim();
-    return flat.length <= max ? flat : `${flat.slice(0, max - 3)}...`;
+    return flat.length <= max ? flat : `${flat.slice(0, max - 3).replace(/[\s,;:.]+$/, "")}...`;
+}
+
+/** Ends a sentence with a full stop, unless the text was cut and already ends with dots. */
+function stop(text: string): string {
+    return text.endsWith("...") ? text : `${text}.`;
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -164,7 +170,7 @@ function groupItems(
     return [...groups].map(([reason, members]) => ({
         rank,
         count: members.length,
-        text: `${textOf(members, reason)}${prSuffix(members)}.`,
+        text: stop(`${textOf(members, reason)}${prSuffix(members)}`),
         url: members[0]?.prUrl ?? fallbackLink(links),
     }));
 }
@@ -228,14 +234,17 @@ function mergeItems(waiting: readonly PatientRecord[], links: MorningLinks): Ite
 }
 
 /** The cause of a parked patient in plain words; patients with the same cause share a line. */
-function parkedCause(reason: string): string {
+function parkedCause(p: PatientRecord): string {
+    if (p.parkedGroup === "low coverage") return LOW_COVERAGE_CAUSE;
+    const reason = p.parkedReason ?? "no reason recorded";
+    if (reason.startsWith("tests failed:")) return TESTS_FAILED_CAUSE;
     const known = PARKED_CAUSES.find(([needle]) => reason.includes(needle));
     return known === undefined ? plain(reason) : known[1];
 }
 
 function parkedItems(patients: readonly PatientRecord[], links: MorningLinks): Item[] {
     const parked = withOutcome(patients, "parked");
-    const causeOf = (p: PatientRecord): string => parkedCause(p.parkedReason ?? "no reason recorded");
+    const causeOf = parkedCause;
     const noSafe = parked.filter((p) => NO_SAFE_FIX.test(p.parkedReason ?? ""));
     const other = parked.filter((p) => !NO_SAFE_FIX.test(p.parkedReason ?? ""));
     return [
@@ -289,14 +298,14 @@ function causeText(error: string): string {
 function failedTroubles(patients: readonly PatientRecord[]): Trouble[] {
     return tally(withOutcome(patients, "failed"), (p) => causeText(p.error ?? "no error recorded")).map(([cause, count]) => ({
         count,
-        line: `${count} ${plural(count, "patient was", "patients were")} lost to an error: ${cause}.`,
+        line: `${count} ${plural(count, "patient was", "patients were")} lost to an error: ${stop(cause)}`,
     }));
 }
 
 function parkedTroubles(patients: readonly PatientRecord[]): Trouble[] {
-    return tally(withOutcome(patients, "parked"), (p) => parkedCause(p.parkedReason ?? "no reason recorded")).map(([cause, count]) => ({
+    return tally(withOutcome(patients, "parked"), parkedCause).map(([cause, count]) => ({
         count,
-        line: `${count} parked: ${cause}. A person has to look at ${plural(count, "it", "them")}.`,
+        line: `${count} parked: ${stop(cause)} A person has to look at ${plural(count, "it", "them")}.`,
     }));
 }
 

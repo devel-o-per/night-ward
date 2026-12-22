@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildNightJson, writeNightJson, type PatientRecord } from "../src/handover/build.ts";
+import { buildNightJson, incidentsOf, writeNightJson, type PatientRecord } from "../src/handover/build.ts";
 import { createLessons } from "../src/lib/lessons.ts";
 
 const cleanups: Array<() => void> = [];
@@ -95,6 +95,42 @@ function makeNight(files: NightFiles): string {
 function patientsOf(night: Record<string, unknown>): PatientRecord[] {
     return night.patients as PatientRecord[];
 }
+
+describe("incidentsOf", () => {
+    test("a skipped patient waiting for an open PR review is no incident", () => {
+        assert.equal(incidentsOf([{ at: "t", actor: "A", text: "patient A skipped: open Night Ward PR waiting for review: x" }]).length, 0);
+    });
+
+    test("a network line that says back after is one network incident", () => {
+        const incidents = incidentsOf([{ at: "t", actor: "network", text: "back after 31 s" }]);
+        assert.equal(incidents.length, 1);
+        assert.equal(incidents[0]?.kind, "network");
+    });
+
+    test("a network line that says trying again is no incident", () => {
+        assert.equal(incidentsOf([{ at: "t", actor: "network", text: "trying again (1)" }]).length, 0);
+    });
+});
+
+describe("rule of a patient", () => {
+    test("comes from the triage receipt", async () => {
+        const journal = [
+            ...JOURNAL,
+            journalLine("R1", "triage", "succeeded", { status: "done", note: "triaged", receipt: { rule: "typescript:S8786" } }),
+            journalLine("R1", "verify", "succeeded", { status: "parked", note: "needs a look", receipt: { gateGreen: false } }),
+        ];
+        const night = await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) }));
+        assert.equal(patientsOf(night).find((p) => p.key === "R1")?.rule, "typescript:S8786");
+    });
+
+    test("comes from the recorded openIssues for an older night", async () => {
+        const dir = makeNight({ ledger: JSON.stringify({ rules: {} }) });
+        mkdirSync(join(dir, "recording"), { recursive: true });
+        writeFileSync(join(dir, "recording", "calls.jsonl"), `${JSON.stringify({ name: "openIssues", output: [{ key: "P1", rule: "typescript:S2310" }] })}\n`);
+        const night = await buildNightJson(dir);
+        assert.equal(patientsOf(night).find((p) => p.key === "P1")?.rule, "typescript:S2310");
+    });
+});
 
 describe("buildNightJson", () => {
     test("counts two healed, one parked and one failed patient", async () => {

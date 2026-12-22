@@ -1,6 +1,6 @@
 # Run 1: 22 December 2026, node-casbin
 
-Started 08:59:37 IST, ended by itself at 15:14:43 IST. Nobody touched the agents in those 6 hours 15 minutes. The files here are as the run wrote them, except the two marked "added".
+Started 08:59:37 IST, ended by itself at 15:14:43 IST. Nobody touched the agents in those 6 hours 15 minutes. The files here are as the run wrote them, except the three marked "added".
 
 ## Read this before the handover
 `handover.md` and `night-summary.json` say **28 healed**. That is not the real result:
@@ -13,7 +13,7 @@ Started 08:59:37 IST, ended by itself at 15:14:43 IST. Nobody touched the agents
 | Parked | 7 |
 | Passed the gate, last step lost to the network | 3 |
 
-We checked the 16 afterwards with the issue check built for the second run, and by reading each fix. SonarQube's own verdict on the open PRs is still to come.
+We checked the 16 afterwards with the issue check built for the second run, and asked SonarQube: on `master` for merged PRs, in a separate scratch project for open ones. SonarQube agrees on every "gone" and every "still there". It no longer lists the silenced ones, but their problem is still in the code. **So 7 of 26 patients were really healed.**
 
 | Of the 16 | PRs |
 |---|---|
@@ -21,7 +21,7 @@ We checked the 16 afterwards with the issue check built for the second run, and 
 | Only the warning silenced: 7 | 22, 23, 26, 28, 30, 31, 32 |
 | Issue still there: 2 | 33, 34 |
 
-`patients.json` has the row for each patient, as known when the run ended.
+`patients.json` has the row for each patient, `issue-check.json` the check of each PR. Of the 3 that lost their last step to the network, 39 and 41 were merged later and their issues are gone; 36 was merged later and its issue is still there.
 
 The handover was not posted as a GitHub issue: GitHub refused it (HTTP 422, last lines of `night.log`). The text has 97,839 characters, more than an issue can hold.
 
@@ -34,4 +34,5 @@ The handover was not posted as a GitHub issue: GitHub refused it (HTTP 422, last
 - `night-summary.json`: copied out of the run's state folder, which is not in git.
 - `recording/`: every call the run made to SonarQube, Tirion, git and the tests, with secrets removed.
 - `patients.json` (added): one row per patient, made after the run from the log, the journal and SonarQube.
+- `issue-check.json` (added): for each PR, our check and SonarQube's answer.
 - `README.md` (added): this page.

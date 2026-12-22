@@ -262,6 +262,8 @@ After the official run ends (15:14 IST):
 - 15:46:20 IST: start tests for 10e2f-ward-resume-tests (6210 MB available)
 - 15:47:27 IST: finish tests for 10e2f-ward-resume-tests, exit 0, 66 s
 - 15:47:28 IST: start scratch analysis on SonarQube Cloud (6122 MB available)
+- 15:48:30 IST: finish scratch analysis on SonarQube Cloud, exit 0, 61 s
+- 15:48:31 IST: start build 10e3-confirm-in-the-night (6169 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

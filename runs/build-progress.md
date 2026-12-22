@@ -373,6 +373,10 @@ After the official run ends (15:14 IST):
 - 19:22:46 IST: finish build 10c4-parked-tests, exit 0, 87 s
 - 19:22:46 IST: start tests for 10c4-parked-tests (6107 MB available)
 - 19:24:24 IST: finish tests for 10c4-parked-tests, exit 0, 97 s
+- 19:25:03 IST: start build 10c2a-rates-from-the-pool (6101 MB available)
+- 19:27:11 IST: finish build 10c2a-rates-from-the-pool, exit 0, 128 s
+- 19:27:11 IST: start tests for 10c2a-rates-from-the-pool (6088 MB available)
+- 19:28:37 IST: finish tests for 10c2a-rates-from-the-pool, exit 0, 87 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -875,6 +879,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 19:20 | 10c3-time-and-behaviour | built, on build/crew | claude-haiku-5-5 | Run 1's real files give 3 h 0 min worked, 3 h 15 min watch |
 | 2026-12-22 19:22 | 10c4-parked-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0114, all builds $4.0806 of $4.50 |
 | 2026-12-22 19:24 | 10c4-parked-tests | built, on build/crew | claude-haiku-5-5 | 641 of 643, the other 2 need the demo recording |
+| 2026-12-22 19:27 | 10c2a-rates-from-the-pool | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0180, all builds $4.0986 of $4.50 |
+| 2026-12-22 19:29 | 10c2a-rates-from-the-pool | built, on build/crew | claude-haiku-5-5 | Not used yet. Known fault: test-file issues are counted from PRs; corrected first thing in 10c2b |
 
 ## Gemini usage (builds)
 

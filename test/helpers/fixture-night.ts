@@ -8,6 +8,7 @@ import type { CommandRunner } from "../../src/agents/skeptic.ts";
 import type { TirionRunner } from "../../src/agents/surgeon.ts";
 import { patientSlug } from "../../src/agents/surgeon.ts";
 import type { HandoverGithub } from "../../src/handover/issue.ts";
+import type { CoverageRunner } from "../../src/agents/test-quality.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -160,6 +161,7 @@ export interface Boundary {
     readonly run: CommandRunner;
     readonly runTests: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
     readonly runLint: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
+    readonly runCoverage: CoverageRunner;
 }
 
 export function fakeBoundary(): Boundary {
@@ -171,6 +173,7 @@ export function fakeBoundary(): Boundary {
         run: fakeRun(prs),
         runTests: pass,
         runLint: pass,
+        runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 2, end: 2, hits: 1 }] }),
     };
 }
 
@@ -205,6 +208,7 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
             run: boundary.run,
             runTests: boundary.runTests,
             runLint: boundary.runLint,
+            runCoverage: boundary.runCoverage,
         },
     };
 }

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
+import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
 import type { TirionCall, TirionRunner } from "../agents/surgeon.ts";
 import type { SonarClient } from "./sonar.ts";
 
@@ -215,6 +216,13 @@ function recordRun(kind: "test" | "lint", name: string, recorder: Recorder, work
 
 export function recordTests(runner: TestRunner, recorder: Recorder): TestRunner {
     return (worktree, files) => recordRun("test", "jest", recorder, worktree, files, () => runner(worktree, files));
+}
+
+export function recordCoverage(runner: CoverageRunner, recorder: Recorder): CoverageRunner {
+    return (worktree, testFile, sourceFile) => {
+        const base = { kind: "test" as const, name: "coverage", input: { worktree, testFile, sourceFile } };
+        return tracked<CoverageRun>(recorder, base, () => runner(worktree, testFile, sourceFile));
+    };
 }
 
 export function recordLint(runner: LintRunner, recorder: Recorder): LintRunner {

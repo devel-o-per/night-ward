@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
 import type { TirionRunner } from "../agents/surgeon.ts";
+import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
 import { targetNames, targetPlaceholder, type CallEntry, type CallKind, type RecordedFile } from "./record.ts";
 import type { GateResult, GateTarget, Issue, OpenIssuesOptions, RuleInfo, SonarClient } from "./sonar.ts";
 import type { TirionReceipt } from "./tirion.ts";
@@ -47,6 +48,7 @@ export interface Replay {
     readonly run: CommandRunner;
     readonly runTests: TestRunner;
     readonly runLint: LintRunner;
+    readonly runCoverage: CoverageRunner;
     unused(): number[];
 }
 
@@ -252,6 +254,7 @@ export function createReplay(recording: Recording, paths: ReplayPaths, options: 
         run,
         runTests: async (worktree, files) => settle<TestRun>(matcher.find("test", "jest", { worktree, files }), paths),
         runLint: async (worktree, files) => settle<TestRun>(matcher.find("lint", "eslint", { worktree, files }), paths),
+        runCoverage: async (worktree, testFile, sourceFile) => settle<CoverageRun>(matcher.find("test", "coverage", { worktree, testFile, sourceFile }), paths),
         unused: () => matcher.unused(),
     };
 }

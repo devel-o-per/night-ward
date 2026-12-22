@@ -8,6 +8,7 @@ import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import { PROJECT, type OnePatientOptions } from "../src/ward.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
+import type { CoverageRunner } from "../src/agents/test-quality.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
 import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
 
@@ -62,12 +63,15 @@ function fakeHandlers(clock: { now: number }, calls: string[]): (o: OnePatientOp
     };
 }
 
+/** Every patient sits on line 1, and the coverage run reports that line as run. */
+const fakeCoverage: CoverageRunner = async () => ({ passed: true, output: "ok", statements: [{ start: 1, end: 1, hits: 1 }] });
+
 function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []): Fixture {
     const deps: NightDeps = {
         env: {},
         sonar: fakeSonar(batches),
         now: () => new Date(clock.now),
-        ward: { revertSource: { commitMessages: async () => [] } },
+        ward: { revertSource: { commitMessages: async () => [] }, runCoverage: fakeCoverage },
         handlersFor: fakeHandlers(clock, calls),
         pause: async (ms) => {
             clock.now += ms;
@@ -353,6 +357,7 @@ describe("night loop", () => {
                 runTirion: async () => receipt,
                 runTests: async () => ({ passed: true, output: "ok" }),
                 runLint: async () => ({ passed: true, output: "ok" }),
+                runCoverage: fakeCoverage,
             },
             openWardPrs: async () => [],
             handlersFor: (options, patient) => ({

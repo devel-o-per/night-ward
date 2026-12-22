@@ -5,8 +5,9 @@ import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
-import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
+import { createRecorder, recordCommand, recordCoverage, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { runJest, runLint } from "./agents/pinner.ts";
+import { runCoverage } from "./agents/test-quality.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
@@ -45,7 +46,7 @@ export interface NightArgs {
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
 
-type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey">>;
+type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "runCoverage" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey">>;
 
 export interface NightDeps {
     readonly env: Env;
@@ -421,6 +422,7 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
         run: recordCommand(options.run ?? localCommand, recorder),
         runTests: recordTests(options.runTests ?? runJest, recorder),
         runLint: recordLint(options.runLint ?? runLint, recorder),
+        runCoverage: recordCoverage(options.runCoverage ?? runCoverage, recorder),
     };
 }
 

@@ -10,6 +10,7 @@ import type { TirionReceipt } from "../lib/tirion.ts";
 import { branchName, changedFiles, git, patientSlug, plainText, prepareWorktree, type TirionRunner } from "./surgeon.ts";
 import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
+import { assertionProblem, lineRun, runCoverage, type CoverageRun, type CoverageRunner } from "./test-quality.ts";
 
 const execFileAsync = promisify(execFile);
 const TEST_TIMEOUT_MS = 5 * 60 * 1000;
@@ -28,7 +29,14 @@ export type LintRun = TestRun;
 
 export type LintRunner = (worktree: string, files: readonly string[]) => Promise<LintRun>;
 
-export interface PinReceipt {
+export interface LineFields {
+    readonly runsLine?: "run" | "no code";
+    readonly note?: string;
+}
+
+type PinLine = LineFields & { readonly reason?: string };
+
+export interface PinReceipt extends LineFields {
     readonly ok: boolean;
     readonly testFile: string;
     readonly passedOnOldCode: boolean;
@@ -45,6 +53,7 @@ export interface PinOptions {
     readonly runTirion: TirionRunner;
     readonly runTests?: TestRunner;
     readonly runLint?: LintRunner;
+    readonly runCoverage?: CoverageRunner;
     readonly log: NightLog;
     readonly lessons?: Lessons;
     readonly run?: CommandRunner;
@@ -77,6 +86,8 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
         `- It pins the CURRENT behaviour of the code at ${patient.path}:${patient.line}: inputs and outputs as they are today, not as they should be.`,
         `- Import the code under test directly from '${importPath(testFile, patient.path)}' (not from the package index), and use at least one expect().`,
         "- Do not change any other file.",
+        `- The test must run ${patient.path}:${patient.line} and check what that line does, through a result, a changed state, or a call with its arguments.`,
+        "- Do not use only toBeDefined, toBeTruthy, toBeFalsy, not.toThrow or not.toBeNull. Do not use istanbul, c8 or v8 ignore comments.",
         "- The test must pass the target's eslint (run node_modules/.bin/eslint on it). Do not use non-null assertions (!).",
         "- Run the new test and report the result.",
         "",
@@ -152,7 +163,8 @@ function importsModule(text: string, testFile: string, modulePath: string): bool
 function textProblem(text: string, testFile: string, modulePath: string): string | undefined {
     if (!text.includes("expect(")) return "pin test has no expect() assertion";
     if (SKIPPED.test(text)) return "pin test is skipped";
-    return importsModule(text, testFile, modulePath) ? undefined : `pin test does not import ${modulePath}`;
+    if (!importsModule(text, testFile, modulePath)) return `pin test does not import ${modulePath}`;
+    return assertionProblem(text);
 }
 
 async function pinProblem(
@@ -173,12 +185,23 @@ async function lintProblem(lint: LintRunner, worktree: string, testFile: string)
     return `pin test fails the target's lint: ${run.output.split("\n").slice(0, 5).join(" | ")}`;
 }
 
-function receiptOf(testFile: string, tirion: TirionReceipt, passedOnOldCode: boolean, reason?: string): PinReceipt {
-    return { ok: reason === undefined, testFile, passedOnOldCode, reason, tirion };
+function receiptOf(testFile: string, tirion: TirionReceipt, passedOnOldCode: boolean, reason?: string, line: LineFields = {}): PinReceipt {
+    return { ok: reason === undefined, testFile, passedOnOldCode, reason, tirion, ...line };
+}
+
+/** Whether the pin test runs the patient's line on unchanged code; no code there is accepted but noted. */
+function lineCheck(coverage: CoverageRun, patient: Patient): PinLine {
+    if (!coverage.passed) return { reason: "pin test fails on unchanged code" };
+    if (coverage.statements === undefined) return { reason: `coverage of ${patient.path} could not be measured` };
+    const result = lineRun(coverage.statements, patient.line);
+    if (result === "not run") return { reason: `pin test does not run ${patient.path}:${patient.line}` };
+    if (result === "no code") return { runsLine: "no code", note: "line not measurable" };
+    return { runsLine: "run" };
 }
 
 function conclude(log: NightLog, patient: Patient, receipt: PinReceipt): PinReceipt {
-    const summary = receipt.reason ?? `${receipt.testFile} passes on unchanged code`;
+    const passed = `${receipt.testFile} passes on unchanged code`;
+    const summary = receipt.reason ?? (receipt.note === undefined ? passed : `${passed}; ${receipt.note}`);
     log.event("pinner", `patient ${patient.issueKey} pin finish: ${summary}`);
     return receipt;
 }
@@ -188,6 +211,7 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     const { targetRepo, worktree, stateDir, patient, rule, runTirion, log } = options;
     const runTests = options.runTests ?? runJest;
     const lint = options.runLint ?? runLint;
+    const coverageOf = options.runCoverage ?? runCoverage;
     const testFile = pinTestFile(patient);
     await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey), options.run);
     const chart = writeChart(stateDir, patient, rule, testFile, await lessonLines(options.lessons, patient.rule));
@@ -199,5 +223,7 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     if (problem !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, false, problem));
     const run = await runTests(worktree, [testFile]);
     const reason = run.passed ? await lintProblem(lint, worktree, testFile) : "pin test fails on unchanged code";
-    return conclude(log, patient, receiptOf(testFile, tirion, run.passed, reason));
+    if (reason !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, run.passed, reason));
+    const line = lineCheck(await coverageOf(worktree, testFile, patient.path), patient);
+    return conclude(log, patient, receiptOf(testFile, tirion, true, line.reason, line));
 }

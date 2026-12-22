@@ -112,7 +112,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         pause: clock.pause,
         openWardPrs: meta.only === undefined ? async () => [] : realOpenWardPrs(target, replay.run),
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
-        ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint },
+        ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage },
     };
     const stopCheckpoints = checkpointOnFinish(cursorFile);
     let summary;

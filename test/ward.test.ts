@@ -176,6 +176,7 @@ function options(
         log: SILENT,
         runTirion,
         runTests: PASSING,
+        runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 1, end: 1, hits: 1 }] }),
         skeptic,
         chargeGithub: fakeCharge().github,
         revertSource: NO_REVERTS,

@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
+import type { CoverageRunner } from "./agents/test-quality.ts";
 import {
     createPrIssues,
     createRealGit,
@@ -59,6 +60,7 @@ export interface OnePatientOptions {
     readonly runTirion?: TirionRunner;
     readonly runTests?: TestRunner;
     readonly runLint?: LintRunner;
+    readonly runCoverage?: CoverageRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
@@ -185,6 +187,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         runTirion: runner,
         runTests: options.runTests,
         runLint: options.runLint,
+        runCoverage: options.runCoverage,
         log: options.log,
         lessons,
         run: options.run,

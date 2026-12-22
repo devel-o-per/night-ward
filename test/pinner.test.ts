@@ -86,13 +86,14 @@ function writing(files: Record<string, string>): TirionRunner {
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 const failing: TestRunner = async () => ({ passed: false, output: "expected 2" });
 const passingLint: LintRunner = async () => ({ passed: true, output: "" });
+	const passingCoverage = async () => ({ passed: true, output: "", statements: [{ start: 1, end: 1, hits: 1 }] });
 const failingLint: LintRunner = async () => ({ passed: false, output: `${TEST_FILE}\n  1:1 error Forbidden non-null assertion` });
 
 function run(runTirion: TirionRunner, runTests: TestRunner = passing, runLint: LintRunner = passingLint) {
     const repo = makeTarget();
     const state = tempDir("pinner-state-");
     const worktree = join(state, "worktrees", "1-AXQ7kz2a");
-    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, log: SILENT });
+    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, runCoverage: passingCoverage, log: SILENT });
 }
 
 async function chartFor(path: string): Promise<string> {
@@ -111,12 +112,32 @@ async function chartFor(path: string): Promise<string> {
         },
         runTests: passing,
         runLint: passingLint,
+        runCoverage: passingCoverage,
         log: SILENT,
     });
     return chart;
 }
 
 describe("pin", () => {
+    test("a coverage run with no entry for the patient's file is refused as not measurable", async () => {
+        const repo = makeTarget();
+        const state = tempDir("pinner-state-");
+        const result = await pin({
+            targetRepo: repo,
+            worktree: join(state, "worktrees", "1-AXQ7kz2a"),
+            stateDir: state,
+            patient: PATIENT,
+            rule: RULE,
+            runTirion: writing({ [TEST_FILE]: 'import { x } from "../../src/x.ts";\ntest("x", () => { expect(x(2)).toBe(4); });\n' }),
+            runTests: passing,
+            runLint: passingLint,
+            runCoverage: async () => ({ passed: true, output: "" }),
+            log: SILENT,
+        });
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, `coverage of ${PATIENT.path} could not be measured`);
+    });
+
     test("issue keys sharing their first 8 characters get different pin test files", () => {
         assert.notEqual(pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y_" }), pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y-" }));
     });
@@ -156,6 +177,7 @@ describe("pin", () => {
             runTirion: writing({}),
             runTests: passing,
             runLint: passingLint,
+            runCoverage: passingCoverage,
             log: SILENT,
             run: fake,
         });

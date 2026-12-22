@@ -405,6 +405,10 @@ After the official run ends (15:14 IST):
 - 20:41:45 IST: finish build 10f3-morning-report-plain, exit 0, 169 s
 - 20:41:45 IST: start tests for 10f3-morning-report-plain (5710 MB available)
 - 20:43:07 IST: finish tests for 10f3-morning-report-plain, exit 0, 82 s
+- 20:43:36 IST: start build 10f4-morning-tests (5894 MB available)
+- 20:46:05 IST: finish build 10f4-morning-tests, exit 0, 148 s
+- 20:46:05 IST: start tests for 10f4-morning-tests (5866 MB available)
+- 20:47:22 IST: finish tests for 10f4-morning-tests, exit 0, 77 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -923,6 +927,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 20:38 | 10f-morning-report | built, on build/crew | claude-haiku-5-5 | Works on both real nights, but the words mislead; corrected in 10f3 before it is used |
 | 2026-12-22 20:41 | 10f3-morning-report-plain | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0284, all builds $4.2560 of $4.50 |
 | 2026-12-22 20:43 | 10f3-morning-report-plain | built, on build/crew | claude-haiku-5-5 | Read on both real nights. Low-coverage words and some tests follow in 10f4 |
+| 2026-12-22 20:46 | 10f4-morning-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0251, all builds $4.2811 of $4.50 |
+| 2026-12-22 20:47 | 10f4-morning-tests | built, on build/crew | claude-haiku-5-5 | 716 of 720; 1 skipped, 2 need the demo recording, and the known lock timing test failed once and passed 3 of 3 alone |
 
 ## Gemini usage (builds)
 

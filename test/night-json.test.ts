@@ -219,6 +219,28 @@ describe("buildNightJson", () => {
         assert.equal(patient?.dischargeAction, "merged");
     });
 
+    test("night.json builds each patient's SonarQube link from its own project", async () => {
+        const journal = [
+            journalLine("R1", "pin", "succeeded", { status: "done", note: "pin ok", receipt: { testFile: "test/r1.test.ts", passedOnOldCode: true } }),
+            journalLine("R2", "pin", "succeeded", { status: "done", note: "pin ok", receipt: { testFile: "test/r2.test.ts", passedOnOldCode: true } }),
+            journalLine("R1", "discharge", "succeeded", { status: "done", note: "left open", receipt: { action: "left open", ledgerChange: "none" } }),
+            journalLine("R2", "discharge", "succeeded", { status: "done", note: "left open", receipt: { action: "left open", ledgerChange: "none" } }),
+            journalLine("R1", "verify", "succeeded", { status: "done", note: "green", receipt: { prNumber: 42, prUrl: "https://github.com/x/y/pull/42", gateGreen: true, gates: { quality: "OK" } } }),
+            journalLine("R2", "verify", "succeeded", {
+                status: "done",
+                note: "green",
+                receipt: { projectKey: "other_project", targetRepo: "/repos/other", prNumber: 7, prUrl: "https://github.com/x/z/pull/7", gateGreen: true, gates: { quality: "OK" } },
+            }),
+        ];
+        const patients = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) })));
+        const r1 = patients.find((p) => p.key === "R1");
+        const r2 = patients.find((p) => p.key === "R2");
+        assert.equal(r1?.project, "devel-o-per_node-casbin");
+        assert.equal(r1?.sonarUrl, "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=42");
+        assert.equal(r2?.project, "other_project");
+        assert.equal(r2?.sonarUrl, "https://sonarcloud.io/summary/new_code?id=other_project&pullRequest=7");
+    });
+
     test("a failed patient carries the first line of its journal error", async () => {
         const journal = [JSON.stringify({ taskId: "E1", stepId: "fix", status: "failed", result: null, error: "boom: bad input\nstack line" })];
         const patient = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) }))).find((p) => p.key === "E1");

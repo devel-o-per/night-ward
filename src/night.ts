@@ -34,11 +34,12 @@ export interface NightArgs {
     readonly date: string;
     readonly runs: string;
     readonly record?: boolean;
+    readonly projectKey?: string;
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
 
-type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "ping" | "skeptic" | "chargeGithub" | "revertSource">>;
+type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runTests" | "runLint" | "ping" | "skeptic" | "chargeGithub" | "revertSource" | "projectKey">>;
 
 export interface NightDeps {
     readonly env: Env;
@@ -328,7 +329,17 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     const log = createNightLog(join(dir, "night.log"));
     if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
     const start = startTime(join(state, "night-start.json"), deps.now());
-    const plain: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardPrs: deps.openWardPrs };
+    const projectKey = args.projectKey ?? deps.ward?.projectKey;
+    const plain: OnePatientOptions = {
+        targetRepo: args.target,
+        stateDir: state,
+        env: deps.env,
+        sonar: deps.sonar,
+        log,
+        ...deps.ward,
+        openWardPrs: deps.openWardPrs,
+        ...(projectKey === undefined ? {} : { projectKey }),
+    };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {

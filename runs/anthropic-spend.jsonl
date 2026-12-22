@@ -116,3 +116,4 @@
 {"at":"2026-12-22T09:28:51+00:00","task":"10b3e-record-pr-issues","model":"anthropic:claude-haiku-5-5","usd":0.022806,"input":770207,"cached":724100,"cache_write":46049,"output":19666,"requests":20,"source":"tirion-result"}
 {"at":"2026-12-22T09:32:12+00:00","task":"10e-issue-gone","model":"anthropic:claude-haiku-5-5","usd":0.015177,"input":260320,"cached":231290,"cache_write":29004,"output":18492,"requests":9,"source":"tirion-result"}
 {"at":"2026-12-22T09:35:01+00:00","task":"10e0-eslint-judge","model":"anthropic:claude-haiku-5-5","usd":0.01498,"input":209823,"cached":176248,"cache_write":33549,"output":18065,"requests":7,"source":"tirion-result"}
+{"at":"2026-12-22T09:39:29+00:00","task":"10e1-silenced","model":"anthropic:claude-haiku-5-5","usd":0.029269,"input":184159,"cached":121559,"cache_write":62584,"output":40471,"requests":4,"source":"tirion-result"}

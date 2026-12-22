@@ -427,6 +427,10 @@ After the official run ends (15:14 IST):
 - 22:33:13 IST: finish build 15f-gate-findings, exit 0, 190 s
 - 22:33:13 IST: start tests for 15f-gate-findings (5449 MB available)
 - 22:34:51 IST: finish tests for 15f-gate-findings, exit 0, 98 s
+- 22:52:27 IST: start build 15g-no-vm (5437 MB available)
+- 22:56:39 IST: finish build 15g-no-vm, exit 0, 252 s
+- 22:56:39 IST: start tests for 15g-no-vm (5422 MB available)
+- 22:58:22 IST: finish tests for 15g-no-vm, exit 0, 103 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -954,6 +958,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 22:24 | 15e2-demo-finish | built, on build/crew | claude-haiku-5-5 | 731 of 734 before the recording was added; with it the two demo tests pass |
 | 2026-12-22 22:33 | 15f-gate-findings | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0247, all builds $4.3775 of $4.50 |
 | 2026-12-22 22:35 | 15f-gate-findings | built, on build/crew | claude-haiku-5-5 | 737 of 738, 1 skipped. SonarQube decides next |
+| 2026-12-22 22:56 | 15g-no-vm | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0376, all builds $4.4151 of $4.50 |
+| 2026-12-22 23:00 | 15g-no-vm | built, on build/crew | claude-haiku-5-5 | 742 of 743, 1 skipped. Nine real PRs: every verdict as before. 85 attack tries: no file, program or connection |
 
 ## Gemini usage (builds)
 

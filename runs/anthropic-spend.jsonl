@@ -169,3 +169,4 @@
 {"at":"2026-12-22T16:42:42+00:00","task":"15e-demo-from-a-night","model":"anthropic:claude-haiku-5-5","usd":0.018562,"input":282140,"cached":236050,"cache_write":46062,"output":20908,"requests":8,"source":"tirion-result"}
 {"at":"2026-12-22T16:51:45+00:00","task":"15e2-demo-finish","model":"anthropic:claude-haiku-5-5","usd":0.03078,"input":989523,"cached":921273,"cache_write":68186,"output":26141,"requests":21,"source":"tirion-result"}
 {"at":"2026-12-22T17:03:09+00:00","task":"15f-gate-findings","model":"anthropic:claude-haiku-5-5","usd":0.024685,"input":588993,"cached":531470,"cache_write":57485,"output":24400,"requests":13,"source":"tirion-result"}
+{"at":"2026-12-22T17:26:36+00:00","task":"15g-no-vm","model":"anthropic:claude-haiku-5-5","usd":0.037584,"input":384956,"cached":304901,"cache_write":80027,"output":49079,"requests":8,"source":"tirion-result"}

@@ -15,9 +15,11 @@ Surgeon starts.
    `toBeTruthy`, `toBeFalsy`, `not.toThrow` and `not.toBeNull`, and the file has no `istanbul ignore`, `c8 ignore` or `v8 ignore`. Otherwise it
    returns the reason.
 2. `runCoverage(worktree, testFile, sourceFile): Promise<CoverageRun>` runs the target's Jest on that one test with `--coverage --coverageReporters=json
-   --coverageDirectory=<temporary folder> --collectCoverageFrom=<sourceFile> --coverageThreshold={} --ci --maxWorkers=2`, with the same
+   --coverageDirectory=<temporary folder> --collectCoverageFrom=<sourceFile> --coverageThreshold={} --coverageProvider=babel --ci --maxWorkers=2`, with the same
    `nice` and time limit as `runJest`. `CoverageRun` is `{ passed, output, statements: { start: number; end: number; hits: number }[] }`, read from
    `coverage-final.json`. The temporary folder is removed.
+   The provider is set for this check only: Jest's `v8` provider, which ts-jest uses, counts every line of a type-only file as code that was
+   not run, so such a patient would always be refused. The target's own setting stays.
 3. `lineRun(statements, line): "run" | "not run" | "no code"`. Use the statements that start on the line; if none, the innermost statement
    that contains it; if none, `no code`.
 
@@ -36,6 +38,7 @@ Surgeon starts.
 ## Tests
 - A test that passes but does not run the line is refused before any `fix` call. One that runs it is accepted.
 - `lineRun`: a line inside a multi-line statement, a nested statement, and a type-only line.
+- The Jest call names the `babel` provider. A file with an empty statement map gives `no code`.
 - Each weak assertion and each ignore comment is refused with its reason.
 - One real Jest-free check of the parser against a small `coverage-final.json` fixture. Recording and replay of a coverage run.
 

@@ -15,8 +15,8 @@ until a new recording replays cleanly with it, from a clean clone.
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
 patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
-handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `10b`, `10b2`, `14b`, `12a`.
-The demo recording, closing PRs, the rehearsal and sql-formatter wait until the run has ended.
+handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
 1. Commit and push its evidence (never `state/`), after a secret scan.
@@ -27,12 +27,13 @@ After the official run ends (15:14 IST):
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Before `14a`: one tiny
    Tirion call to check that Sonnet 5.5 works.
-6. Rehearse from `build/crew` on about 8 of today's parked treatable patients with different reasons (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
-   the top cause and rehearse again; every rehearsal is reported.
+6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
+   the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
 7. Cut the new demo recording from the rehearsal, check that it replays with the new code, and merge code and recording **together**.
 8. `10c`, `10d`. Then `10a` and sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
-9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. Then `11` memory between nights, the first to go if time gets short.
-   ts-jest (`13`) is dropped.
+9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. Then `13` and ts-jest: install, `npm run build` (its Jest config
+   needs `dist/`, so `.night-ward.json` lists it as generated), tests, lint, one real patient healed. **Not ready by 21:30 IST: run without it.**
+   Last, `11` memory between nights, the first to go if time gets short.
 10. Main green, gate OK, demo works, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
 
 ## Official run, Dec 22 (observations only; nobody touches the run)

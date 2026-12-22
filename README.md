@@ -1,8 +1,159 @@
 # Night Ward
 
-The night crew that only ships what it can prove.
+Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and merges only when the tests and SonarQube's quality gate pass. A third check, that the problem is really gone, is built and gets its first real test tonight, 22 December 2026.
 
-Design principle: Tirion writes, tests and SonarQube judge, code decides, people read the receipts.
+## Run 1: 6 h 15 min, untouched
+
+22 December 2026, 08:59:37 to 15:14:43 IST, on [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). 26 patients (SonarQube issues):
+
+| | Patients |
+|---|---|
+| Passed every check the crew had | 16 |
+| ... **really healed: the issue is gone** | **7** |
+| ... only silenced the warning | 7 |
+| ... the issue is still there | 2 |
+| Parked: the crew gave up and says why | 7 |
+| Passed the gate, but lost the last step to the network | 3 |
+
+The models for these 26 cost $0.25, or about $0.035 for each patient really healed. [Repeated work](docs/repeated-patients.md) cost $0.11 more.
+
+**See for yourself:** [the log](runs/2026-12-22/night.log) · [all files of the run, and how to read them](runs/2026-12-22/README.md) · [every patient](runs/2026-12-22/patients.json) · [node-casbin in SonarQube](https://sonarcloud.io/project/overview?id=devel-o-per_node-casbin) · [Night Ward's own code in SonarQube](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward) · [the night in full](docs/first-night.md)
+
+Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and about 3 h 19 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
+
+**Not proven yet:** the check that a problem is really gone is on the branch [`build/crew`](https://github.com/devel-o-per/night-ward/tree/build/crew), not on `main`. Tonight it is used for the first time, on [patients chosen beforehand](runs/rehearsal-plan.md). Its results will be added here, good or bad.
+
+## The main lesson of the first run: a green gate is not a fixed problem
+Sixteen patients passed every check the crew had: a pin test, three full test runs, lint, and SonarQube's gate on the exact commit. Then we checked each fix, by reading it and with a check built for the next run. Two did not fix the issue at all, and seven only made the warning go away:
+
+```diff
+- this.watcher.update();
++ void this.watcher.update();   // SonarQube is satisfied; an error is still handled by nobody
+
+- i = stringLiteralEnd(s, i) - 1;
++ i += stringLiteralEnd(s, i) - 1 - i;   // the same assignment
+```
+
+And three PRs that the crew merged later that day (36, 45, 46) had a green gate while SonarQube still listed their issues: a gate judges what a PR adds, not whether the old problem is gone.
+
+So the number that matters is not 16 of 26. It is 7 of 26. We also asked SonarQube, for the open PRs in a [separate scratch project](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward-scratch-judge). It agrees on every fix we call gone or still there. It no longer lists the seven silenced ones, although their problem is still in the code ([every answer](runs/2026-12-22/issue-check.json)). Before the second run we wrote down [a stricter meaning of "healed"](runs/second-run-definition.md): the gate is green, a check proves the issue is gone, and the fix does more than silence it.
+
+Merged fixes we did not revert, "warning silenced, error still not handled": PRs 28, 30, 47 and 50. PR 49 is the loop counter written another way.
+
+## When the gate said no
+**A real case from run 1:** [PR 20](https://github.com/devel-o-per/node-casbin/pull/20), 22 December.
+
+1. Tirion's fix added a missing `await`. The pin test and the full suite passed three times each.
+2. SonarQube said no: no test ran the changed line. Coverage on new code was 0.0%, and the gate needs 80%.
+3. The Skeptic sent it back to the Surgeon once. Tirion changed nothing, so the patient was parked and nothing was merged.
+
+> `[skeptic] patient AaKYuxb--VPDTCjKO5y1 verify park: Surgeon could not revise after the red gate`
+
+It also shows a weakness: the Surgeon may not touch tests, so it cannot fix a coverage failure. Four patients parked this way, the most common reason of the night.
+
+The path where a fix recovers after a red gate is covered by a separate, labelled drill: `npm run gate-drill`, with its live
+run in `runs/drills/2026-12-22-0828/`.
+
+## For judges
+Everything here is true today unless it is marked *tonight*.
+
+| Scoring line | Proof |
+|---|---|
+| Tirion and SonarQube (25) | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec for each code commit. `src/lib/tirion.ts` runs Tirion at night; `src/lib/sonar.ts` reads issues and gates. |
+| Omega (25) | See "Omega: roles, saved progress, a long run" |
+| Tools together (20) | See "Every code change goes to Tirion, and nothing is merged until SonarQube passes it" |
+| Would a real team leave it running? (20) | "Safety" and "Honest limits" below, and [run 1's handover](runs/2026-12-22/handover.md) (read [this](runs/2026-12-22/README.md) first: it counts too many as healed) |
+| Demo (10) | The video comes with the submission. `npm run plug-drill` works now. |
+
+### Omega: roles, saved progress, a long run
+**Clear roles that hand work to each other.** Five coded roles; the model work inside them is Tirion's. Each stage's result is saved in Omega's task journal, and the next stage works from it.
+
+| Role | Does | Hands on |
+|---|---|---|
+| Triage | orders the open SonarQube issues | the patient: issue, rule, file, line, priority |
+| Pinner | has Tirion write a test that passes on today's code | the pin test, and the Tirion session that wrote it |
+| Surgeon | has Tirion fix the issue in its own worktree | the branch, the changed files, the session |
+| Skeptic | tests three times, lints, opens the PR, waits for SonarQube on that exact commit | the PR and its verdict; a red gate goes back to the Surgeon |
+| Charge Nurse | merges only for a rule that has earned trust, else leaves the PR for a person | the trust ledger, read by later patients, and the handover |
+
+**Saved progress, no finished work repeated after a restart.** Each step is written to disk with `fsync` before the next one starts. `npm run plug-drill` kills the process with `SIGKILL` in the middle of a patient, starts it again and checks that no finished step ran twice. It runs the ward's own workflow with placeholder steps, so it needs no keys and no network and touches no repository. The same is tested in `test/plug.test.ts`.
+A step that was cut off halfway runs again. Run 1 did repeat 12 patients, but not after a restart: [a failed request](docs/repeated-patients.md) made it plan them again.
+
+**A long unattended run with a readable log.** Run 1: 22 December 2026, from 08:59:37 to 15:14:43 IST, 6 h 15 min without anyone touching it. [`night.log`](runs/2026-12-22/night.log) has a timestamp on every line. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) asks for this: "Start your agents and don't touch them for at least 6 hours in a row during the hackathon. Your log should show the timestamps."
+
+### Every code change goes to Tirion, and nothing is merged until SonarQube passes it
+That is how the night crew treats a repository. The crew has no code of its own that edits the target's source: pin tests and fixes are all written by Tirion. (The one exception is `src/drill/gate-drill.ts`, which plants its own bad file to test the gate, is labelled DRILL everywhere and is never merged.) It merges only when the quality gate is `OK` on the exact commit it pushed. `test/skeptic.test.ts` proves that an older commit's verdict is not accepted.
+
+**One real PR: [node-casbin #29](https://github.com/devel-o-per/node-casbin/pull/29), run 1.**
+1. SonarQube reported a promise that nobody waited for (`typescript:S9383`, in node-casbin's `internalEnforcer.ts`).
+2. Tirion wrote the pin test (`sess_81c24c40f1a8a658`), then the fix (`sess_b991e8bd6ea7d87b`): one missing `await`.
+3. SonarQube analysed commit `fea99142` at 09:41:56 IST: [quality gate passed](https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=29).
+4. The crew merged it at 09:42:34, 38 seconds later. The issue is closed on `master`.
+
+For a red gate, where nothing was merged, see "When the gate said no".
+
+What this does not cover: a green gate alone did not prove that a problem was solved, which is the main lesson above. *Tonight* the crew also checks that the issue is gone before it counts or merges a fix. In this repository, Tirion writes the source code, while specs, documents and small configuration edits come from the foreman and go straight to `main`.
+
+## Remove it and this breaks
+### Tirion
+| Used | Where | Without it |
+|---|---|---|
+| Headless runs with a prompt file | `src/lib/tirion.ts` | Nothing writes the pin tests or the fixes |
+| JSON result with session id and token usage | `src/lib/tirion.ts` | No receipts, and no spending limit |
+| Fail-on-ask permissions | `src/lib/tirion.ts` | An unattended run could wait all night for an answer |
+
+### Omega (`@future-agi/omega-core`, `@future-agi/omega-memory`)
+| Used | Where | Without it |
+|---|---|---|
+| Durable task epochs | `src/workflow.ts` | A killed night starts over and repeats finished work |
+| File task journal | `src/lib/journal.ts` | Nothing on disk to resume from |
+| Tenant lease on SQLite | `src/lib/lock.ts` | Two crews could work in the same night folder at once |
+| Subagent supervisor, session store, shell profile, sandbox | `src/lib/tirion.ts` | No supervised Tirion process to time out, abort when stalled, or trace |
+| Model providers | `src/lib/models.ts` | No health check, so a dead model is found only after a failed Tirion run |
+| File memory store | `src/lib/lessons.ts` | Charts carry no lessons from patients treated earlier that night |
+
+### SonarQube
+| Used | Where | Without it |
+|---|---|---|
+| Issue search and rule text | `src/lib/sonar.ts` | No patients, and no rule text for the chart |
+| Pull request quality gate | `src/agents/skeptic.ts` | No independent verdict, so nothing could be trusted to merge |
+| The commit each PR analysis belongs to | `src/lib/sonar.ts` | The Skeptic could trust a verdict on old code |
+
+## Safety: code decides, never the model
+| Decision | Function | Test |
+|---|---|---|
+| Is the pin test acceptable? | `pin` in `src/agents/pinner.ts` | `test/pinner.test.ts`: "a pin test that fails on unchanged code is parked" |
+| Did the fix leave the tests alone? | `operate` in `src/agents/surgeon.ts` | `test/surgeon.test.ts`: "a Surgeon run that edits the pin test gives ok false naming it" |
+| Did the gate pass? | `verify` in `src/agents/skeptic.ts` | `test/skeptic.test.ts`: "a gate from an older commit is not read: the verdict waits for the pushed commit" |
+| May it merge? | `discharge` in `src/agents/charge-nurse.ts` | `test/charge-nurse.test.ts`: "three clean fixes promote the rule; the fourth PR is merged; the first three are left open" |
+| Is a rule trusted? (see Honest limits: the revert check did not work in run 1) | `openLedger` in `src/lib/ledger.ts` | `test/ledger.test.ts`: "a revert demotes at once; three clean fixes do not re-promote, six do" |
+
+## Honest limits
+
+- In run 1 "healed" meant: tests passed and the PR's gate was green. The crew did not check that the original issue was gone. PRs 36, 45 and 46 were merged with a green gate, and SonarQube still lists their issues. None of the three is in the 16.
+- In run 1 the check for reverted fixes failed every time with a 404: it asked for the branch `main`, and node-casbin uses `master`. A revert would not have been noticed. It is fixed on `build/crew`, not yet on `main`.
+- `npm run demo` is meant to replay a recorded night offline. Its recording is not in the repository yet, so it does not work.
+- The laptop was on a phone hotspot. In one-minute tests that morning, 10 of 78 IPv4 and 7 of 96 IPv6 connections failed. Three patients lost their last step to it.
+- Issues inside test files are referred to a human, because the crew may not change tests. The handover counts them.
+- Lessons and trust start empty each night: they live in that night's folder and are not carried to the next one.
+- The crew has a model router with fallbacks for its own model calls, but no night uses it yet.
+- One repository was treated in run 1. Running several in one night is on `main`, but was not used in it.
+- The crew needs a target that uses jest; it lints with the target's eslint.
+- A stalled model request in the crew's model client is dropped, not cancelled: Omega accepts an
+  abort signal and our code does not pass one yet. Stalled Tirion runs are aborted.
+- Earlier trial nights failed and are in the repo. In `runs/trial-rec/`, 39 patients failed for one reason: a stray
+  newline in git's output. The fix also added a breaker that stops new patients after three identical failures.
+- `main` failed its own quality gate from 07:42 to 07:50 IST on 22 December, on a real bug SonarQube found in our code.
+- If the process is killed during a step, that one step can run twice. Finished steps are not repeated.
+- It has been run only on Linux under WSL2.
+- Vortex (Tirion's SonarQube checks): not used. On 21 December 2026 (19:30 IST) `tirion vortex setup --cloud eu` was tried for both projects and failed with `Vortex is not enabled for the organization "devel-o-per" · nothing was saved`. Sonar's docs say Vortex is a separate, paid subscription on top of a Team (annual) or Enterprise plan, and this project uses the free plan. A hackathon organiser confirmed on Discord on 21 December 2026 that Vortex is not required. So the merge gate is the SonarQube Cloud quality gate on each pull request, which the Skeptic reads through the Web API.
+- A model writes the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
+
+## More
+- [How the crew works](docs/how-it-works.md): the five roles and a diagram
+- [The first night in full](docs/first-night.md)
+- [15 patients planned twice](docs/repeated-patients.md): what went wrong at 12:19
+- [When "completed" did not mean finished](docs/completed-is-not-finished.md): a story from building it
 
 ## Pull the plug yourself
 
@@ -12,27 +163,9 @@ Run one command, with no keys and no network:
 npm run plug-drill
 ```
 
-It starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, prints the `RESUMED at` line, and checks that no finished step ran twice.
+The drill touches no repository: three made-up patients go through fake stages that only log their work. The command starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, prints the `RESUMED at` line, and checks that no finished step ran twice.
 
 To do it by hand, run `npm run drill`. From another terminal, kill it with `kill -9 <pid>`. Run `npm run drill` again, then look for the `RESUMED at` line in `state/drill/drill.log`.
-
-## The plan
-
-The plan, not yet built: agents on Omega treat each SonarQube issue as a patient, prove today's behaviour with a pin test before changing code, have Tirion write the fix, and merge only behind the SonarQube quality gate. The morning handover will give each pull request a receipt pack (pin test, diff stat, Tirion session id, SonarQube gate link) with an estimated review time and an estimate of the review time saved. Both are planned estimates, not measured results.
-
-```mermaid
-flowchart LR
-  S[SonarQube issues] --> T[Triage Nurse]
-  C[CI failures] --> T
-  T --> P[Pinner]
-  P -->|cannot pin| K[Parked]
-  P --> U[Surgeon]
-  U --> SK[Skeptic]
-  SK -->|red gate, once| U
-  SK -->|second failure| K
-  SK -->|green gate| CN[Charge Nurse]
-  CN --> H[Handover]
-```
 
 ## Why this matters
 
@@ -44,25 +177,29 @@ AI writes code faster than people can check it.
 
 Night Ward spends the night on the checking, not only the writing. Every pull request arrives with its proof attached.
 
-## What works today
-
-The durable skeleton: a workflow that runs each patient through five stages (triage, pin, fix, verify, discharge) on Omega's durable task epochs, journals every step to disk with `fsync`, takes a run lock, and resumes after a kill without repeating finished steps. The drill touches no repository. It runs three made-up patients through fake stages that only log their work.
-
-The source is in `src/`: `main.ts` (CLI, drill and plug drill), `workflow.ts` (the ward), and `lib/` (journal, lock, log).
-
 ## Run it
 
-Needs Node 22.18 or newer.
+Needs Node 22.18 or newer, on Linux.
 
 ```sh
+git clone https://github.com/devel-o-per/night-ward.git
+cd night-ward
 npm ci
-npm test
-npm run drill
+npm run plug-drill   # kill and resume, about 15 seconds
+npm run drill        # the same workflow without the kill
+npm test             # the whole test suite, one to two minutes
 ```
+
+All five were run in a fresh clone on 22 December 2026. 280 of 281 tests passed there. The other one, "eight children racing with waitMs 0" in `test/lock.test.ts`, starts eight processes at once with a lease of 0.6 seconds, which can run out on a busy machine. A real night uses 5 seconds.
+
+None of these needs a key. A real night (`npm run night`) needs a SonarQube Cloud project, a GitHub fork, Tirion and model keys; the names of the keys are in `.env.example`.
 
 ## Other tools used
 
-Tirion writes the source code. Claude Code acts as foreman: it writes the specs, reviews, runs checks and makes small configuration edits.
+Tirion is the main tool: it writes the source code, and at night the pin tests and the fixes. The [FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) allows other AI tools if Tirion is the main one and the others are listed, so here they are:
+
+- **Claude Code** is the foreman: it writes the specs, reviews the code, runs the tests and checks, writes the documents, and makes small configuration edits.
+- **The video** will use an AI voice (Gemini 3.8 Flash TTS) and AI artwork.
 
 ## Who wrote what
 
@@ -77,14 +214,6 @@ git log --format='%h %s%n%(trailers)'
 Commit `9f67bcb` is the exception. Tirion made that commit itself, before the trailers were introduced. Its content, message, date and author name are unchanged. The only change: before the first push, its author and committer email were replaced with a GitHub no-reply address, as were those of every other commit. It was session `sess_d2559bf9635ffd9e`, model `nvidia/nemotron-3-ultra-550b-a55b`, spec `specs/01-durable-skeleton.md`.
 
 Claude Code acted as reviewer: it read the code, reproduced bugs, and sent the findings back to Tirion as new specs, such as `specs/01b-skeleton-fixes.md`. Commits without the Tirion trailers, other than `9f67bcb`, are specs, configuration, logs and merges.
-
-## Honest limits
-
-- Only the durable skeleton exists today. No agent treats a real repository yet.
-- If the process is killed during a step, that one step can run twice. Finished steps are not repeated.
-- It has been run only on Linux under WSL2.
-- Vortex (Tirion's SonarQube checks): not used. On 21 December 2026 (19:30 IST) `tirion vortex setup --cloud eu` was tried for both projects and failed with `Vortex is not enabled for the organization "devel-o-per" · nothing was saved`. Sonar's docs say Vortex is a separate, paid subscription on top of a Team (annual) or Enterprise plan, and this project uses the free plan. A hackathon organiser confirmed on Discord on 21 December 2026 that Vortex is not required. So the merge gate is the SonarQube Cloud quality gate on each pull request, which the Skeptic reads through the Web API.
-- By design a model will write the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
 
 ## Built during the hackathon
 

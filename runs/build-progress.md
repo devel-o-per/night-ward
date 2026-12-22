@@ -131,6 +131,10 @@ After the official run ends (15:14 IST):
 - 13:43:03 IST: finish tests for 14e7d-sonar-test-clock, exit 0, 61 s
 - 13:43:29 IST: start build 14e6-safety-tests (6100 MB available)
 - 13:44:14 IST: finish build 14e6-safety-tests, exit 1, 46 s
+- 13:44:38 IST: start build 14e6-safety-tests (6100 MB available)
+- 13:46:45 IST: finish build 14e6-safety-tests, exit 0, 127 s
+- 13:46:45 IST: start tests for 14e6-safety-tests (6094 MB available)
+- 13:47:46 IST: finish tests for 14e6-safety-tests, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -485,6 +489,8 @@ foreman's recommended options.
 | 2026-12-22 13:43 | 14e7d-sonar-test-clock | built, on build/crew | claude-haiku-5-5 | 14e7b, 14e7c and 14e7d together; only the 2 tests that need demo/recording/ fail. $0.057 |
 | 2026-12-22 13:44 | 14e6-safety-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0063, all builds $2.1083 of $4.50 |
 | 2026-12-22 13:44 | 14e6-safety-tests | session ended by Tirion's permission check at 13:44, nothing written; started again | claude-haiku-5-5 | The builder tried a command that cannot be checked in advance. The permission setting stays as it is. $0.006 |
+| 2026-12-22 13:46 | 14e6-safety-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0247, all builds $2.1330 of $4.50 |
+| 2026-12-22 13:47 | 14e6-safety-tests | built, on build/crew | claude-haiku-5-5 | 367 of 369 tests; the other 2 need demo/recording/. $0.025 |
 
 ## Gemini usage (builds)
 

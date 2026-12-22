@@ -147,6 +147,10 @@ After the official run ends (15:14 IST):
 - 13:59:39 IST: finish build 14e2b-haiku-wiring, exit 0, 188 s
 - 13:59:40 IST: start tests for 14e2b-haiku-wiring (6023 MB available)
 - 14:00:51 IST: finish tests for 14e2b-haiku-wiring, exit 0, 72 s
+- 14:01:39 IST: start build 14e2c-network-is-no-failure (6057 MB available)
+- 14:04:48 IST: finish build 14e2c-network-is-no-failure, exit 0, 189 s
+- 14:04:48 IST: start tests for 14e2c-network-is-no-failure (6076 MB available)
+- 14:05:49 IST: finish tests for 14e2c-network-is-no-failure, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -511,6 +515,8 @@ foreman's recommended options.
 | 2026-12-22 13:59 | 14e2b-haiku-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0325, all builds $2.2189 of $4.50 |
 | 2026-12-22 14:00 | official run, 14:00 check | running, quiet since 13:06, nobody planned in round 16 | - | Unattended for 5 h so far. Connection test 13:55: 3 of 266 failed (1%), 4% at 12:54 |
 | 2026-12-22 14:01 | 14e2b-haiku-wiring | built, not committed: goes with 14e2c | claude-haiku-5-5 | 392 of 394 tests. Review: an ordinary failure could pass as a lost connection because every test command contains the word timeout. $0.033 |
+| 2026-12-22 14:04 | 14e2c-network-is-no-failure | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0306, all builds $2.2495 of $4.50 |
+| 2026-12-22 14:06 | 14e2c-network-is-no-failure | built, not committed: goes with 14e2d | claude-haiku-5-5 | 397 of 399 tests, but the four night-level tests are missing and one count is wrong. $0.031. 14e2d goes to Sonnet: the attempt-3 order test was left unfinished twice |
 
 ## Gemini usage (builds)
 

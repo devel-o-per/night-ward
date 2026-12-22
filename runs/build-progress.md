@@ -146,6 +146,7 @@ After the official run ends (15:14 IST):
 - 13:56:31 IST: start build 14e2b-haiku-wiring (6103 MB available)
 - 13:59:39 IST: finish build 14e2b-haiku-wiring, exit 0, 188 s
 - 13:59:40 IST: start tests for 14e2b-haiku-wiring (6023 MB available)
+- 14:00:51 IST: finish tests for 14e2b-haiku-wiring, exit 0, 72 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -509,6 +510,7 @@ foreman's recommended options.
 | 2026-12-22 13:56 | 14e2-wait-for-haiku | built, on build/crew | claude-haiku-5-5 | 14e6b and 14e2 together; 386 of 388 tests, the other 2 need demo/recording/. The wait is not wired in yet (14e2b). $0.053 |
 | 2026-12-22 13:59 | 14e2b-haiku-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0325, all builds $2.2189 of $4.50 |
 | 2026-12-22 14:00 | official run, 14:00 check | running, quiet since 13:06, nobody planned in round 16 | - | Unattended for 5 h so far. Connection test 13:55: 3 of 266 failed (1%), 4% at 12:54 |
+| 2026-12-22 14:01 | 14e2b-haiku-wiring | built, not committed: goes with 14e2c | claude-haiku-5-5 | 392 of 394 tests. Review: an ordinary failure could pass as a lost connection because every test command contains the word timeout. $0.033 |
 
 ## Gemini usage (builds)
 

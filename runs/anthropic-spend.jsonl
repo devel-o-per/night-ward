@@ -98,3 +98,4 @@
 {"at":"2026-12-22T08:16:42+00:00","task":"14e6-safety-tests","model":"anthropic:claude-haiku-5-5","usd":0.02473,"input":709609,"cached":656133,"cache_write":53424,"output":23022,"requests":16,"source":"tirion-result"}
 {"at":"2026-12-22T08:21:10+00:00","task":"14e6b-safety-network","model":"anthropic:claude-haiku-5-5","usd":0.027901,"input":1040596,"cached":983427,"cache_write":57107,"output":21909,"requests":21,"source":"tirion-result"}
 {"at":"2026-12-22T08:25:06+00:00","task":"14e2-wait-for-haiku","model":"anthropic:claude-haiku-5-5","usd":0.025489,"input":607946,"cached":556593,"cache_write":51307,"output":27059,"requests":15,"source":"tirion-result"}
+{"at":"2026-12-22T08:29:36+00:00","task":"14e2b-haiku-wiring","model":"anthropic:claude-haiku-5-5","usd":0.032508,"input":1159050,"cached":1097247,"cache_write":61729,"output":27708,"requests":25,"source":"tirion-result"}

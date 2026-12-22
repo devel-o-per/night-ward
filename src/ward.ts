@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
-import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
+import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
     createRealGit,
@@ -58,6 +58,7 @@ export interface OnePatientOptions {
     readonly log: NightLog;
     readonly runTirion?: TirionRunner;
     readonly runTests?: TestRunner;
+    readonly runLint?: LintRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
@@ -147,6 +148,7 @@ async function fixStage(
         runTirion: runner,
         log: options.log,
         lessons,
+        run: options.run,
     });
     state.surgery = surgery;
     const receipt: Receipt = {
@@ -170,6 +172,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         rule,
         runTirion: runner,
         runTests: options.runTests,
+        runLint: options.runLint,
         log: options.log,
         lessons,
     });
@@ -385,7 +388,7 @@ function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefi
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
     return {
         revise: async (chart) => {
-            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log });
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log, run: options.run });
             return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
@@ -420,6 +423,7 @@ async function verifyStage(
         projectKey: PROJECT,
         sessions,
         runTests: options.runTests ?? runJest,
+        runLint: options.runLint ?? realLint,
         surgeon: surgeonFor(options, runner, patient, worktree, baseOf(state, previous)),
         log: options.log,
     });

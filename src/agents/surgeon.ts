@@ -8,9 +8,11 @@ import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
+import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
+const defaultRun: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout.trim();
 const NOISE_PREFIXES = ["node_modules/", ".tirion/"];
 
 export interface TirionCall {
@@ -30,6 +32,7 @@ export interface OperateOptions {
     readonly runTirion: TirionRunner;
     readonly log: NightLog;
     readonly lessons?: Lessons;
+    readonly run?: CommandRunner;
 }
 
 export interface SurgeryReceipt {
@@ -98,51 +101,50 @@ export function chartText(patient: Patient, rule: RuleInfo, lessons: readonly st
     ].join("\n");
 }
 
-export async function git(cwd: string, args: readonly string[]): Promise<string> {
-    const { stdout } = await execFileAsync("git", ["-C", cwd, ...args]);
-    return stdout.trim();
+export async function git(cwd: string, args: readonly string[], run: CommandRunner = defaultRun): Promise<string> {
+    return run("git", ["-C", cwd, ...args], cwd);
 }
 
-async function branchExists(targetRepo: string, branch: string): Promise<boolean> {
+async function branchExists(targetRepo: string, branch: string, run: CommandRunner): Promise<boolean> {
     try {
-        await git(targetRepo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+        await git(targetRepo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`], run);
         return true;
     } catch {
         return false;
     }
 }
 
-async function defaultBranch(targetRepo: string): Promise<string> {
+async function defaultBranch(targetRepo: string, run: CommandRunner): Promise<string> {
     try {
-        const head = await git(targetRepo, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]);
+        const head = await git(targetRepo, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"], run);
         return head.replace(/^origin\//, "");
     } catch {
-        return git(targetRepo, ["rev-parse", "--abbrev-ref", "HEAD"]);
+        return git(targetRepo, ["rev-parse", "--abbrev-ref", "HEAD"], run);
     }
 }
 
-async function addWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
+async function addWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner): Promise<void> {
     mkdirSync(dirname(worktree), { recursive: true });
-    if (await branchExists(targetRepo, branch)) {
-        await git(targetRepo, ["worktree", "add", worktree, branch]);
+    if (await branchExists(targetRepo, branch, run)) {
+        await git(targetRepo, ["worktree", "add", worktree, branch], run);
         return;
     }
-    const base = await defaultBranch(targetRepo);
-    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, base]);
+    const base = await defaultBranch(targetRepo, run);
+    await git(targetRepo, ["worktree", "add", "-b", branch, worktree, base], run);
 }
 
 // Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.
-async function linkNodeModules(targetRepo: string, worktree: string): Promise<void> {
+async function linkNodeModules(targetRepo: string, worktree: string, run: CommandRunner): Promise<void> {
     const source = join(targetRepo, "node_modules");
     const destination = join(worktree, "node_modules");
     if (!existsSync(source) || existsSync(destination)) return;
-    await execFileAsync("cp", ["-al", source, destination]);
+    await run("cp", ["-al", source, destination], targetRepo);
 }
 
 /** Creates the patient's worktree on its ward branch if it is missing, then links node_modules into it. */
-export async function prepareWorktree(targetRepo: string, worktree: string, branch: string): Promise<void> {
-    if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch);
-    await linkNodeModules(targetRepo, worktree);
+export async function prepareWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner = defaultRun): Promise<void> {
+    if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch, run);
+    await linkNodeModules(targetRepo, worktree, run);
 }
 
 function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons: readonly string[]): string {
@@ -152,9 +154,9 @@ function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons:
     return chart;
 }
 
-export async function changedFiles(worktree: string, base: string): Promise<string[]> {
-    const tracked = (await git(worktree, ["diff", "--name-only", base])).split("\n");
-    const untracked = (await git(worktree, ["ls-files", "--others", "--exclude-standard"])).split("\n");
+export async function changedFiles(worktree: string, base: string, run: CommandRunner = defaultRun): Promise<string[]> {
+    const tracked = (await git(worktree, ["diff", "--name-only", base], run)).split("\n");
+    const untracked = (await git(worktree, ["ls-files", "--others", "--exclude-standard"], run)).split("\n");
     const files = new Set([...tracked, ...untracked]);
     return [...files].filter((file) => file !== "" && !NOISE_PREFIXES.some((prefix) => file.startsWith(prefix)));
 }
@@ -187,18 +189,19 @@ function problemOf(tirion: TirionReceipt, files: readonly string[], pinFile: str
 /** Fixes one patient's issue in a fresh worktree on its own ward branch and reports what Tirion changed. */
 export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
     const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
+    const run = options.run ?? defaultRun;
     const branch = branchName(patient.rule, patient.issueKey);
     const worktree = worktreePath(stateDir, patient);
-    await prepareWorktree(targetRepo, worktree, branch);
+    await prepareWorktree(targetRepo, worktree, branch, run);
     const chart = writeChart(stateDir, patient, rule, await lessonLines(options.lessons, patient.rule));
-    const base = await git(worktree, ["rev-parse", "HEAD"]);
-    const alreadyChanged = await changedFiles(worktree, base);
+    const base = await git(worktree, ["rev-parse", "HEAD"], run);
+    const alreadyChanged = await changedFiles(worktree, base, run);
     const pinHashes = hashFiles(worktree, alreadyChanged);
     log.event("surgeon", `patient ${patient.issueKey} fix start on ${branch}`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix" });
     const pinFile = changedPin(worktree, pinHashes);
-    const files = (await changedFiles(worktree, base)).filter((file) => !alreadyChanged.includes(file));
-    const diffStat = await git(worktree, ["diff", "--stat", base]);
+    const files = (await changedFiles(worktree, base, run)).filter((file) => !alreadyChanged.includes(file));
+    const diffStat = await git(worktree, ["diff", "--stat", base], run);
     const reason = problemOf(tirion, files, pinFile);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
     return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: files, diffStat, tirion };
@@ -212,6 +215,7 @@ export interface ReviseOptions {
     readonly chart: string;
     readonly runTirion: TirionRunner;
     readonly log: NightLog;
+    readonly run?: CommandRunner;
 }
 
 function writeRevisionChart(stateDir: string, patient: Patient, text: string): string {
@@ -241,17 +245,18 @@ function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFil
 /** Runs Tirion once more on the red gate's findings in the same worktree, under the same checks as operate. */
 export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
     const { worktree, stateDir, patient, base, runTirion, log } = options;
+    const run = options.run ?? defaultRun;
     const branch = branchName(patient.rule, patient.issueKey);
     const chart = writeRevisionChart(stateDir, patient, options.chart);
-    const alreadyChanged = await changedFiles(worktree, base);
+    const alreadyChanged = await changedFiles(worktree, base, run);
     const before = hashFiles(worktree, alreadyChanged);
     log.event("surgeon", `patient ${patient.issueKey} revise start on ${branch}`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "revise" });
-    const current = await changedFiles(worktree, base);
+    const current = await changedFiles(worktree, base, run);
     const pinFile = changedPin(worktree, pinHashesOf(before));
     const touched = revisedFiles(worktree, current, alreadyChanged, before);
     const addedTest = current.find((file) => file.startsWith("test/") && !alreadyChanged.includes(file));
-    const diffStat = await git(worktree, ["diff", "--stat", base]);
+    const diffStat = await git(worktree, ["diff", "--stat", base], run);
     const reason = reviseProblem(tirion, touched, pinFile, addedTest);
     log.event("surgeon", `patient ${patient.issueKey} revise finish: ${reason ?? "changed " + touched.join(", ")}`);
     return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: touched, diffStat, tirion };

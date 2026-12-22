@@ -1,14 +1,25 @@
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { execFile } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
 import type { TirionCall, TirionRunner } from "../agents/surgeon.ts";
 import type { SonarClient } from "./sonar.ts";
 
+const execFileAsync = promisify(execFile);
 const MAX_CHARS = 20_000;
+const MAX_FILE_BYTES = 100_000;
 const TOKEN_PATTERN = /\b(gh[pousr]_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|nvapi-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|gsk_[A-Za-z0-9]{20,})\b/g;
 const SECRET_ENV_NAMES = ["SONAR_TOKEN", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "GH_TOKEN", "GITHUB_TOKEN"];
 
-export type CallKind = "sonar" | "tirion" | "command";
+export type CallKind = "sonar" | "tirion" | "command" | "test" | "lint";
+
+export interface RecordedFile {
+    readonly path: string;
+    readonly content: string | null;
+}
 
 export interface CallEntry {
     readonly kind: CallKind;
@@ -16,17 +27,24 @@ export interface CallEntry {
     readonly input: unknown;
     readonly output?: unknown;
     readonly error?: string;
+    readonly files?: readonly RecordedFile[];
+    readonly skipped?: readonly string[];
+    readonly filesError?: string;
+}
+
+export interface RecorderPaths {
+    readonly night: string;
+    readonly target: string;
+    readonly home?: string;
 }
 
 export interface RecorderOptions {
     readonly dir: string;
     readonly secrets: readonly string[];
-    /** The night folder; Tirion working directories under it are recorded relative to it. */
-    readonly nightDir?: string;
+    readonly paths: RecorderPaths;
 }
 
 export interface Recorder {
-    readonly nightDir: string | undefined;
     record(entry: CallEntry): void;
 }
 
@@ -34,46 +52,53 @@ interface Clip {
     cut: boolean;
 }
 
-function scrubText(text: string, secrets: readonly string[]): string {
-    const literal = secrets.filter((secret) => secret !== "").reduce((out, secret) => out.split(secret).join("[secret]"), text);
+interface Scrub {
+    readonly secrets: readonly string[];
+    readonly replacements: ReadonlyArray<readonly [string, string]>;
+}
+
+/** The night folder, the target and the home folder, longest first, so a path inside another is replaced whole. */
+function replacementsOf(paths: RecorderPaths): Array<[string, string]> {
+    const pairs: Array<[string, string]> = [
+        [paths.night, "<night>"],
+        [paths.target, "<target>"],
+        [paths.home ?? homedir(), "~"],
+    ];
+    return pairs.filter(([from]) => from !== "").sort((a, b) => b[0].length - a[0].length);
+}
+
+function scrubText(text: string, scrub: Scrub): string {
+    const neutral = scrub.replacements.reduce((out, [from, to]) => out.split(from).join(to), text);
+    const literal = scrub.secrets.filter((secret) => secret !== "").reduce((out, secret) => out.split(secret).join("[secret]"), neutral);
     return literal.replace(TOKEN_PATTERN, "[secret]");
 }
 
-/** Removes secrets from every string in a value, then cuts long strings to their last MAX_CHARS. */
-function clean(value: unknown, secrets: readonly string[], clip: Clip): unknown {
+/** Neutral paths and no secrets in every string of a value; long strings are cut to their last MAX_CHARS when clip is given. */
+function clean(value: unknown, scrub: Scrub, clip: Clip | undefined): unknown {
     if (typeof value === "string") {
-        const scrubbed = scrubText(value, secrets);
-        if (scrubbed.length <= MAX_CHARS) return scrubbed;
+        const scrubbed = scrubText(value, scrub);
+        if (clip === undefined || scrubbed.length <= MAX_CHARS) return scrubbed;
         clip.cut = true;
         return scrubbed.slice(-MAX_CHARS);
     }
-    if (Array.isArray(value)) return value.map((item) => clean(item, secrets, clip));
+    if (Array.isArray(value)) return value.map((item) => clean(item, scrub, clip));
     if (value !== null && typeof value === "object") {
-        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clean(item, secrets, clip)]));
+        return Object.fromEntries(Object.entries(value).map(([key, item]): [string, unknown] => [key, clean(item, scrub, clip)]));
     }
     return value;
 }
 
 export function createRecorder(options: RecorderOptions): Recorder {
     const file = join(options.dir, "calls.jsonl");
+    const scrub: Scrub = { secrets: options.secrets, replacements: replacementsOf(options.paths) };
     let seq = 0;
     mkdirSync(options.dir, { recursive: true });
     return {
-        nightDir: options.nightDir,
         record(entry) {
             seq += 1;
             const clip: Clip = { cut: false };
-            const { secrets } = options;
-            const line = {
-                seq,
-                at: new Date().toISOString(),
-                kind: entry.kind,
-                name: clean(entry.name, secrets, clip),
-                input: clean(entry.input, secrets, clip),
-                ...(entry.output === undefined ? {} : { output: clean(entry.output, secrets, clip) }),
-                ...(entry.error === undefined ? {} : { error: clean(entry.error, secrets, clip) }),
-                ...(clip.cut ? { truncated: true } : {}),
-            };
+            const fields = Object.entries(entry).map(([key, value]): [string, unknown] => [key, clean(value, scrub, key === "files" ? undefined : clip)]);
+            const line = { seq, at: new Date().toISOString(), ...Object.fromEntries(fields), ...(clip.cut ? { truncated: true } : {}) };
             appendFileSync(file, `${JSON.stringify(line)}\n`);
         },
     };
@@ -83,24 +108,22 @@ function errorText(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
 }
 
-/** Runs one call, records its result or error, and rethrows errors unchanged. */
-async function tracked<T>(recorder: Recorder, kind: CallKind, name: string, input: unknown, run: () => Promise<T>): Promise<T> {
+type Base = { readonly kind: CallKind; readonly name: string; readonly input: unknown };
+type Extra = Partial<Pick<CallEntry, "files" | "skipped" | "filesError">>;
+
+const noExtra = async (): Promise<Extra> => ({});
+
+/** Runs one call, records its result or error (with any extra fields), and rethrows errors unchanged. */
+async function tracked<T>(recorder: Recorder, base: Base, run: () => Promise<T>, extra: () => Promise<Extra> = noExtra): Promise<T> {
     let output: T;
     try {
         output = await run();
     } catch (error) {
-        recorder.record({ kind, name, input, error: errorText(error) });
+        recorder.record({ ...base, error: errorText(error), ...(await extra()) });
         throw error;
     }
-    recorder.record({ kind, name, input, output });
+    recorder.record({ ...base, output, ...(await extra()) });
     return output;
-}
-
-function displayPath(path: string, nightDir: string | undefined): string {
-    if (nightDir === undefined) return path;
-    const rel = relative(nightDir, path);
-    if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return path;
-    return rel === "" ? "." : rel;
 }
 
 function promptText(path: string): string {
@@ -111,29 +134,68 @@ function promptText(path: string): string {
     }
 }
 
+/** The paths git status reports, renames reduced to their new name. */
+async function statusPaths(cwd: string): Promise<string[]> {
+    const { stdout } = await execFileAsync("git", ["-C", cwd, "status", "--porcelain", "-uall"]);
+    return stdout.split("\n").filter((line) => line !== "").map((line) => line.slice(3).split(" -> ").at(-1) ?? "");
+}
+
+/** The changed files under cwd with their content; a deleted file has null content, a large one is skipped. */
+async function changesOf(cwd: string): Promise<Extra> {
+    try {
+        const files: RecordedFile[] = [];
+        const skipped: string[] = [];
+        for (const path of await statusPaths(cwd)) {
+            const full = join(cwd, path);
+            if (!existsSync(full)) {
+                files.push({ path, content: null });
+            } else if (statSync(full).size > MAX_FILE_BYTES) {
+                skipped.push(path);
+            } else {
+                files.push({ path, content: readFileSync(full, "utf8") });
+            }
+        }
+        return { files, skipped };
+    } catch (error) {
+        return { filesError: errorText(error) };
+    }
+}
+
 export function recordSonar(client: SonarClient, recorder: Recorder): SonarClient {
     return {
-        openIssues: (options) => tracked(recorder, "sonar", "openIssues", { options }, () => client.openIssues(options)),
-        rule: (key) => tracked(recorder, "sonar", "rule", { key }, () => client.rule(key)),
-        gateStatus: (target) => tracked(recorder, "sonar", "gateStatus", { target }, () => client.gateStatus(target)),
+        openIssues: (options) => tracked(recorder, { kind: "sonar", name: "openIssues", input: { options } }, () => client.openIssues(options)),
+        rule: (key) => tracked(recorder, { kind: "sonar", name: "rule", input: { key } }, () => client.rule(key)),
+        gateStatus: (target) => tracked(recorder, { kind: "sonar", name: "gateStatus", input: { target } }, () => client.gateStatus(target)),
     };
 }
 
 export function recordTirion(runner: TirionRunner, recorder: Recorder): TirionRunner {
     return (call: TirionCall) => {
         const input = {
-            cwd: displayPath(call.cwd, recorder.nightDir),
-            promptFile: displayPath(call.promptFile, recorder.nightDir),
+            cwd: call.cwd,
+            promptFile: call.promptFile,
             prompt: promptText(call.promptFile),
             task: call.task,
             stage: call.stage,
         };
-        return tracked(recorder, "tirion", call.stage, input, () => runner(call));
+        return tracked(recorder, { kind: "tirion", name: call.stage, input }, () => runner(call), () => changesOf(call.cwd));
     };
 }
 
 export function recordCommand(run: CommandRunner, recorder: Recorder): CommandRunner {
-    return (program, args, cwd) => tracked(recorder, "command", program, { args, cwd }, () => run(program, args, cwd));
+    return (program, args, cwd) => tracked(recorder, { kind: "command", name: program, input: { args, cwd } }, () => run(program, args, cwd));
+}
+
+function recordRun(kind: "test" | "lint", name: string, recorder: Recorder, worktree: string, files: readonly string[], run: () => Promise<TestRun>): Promise<TestRun> {
+    return tracked(recorder, { kind, name, input: { worktree, files } }, run);
+}
+
+export function recordTests(runner: TestRunner, recorder: Recorder): TestRunner {
+    return (worktree, files) => recordRun("test", "jest", recorder, worktree, files, () => runner(worktree, files));
+}
+
+export function recordLint(runner: LintRunner, recorder: Recorder): LintRunner {
+    return (worktree, files) => recordRun("lint", "eslint", recorder, worktree, files, () => runner(worktree, files));
 }
 
 /** The non-empty secret values in the environment, so none of them reaches a recording. */

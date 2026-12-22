@@ -275,32 +275,42 @@ describe("night loop", () => {
         assert.equal(parseNightFlags(["--target", "/t", "--record", "x"]).ok, false);
     });
 
-    test("--record writes recording/calls.jsonl with sonar, tirion and command calls", async () => {
+    test("--record writes recording/calls.jsonl with sonar, tirion, command, test and lint calls", async () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
         const receipt: TirionReceipt = { ok: true, exitCode: 0, stalled: false, attempts: [] };
         const deps: NightDeps = {
             ...f.deps,
-            ward: { revertSource: { commitMessages: async () => [] }, runTirion: async () => receipt },
+            ward: {
+                revertSource: { commitMessages: async () => [] },
+                runTirion: async () => receipt,
+                runTests: async () => ({ passed: true, output: "ok" }),
+                runLint: async () => ({ passed: true, output: "ok" }),
+            },
             openWardPrs: async () => [],
             handlersFor: (options, patient) => ({
                 ...fakeHandlers(f.clock, calls)(options, patient),
                 fix: async () => {
                     await options.runTirion?.({ cwd: runs, promptFile: join(runs, "prompt.md"), task: patient.issueKey, stage: "fix" });
-                    await options.run?.("echo", ["hi"], runs);
+                    await options.run?.("git", ["--version"], runs);
+                    await options.runTests?.(runs, []);
+                    await options.runLint?.(runs, []);
                     return { status: "done" as const, note: "fix" };
                 },
             }),
         };
         await runNight({ ...args(runs), record: true }, deps);
-        const kinds = readFileSync(join(runs, "2026-12-21", "recording", "calls.jsonl"), "utf8")
+        const entries = readFileSync(join(runs, "2026-12-21", "recording", "calls.jsonl"), "utf8")
             .trim()
             .split("\n")
-            .map((line) => JSON.parse(line).kind);
+            .map((line) => JSON.parse(line));
+        const kinds = entries.map((entry) => entry.kind);
         assert.ok(kinds.includes("sonar"));
         assert.ok(kinds.includes("tirion"));
-        assert.ok(kinds.includes("command"));
+        assert.ok(entries.some((entry) => entry.kind === "command" && entry.name === "git"));
+        assert.ok(kinds.includes("test"));
+        assert.ok(kinds.includes("lint"));
     });
 
     test("three failures in a row with one cause stop new patients and the night still ends at the deadline", async () => {

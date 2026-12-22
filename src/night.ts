@@ -5,7 +5,8 @@ import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
-import { createRecorder, recordCommand, recordSonar, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
+import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
+import { runJest, runLint } from "./agents/pinner.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub } from "./handover/issue.ts";
@@ -37,7 +38,7 @@ export interface NightArgs {
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
 
-type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "runTests" | "ping" | "skeptic" | "chargeGithub" | "revertSource">>;
+type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "runTests" | "runLint" | "ping" | "skeptic" | "chargeGithub" | "revertSource">>;
 
 export interface NightDeps {
     readonly env: Env;
@@ -312,11 +313,13 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
         ...options,
         runTirion: recordTirion(options.runTirion ?? realTirion(options), recorder),
         run: recordCommand(options.run ?? localCommand, recorder),
+        runTests: recordTests(options.runTests ?? runJest, recorder),
+        runLint: recordLint(options.runLint ?? runLint, recorder),
     };
 }
 
-function withRecorder(deps: NightDeps, dir: string): NightDeps {
-    const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), nightDir: dir });
+function withRecorder(deps: NightDeps, dir: string, target: string): NightDeps {
+    const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), paths: { night: dir, target } });
     return { ...deps, sonar: recordSonar(deps.sonar, recorder), recorder };
 }
 
@@ -363,7 +366,7 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
     mkdirSync(state, { recursive: true });
     const release = await acquireLock(join(state, "lock.sqlite"));
     try {
-        return await runLockedNight(args, args.record ? withRecorder(deps, dir) : deps, dir, state);
+        return await runLockedNight(args, args.record ? withRecorder(deps, dir, args.target) : deps, dir, state);
     } finally {
         await release.release();
     }

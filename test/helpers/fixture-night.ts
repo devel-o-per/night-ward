@@ -1,0 +1,215 @@
+import { execFile } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { runNight, type NightArgs, type NightDeps, type NightSummary } from "../../src/night.ts";
+import type { Issue, RuleInfo, SonarClient } from "../../src/lib/sonar.ts";
+import type { CommandRunner } from "../../src/agents/skeptic.ts";
+import type { TirionRunner } from "../../src/agents/surgeon.ts";
+import { patientSlug } from "../../src/agents/surgeon.ts";
+import type { HandoverGithub } from "../../src/handover/issue.ts";
+
+const execFileAsync = promisify(execFile);
+
+export const FIXTURE_KEY = "FIXTURE-1";
+const RULE = "typescript:S2871";
+export const START_MS = Date.parse("2026-01-05T20:00:00Z");
+const BUGGY_UTIL = "// fixture\nexport function sortNumbers(xs: number[]) { return [...xs].sort(); }\n";
+const FIXED_UTIL = "// fixture\nexport function sortNumbers(xs: number[]) { return [...xs].sort((a, b) => a - b); }\n";
+const PIN_TEST = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { sortNumbers } from "../../src/util.ts";
+
+const expect = (actual: unknown) => ({ toEqual: (expected: unknown) => assert.deepEqual(actual, expected) });
+
+test("sortNumbers orders numbers numerically", () => {
+    expect(sortNumbers([10, 9, 1])).toEqual([1, 9, 10]);
+});
+`;
+
+async function git(cwd: string, args: readonly string[]): Promise<string> {
+    const { stdout } = await execFileAsync("git", [...args], { cwd });
+    return stdout.trim();
+}
+
+async function cp(cwd: string, args: readonly string[]): Promise<string> {
+    const { stdout } = await execFileAsync("cp", [...args], { cwd });
+    return stdout.trim();
+}
+
+/** A bare origin plus a clone with one buggy sort, committed and pushed to master. */
+export async function makeFixtureTarget(dir: string): Promise<string> {
+    const origin = join(dir, "origin.git");
+    const target = join(dir, "target");
+    await git(dir, ["init", "--bare", "-b", "master", origin]);
+    await git(dir, ["clone", origin, target]);
+    mkdirSync(join(target, "src"), { recursive: true });
+    writeFileSync(join(target, "src", "util.ts"), BUGGY_UTIL);
+    writeFileSync(join(target, "package.json"), '{ "name": "fixture-target", "private": true }\n');
+    mkdirSync(join(target, "node_modules"));
+    await git(target, ["add", "."]);
+    await git(target, ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-m", "fixture"]);
+    await git(target, ["push", "-u", "origin", "master"]);
+    await git(target, ["remote", "set-head", "origin", "master"]);
+    return target;
+}
+
+function fakeSonar(): SonarClient {
+    const issue: Issue = {
+        key: FIXTURE_KEY,
+        rule: RULE,
+        severity: "MAJOR",
+        component: "fixture:src/util.ts",
+        path: "src/util.ts",
+        line: 2,
+        textRange: { startLine: 2, endLine: 2 },
+        message: "Provide a compare function to sort numbers.",
+        effort: undefined,
+    };
+    const rule: RuleInfo = { key: RULE, name: "Array.sort needs a compare function", htmlDesc: "<p>Pass a comparator.</p>", type: "BUG" };
+    return {
+        openIssues: async () => [issue],
+        rule: async () => rule,
+        gateStatus: async () => ({ status: "OK", conditions: [] }),
+    };
+}
+
+function fakeTirion(): TirionRunner {
+    return async (call) => {
+        if (call.stage === "pin") {
+            const testDir = join(call.cwd, "test", "night-ward");
+            mkdirSync(testDir, { recursive: true });
+            writeFileSync(join(testDir, `${patientSlug(call.task)}.test.ts`), PIN_TEST);
+        } else if (call.stage === "fix") {
+            writeFileSync(join(call.cwd, "src", "util.ts"), FIXED_UTIL);
+        } else {
+            throw new Error(`fixture tirion has no answer for stage ${call.stage}`);
+        }
+        return { ok: true, exitCode: 0, stalled: false, attempts: [], model: "fixture", sessionId: "fixture" };
+    };
+}
+
+interface FakePr {
+    readonly number: number;
+    readonly url: string;
+    readonly head: string;
+    body: string;
+}
+
+function valueOf(args: readonly string[], flag: string): string {
+    const at = args.indexOf(flag);
+    if (at < 0 || at + 1 >= args.length) throw new Error(`fixture gh: missing ${flag}`);
+    return args[at + 1] ?? "";
+}
+
+function createPr(args: readonly string[], prs: FakePr[]): string {
+    const number = prs.length + 1;
+    const url = `https://github.example.test/fixture/target/pull/${number}`;
+    prs.push({ number, url, head: valueOf(args, "--head"), body: valueOf(args, "--body") });
+    return url;
+}
+
+function patchPr(args: readonly string[], prs: FakePr[]): string {
+    const number = Number((args[3] ?? "").split("/").pop());
+    const pr = prs.find((item) => item.number === number);
+    if (pr === undefined) throw new Error(`fixture gh: no PR ${number}`);
+    pr.body = (args[5] ?? "").slice("body=".length);
+    return "";
+}
+
+/** Answers the gh calls the night makes; anything else throws, so an unplanned call fails the fixture. */
+function fakeGh(args: readonly string[], prs: FakePr[]): string {
+    const route = args.join(" ");
+    if (args[0] === "pr" && args[1] === "create") return createPr(args, prs);
+    if (args[0] === "pr" && args[1] === "list") {
+        const head = valueOf(args, "--head");
+        return JSON.stringify(prs.filter((pr) => pr.head === head).map((pr) => ({ number: pr.number, url: pr.url })));
+    }
+    if (route.startsWith("api repos/{owner}/{repo}/pulls?state=open")) {
+        return JSON.stringify(prs.map((pr) => ({ head: { ref: pr.head }, labels: [{ name: "night-ward" }], body: pr.body })));
+    }
+    if (route.startsWith("api --method PATCH repos/{owner}/{repo}/pulls/")) return patchPr(args, prs);
+    if (route.startsWith("api --method POST repos/{owner}/{repo}/issues/")) return "";
+    if (route.startsWith("api repos/{owner}/{repo}/commits?sha=")) return "[]";
+    throw new Error(`fixture gh has no answer for: ${route}`);
+}
+
+function fakeRun(prs: FakePr[]): CommandRunner {
+    return async (program, args, cwd) => {
+        if (program === "git") return git(cwd, args);
+        if (program === "cp") return cp(cwd, args);
+        if (program === "gh") return fakeGh(args, prs);
+        throw new Error(`fixture has no answer for ${program}`);
+    };
+}
+
+function fakeHandover(): HandoverGithub {
+    return {
+        findIssue: async () => undefined,
+        createIssue: async () => {},
+        updateIssue: async () => {},
+    };
+}
+
+/** The seams a night reaches outside the code: what replay answers from a recording. */
+export interface Boundary {
+    readonly sonar: SonarClient;
+    readonly runTirion: TirionRunner;
+    readonly run: CommandRunner;
+    readonly runTests: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
+    readonly runLint: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
+}
+
+export function fakeBoundary(): Boundary {
+    const prs: FakePr[] = [];
+    const pass = async () => ({ passed: true, output: "" });
+    return {
+        sonar: fakeSonar(),
+        runTirion: fakeTirion(),
+        run: fakeRun(prs),
+        runTests: pass,
+        runLint: pass,
+    };
+}
+
+export interface FakeClock {
+    readonly now: () => Date;
+    readonly pause: (ms: number) => Promise<void>;
+}
+
+/** A clock that only moves when the night pauses, so a run takes no real time. */
+export function fakeClock(startMs: number): FakeClock {
+    let ms = startMs;
+    return {
+        now: () => new Date(ms),
+        pause: async (wait: number) => {
+            ms += wait;
+        },
+    };
+}
+
+export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
+    return {
+        env: {},
+        sonar: boundary.sonar,
+        now: clock.now,
+        pause: clock.pause,
+        roundPauseMs: 60_000,
+        quietCheckMs: 60_000,
+        openWardPrs: async () => [],
+        handoverGithub: fakeHandover(),
+        ward: {
+            runTirion: boundary.runTirion,
+            run: boundary.run,
+            runTests: boundary.runTests,
+            runLint: boundary.runLint,
+        },
+    };
+}
+
+/** Runs one recorded night against the target; returns its folder and summary. */
+export async function recordFixtureNight(dir: string, target: string): Promise<{ folder: string; summary: NightSummary }> {
+    const args: NightArgs = { target, hours: 1, cap: 1, date: "night", runs: join(dir, "runs"), record: true };
+    const summary = await runNight(args, fixtureDeps(fakeBoundary(), fakeClock(START_MS)));
+    return { folder: join(dir, "runs", "night"), summary };
+}

@@ -223,4 +223,16 @@ describe("plainText", () => {
     test("collapses whitespace runs after stripping tags", () => {
         assert.equal(plainText("<p>  a\n\t<b>b</b>   c  </p>"), "a b c");
     });
+
+    test("strips nested tags up to the matching closing bracket", () => {
+        assert.equal(plainText("<p>a <b>x <i>y</i></b> z</p>"), "a x y z");
+    });
+
+    test("keeps an unclosed < as text", () => {
+        assert.equal(plainText("<p>a</p> 1 < 2"), "a 1 < 2");
+    });
+
+    test("decodes quote and apostrophe entities", () => {
+        assert.equal(plainText("&quot;hi&quot; &#39;x&#39;"), "\"hi\" 'x'");
+    });
 });

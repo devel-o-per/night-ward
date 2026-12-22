@@ -1,4 +1,6 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
 import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
@@ -108,6 +110,28 @@ function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const RETRY_WAITS_MS = [30_000, 60_000, 120_000];
+
+export interface NetworkOptions {
+    readonly sleep?: (ms: number) => Promise<void>;
+    readonly log?: NightLog;
+}
+
+/** Runs one network call, retrying a failure up to three more times after 30 s, 60 s and 120 s. */
+async function withNetworkRetry<T>(options: NetworkOptions, attempt: () => Promise<T>): Promise<T> {
+    for (let retry = 0; ; retry++) {
+        try {
+            return await attempt();
+        } catch (error) {
+            const wait = RETRY_WAITS_MS[retry];
+            if (wait === undefined) throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            options.log?.event("skeptic", `network retry ${retry + 1}/${RETRY_WAITS_MS.length} after: ${message.split("\n")[0] ?? ""}`);
+            await (options.sleep ?? sleep)(wait);
+        }
+    }
+}
+
 function suitesOf(pinFile: string): Array<{ name: string; files: string[] }> {
     return [
         { name: "pin test", files: [pinFile] },
@@ -173,7 +197,7 @@ const LINTED = /\.(?:ts|js)$/;
 /** Lints every changed .ts/.js file; a failure means nothing is committed or pushed. */
 async function lintProblem(options: VerifyOptions): Promise<string | undefined> {
     const changed = (await options.git.changedFiles?.(options.worktree)) ?? [];
-    const files = changed.filter((file) => LINTED.test(file));
+    const files = changed.filter((file) => LINTED.test(file) && existsSync(join(options.worktree, file)));
     const run = await (options.runLint ?? runLint)(options.worktree, files);
     return run.passed ? undefined : `lint failed:\n${run.output}`;
 }
@@ -297,7 +321,7 @@ async function branchStat(run: CommandRunner, worktree: string): Promise<string>
     return git(run, worktree, ["diff", "--stat", mergeBase, "HEAD"]);
 }
 
-export function createRealGit(run: CommandRunner = execCommand): SkepticGit {
+export function createRealGit(run: CommandRunner = execCommand, options: NetworkOptions = {}): SkepticGit {
     return {
         async changedFiles(worktree) {
             const mergeBase = await mergeBaseOf(run, worktree);
@@ -313,7 +337,7 @@ export function createRealGit(run: CommandRunner = execCommand): SkepticGit {
             return staged;
         },
         async push(worktree, branch) {
-            await git(run, worktree, ["push", "origin", branch]);
+            await withNetworkRetry(options, () => git(run, worktree, ["push", "origin", branch]));
         },
     };
 }
@@ -326,17 +350,18 @@ function prNumberOf(url: string): number {
     return Number(number);
 }
 
-export function createRealGithub(run: CommandRunner = execCommand): SkepticGithub {
+export function createRealGithub(run: CommandRunner = execCommand, options: NetworkOptions = {}): SkepticGithub {
+    const gh: CommandRunner = (program, args, cwd) => withNetworkRetry(options, () => run(program, args, cwd));
     return {
         async openPr(worktree, branch, title, body) {
-            const existing = await openPrFor(run, worktree, branch);
+            const existing = await openPrFor(gh, worktree, branch);
             if (existing !== undefined) return existing;
-            const url = (await run("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"], worktree)).split("\n").pop() ?? "";
+            const url = (await gh("gh", ["pr", "create", "--head", branch, "--title", title, "--body", body, "--label", "night-ward"], worktree)).split("\n").pop() ?? "";
             return { number: prNumberOf(url), url };
         },
         async editBody(worktree, pullRequest, body) {
             // The REST API: `gh pr edit` fails on gh 2.45 through the deprecated Projects (classic) GraphQL field.
-            await run("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree);
+            await gh("gh", ["api", "--method", "PATCH", `repos/{owner}/{repo}/pulls/${pullRequest}`, "-f", `body=${body}`], worktree);
         },
     };
 }

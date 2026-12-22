@@ -1,14 +1,12 @@
 import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
-import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
+import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
     createRealGit,
     createRealGithub,
-    realGit,
-    realGithub,
     verify,
     type CommandRunner,
     type Session,
@@ -58,6 +56,7 @@ export interface OnePatientOptions {
     readonly log: NightLog;
     readonly runTirion?: TirionRunner;
     readonly runTests?: TestRunner;
+    readonly runLint?: LintRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
@@ -71,6 +70,7 @@ export interface PatientState {
     pin?: PinReceipt;
     surgery?: SurgeryReceipt;
     verify?: VerifyReceipt;
+    parkedAt?: { stage: string; reason: string };
 }
 
 export interface OnePatientResult {
@@ -78,6 +78,7 @@ export interface OnePatientResult {
     readonly patient?: string;
     readonly surgery?: SurgeryReceipt;
     readonly partial?: readonly string[];
+    readonly parked?: { readonly stage: string; readonly reason: string };
 }
 
 // Stages whose handler is still a placeholder; a patient that finishes with one of them is only partial.
@@ -147,6 +148,7 @@ async function fixStage(
         runTirion: runner,
         log: options.log,
         lessons,
+        run: options.run,
     });
     state.surgery = surgery;
     const receipt: Receipt = {
@@ -157,7 +159,15 @@ async function fixStage(
         ...tirionFields(surgery.tirion),
     };
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
-    return { status: "parked", note: surgery.reason ?? "fix failed", receipt };
+    const reason = surgery.reason ?? "fix failed";
+    await parkLesson(patient, lessons, state, "fix", reason);
+    return { status: "parked", note: reason, receipt };
+}
+
+/** Saves one lesson for a parked stage, so the next patient on this rule is told why. */
+async function parkLesson(patient: Patient, lessons: Lessons, state: PatientState, stage: Stage, reason: string): Promise<void> {
+    state.parkedAt = { stage, reason };
+    await lessons.save({ rule: patient.rule, outcome: "parked", lesson: `${stage} parked: ${reason}`, issueKey: patient.issueKey });
 }
 
 async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons): Promise<StageResult> {
@@ -170,13 +180,17 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         rule,
         runTirion: runner,
         runTests: options.runTests,
+        runLint: options.runLint,
         log: options.log,
         lessons,
+        run: options.run,
     });
     state.pin = receipt;
     const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, ...tirionFields(receipt.tirion) };
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}`, receipt: json };
-    return { status: "parked", note: receipt.reason ?? "pin failed", receipt: json };
+    const reason = receipt.reason ?? "pin failed";
+    await parkLesson(patient, lessons, state, "pin", reason);
+    return { status: "parked", note: reason, receipt: json };
 }
 
 export function stageHandlers(
@@ -191,7 +205,7 @@ export function stageHandlers(
         triage: async () => ({ status: "done", note: patient.reason }),
         pin: async () => pinStage(options, patient, runner, state, lessons),
         fix: async () => fixStage(options, patient, runner, state, lessons),
-        verify: async (_patient, context) => verifyStage(options, patient, runner, state, context.previous),
+        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, context.previous),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
 }
@@ -204,7 +218,12 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
         journal: new FsyncJournalStore(join(options.stateDir, "journal.jsonl")),
         log: options.log,
     });
-    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES };
+    return { outcome: summary.outcomes[0]?.outcome ?? "failed", patient: patient.issueKey, surgery: state.surgery, partial: UNBUILT_STAGES, ...(state.parkedAt === undefined ? {} : { parked: state.parkedAt }) };
+}
+
+/** A replay mismatch is never swallowed: it stops the night so a bad recording cannot pass as a healthy one. */
+function rethrowRecordingError(error: unknown): void {
+    if (error instanceof Error && error.name === "RecordingError") throw error;
 }
 
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
@@ -212,6 +231,7 @@ export async function checkRevertsSafely(options: OnePatientOptions, ledger: Tru
     try {
         await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run) });
     } catch (error) {
+        rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `revert check failed: ${message}`);
     }
@@ -266,6 +286,7 @@ export async function skipOpenWardPrs(options: OnePatientOptions, issues: readon
     try {
         prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run))();
     } catch (error) {
+        rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `open PR check failed: ${message}`);
         return { kept: [...issues], skipped: [] };
@@ -305,7 +326,8 @@ async function planAndRun(options: OnePatientOptions): Promise<OnePatientResult>
 }
 
 /** Runs the real pipeline for the single top-ranked patient under the state directory's lock and journal. */
-export async function runOnePatient(options: OnePatientOptions): Promise<OnePatientResult> {
+export async function runOnePatient(input: OnePatientOptions): Promise<OnePatientResult> {
+    const options: OnePatientOptions = { ...input, stateDir: resolve(input.stateDir) };
     mkdirSync(options.stateDir, { recursive: true });
     const releaseLock = await acquireLock(join(options.stateDir, "lock.sqlite"));
     try {
@@ -318,6 +340,9 @@ export async function runOnePatient(options: OnePatientOptions): Promise<OnePati
 export function summaryLine(result: OnePatientResult): string {
     if (result.patient === undefined) return "no patient: no fixable open issue";
     const surgery = result.surgery;
+    if (surgery === undefined && result.parked !== undefined) {
+        return `patient ${result.patient}: ${verdictOf(result)}, parked at ${result.parked.stage}: ${result.parked.reason}`;
+    }
     const branch = surgery?.branch ?? "(from an earlier run)";
     const files = surgery === undefined ? "?" : String(surgery.changedFiles.length);
     const session = surgery?.tirion.sessionId ?? "none";
@@ -385,7 +410,7 @@ function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefi
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
     return {
         revise: async (chart) => {
-            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log });
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log, run: options.run });
             return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
@@ -395,8 +420,8 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
     if (options.skeptic !== undefined) return options.skeptic;
     const run = options.run;
     return {
-        git: run === undefined ? realGit : createRealGit(run),
-        github: run === undefined ? realGithub : createRealGithub(run),
+        git: createRealGit(run, { log: options.log }),
+        github: createRealGithub(run, { log: options.log }),
         sonar: { gateStatus: (target) => options.sonar.gateStatus(target), prIssues: createPrIssues(options.env.SONAR_TOKEN ?? "", PROJECT) },
     };
 }
@@ -406,6 +431,7 @@ async function verifyStage(
     patient: Patient,
     runner: TirionRunner,
     state: PatientState,
+    lessons: Lessons,
     previous: Previous,
 ): Promise<StageResult> {
     const worktree = worktreePath(options.stateDir, patient);
@@ -420,13 +446,16 @@ async function verifyStage(
         projectKey: PROJECT,
         sessions,
         runTests: options.runTests ?? runJest,
+        runLint: options.runLint ?? realLint,
         surgeon: surgeonFor(options, runner, patient, worktree, baseOf(state, previous)),
         log: options.log,
     });
     state.verify = receipt;
     const json = verifyReceiptJson(receipt, sessions);
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK`, receipt: json };
-    return { status: "parked", note: receipt.reason ?? "verify failed", receipt: json };
+    const reason = receipt.reason ?? "verify failed";
+    await parkLesson(patient, lessons, state, "verify", reason);
+    return { status: "parked", note: reason, receipt: json };
 }
 
 async function dischargeStage(

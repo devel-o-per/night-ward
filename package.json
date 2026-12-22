@@ -14,7 +14,9 @@
     "coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.ts\"",
     "drill": "node src/main.ts --drill",
     "plug-drill": "node src/main.ts --plug-drill",
-    "night": "node --env-file=.env src/main.ts --night"
+    "night": "node --env-file=.env src/main.ts --night",
+    "gate-drill": "node --env-file-if-exists=.env src/drill/gate-drill.ts",
+    "demo": "node src/demo.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2"

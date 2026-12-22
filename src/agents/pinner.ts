@@ -8,6 +8,7 @@ import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { branchName, changedFiles, git, patientSlug, plainText, prepareWorktree, type TirionRunner } from "./surgeon.ts";
+import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
@@ -46,6 +47,7 @@ export interface PinOptions {
     readonly runLint?: LintRunner;
     readonly log: NightLog;
     readonly lessons?: Lessons;
+    readonly run?: CommandRunner;
 }
 
 export function pinTestFile(patient: Patient): string {
@@ -187,12 +189,12 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     const runTests = options.runTests ?? runJest;
     const lint = options.runLint ?? runLint;
     const testFile = pinTestFile(patient);
-    await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey));
+    await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey), options.run);
     const chart = writeChart(stateDir, patient, rule, testFile, await lessonLines(options.lessons, patient.rule));
-    const base = await git(worktree, ["rev-parse", "HEAD"]);
+    const base = await git(worktree, ["rev-parse", "HEAD"], options.run);
     log.event("pinner", `patient ${patient.issueKey} pin start`);
     const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin" });
-    const files = await changedFiles(worktree, base);
+    const files = await changedFiles(worktree, base, options.run);
     const problem = await pinProblem(tirion, worktree, files, testFile, patient.path);
     if (problem !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, false, problem));
     const run = await runTests(worktree, [testFile]);

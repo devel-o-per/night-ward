@@ -1,4 +1,7 @@
 import { describe, test } from "node:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { verify, createRealGit, createRealGithub, type CommandRunner, type SkepticDeps, type VerifyOptions } from "../src/agents/skeptic.ts";
 import type { LintRunner, TestRunner } from "../src/agents/pinner.ts";
@@ -162,7 +165,11 @@ describe("verify", () => {
             linted.push([...files]);
             return { passed: true, output: "" };
         };
-        await verify(optionsFor(base, gatesOf(OK), passing, { runLint: recordingLint }));
+        const dir = mkdtempSync(join(tmpdir(), "skeptic-"));
+        mkdirSync(join(dir, "src"));
+        writeFileSync(join(dir, "src/x.ts"), "");
+        base.deps.git.changedFiles = async () => ["src/x.ts", "src/gone.ts", "README.md"];
+        await verify(optionsFor(base, gatesOf(OK), passing, { runLint: recordingLint, worktree: dir }));
         assert.deepEqual(linted, [["src/x.ts"]]);
     });
 
@@ -175,6 +182,20 @@ describe("verify", () => {
         assert.match(message, /Tirion-session: sess-1/);
         assert.match(message, /Model: claude-haiku-5-5/);
         assert.match(base.bodies[0] ?? "", /pullRequest=7/);
+    });
+});
+
+describe("network retry", () => {
+    test("a push that fails twice then succeeds waits 30 s and 60 s and goes on", async () => {
+        const waits: number[] = [];
+        let pushes = 0;
+        const run: CommandRunner = async (_program, args) => {
+            if (args.includes("push") && ++pushes <= 2) throw new Error("network down\nmore");
+            return "";
+        };
+        await createRealGit(run, { sleep: async (ms) => void waits.push(ms) }).push("/tmp/wt", "ward/x");
+        assert.deepEqual(waits, [30_000, 60_000]);
+        assert.equal(pushes, 3);
     });
 });
 

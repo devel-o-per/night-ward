@@ -10,6 +10,7 @@ import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { RuleInfo } from "../src/lib/sonar.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
+import type { CommandRunner } from "../src/agents/skeptic.ts";
 
 const SILENT: NightLog = { event() {} };
 const cleanups: Array<() => void> = [];
@@ -136,6 +137,29 @@ describe("pin", () => {
         const result = await run(writing({ [TEST_FILE]: PINNING_TEST, "src/x.ts": "export const x = 2;\n" }));
         assert.equal(result.ok, false);
         assert.ok(result.reason?.includes("src/x.ts"));
+    });
+
+    test("the worktree setup goes through the injected command runner", async () => {
+        const repo = makeTarget();
+        const state = tempDir("pinner-state-");
+        const calls: string[] = [];
+        const fake: CommandRunner = async (program, args) => {
+            calls.push([program, ...args].join(" "));
+            return "";
+        };
+        await pin({
+            targetRepo: repo,
+            worktree: join(state, "worktrees", "1-AXQ7kz2a"),
+            stateDir: state,
+            patient: PATIENT,
+            rule: RULE,
+            runTirion: writing({}),
+            runTests: passing,
+            runLint: passingLint,
+            log: SILENT,
+            run: fake,
+        });
+        assert.ok(calls.some((call) => call.includes("worktree add")), calls.join("\n"));
     });
 
     test("a test file without expect() is parked", async () => {

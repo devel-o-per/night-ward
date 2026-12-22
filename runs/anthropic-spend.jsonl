@@ -73,3 +73,6 @@
 {"at":"2026-12-22T02:45:12+00:00","task":"04b5-gate-on-head","model":"anthropic:claude-haiku-5-5","usd":0.010848,"input":214450,"cached":179592,"cache_write":34832,"output":9410,"requests":8,"source":"tirion-result"}
 {"at":"2026-12-22T02:54:10+00:00","task":"04b6-gate-on-head-wiring","model":"anthropic:claude-haiku-5-5","usd":0.010827,"input":197299,"cached":164500,"cache_write":32773,"output":10187,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-22T02:56:07+00:00","task":"04b6-gate-on-head-wiring","model":"anthropic:claude-haiku-5-5","usd":0.007032,"input":158382,"cached":127265,"cache_write":31097,"output":3754,"requests":6,"source":"tirion-result"}
+{"at":"2026-12-22T03:09:24+00:00","task":"09a-project-per-patient","model":"anthropic:claude-haiku-5-5","usd":0.02725,"input":1139461,"cached":1084783,"cache_write":54606,"output":19215,"requests":25,"source":"tirion-result"}
+{"at":"2026-12-22T03:13:26+00:00","task":"09b-two-targets","model":"anthropic:claude-haiku-5-5","usd":0.038441,"input":972268,"cached":906831,"cache_write":65379,"output":42447,"requests":18,"source":"tirion-result"}
+{"at":"2026-12-22T03:15:25+00:00","task":"09c-record-two-targets","model":"anthropic:claude-haiku-5-5","usd":0.01596,"input":386820,"cached":348259,"cache_write":38527,"output":15346,"requests":11,"source":"tirion-result"}

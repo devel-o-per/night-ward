@@ -235,6 +235,10 @@ foreman's recommended options.
 | 2026-12-22 08:24 | 04b6-gate-on-head-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0108, all builds $1.5609 of $4.50 |
 | 2026-12-22 08:26 | 04b6-gate-on-head-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0070, all builds $1.5680 of $4.50 |
 | 2026-12-22 08:35 | gate drill (live) | done | haiku | DRILL runs on the fork: 07:52 failed before GitHub (origin/main hard-coded, 07f3); 07:57 parked, no node_modules in drill worktree (07f4); 08:01 parked on target lint (07f5); those three folders were removed, nothing reached GitHub. 08:07 PR 16: red gate, revise, but the Skeptic read the old commit's gate (bug, 04b5); 08:18 PR 17: same, fix not wired (04b6); 08:28 PR 18: red gate -> Surgeon revise -> Skeptic waits for the new commit's analysis -> green -> closed unmerged. All three PRs closed unmerged, logs in runs/drills/ |
+| 2026-12-22 08:39 | 09a-project-per-patient | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0272, all builds $1.5952 of $4.50 |
+| 2026-12-22 08:43 | 09b-two-targets | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0384, all builds $1.6337 of $4.50 |
+| 2026-12-22 08:45 | 09c-record-two-targets | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0160, all builds $1.6496 of $4.50 |
+| 2026-12-22 08:46 | 09a-09c multi-target | done | haiku | project key per patient, several --target values with alternating rounds, recorder/replay with <target2>; 281/281; single-target-ok tag = fd03ef93 fallback |
 
 ## Gemini usage (builds)
 

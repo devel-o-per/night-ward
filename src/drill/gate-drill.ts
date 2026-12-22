@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { isDeepStrictEqual } from "node:util";
 import { runJest, runLint, type LintRunner, type TestRunner } from "../agents/pinner.ts";
 import { createPrIssues, createRealGit, createRealGithub, verify, type CommandRunner, type PrIssue, type SkepticGit, type SkepticGithub, type SkepticSonar, type Session, type VerifyReceipt } from "../agents/skeptic.ts";
-import { defaultBranch, revise as reviseSurgery, type TirionRunner } from "../agents/surgeon.ts";
+import { defaultBranch, prepareWorktree, revise as reviseSurgery, type TirionRunner } from "../agents/surgeon.ts";
 import type { Patient } from "../agents/triage.ts";
 import { createNightLog, type NightLog } from "../lib/log.ts";
 import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "../lib/record.ts";
@@ -183,9 +183,15 @@ export async function drillBase(target: string, run: CommandRunner): Promise<str
     return `origin/${await defaultBranch(target, run)}`;
 }
 
-/** Adds the drill worktree on its branch, branching from the given base. */
-export function addDrillWorktree(run: CommandRunner, target: string, worktree: string, branch: string, base: string): Promise<string> {
-    return run("git", ["-C", target, "worktree", "add", "-b", branch, worktree, base], target);
+/** The drill's worktree: inside its state folder, which is git-ignored. */
+export function drillWorktree(drillRoot: string): string {
+    return join(drillRoot, "state", "worktree");
+}
+
+/** Removes the drill worktree and deletes its local branch; the remote branch stays for the record. */
+export async function removeDrillWorktree(run: CommandRunner, target: string, worktree: string, branch: string): Promise<void> {
+    await run("git", ["-C", target, "worktree", "remove", "--force", worktree], target);
+    await run("git", ["-C", target, "branch", "-D", branch], target);
 }
 
 async function liveWiring(target: string, drillRoot: string, branch: string): Promise<DrillWiring> {
@@ -198,7 +204,7 @@ async function liveWiring(target: string, drillRoot: string, branch: string): Pr
     const runTirion = recordTirion(realTirion({ targetRepo: target, stateDir: join(drillRoot, "state"), env: process.env, sonar: client, log }), recorder);
     const base = await drillBase(target, run);
     return {
-        worktree: join(drillRoot, "worktree"),
+        worktree: drillWorktree(drillRoot),
         stateDir: join(drillRoot, "state"),
         branch,
         base,
@@ -270,9 +276,9 @@ export async function runLive(target: string, now: Date = new Date()): Promise<s
     const drillRoot = join(DRILLS, stamp);
     const wiring = await liveWiring(target, drillRoot, branchFor(stamp));
     mkdirSync(wiring.stateDir, { recursive: true });
-    await addDrillWorktree(wiring.run, target, wiring.worktree, wiring.branch, wiring.base);
+    await prepareWorktree(target, wiring.worktree, wiring.branch, wiring.run);
     writeDrillFiles(wiring.worktree);
-    const record = await finishDrill(wiring);
+    const record = await finishDrill(wiring).finally(() => removeDrillWorktree(wiring.run, target, wiring.worktree, wiring.branch));
     const file = join(drillRoot, "drill.json");
     writeFileSync(file, `${JSON.stringify(record, null, 4)}\n`);
     return file;

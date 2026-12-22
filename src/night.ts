@@ -5,6 +5,7 @@ import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
+import { createRecorder, recordCommand, recordSonar, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub } from "./handover/issue.ts";
@@ -17,6 +18,8 @@ import {
     skipOpenWardPrs,
     stageHandlers,
     type Env,
+    localCommand,
+    realTirion,
     type OnePatientOptions,
     type OpenWardBranches,
 } from "./ward.ts";
@@ -28,6 +31,7 @@ export interface NightArgs {
     readonly cap: number;
     readonly date: string;
     readonly runs: string;
+    readonly record?: boolean;
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
@@ -44,6 +48,7 @@ export interface NightDeps {
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
     readonly quietCheckMs?: number;
+    readonly recorder?: Recorder;
 }
 
 export interface NightSummary {
@@ -62,6 +67,7 @@ const DEFAULT_HOURS = 6;
 const DEFAULT_CAP = 15;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs"]);
+const RECORD_FLAG = "--record";
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
 	const DEFAULT_ROUND_PAUSE_MS = 120_000;
 const DEFAULT_QUIET_CHECK_MS = 600_000;
@@ -72,16 +78,25 @@ function todayIst(nowMs: number): string {
     return new Date(nowMs + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-function readFlagPairs(args: string[]): { ok: true; flags: Map<string, string> } | { ok: false; error: string } {
+type FlagPairs = { ok: true; flags: Map<string, string>; record: boolean } | { ok: false; error: string };
+
+/** Reads `--flag value` pairs and the valueless `--record` flag. */
+function readFlagPairs(args: string[]): FlagPairs {
     const flags = new Map<string, string>();
-    for (let i = 0; i < args.length; i += 2) {
+    let record = false;
+    for (let i = 0; i < args.length; i++) {
         const flag = args[i] ?? "";
+        if (flag === RECORD_FLAG) {
+            record = true;
+            continue;
+        }
         const value = args[i + 1];
         if (!FLAGS.has(flag)) return { ok: false, error: `Unknown argument: ${flag}` };
         if (value === undefined || value.startsWith("--")) return { ok: false, error: `Missing value for ${flag}` };
         flags.set(flag, value);
+        i++;
     }
-    return { ok: true, flags };
+    return { ok: true, flags, record };
 }
 
 export function parseNightFlags(args: string[]): NightParse {
@@ -95,7 +110,7 @@ export function parseNightFlags(args: string[]): NightParse {
     if (!Number.isInteger(cap) || cap < 1) return { ok: false, error: "Invalid --cap value" };
     const date = pairs.flags.get("--date") ?? todayIst(Date.now());
     if (!DATE.test(date)) return { ok: false, error: `Invalid --date value: ${date}` };
-    return { ok: true, options: { target, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs" } };
+    return { ok: true, options: { target, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record } };
 }
 
 /** The night's folder, made absolute against the working directory. */
@@ -259,10 +274,26 @@ function finish(n: Night, start: number): NightSummary {
     return summary;
 }
 
+/** The recorded options: Tirion and every gh or git call go through the recorder. */
+function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePatientOptions {
+    return {
+        ...options,
+        runTirion: recordTirion(options.runTirion ?? realTirion(options), recorder),
+        run: recordCommand(options.run ?? localCommand, recorder),
+    };
+}
+
+function withRecorder(deps: NightDeps, dir: string): NightDeps {
+    const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), nightDir: dir });
+    return { ...deps, sonar: recordSonar(deps.sonar, recorder), recorder };
+}
+
 async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, state: string): Promise<NightSummary> {
     const log = createNightLog(join(dir, "night.log"));
+    if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
     const start = startTime(join(state, "night-start.json"), deps.now());
-    const options: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardBranches: deps.openWardBranches };
+    const plain: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardBranches: deps.openWardBranches };
+    const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {
         args,
@@ -286,7 +317,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     await writeHandover({
         nightDir: dir,
         date: args.date,
-        github: realHandoverGithub(args.target),
+        github: realHandoverGithub(args.target, options.run),
         log: (message) => log.event("handover", message),
     });
     return summary;
@@ -299,7 +330,7 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
     mkdirSync(state, { recursive: true });
     const release = await acquireLock(join(state, "lock.sqlite"));
     try {
-        return await runLockedNight(args, deps, dir, state);
+        return await runLockedNight(args, args.record ? withRecorder(deps, dir) : deps, dir, state);
     } finally {
         await release.release();
     }

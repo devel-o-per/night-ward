@@ -5,9 +5,12 @@ import { branchName, legacyBranchName, operate, revise, worktreePath, type Surge
 import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
+    createRealGit,
+    createRealGithub,
     realGit,
     realGithub,
     verify,
+    type CommandRunner,
     type Session,
     type SkepticDeps,
     type SkepticSurgeon,
@@ -60,6 +63,8 @@ export interface OnePatientOptions {
     readonly chargeGithub?: ChargeGithub;
     readonly revertSource?: RevertSource;
     readonly openWardBranches?: OpenWardBranches;
+    /** Runs every gh and git call; defaults to running the program directly. */
+    readonly run?: CommandRunner;
 }
 
 export interface PatientState {
@@ -107,7 +112,7 @@ export function healthCheckFor(options: HealthOptions): HealthCheck {
         });
 }
 
-function realTirion(options: OnePatientOptions): TirionRunner {
+export function realTirion(options: OnePatientOptions): TirionRunner {
     const healthCheck = healthCheckFor({
         env: options.env,
         stateDir: options.stateDir,
@@ -205,7 +210,7 @@ async function runPatient(options: OnePatientOptions, patient: Patient, ledger: 
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
 export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
-        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo) });
+        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run) });
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `revert check failed: ${message}`);
@@ -217,15 +222,18 @@ export type OpenWardBranches = () => Promise<string[]>;
 const execFileAsync = promisify(execFile);
 const WARD_LABEL = "night-ward";
 
+/** Runs one command in cwd and returns its stdout; the default for every gh and git call. */
+export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
+
 interface PullRecord {
     readonly head: { readonly ref: string };
     readonly labels: readonly { readonly name: string }[];
 }
 
 /** Head branches of the open PRs labelled night-ward, listed in the target repo. */
-export function realOpenWardBranches(targetRepo: string): OpenWardBranches {
+export function realOpenWardBranches(targetRepo: string, run: CommandRunner = localCommand): OpenWardBranches {
     return async () => {
-        const { stdout } = await execFileAsync("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], { cwd: targetRepo });
+        const stdout = await run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo);
         const pulls: PullRecord[] = JSON.parse(stdout);
         return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map((pull) => pull.head.ref);
     };
@@ -235,7 +243,7 @@ export function realOpenWardBranches(targetRepo: string): OpenWardBranches {
 export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
     let branches: string[];
     try {
-        branches = await (options.openWardBranches ?? realOpenWardBranches(options.targetRepo))();
+        branches = await (options.openWardBranches ?? realOpenWardBranches(options.targetRepo, options.run))();
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `open PR check failed: ${message}`);
@@ -364,9 +372,10 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
 
 function skepticDeps(options: OnePatientOptions): SkepticDeps {
     if (options.skeptic !== undefined) return options.skeptic;
+    const run = options.run;
     return {
-        git: realGit,
-        github: realGithub,
+        git: run === undefined ? realGit : createRealGit(run),
+        github: run === undefined ? realGithub : createRealGithub(run),
         sonar: { gateStatus: (target) => options.sonar.gateStatus(target), prIssues: createPrIssues(options.env.SONAR_TOKEN ?? "", PROJECT) },
     };
 }
@@ -409,7 +418,7 @@ async function dischargeStage(
 ): Promise<StageResult> {
     const verifyReceipt = state.verify ?? verifyFromReceipt(previous.verify?.receipt);
     if (verifyReceipt === undefined) return { status: "parked", note: "no verify receipt in this run" };
-    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo);
+    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo, options.run);
     const result = await discharge({ patient, verifyReceipt, ledger, github, log: options.log, lessons });
     return {
         status: result.status,

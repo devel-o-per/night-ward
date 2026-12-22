@@ -50,6 +50,14 @@ After the official run ends (15:14 IST):
 - 11:31:30 IST: finish Sonnet test call, exit 0, 10 s
 - 11:31:42 IST: start Sonnet test call, cap 0.20 (6042 MB available)
 - 11:31:52 IST: finish Sonnet test call, cap 0.20, exit 0, 10 s
+- 11:32:18 IST: start build 14a-attempts-and-sonnet (6038 MB available)
+- 11:35:23 IST: finish build 14a-attempts-and-sonnet, exit 0, 185 s
+- 11:35:23 IST: start tests for 14a-attempts-and-sonnet (6075 MB available)
+- 11:36:24 IST: finish tests for 14a-attempts-and-sonnet, exit 0, 60 s
+- 11:36:53 IST: start build 14c-pin-runs-the-line (6076 MB available)
+- 11:39:38 IST: finish build 14c-pin-runs-the-line, exit 0, 165 s
+- 11:39:38 IST: start tests for 14c-pin-runs-the-line (6071 MB available)
+- 11:40:28 IST: finish tests for 14c-pin-runs-the-line, exit 0, 50 s
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -346,6 +354,9 @@ foreman's recommended options.
 | 2026-12-22 11:26 | 15-demo-real-stretch | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0242, all builds $1.6739 of $4.50 |
 | 2026-12-22 11:29 | 15b-demo-honest-checks | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0101, all builds $1.6840 of $4.50 |
 | 2026-12-22 11:31 | 15 + 15b demo | built, on build/crew | claude-haiku-5-5 | 286 of 288 tests; the other 2 need demo/recording/. $0.034 |
+| 2026-12-22 11:35 | 14a-attempts-and-sonnet | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0333, all builds $1.7764 of $4.50 |
+| 2026-12-22 11:36 | 14a-attempts-and-sonnet | built, on build/crew | claude-haiku-5-5 | 296 of 298 tests; the other 2 need demo/recording/. $0.033 |
+| 2026-12-22 11:39 | 14c-pin-runs-the-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0285, all builds $1.8049 of $4.50 |
 
 ## Gemini usage (builds)
 

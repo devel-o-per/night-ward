@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { isDeepStrictEqual } from "node:util";
 import { runJest, runLint, type LintRunner, type TestRunner } from "../agents/pinner.ts";
 import { createPrIssues, createRealGit, createRealGithub, verify, type CommandRunner, type PrIssue, type SkepticGit, type SkepticGithub, type SkepticSonar, type Session, type VerifyReceipt } from "../agents/skeptic.ts";
-import { revise as reviseSurgery, type TirionRunner } from "../agents/surgeon.ts";
+import { defaultBranch, revise as reviseSurgery, type TirionRunner } from "../agents/surgeon.ts";
 import type { Patient } from "../agents/triage.ts";
 import { createNightLog, type NightLog } from "../lib/log.ts";
 import { createRecorder, recordCommand, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "../lib/record.ts";
@@ -18,7 +18,7 @@ import { ORG, PROJECT, realTirion } from "../ward.ts";
 const execFileAsync = promisify(execFile);
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const DRILLS = join(ROOT, "runs", "drills");
-const BASE = "origin/main";
+const INDIA_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
 const SRC_FILE = "src/nightWardDrill.ts";
 const PIN_FILE = "test/night-ward/drill.test.ts";
 const DRILL_NOTE = "DRILL: this is a drill that is meant to fail first, and it will be closed unmerged.";
@@ -89,6 +89,7 @@ export function replayIssues(recording: Recording): SkepticSonar["prIssues"] {
 export interface DrillWiring {
     readonly worktree: string;
     readonly branch: string;
+    readonly base: string;
     readonly stateDir: string;
     readonly git: SkepticGit;
     readonly github: SkepticGithub;
@@ -117,7 +118,7 @@ function drillSurgeon(wiring: DrillWiring, charts: string[], sessions: Session[]
                 worktree: wiring.worktree,
                 stateDir: wiring.stateDir,
                 patient: PATIENT,
-                base: BASE,
+                base: wiring.base,
                 chart,
                 runTirion: wiring.runTirion,
                 log: wiring.log,
@@ -166,9 +167,9 @@ const runCommand: CommandRunner = async (program, args, cwd) => {
     return stdout.trim();
 };
 
-/** The drill folder name for a start time: UTC date and HHMM. */
+/** The drill folder name for a start time: India time (UTC+05:30) date and HHMM. */
 export function stampOf(now: Date): string {
-    const iso = now.toISOString();
+    const iso = new Date(now.getTime() + INDIA_OFFSET_MS).toISOString();
     return `${iso.slice(0, 10)}-${iso.slice(11, 13)}${iso.slice(14, 16)}`;
 }
 
@@ -177,7 +178,17 @@ export function branchFor(stamp: string): string {
     return `drill/gate-${stamp.slice(-4)}`;
 }
 
-function liveWiring(target: string, drillRoot: string, branch: string): DrillWiring {
+/** The base the drill branches from: origin's default branch, as the Surgeon finds it. */
+export async function drillBase(target: string, run: CommandRunner): Promise<string> {
+    return `origin/${await defaultBranch(target, run)}`;
+}
+
+/** Adds the drill worktree on its branch, branching from the given base. */
+export function addDrillWorktree(run: CommandRunner, target: string, worktree: string, branch: string, base: string): Promise<string> {
+    return run("git", ["-C", target, "worktree", "add", "-b", branch, worktree, base], target);
+}
+
+async function liveWiring(target: string, drillRoot: string, branch: string): Promise<DrillWiring> {
     const recorder = createRecorder({ dir: join(drillRoot, "recording"), secrets: secretsFromEnv(process.env), paths: { night: drillRoot, target } });
     const log = drillLog(createNightLog(join(drillRoot, "drill.log")));
     const run = recordCommand(runCommand, recorder);
@@ -185,10 +196,12 @@ function liveWiring(target: string, drillRoot: string, branch: string): DrillWir
     const client = recordSonar(createSonarClient({ token, organization: ORG, projectKey: PROJECT }), recorder);
     const sonar: SkepticSonar = { gateStatus: client.gateStatus, prIssues: recordIssues(createPrIssues(token, PROJECT), recorder) };
     const runTirion = recordTirion(realTirion({ targetRepo: target, stateDir: join(drillRoot, "state"), env: process.env, sonar: client, log }), recorder);
+    const base = await drillBase(target, run);
     return {
         worktree: join(drillRoot, "worktree"),
         stateDir: join(drillRoot, "state"),
         branch,
+        base,
         git: createRealGit(run),
         github: drillGithub(createRealGithub(run)),
         sonar,
@@ -255,9 +268,9 @@ export async function finishDrill(wiring: DrillWiring): Promise<DrillRecord> {
 export async function runLive(target: string, now: Date = new Date()): Promise<string> {
     const stamp = stampOf(now);
     const drillRoot = join(DRILLS, stamp);
-    const wiring = liveWiring(target, drillRoot, branchFor(stamp));
+    const wiring = await liveWiring(target, drillRoot, branchFor(stamp));
     mkdirSync(wiring.stateDir, { recursive: true });
-    await wiring.run("git", ["-C", target, "worktree", "add", "-b", wiring.branch, wiring.worktree, BASE], target);
+    await addDrillWorktree(wiring.run, target, wiring.worktree, wiring.branch, wiring.base);
     writeDrillFiles(wiring.worktree);
     const record = await finishDrill(wiring);
     const file = join(drillRoot, "drill.json");
@@ -273,11 +286,13 @@ export function newestRecording(drillsDir: string): string | undefined {
     return newest === undefined ? undefined : join(drillsDir, newest, "recording");
 }
 
-function replayWiring(replay: Replay, recording: Recording, tmp: string, branch: string): DrillWiring {
+async function replayWiring(replay: Replay, recording: Recording, tmp: string, branch: string): Promise<DrillWiring> {
+    const base = await drillBase(join(tmp, "target"), replay.run);
     return {
         worktree: join(tmp, "worktree"),
         stateDir: join(tmp, "state"),
         branch,
+        base,
         git: createRealGit(replay.run),
         github: drillGithub(createRealGithub(replay.run)),
         sonar: { gateStatus: replay.sonar.gateStatus, prIssues: replayIssues(recording) },
@@ -297,7 +312,7 @@ export async function replayDrill(recordingDir: string): Promise<DrillRecord> {
     const tmp = mkdtempSync(join(tmpdir(), "gate-drill-"));
     try {
         const replay = createReplay(recording, { night: tmp, target: join(tmp, "target") });
-        return await finishDrill(replayWiring(replay, recording, tmp, branchFor(basename(dirname(recordingDir)))));
+        return await finishDrill(await replayWiring(replay, recording, tmp, branchFor(basename(dirname(recordingDir)))));
     } finally {
         rmSync(tmp, { recursive: true, force: true });
     }

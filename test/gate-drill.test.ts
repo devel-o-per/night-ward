@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { branchFor, closeUnmerged, drillGithub, drillLog, newestRecording, stampOf } from "../src/drill/gate-drill.ts";
+import { addDrillWorktree, branchFor, closeUnmerged, drillBase, drillGithub, drillLog, newestRecording, stampOf } from "../src/drill/gate-drill.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { SkepticGithub } from "../src/agents/skeptic.ts";
 
@@ -50,8 +50,25 @@ test("closing the drill PR never calls merge and writes the finish comment", asy
 });
 
 test("the branch and stamp come from the drill folder's HHMM", () => {
-    assert.equal(stampOf(new Date("2025-12-22T01:30:00Z")), "2025-12-22-0130");
+    assert.equal(stampOf(new Date("2025-12-22T01:30:00Z")), "2025-12-22-0700");
     assert.equal(branchFor("2025-12-22-0130"), "drill/gate-0130");
+});
+
+test("the drill stamp uses India time: 02:22 UTC is 07:52", () => {
+    assert.equal(stampOf(new Date("2026-12-22T02:22:00Z")), "2026-12-22-0752");
+});
+
+test("the drill worktree branches from the target's real default branch", async () => {
+    const calls: string[][] = [];
+    const run = async (_program: string, args: readonly string[]) => {
+        calls.push([...args]);
+        return args.includes("symbolic-ref") ? "origin/master" : "";
+    };
+    const base = await drillBase("/t", run);
+    await addDrillWorktree(run, "/t", "/w", "drill/gate-0752", base);
+    const add = calls.find((args) => args.includes("worktree"));
+    assert.ok(add);
+    assert.equal(add.at(-1), "origin/master");
 });
 
 test("newestRecording picks the latest drill folder with a calls.jsonl", () => {

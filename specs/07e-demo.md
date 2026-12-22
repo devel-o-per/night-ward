@@ -1,7 +1,16 @@
 # Task 07e: `npm run demo`: a recorded night, replayed offline through the real crew code
 
-Create `src/demo.ts` and `test/demo.test.ts`. Edit `package.json` only to add `"demo": "node src/demo.ts"` to `scripts`.
-Edit nothing else.
+Create `src/demo.ts`, `test/demo.test.ts` and `test/helpers/night-fakes.ts`. Edit `src/night.ts` only to add `"run"` and
+`"runLint"` to the `WardOverrides` pick (so a caller can inject the command and lint runners) and pass them through. Edit
+`test/night.test.ts` only to import the fakes you move into `test/helpers/night-fakes.ts`. Edit `package.json` only to add
+`"demo": "node src/demo.ts"` to `scripts`. Edit nothing else.
+
+## Answers to the questions from the first attempt
+- `run` injection: add it to `WardOverrides` in `src/night.ts` (option a).
+- The real recording does not exist yet; the foreman copies it in later. Until then `npm run demo` exits 1 with a clear
+  message, which is correct. The tests never use the real recording.
+- The test recording: run the real `runNight` with `--record` and the fake clients that `test/night.test.ts` already uses
+  (move them into `test/helpers/night-fakes.ts` and reuse them); do not write new fakes for every stage.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 

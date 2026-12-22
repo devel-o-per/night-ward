@@ -183,6 +183,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         runLint: options.runLint,
         log: options.log,
         lessons,
+        run: options.run,
     });
     state.pin = receipt;
     const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, ...tirionFields(receipt.tirion) };

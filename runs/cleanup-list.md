@@ -32,3 +32,5 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - 15: two fixture tests for `npm run demo` (a stretch of three issues, an issue held by an open PR). `test/demo-recording.test.ts` covers both with a real recording once it exists.
 - 14e: network errors have two pattern lists in `retry.ts` that could be one.
 - 14c: a source line with several statements counts as run when one of them ran.
+- `revise` in `surgeon.ts` (10b2b): a revision is refused as "deleted a file" also when the first fix had already deleted that file. Rare; it costs attempts, never merges anything.
+- `failAttempt` in `skeptic.ts` (10b2b): the park reason for lint is only `lint failed: (after 3 attempts)`; the details are in the attempts file and the charts.

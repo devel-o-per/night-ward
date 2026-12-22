@@ -5,12 +5,13 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { nightFolder, runNight, type NightArgs, type NightDeps } from "./night.ts";
-import { createReplay, loadRecording, RecordingError, type Recording } from "./lib/replay.ts";
+import { createReplay, loadRecording, markCheckpoint, RecordingError, type Recording } from "./lib/replay.ts";
 
 const LABEL = "[RECORDED, OFFLINE]";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = fileURLToPath(import.meta.url);
 const FIX_START = /\] patient (\S+) fix start/;
+const FINISH = /patient \S+ \S+ finish/;
 const CHILD_FLAG = "--child";
 
 interface DemoMeta {
@@ -77,13 +78,26 @@ function demoClock(recording: Recording): { now: () => Date; pause: (ms: number)
     };
 }
 
+/** Marks a replay checkpoint after each stage finish line the night writes to stdout. */
+function checkpointOnFinish(cursorFile: string): () => void {
+    const write = process.stdout.write.bind(process.stdout);
+    process.stdout.write = (chunk: string | Uint8Array, ...rest: unknown[]): boolean => {
+        if (typeof chunk === "string" && FINISH.test(chunk)) markCheckpoint(cursorFile);
+        return write(chunk, ...(rest as [])) ;
+    };
+    return () => {
+        process.stdout.write = write;
+    };
+}
+
 async function runChild(tmp: string, dir: string): Promise<number> {
     const { meta, recording } = loadDemo(dir);
     const target = join(tmp, "target");
     mkdirSync(target, { recursive: true });
     const args: NightArgs = { target, hours: 1, cap: 15, date: meta.night, runs: join(tmp, "runs") };
     const clock = demoClock(recording);
-    const replay = createReplay(recording, { night: nightFolder(args), target });
+    const cursorFile = join(tmp, "replay-cursor.txt");
+    const replay = createReplay(recording, { night: nightFolder(args), target }, { cursorFile });
     const deps: NightDeps = {
         env: {},
         sonar: replay.sonar,
@@ -93,7 +107,13 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
         ward: { runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint },
     };
-    const summary = await runNight(args, deps);
+    const stopCheckpoints = checkpointOnFinish(cursorFile);
+    let summary;
+    try {
+        summary = await runNight(args, deps);
+    } finally {
+        stopCheckpoints();
+    }
     console.log(`night summary: ${JSON.stringify(summary)}`);
     console.log(`handover: ${join(nightFolder(args), "handover.md")}`);
     return 0;

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createReplay, loadRecording, RecordingError } from "../src/lib/replay.ts";
+import { createReplay, loadRecording, markCheckpoint, RecordingError } from "../src/lib/replay.ts";
 
 function tempDir(): string {
     return mkdtempSync(join(tmpdir(), "replay-test-"));
@@ -107,6 +107,30 @@ describe("replay", () => {
         const replay = createReplay(recordingOf(calls), paths);
         assert.deepEqual(await replay.runTests(worktree, ["a.ts"]), { passed: true, output: "ok" });
         assert.equal((await replay.runLint(worktree, [])).output, `bad ${paths.target}`);
+    });
+});
+
+describe("replay cursor", () => {
+    const calls = [
+        { seq: 1, at: "t", kind: "sonar", name: "rule", input: { key: "k" }, output: "before" },
+        { seq: 2, at: "t", kind: "sonar", name: "rule", input: { key: "k" }, output: "after" },
+    ];
+
+    test("a new replay after a kill returns the entry used after the checkpoint again", async () => {
+        const cursorFile = join(tempDir(), "cursor.txt");
+        const recording = recordingOf(calls);
+        const first = createReplay(recording, pathsOf(), { cursorFile });
+        assert.equal(await first.sonar.rule("k"), "before");
+        markCheckpoint(cursorFile);
+        assert.equal(await first.sonar.rule("k"), "after");
+        const resumed = createReplay(recording, pathsOf(), { cursorFile });
+        assert.equal(await resumed.sonar.rule("k"), "after");
+    });
+
+    test("a missing cursor file is treated as empty", async () => {
+        const cursorFile = join(tempDir(), "cursor.txt");
+        const replay = createReplay(recordingOf(calls), pathsOf(), { cursorFile });
+        assert.equal(await replay.sonar.rule("k"), "before");
     });
 });
 

@@ -66,6 +66,13 @@ describe("npm run demo", () => {
         assert.match(run.output, /RESUMED/);
     });
 
+    test("after the kill, the resumed night heals the patient", async () => {
+        const root = mkdtempSync(join(tmpdir(), "demo-test-"));
+        const run = await runDemo(await fixtureDemo(root));
+        assert.equal(run.code, 0, run.output);
+        assert.match(run.output, /1 healed/);
+    });
+
     test("a missing recording exits 1 with the error", async () => {
         const root = mkdtempSync(join(tmpdir(), "demo-test-"));
         const run = await runDemo(join(root, "nowhere"));

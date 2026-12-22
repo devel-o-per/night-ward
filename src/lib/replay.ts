@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
@@ -120,8 +120,7 @@ interface Matcher {
 }
 
 /** Matches each call to the first unused entry with its kind, name and input; a spent match is reused once all are spent. */
-function createMatcher(entries: readonly RecordedEntry[], paths: ReplayPaths): Matcher {
-    const used = new Set<number>();
+function createMatcher(entries: readonly RecordedEntry[], paths: ReplayPaths, used: Set<number>, onUse: (seq: number) => void): Matcher {
     return {
         find(kind, name, input) {
             const wanted = toRecorded(input, paths);
@@ -129,6 +128,7 @@ function createMatcher(entries: readonly RecordedEntry[], paths: ReplayPaths): M
             const entry = same.find((candidate) => !used.has(candidate.seq)) ?? same.at(-1);
             if (entry === undefined) throw new RecordingError(`no recorded ${kind} call ${name} with input ${JSON.stringify(wanted)}`);
             used.add(entry.seq);
+            onUse(entry.seq);
             return entry;
         },
         unused: () => entries.filter((entry) => !used.has(entry.seq)).map((entry) => entry.seq),
@@ -167,9 +167,41 @@ function promptText(path: string): string {
     return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
+export interface ReplayOptions {
+    readonly cursorFile?: string;
+}
+
+/** Appends a checkpoint: the entries used so far stay used when a later replay reads this cursor file. */
+export function markCheckpoint(cursorFile: string): void {
+    appendFileSync(cursorFile, "checkpoint\n");
+}
+
+/**
+ * Reads the used seq numbers up to the last checkpoint, then rewrites the file to keep only those lines.
+ * Entries used after the last checkpoint belong to a stage that was killed, so they are rolled back.
+ */
+function readCursor(file: string): Set<number> {
+    const lines = existsSync(file) ? readFileSync(file, "utf8").split("\n") : [];
+    const last = lines.lastIndexOf("checkpoint");
+    const kept = last === -1 ? [] : lines.slice(0, last + 1);
+    writeFileSync(file, kept.map((line) => `${line}\n`).join(""));
+    const used = new Set<number>();
+    for (const line of kept) {
+        const match = /^used (\d+)$/.exec(line);
+        if (match !== null) used.add(Number(match[1]));
+    }
+    return used;
+}
+
+function cursorRecorder(file: string | undefined): (seq: number) => void {
+    if (file === undefined) return () => {};
+    return (seq) => appendFileSync(file, `used ${seq}\n`);
+}
+
 /** Replays the recorded calls: each client answers from the recording, with the disk effects the real code expects. */
-export function createReplay(recording: Recording, paths: ReplayPaths): Replay {
-    const matcher = createMatcher(recording.entries, paths);
+export function createReplay(recording: Recording, paths: ReplayPaths, options: ReplayOptions = {}): Replay {
+    const used = options.cursorFile === undefined ? new Set<number>() : readCursor(options.cursorFile);
+    const matcher = createMatcher(recording.entries, paths, used, cursorRecorder(options.cursorFile));
     const sonar: SonarClient = {
         openIssues: async (options?: OpenIssuesOptions) => settle<Issue[]>(matcher.find("sonar", "openIssues", { options }), paths),
         rule: async (key: string) => settle<RuleInfo>(matcher.find("sonar", "rule", { key }), paths),

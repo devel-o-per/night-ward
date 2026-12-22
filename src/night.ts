@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { openLedger, type TrustLedger } from "./lib/ledger.ts";
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
@@ -27,14 +27,19 @@ import {
 } from "./ward.ts";
 import { runWard, STAGES, type Outcome, type Stage, type StageHandler } from "./workflow.ts";
 
+export interface NightTarget {
+    readonly repo: string;
+    readonly projectKey: string;
+}
+
 export interface NightArgs {
     readonly target: string;
+    readonly targets?: NightTarget[];
     readonly hours: number;
     readonly cap: number;
     readonly date: string;
     readonly runs: string;
     readonly record?: boolean;
-    readonly projectKey?: string;
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
@@ -44,6 +49,7 @@ type WardOverrides = Partial<Pick<OnePatientOptions, "runTirion" | "run" | "runT
 export interface NightDeps {
     readonly env: Env;
     readonly sonar: SonarClient;
+    readonly sonarFor?: (projectKey: string) => SonarClient;
     readonly now: () => Date;
     readonly ward?: WardOverrides;
     readonly openWardPrs?: OpenWardPrs;
@@ -63,6 +69,7 @@ export interface NightSummary {
     readonly receipts: string[];
     readonly quietRounds: number;
     readonly quietMinutes: number;
+    readonly targets: Array<{ repo: string; patients: Record<Outcome, number>; stoppedBy?: string }>;
     readonly stoppedBy?: string;
 }
 
@@ -84,11 +91,12 @@ function todayIst(nowMs: number): string {
     return new Date(nowMs + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-type FlagPairs = { ok: true; flags: Map<string, string>; record: boolean } | { ok: false; error: string };
+type FlagPairs = { ok: true; flags: Map<string, string>; targets: string[]; record: boolean } | { ok: false; error: string };
 
 /** Reads `--flag value` pairs and the valueless `--record` flag. */
 function readFlagPairs(args: string[]): FlagPairs {
     const flags = new Map<string, string>();
+    const targets: string[] = [];
     let record = false;
     for (let i = 0; i < args.length; i++) {
         const flag = args[i] ?? "";
@@ -100,23 +108,41 @@ function readFlagPairs(args: string[]): FlagPairs {
         if (!FLAGS.has(flag)) return { ok: false, error: `Unknown argument: ${flag}` };
         if (value === undefined || value.startsWith("--")) return { ok: false, error: `Missing value for ${flag}` };
         flags.set(flag, value);
+        if (flag === "--target") targets.push(value);
         i++;
     }
-    return { ok: true, flags, record };
+    return { ok: true, flags, targets, record };
+}
+
+type TargetsParse = { ok: true; targets: NightTarget[] } | { ok: false; error: string };
+
+/** A `--target` value is `<path>`, or `<path>=<sonarProjectKey>`; a bare path uses the default project. */
+function parseTargets(values: string[]): TargetsParse {
+    const targets: NightTarget[] = [];
+    for (const value of values) {
+        const eq = value.indexOf("=");
+        const repo = eq < 0 ? value : value.slice(0, eq);
+        const projectKey = eq < 0 ? PROJECT : value.slice(eq + 1);
+        if (repo === "" || projectKey === "") return { ok: false, error: `Invalid --target value: ${value}` };
+        targets.push({ repo, projectKey });
+    }
+    return { ok: true, targets };
 }
 
 export function parseNightFlags(args: string[]): NightParse {
     const pairs = readFlagPairs(args);
     if (!pairs.ok) return pairs;
-    const target = pairs.flags.get("--target");
-    if (target === undefined) return { ok: false, error: "--night needs --target <repo>" };
+    const parsed = parseTargets(pairs.targets);
+    if (!parsed.ok) return parsed;
+    const first = parsed.targets[0];
+    if (first === undefined) return { ok: false, error: "--night needs --target <repo>" };
     const hours = Number(pairs.flags.get("--hours") ?? DEFAULT_HOURS);
     if (!(hours > 0)) return { ok: false, error: "Invalid --hours value" };
     const cap = Number(pairs.flags.get("--cap") ?? DEFAULT_CAP);
     if (!Number.isInteger(cap) || cap < 1) return { ok: false, error: "Invalid --cap value" };
     const date = pairs.flags.get("--date") ?? todayIst(Date.now());
     if (!DATE.test(date)) return { ok: false, error: `Invalid --date value: ${date}` };
-    return { ok: true, options: { target, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record } };
+    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record } };
 }
 
 /** The night's folder, made absolute against the working directory. */
@@ -145,24 +171,33 @@ interface Streak {
     count: number;
 }
 
+interface TargetRun {
+    readonly repo: string;
+    readonly name: string;
+    readonly sonar: SonarClient;
+    readonly options: OnePatientOptions;
+    streak: Streak;
+    stoppedBy?: string;
+    idle: boolean;
+}
+
 interface Night {
     readonly args: NightArgs;
     readonly deps: NightDeps;
     readonly dir: string;
     readonly state: string;
     readonly log: NightLog;
-    readonly options: OnePatientOptions;
+    readonly targets: TargetRun[];
     readonly ledger: TrustLedger;
     readonly journal: FsyncJournalStore;
     readonly deadline: number;
-    readonly outcomes: Array<{ issueKey: string; outcome: Outcome }>;
+    readonly outcomes: Array<{ issueKey: string; outcome: Outcome; repo: string }>;
     readonly priorFailures: Map<string, number>;
     readonly receipts: string[];
     rounds: number;
     quietRounds: number;
     quietMs: number;
-    streak: Streak;
-    stoppedBy?: string;
+    turn: number;
 }
 
 function msLeft(n: Night): number {
@@ -199,19 +234,20 @@ function withoutExhausted(n: Night, issues: Issue[]): Issue[] {
     });
 }
 
-async function planRound(n: Night): Promise<WardPlan> {
-    await checkRevertsSafely(n.options, n.ledger);
-    const issues: Issue[] = await n.deps.sonar.openIssues();
+async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
+    await checkRevertsSafely(target.options, n.ledger);
+    const issues: Issue[] = await target.sonar.openIssues();
     const done = await finishedKeys(n.journal);
-    const open = await skipOpenWardPrs(n.options, issues);
+    const open = await skipOpenWardPrs(target.options, issues);
     const plan = addSkipped(triage({
         issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,
         cap: n.args.cap,
         budgetMinutes: Math.floor(msLeft(n) / 60_000),
     }), open.skipped);
-    writeWardPlan(join(n.dir, "ward.json"), plan);
-    n.log.event("triage", `round ${n.rounds}: ${plan.patients.length} patients planned`);
+    const wardFile = target === n.targets[0] ? "ward.json" : `ward-${target.name}.json`;
+    writeWardPlan(join(n.dir, wardFile), plan);
+    n.log.event("triage", `round ${n.rounds} on ${target.name}: ${plan.patients.length} patients planned`);
     return plan;
 }
 
@@ -223,46 +259,69 @@ async function failureCause(journal: FsyncJournalStore, issueKey: string): Promi
 }
 
 /** Counts failures in a row with one cause; the third stops new patients for the night. */
-async function trackOutcome(n: Night, issueKey: string, outcome: Outcome | undefined): Promise<void> {
+async function trackOutcome(n: Night, target: TargetRun, issueKey: string, outcome: Outcome | undefined): Promise<void> {
     if (outcome !== "failed") {
-        n.streak = { count: 0 };
+        target.streak = { count: 0 };
         return;
     }
     const cause = await failureCause(n.journal, issueKey);
-    n.streak = { cause, count: n.streak.cause === cause ? n.streak.count + 1 : 1 };
-    if (n.streak.count < SAME_FAILURE_LIMIT || n.stoppedBy !== undefined) return;
-    n.stoppedBy = cause;
-    n.log.event("night", `same failure ${SAME_FAILURE_LIMIT} times in a row: ${cause}; no new patients tonight`);
+    target.streak = { cause, count: target.streak.cause === cause ? target.streak.count + 1 : 1 };
+    if (target.streak.count < SAME_FAILURE_LIMIT || target.stoppedBy !== undefined) return;
+    target.stoppedBy = cause;
+    n.log.event("night", `${target.name}: same failure ${SAME_FAILURE_LIMIT} times in a row: ${cause}; no new patients tonight`);
 }
 
 const defaultHandlers = (options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Record<Stage, StageHandler> =>
     stageHandlers(options, patient, {}, ledger);
 
-async function runPatient(n: Night, patient: Patient): Promise<void> {
-    const handlers = (n.deps.handlersFor ?? defaultHandlers)(n.options, patient, n.ledger);
+async function runPatient(n: Night, target: TargetRun, patient: Patient): Promise<void> {
+    const handlers = (n.deps.handlersFor ?? defaultHandlers)(target.options, patient, n.ledger);
     const summary = await runWard({
         patients: [{ issueKey: patient.issueKey, ruleKey: patient.rule, title: patient.message }],
         handlers,
         journal: n.journal,
         log: n.log,
     });
-    n.outcomes.push(...summary.outcomes);
+    n.outcomes.push(...summary.outcomes.map((o) => ({ ...o, repo: target.repo })));
     n.receipts.push(worktreePath(n.state, patient));
-    await trackOutcome(n, patient.issueKey, summary.outcomes[0]?.outcome);
+    await trackOutcome(n, target, patient.issueKey, summary.outcomes[0]?.outcome);
+}
+
+interface RoundPlan {
+    readonly target: TargetRun;
+    readonly patients: readonly Patient[];
+}
+
+/** Plans the next target in turn that is neither stopped nor idle; a target that plans none is idle until the quiet check. */
+async function nextRound(n: Night): Promise<RoundPlan | undefined> {
+    const count = n.targets.length;
+    for (let step = 0; step < count; step++) {
+        const index = (n.turn + step) % count;
+        const target = n.targets[index];
+        if (target === undefined || target.stoppedBy !== undefined || target.idle) continue;
+        const patients = (await planTarget(n, target)).patients;
+        if (patients.length > 0) {
+            n.turn = (index + 1) % count;
+            return { target, patients };
+        }
+        target.idle = true;
+    }
+    return undefined;
 }
 
 async function runRounds(n: Night): Promise<void> {
     while (msLeft(n) > 0) {
         n.rounds++;
-        const patients = msLeft(n) >= MIN_PATIENT_MS && n.stoppedBy === undefined ? (await planRound(n)).patients : [];
-        if (patients.length === 0) {
+        const round = msLeft(n) >= MIN_PATIENT_MS ? await nextRound(n) : undefined;
+        if (round === undefined) {
             await waitQuiet(n);
+            for (const target of n.targets) target.idle = false;
             continue;
         }
         const from = n.outcomes.length;
-        for (const patient of patients) {
-            if (msLeft(n) < MIN_PATIENT_MS || n.stoppedBy !== undefined) break;
-            await runPatient(n, patient);
+        for (const patient of round.patients) {
+            if (msLeft(n) < MIN_PATIENT_MS || round.target.stoppedBy !== undefined) break;
+            await runPatient(n, round.target, patient);
         }
         await pauseIfNoProgress(n, from);
     }
@@ -289,8 +348,15 @@ function tally(outcomes: Night["outcomes"]): Record<Outcome, number> {
     return counts;
 }
 
+/** The night stops only when every target has stopped on a same-failure streak. */
+function nightStoppedBy(n: Night): string | undefined {
+    const stops = n.targets.flatMap((t) => (t.stoppedBy === undefined ? [] : [t.stoppedBy]));
+    return stops.length === n.targets.length && stops.length > 0 ? stops.join("; ") : undefined;
+}
+
 function finish(n: Night, start: number): NightSummary {
     const patients = tally(n.outcomes);
+    const stoppedBy = nightStoppedBy(n);
     const summary: NightSummary = {
         start: new Date(start).toISOString(),
         end: n.deps.now().toISOString(),
@@ -299,7 +365,12 @@ function finish(n: Night, start: number): NightSummary {
         receipts: n.receipts,
         quietRounds: n.quietRounds,
         quietMinutes: n.quietMs / 60_000,
-        ...(n.stoppedBy === undefined ? {} : { stoppedBy: n.stoppedBy }),
+        targets: n.targets.map((t) => ({
+            repo: t.repo,
+            patients: tally(n.outcomes.filter((o) => o.repo === t.repo)),
+            ...(t.stoppedBy === undefined ? {} : { stoppedBy: t.stoppedBy }),
+        })),
+        ...(stoppedBy === undefined ? {} : { stoppedBy }),
     };
     writeFileSync(join(n.state, "night-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
     n.log.event(
@@ -322,25 +393,40 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
 
 function withRecorder(deps: NightDeps, dir: string, target: string): NightDeps {
     const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), paths: { night: dir, target } });
-    return { ...deps, sonar: recordSonar(deps.sonar, recorder), recorder };
+    const sonarFor = deps.sonarFor;
+    return {
+        ...deps,
+        sonar: recordSonar(deps.sonar, recorder),
+        ...(sonarFor === undefined ? {} : { sonarFor: (projectKey: string) => recordSonar(sonarFor(projectKey), recorder) }),
+        recorder,
+    };
+}
+
+/** One target's own client, options and same-failure breaker; the client is the test fake when `sonarFor` is given. */
+function targetRun(deps: NightDeps, log: NightLog, state: string, spec: NightTarget): TargetRun {
+    const sonar = deps.sonarFor?.(spec.projectKey) ?? deps.sonar;
+    const plain: OnePatientOptions = {
+        targetRepo: spec.repo,
+        stateDir: state,
+        env: deps.env,
+        sonar,
+        log,
+        ...deps.ward,
+        openWardPrs: deps.openWardPrs,
+        projectKey: spec.projectKey,
+    };
+    const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
+    return { repo: spec.repo, name: basename(spec.repo), sonar, options, streak: { count: 0 }, idle: false };
 }
 
 async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, state: string): Promise<NightSummary> {
     const log = createNightLog(join(dir, "night.log"));
     if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
     const start = startTime(join(state, "night-start.json"), deps.now());
-    const projectKey = args.projectKey ?? deps.ward?.projectKey;
-    const plain: OnePatientOptions = {
-        targetRepo: args.target,
-        stateDir: state,
-        env: deps.env,
-        sonar: deps.sonar,
-        log,
-        ...deps.ward,
-        openWardPrs: deps.openWardPrs,
-        ...(projectKey === undefined ? {} : { projectKey }),
-    };
-    const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
+    const specs = args.targets ?? [{ repo: args.target, projectKey: PROJECT }];
+    const targets = specs.map((spec) => targetRun(deps, log, state, spec));
+    const first = targets[0];
+    if (first === undefined) throw new Error("--night needs --target <repo>");
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {
         args,
@@ -348,7 +434,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         dir,
         state,
         log,
-        options,
+        targets,
         ledger: openLedger(join(state, "trust-ledger.json")),
         journal,
         priorFailures: await failuresFromJournal(journal),
@@ -358,14 +444,14 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
         rounds: 0,
         quietRounds: 0,
         quietMs: 0,
-        streak: { count: 0 },
+        turn: 0,
     };
     await runRounds(n);
     const summary = finish(n, start);
     await writeHandover({
         nightDir: dir,
         date: args.date,
-        github: deps.handoverGithub ?? realHandoverGithub(args.target, options.run),
+        github: deps.handoverGithub ?? realHandoverGithub(first.repo, first.options.run),
         log: (message) => log.event("handover", message),
     });
     return summary;
@@ -388,7 +474,7 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
 export async function runNightCommand(args: NightArgs, env: Env = process.env): Promise<number> {
     const token = env.SONAR_TOKEN;
     if (token === undefined || token.trim() === "") throw new Error("SONAR_TOKEN is not set");
-    const sonar = createSonarClient({ token, organization: ORG, projectKey: PROJECT });
-    await runNight(args, { env, sonar, now: () => new Date() });
+    const sonarFor = (projectKey: string): SonarClient => createSonarClient({ token, organization: ORG, projectKey });
+    await runNight(args, { env, sonar: sonarFor(PROJECT), sonarFor, now: () => new Date() });
     return 0;
 }

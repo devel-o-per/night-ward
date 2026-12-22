@@ -11,6 +11,14 @@ until a new recording replays cleanly with it, from a clean clone.
 **Never:** weaken the gate, exclude code from coverage, suppress issues, or skip hard patients. Below 85%: report the real number and why.
 **Money:** $6 in total, $1.50 of it kept for the night. Everything before the night must stay under $4.50; tell the owner before it would not.
 
+**Scope is frozen (owner, 13:43).** No new features or specs, unless a bug could merge something wrong, lose data, end the night or miscount healed. Everything else goes in `runs/cleanup-list.md`. Where an older line below disagrees with this block, this block counts.
+- **Order:** `14e6`, `14e6b`, `14e2`, `14e2b`, `14e2c`, `10b`, `10b1`, `10b2`, `10b3`, `10e`, `10e1`, `10e1b`, `10e2`, `10e3`, `14b`, `14b2`, `14b3`, `10c`, `10d`, reviewer (`12a`-`12c`), sql-formatter (`10a`, then install and one real patient).
+  Only if everything else is ready: `11` memory between nights, `13` ts-jest, `14e5`.
+- **Rehearsal:** about 8 patients, not all. They cover the different failure types: low coverage, `void`, S8786, S2310, a bad import. The list is chosen and committed before it starts; the others stay for tonight.
+- **Models:** if the rehearsal shows that Haiku's second attempt rarely works, use Sonnet from attempt 2. First show the owner the numbers and the expected cost. It must stay within the night's $1.50.
+- **Go/no-go at 22:00.** Not ready: midnight. Still not ready at midnight: tell the owner what is missing, do not rush.
+- **15:15:** send the owner a short timeline: what is left, the time for each part, a realistic start.
+
 **Building before the run ends** (owner, 09:30): only once the log shows `ward quiet` for 15 minutes with no patient in progress. One job at a time,
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
@@ -121,6 +129,8 @@ After the official run ends (15:14 IST):
 - 13:42:02 IST: finish build 14e7d-sonar-test-clock, exit 0, 87 s
 - 13:42:02 IST: start tests for 14e7d-sonar-test-clock (6075 MB available)
 - 13:43:03 IST: finish tests for 14e7d-sonar-test-clock, exit 0, 61 s
+- 13:43:29 IST: start build 14e6-safety-tests (6100 MB available)
+- 13:44:14 IST: finish build 14e6-safety-tests, exit 1, 46 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -473,6 +483,8 @@ foreman's recommended options.
 | 2026-12-22 13:40 | 14e7c-sonar-retries | stopped by the foreman at 13:41 | claude-haiku-5-5 | An old test waited 15 minutes for real, because server errors are now repeated. Every test now has a 2-minute limit. Goes on in 14e7d. $0.022 |
 | 2026-12-22 13:41 | 14e7d-sonar-test-clock | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0094, all builds $2.1020 of $4.50 |
 | 2026-12-22 13:43 | 14e7d-sonar-test-clock | built, on build/crew | claude-haiku-5-5 | 14e7b, 14e7c and 14e7d together; only the 2 tests that need demo/recording/ fail. $0.057 |
+| 2026-12-22 13:44 | 14e6-safety-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0063, all builds $2.1083 of $4.50 |
+| 2026-12-22 13:44 | 14e6-safety-tests | session ended by Tirion's permission check at 13:44, nothing written; started again | claude-haiku-5-5 | The builder tried a command that cannot be checked in advance. The permission setting stays as it is. $0.006 |
 
 ## Gemini usage (builds)
 

@@ -49,9 +49,26 @@ export interface SurgeryReceipt {
 
 const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&amp;": "&" };
 
+/** Replaces each tag, from `<` to the next `>`, with a space; a `<` with no `>` after it stays as text. */
+function stripTags(html: string): string {
+    let out = "";
+    let i = 0;
+    while (i < html.length) {
+        const close = html[i] === "<" ? html.indexOf(">", i + 1) : -1;
+        if (close === -1) {
+            out += html[i];
+            i++;
+        } else {
+            out += " ";
+            i = close + 1;
+        }
+    }
+    return out;
+}
+
 /** SonarQube's HTML rule description as plain text. */
 export function plainText(html: string): string {
-    const untagged = html.replace(/<[^>]*>/g, " ");
+    const untagged = stripTags(html);
     const decoded = Object.entries(ENTITIES).reduce((text, [entity, char]) => text.split(entity).join(char), untagged);
     return decoded.split(/\s/).filter((part) => part !== "").join(" ");
 }

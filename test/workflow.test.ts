@@ -22,6 +22,12 @@ describe("runWard", () => {
         rmSync(tempDir, { recursive: true, force: true });
     });
 
+    /** The `status` of a journal result, or undefined when the result has none. */
+const statusOf = (result: unknown): string | undefined => {
+    if (typeof result !== "object" || result === null || !("status" in result)) return undefined;
+    return typeof result.status === "string" ? result.status : undefined;
+};
+
     const createTestSetup = () => {
         const log = createNightLog(logPath);
         const journal = new FsyncJournalStore(journalPath);
@@ -40,7 +46,13 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(2);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             handlers[stage] = async () => ({ status: "done", note: `completed ${stage}` });
         }
@@ -67,7 +79,13 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(1);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             handlers[stage] = async () => ({ status: "done", note: `completed ${stage}` });
         }
@@ -92,7 +110,13 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(1);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         handlers.triage = async () => ({ status: "done", note: "done" });
         handlers.pin = async () => ({ status: "parked", note: "parked for review" });
         handlers.fix = async () => ({ status: "done", note: "done" });
@@ -121,7 +145,13 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(2);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             handlers[stage] = async (_patient, _context) => {
                 if (stage === "fix" && _patient.issueKey === "TEST-1") {
@@ -150,7 +180,13 @@ describe("runWard", () => {
         const patients = createPatients(1);
 
         // Pre-populate journal with all stages succeeded
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             handlers[stage] = async () => ({ status: "done", note: `completed ${stage}` });
         }
@@ -179,14 +215,18 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(2);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             handlers[stage] = async () => ({ status: "done", note: `completed ${stage}` });
         }
 
-        // Run first patient completely, then kill before second patient
-        // Actually, we simulate by pre-populating journal for first patient
-        // and running with both patients
+        // Run the first patient alone to fill the journal, then run both patients.
         assert.ok(patients[0] !== undefined);
         await runWard({ patients: [patients[0]!], handlers, journal, log });
 
@@ -211,7 +251,13 @@ describe("runWard", () => {
         const { log, journal } = createTestSetup();
         const patients = createPatients(1);
 
-        const handlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const handlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         handlers.triage = async () => ({ status: "done", note: "done" });
         handlers.pin = async () => ({ status: "parked", note: "parked" });
         handlers.fix = async () => ({ status: "done", note: "done" });
@@ -224,7 +270,13 @@ describe("runWard", () => {
 
         // Spy handlers to ensure none are called on the second run
         let handlerCalled = false;
-        const spyHandlers: Record<Stage, StageHandler> = {} as Record<Stage, StageHandler>;
+        const spyHandlers: Record<Stage, StageHandler> = {
+            triage: async () => ({ status: "done", note: "" }),
+            pin: async () => ({ status: "done", note: "" }),
+            fix: async () => ({ status: "done", note: "" }),
+            verify: async () => ({ status: "done", note: "" }),
+            discharge: async () => ({ status: "done", note: "" }),
+        };
         for (const stage of STAGES) {
             spyHandlers[stage] = async () => {
                 handlerCalled = true;
@@ -280,7 +332,7 @@ describe("runWard", () => {
         const listRes = await journalCopy.list({ epochId: "night" });
         // runWard records fix as "skipped" (pin is parked); fix must never have run.
         const fixRecords = listRes.filter(r => r.stepId === "fix");
-        assert.ok(fixRecords.every(r => (r.result as { status?: string }).status === "skipped"));
+        assert.ok(fixRecords.every(r => statusOf(r.result) === "skipped"));
         assert.equal(fixCalled, false);
     });
 

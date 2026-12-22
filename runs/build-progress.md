@@ -393,6 +393,10 @@ After the official run ends (15:14 IST):
 - 20:28:43 IST: finish build 10d2-no-hidden-patients, exit 0, 128 s
 - 20:28:43 IST: start tests for 10d2-no-hidden-patients (5810 MB available)
 - 20:30:00 IST: finish tests for 10d2-no-hidden-patients, exit 0, 76 s
+- 20:30:16 IST: start build 10f0-nurse-line (5819 MB available)
+- 20:31:43 IST: finish build 10f0-nurse-line, exit 0, 87 s
+- 20:31:43 IST: start tests for 10f0-nurse-line (5783 MB available)
+- 20:33:05 IST: finish tests for 10f0-nurse-line, exit 0, 82 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -905,6 +909,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 20:26 | 10d-three-rates | built, on build/crew | claude-haiku-5-5 | Known fault: the night's row leaves out issues healed in the rehearsal; corrected next in 10d2 |
 | 2026-12-22 20:28 | 10d2-no-hidden-patients | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0199, all builds $4.1814 of $4.50 |
 | 2026-12-22 20:30 | 10d2-no-hidden-patients | built, on build/crew | claude-haiku-5-5 | Right on the real rehearsal files and on a made-up night. 670 of 673, 1 skipped (needs state/), 2 need the demo recording |
+| 2026-12-22 20:31 | 10f0-nurse-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0140, all builds $4.1954 of $4.50 |
+| 2026-12-22 20:33 | 10f0-nurse-line | built, on build/crew | claude-haiku-5-5 | Unknown patients still read as 0 seen; corrected in 10f |
 
 ## Gemini usage (builds)
 

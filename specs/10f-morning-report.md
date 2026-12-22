@@ -1,6 +1,6 @@
 # Task 10f: the one-minute morning report
 
-Needs 10f0, 10c3 and 10c2b: `timeWorkedOf`, `titleOf` and `Night` are in `src/handover/render-md.ts`. Create `src/handover/morning.ts` and `test/morning.test.ts`. Edit nothing else. Task 10f2 puts it in the files and the GitHub issue.
+Needs 10f0, 10c3 and 10c2b: `timeWorkedOf`, `titleOf` and `Night` are in `src/handover/render-md.ts`. Create `src/handover/morning.ts` and `test/morning.test.ts`. Edit nothing else, except `src/handover/nurse-line.ts` and `test/nurse-line.test.ts` for number 5. Task 10f2 puts it in the files and the GitHub issue.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -17,6 +17,7 @@ Run 1's handover had 97,839 characters. GitHub refused it as an issue, and nobod
    the first PR. What does not fit is counted in one last line: `and <n> more in the full report`. Nothing to do: `Nothing. Have your coffee.`
 4. `## What went wrong`: at most 5 lines in plain words, from the incidents, the errors and the park reasons, largest group first: what happened, how often, and what it meant. No commands, stack traces or session ids. Nothing went wrong: `Nothing that we know of.`
 5. The Charge Nurse's line, in italics, after `Charge Nurse:`: `nurseLine(night)` from `src/handover/nurse-line.ts` (task 10f0).
+   Two corrections there: with unknown patients the line is `I cannot read tonight's charts, so I am not signing anything.`, never `0 patients seen`; and the reverted row counts reverted rules, so its text becomes `Fixes for <n> rule<s> came back. I have stopped signing for them.`
 6. The links: `[Full report] · [Log] · [Every issue of the night]`. A missing one is left out.
 7. Titles from SonarQube and error texts are cut to 100 characters, and a line never contains a line break, `|`, `<` or a raw `@name`.
 

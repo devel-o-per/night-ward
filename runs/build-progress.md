@@ -137,6 +137,8 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - 12 from earlier nights (PRs 2-13, all green). The crew treats them again on new branches, so each can get a second PR. The old PRs are not changed.
   - 3 whose last step failed on the network (PRs 36, 39, 41). The crew goes on at that last step.
   - Nobody touches the run. The fix is already in the build branch (`bbf6b25`). Builds stopped at 12:19 and wait for 15 quiet minutes.
+- 12:26: repeats so far: one parked (tests failed), one passed again (PR 43, a duplicate of PR 3, left open), one waiting for its gate (PR 44, a duplicate of PR 4). Rules that earned trust this morning let the crew merge a repeat by itself when its gate is green, so
+  some duplicates may be merged. Repeats also add to a rule's count of clean fixes, although the issue is the same. That count belongs to this run only.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 

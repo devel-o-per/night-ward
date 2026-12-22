@@ -38,3 +38,4 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - `awaitGate` logs nothing while it waits for SonarQube, up to 20 minutes (the gap in run 1's log). One line every 5 minutes would explain it.
 - `test/lock.test.ts` "a live holder ... at least 3 x ttlMs" failed once at 15:39 under load and passed in every other run (15 of 15 alone): its lock times are very short. The real lock uses longer ones.
 - `meta.json`'s checksum covers `calls.jsonl` only; it could cover `judges.json` too.
+- `test/ward.test.ts`, "the planned commit is the new one": it looks for `" diff "` in the calls, but the call starts with `diff`; compare with `startsWith("diff")`. Also a night-level test that the handlers get the moved line.

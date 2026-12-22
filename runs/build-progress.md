@@ -287,6 +287,14 @@ After the official run ends (15:14 IST):
 - 16:09:04 IST: finish build 10e3b-moved-lines, exit 0, 148 s
 - 16:09:04 IST: start tests for 10e3b-moved-lines (6143 MB available)
 - 16:10:10 IST: finish tests for 10e3b-moved-lines, exit 0, 66 s
+- 16:11:20 IST: start build 10e3g-analysed-main (6150 MB available)
+- 16:12:27 IST: finish build 10e3g-analysed-main, exit 0, 67 s
+- 16:12:27 IST: start tests for 10e3g-analysed-main (6120 MB available)
+- 16:13:32 IST: finish tests for 10e3g-analysed-main, exit 0, 65 s
+- 16:13:32 IST: start build 10e3h-line-at-base (6117 MB available)
+- 16:16:38 IST: finish build 10e3h-line-at-base, exit 0, 187 s
+- 16:16:38 IST: start tests for 10e3h-line-at-base (6132 MB available)
+- 16:17:44 IST: finish tests for 10e3h-line-at-base, exit 0, 65 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -757,6 +765,9 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:05 | 10e3f-fixture-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0123, all builds $3.6265 of $4.50 |
 | 2026-12-22 16:06 | 10e3f-fixture-tests | built, on build/crew | claude-haiku-5-5 | with 10e3, 10e3a, 10e3d and 10e3e; 537 of 539 tests, the other 2 need the demo recording |
 | 2026-12-22 16:09 | 10e3b-moved-lines | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0223, all builds $3.6487 of $4.50 |
+| 2026-12-22 16:12 | 10e3g-analysed-main | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0101, all builds $3.6588 of $4.50 |
+| 2026-12-22 16:16 | 10e3h-line-at-base | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0321, all builds $3.6909 of $4.50 |
+| 2026-12-22 16:18 | 10e3h-line-at-base | built, on build/crew | claude-haiku-5-5 | with 10e3b and 10e3g; 550 of 552 tests, the other 2 need the demo recording |
 
 ## Gemini usage (builds)
 

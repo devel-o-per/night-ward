@@ -343,6 +343,12 @@ After the official run ends (15:14 IST):
 - 18:46:08 IST: finish build 15a-simple-rules-merge, exit 0, 149 s
 - 18:46:08 IST: start tests for 15a-simple-rules-merge (6241 MB available)
 - 18:47:15 IST: finish tests for 15a-simple-rules-merge, exit 0, 67 s
+- 18:47:38 IST: start build 15b-behaviour-compare (6217 MB available)
+- 18:49:05 IST: finish build 15b-behaviour-compare, exit 1, 87 s
+- 18:49:29 IST: start build 15b-behaviour-compare (6209 MB available)
+- 18:54:22 IST: finish build 15b-behaviour-compare, exit 0, 292 s
+- 18:54:22 IST: start tests for 15b-behaviour-compare (6187 MB available)
+- 18:55:38 IST: finish tests for 15b-behaviour-compare, exit 0, 77 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -830,6 +836,10 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:57 | 14b4c-clearing-at-night | built, on build/crew | claude-haiku-5-5 | with 14b3, 14b3b, 14b4 and 14b4b; 599 of 601 tests, the other 2 need the demo recording |
 | 2026-12-22 18:46 | 15a-simple-rules-merge | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0222, all builds $3.9312 of $4.50 |
 | 2026-12-22 18:47 | 15a-simple-rules-merge | built, on build/crew | claude-haiku-5-5 | Only S9383 and S7773 can be merged by the crew; all other rules wait for a person |
+| 2026-12-22 18:48 | 15b-behaviour-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0000, all builds $3.9312 of $4.50 |
+| 2026-12-22 18:48 | 15b-behaviour-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0000, all builds $3.9312 of $4.50 |
+| 2026-12-22 18:54 | 15b-behaviour-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0392, all builds $3.9704 of $4.50 |
+| 2026-12-22 18:56 | 15b-behaviour-compare | built, on build/crew | claude-haiku-5-5 | On 8 real PRs: changed for 35, 36, 46, 61; same for 49, 59, 60; 58 not compared (class method). Not connected yet (15c) |
 
 ## Gemini usage (builds)
 

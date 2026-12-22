@@ -18,7 +18,7 @@ patient or memory runs low, and logs the times below. Builds use Haiku only: a G
 handover reads. If Haiku leaves the
 same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
 Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
-Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e6` (every GitHub call, safety tests), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5` (every GitHub call, safety tests), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -32,7 +32,7 @@ After the official run ends (15:14 IST):
    HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e6`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -90,6 +90,9 @@ After the official run ends (15:14 IST):
 - 12:14:10 IST: start tests for 14e3c-lost-reply-tests (6064 MB available)
 - 12:15:10 IST: finish tests for 14e3c-lost-reply-tests, exit 0, 61 s
 - 12:15:53 IST: start build 14e4-no-hanging-calls (6085 MB available)
+- 12:17:39 IST: finish build 14e4-no-hanging-calls, exit 0, 105 s
+- 12:17:39 IST: start tests for 14e4-no-hanging-calls (6069 MB available)
+- 12:18:39 IST: finish tests for 14e4-no-hanging-calls, exit 0, 60 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -406,6 +409,8 @@ foreman's recommended options.
 | 2026-12-22 12:04 | 14e3-every-github-call | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0232, all builds $1.9605 of $4.50 |
 | 2026-12-22 12:10 | 14e3b-github-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0361, all builds $1.9966 of $4.50 |
 | 2026-12-22 12:14 | 14e3c-lost-reply-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0268, all builds $2.0234 of $4.50 |
+| 2026-12-22 12:17 | 14e4-no-hanging-calls | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0125, all builds $2.0358 of $4.50 |
+| 2026-12-22 12:19 | 14e, 14e3, 14e3b, 14e3c, 14e4 part 1 | built, on build/crew | claude-haiku-5-5 | 346 of 348 tests; the other 2 need demo/recording/. Five sessions, $0.134 |
 
 ## Gemini usage (builds)
 

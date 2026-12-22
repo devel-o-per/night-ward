@@ -33,4 +33,8 @@ only when collecting quotes for this note. Since then the build script prints th
 A tool's `completed` means that the session ended, not that the job is done. The missing tests were caught by the test run and the code review, and nothing was committed until they existed.
 
 ## How it ended
-Open: filled in when the work is committed.
+**14e4, 12:15 to 12:17, session `sess_705acb9e37a5851f`,** still `claude-haiku-5-5`, finished the three leftovers. Its message this time: "Part 1 is done, but parts 2 and 3 are not started, so the spec is not
+complete." Part 1 was the leftovers; parts 2 and 3 were a separate job (a time limit on calls) and moved to a new spec.
+
+Type check clean, 346 of 348 tests passed; the two others wait for the demo recording. Only then was the work committed, as `bbf6b25` on the build branch, with all five sessions credited, the first being 14e
+itself. The four sessions of this story (14e3, 14e3b, 14e3c, 14e4) cost $0.099.

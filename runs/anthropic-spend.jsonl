@@ -100,3 +100,5 @@
 {"at":"2026-12-22T08:25:06+00:00","task":"14e2-wait-for-haiku","model":"anthropic:claude-haiku-5-5","usd":0.025489,"input":607946,"cached":556593,"cache_write":51307,"output":27059,"requests":15,"source":"tirion-result"}
 {"at":"2026-12-22T08:29:36+00:00","task":"14e2b-haiku-wiring","model":"anthropic:claude-haiku-5-5","usd":0.032508,"input":1159050,"cached":1097247,"cache_write":61729,"output":27708,"requests":25,"source":"tirion-result"}
 {"at":"2026-12-22T08:34:44+00:00","task":"14e2c-network-is-no-failure","model":"anthropic:claude-haiku-5-5","usd":0.030567,"input":1054655,"cached":997238,"cache_write":57351,"output":26910,"requests":23,"source":"tirion-result"}
+{"at":"2026-12-22T08:38:10+00:00","task":"14e2d-network-turn-tests","model":"anthropic:claude-sonnet-5-5","usd":0.26315,"input":430086,"cached":377199,"cache_write":52847,"output":9324,"requests":12,"source":"tirion-result"}
+{"at":"2026-12-22T08:38:52+00:00","task":"14e2d-network-turn-tests","model":"anthropic:claude-sonnet-5-5","usd":0.04373,"input":17209,"cached":0,"cache_write":17205,"output":71,"requests":1,"source":"tirion-result"}

@@ -215,6 +215,10 @@ After the official run ends (15:14 IST):
 - 15:05:04 IST: finish build 10e0-eslint-judge, exit 0, 107 s
 - 15:05:04 IST: start tests for 10e0-eslint-judge (6052 MB available)
 - 15:06:11 IST: finish tests for 10e0-eslint-judge, exit 0, 66 s
+- 15:06:46 IST: start build 10e1-silenced (6072 MB available)
+- 15:09:34 IST: finish build 10e1-silenced, exit 0, 168 s
+- 15:09:34 IST: start tests for 10e1-silenced (5970 MB available)
+- 15:10:40 IST: finish tests for 10e1-silenced, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -612,6 +616,7 @@ foreman's recommended options.
 | 2026-12-22 15:02 | 10e-issue-gone | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0152, all builds $3.0087 of $4.50 |
 | 2026-12-22 15:05 | 10e0-eslint-judge | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0150, all builds $3.0236 of $4.50 |
 | 2026-12-22 15:06 | 10e0-eslint-judge | built, on build/crew | claude-haiku-5-5 | 10e and 10e0 together; 478 of 480 tests, the other 2 need demo/recording/. Not connected yet; the real plugins are tested after today's run. $0.030 |
+| 2026-12-22 15:09 | 10e1-silenced | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0293, all builds $3.0529 of $4.50 |
 
 ## Gemini usage (builds)
 

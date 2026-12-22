@@ -271,6 +271,7 @@ After the official run ends (15:14 IST):
 - 15:54:56 IST: finish build 10e3a-old-night-tests, exit 0, 128 s
 - 15:54:56 IST: start tests for 10e3a-old-night-tests (6212 MB available)
 - 15:55:58 IST: finish tests for 10e3a-old-night-tests, exit 0, 61 s
+- 15:56:25 IST: start build 10e3d-record-the-check (6198 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

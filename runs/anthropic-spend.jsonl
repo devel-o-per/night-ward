@@ -141,3 +141,4 @@
 {"at":"2026-12-22T10:52:48+00:00","task":"14b-treatable","model":"anthropic:claude-haiku-5-5","usd":0.00719,"input":151738,"cached":129834,"cache_write":21880,"output":6331,"requests":6,"source":"tirion-result"}
 {"at":"2026-12-22T10:57:03+00:00","task":"14b2-pool-file","model":"anthropic:claude-haiku-5-5","usd":0.028223,"input":758950,"cached":698840,"cache_write":60060,"output":27494,"requests":16,"source":"tirion-result"}
 {"at":"2026-12-22T11:03:25+00:00","task":"14b2b-pool-wiring","model":"anthropic:claude-haiku-5-5","usd":0.027996,"input":885414,"cached":826971,"cache_write":58391,"output":24888,"requests":17,"source":"tirion-result"}
+{"at":"2026-12-22T11:09:19+00:00","task":"14b3-close-and-retry","model":"anthropic:claude-haiku-5-5","usd":0.03534,"input":752794,"cached":686587,"cache_write":66157,"output":40449,"requests":15,"source":"tirion-result"}

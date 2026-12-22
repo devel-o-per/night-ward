@@ -369,6 +369,10 @@ After the official run ends (15:14 IST):
 - 19:19:06 IST: finish build 10c3-time-and-behaviour, exit 0, 87 s
 - 19:19:06 IST: start tests for 10c3-time-and-behaviour (6091 MB available)
 - 19:20:28 IST: finish tests for 10c3-time-and-behaviour, exit 0, 82 s
+- 19:21:19 IST: start build 10c4-parked-tests (6134 MB available)
+- 19:22:46 IST: finish build 10c4-parked-tests, exit 0, 87 s
+- 19:22:46 IST: start tests for 10c4-parked-tests (6107 MB available)
+- 19:24:24 IST: finish tests for 10c4-parked-tests, exit 0, 97 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -869,6 +873,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 19:17 | 10c-handover-reasons | built, on build/crew | claude-haiku-5-5 | Part of 10c; tried on run 1's real files (5 of 9 parked: low coverage). The rest follows in 10c3 and 10c4 |
 | 2026-12-22 19:19 | 10c3-time-and-behaviour | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0142, all builds $4.0691 of $4.50 |
 | 2026-12-22 19:20 | 10c3-time-and-behaviour | built, on build/crew | claude-haiku-5-5 | Run 1's real files give 3 h 0 min worked, 3 h 15 min watch |
+| 2026-12-22 19:22 | 10c4-parked-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0114, all builds $4.0806 of $4.50 |
+| 2026-12-22 19:24 | 10c4-parked-tests | built, on build/crew | claude-haiku-5-5 | 641 of 643, the other 2 need the demo recording |
 
 ## Gemini usage (builds)
 

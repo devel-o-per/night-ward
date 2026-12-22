@@ -1,0 +1,561 @@
+{
+  "decidedAt": "2026-12-22T15:59:21.425Z",
+  "rehearsal": false,
+  "definition": "Treatable: every open issue that is not in a test file, unless it already has an open Night Ward PR whose gate is OK on the PR's latest commit and whose fix is confirmed when the run starts. An issue whose open PR has a red, pending or missing gate, or a fix that failed or was not confirmed, is treatable. (Full text: runs/second-run-definition.md.)",
+  "issues": [
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y6",
+      "rule": "typescript:S2310",
+      "path": "src/matcherIndex.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y7",
+      "rule": "typescript:S2310",
+      "path": "src/matcherIndex.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y-",
+      "rule": "typescript:S2871",
+      "path": "src/util/util.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y_",
+      "rule": "typescript:S2871",
+      "path": "src/util/util.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y9",
+      "rule": "typescript:S2310",
+      "path": "src/util/util.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxg--VPDTCjKO5zd",
+      "rule": "typescript:S2187",
+      "path": "test/conformance.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y4",
+      "rule": "typescript:S8786",
+      "path": "src/model/model.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y5",
+      "rule": "typescript:S3516",
+      "path": "src/model/model.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yr",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5ys",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yt",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yu",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y0",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y1",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y2",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zA",
+      "rule": "typescript:S2201",
+      "path": "src/util/ip.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxgF-VPDTCjKO5zQ",
+      "rule": "typescript:S2699",
+      "path": "test/model/model.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgf-VPDTCjKO5zV",
+      "rule": "typescript:S2699",
+      "path": "test/model.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgm-VPDTCjKO5zZ",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgm-VPDTCjKO5za",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgm-VPDTCjKO5zb",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgm-VPDTCjKO5zc",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgm-VPDTCjKO5zY",
+      "rule": "typescript:S2699",
+      "path": "test/util.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zG",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zJ",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "already treated"
+    },
+    {
+      "key": "AaKYuxgI-VPDTCjKO5zR",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgI-VPDTCjKO5zT",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgI-VPDTCjKO5zS",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgI-VPDTCjKO5zU",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgj-VPDTCjKO5zW",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    },
+    {
+      "key": "AaKYuxgj-VPDTCjKO5zX",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "target": "node-casbin",
+      "class": "test file"
+    }
+  ],
+  "openPrs": [
+    {
+      "number": 61,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/61",
+      "branch": "ward/typescript-S8786-AaKYuxfS-8483a3",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zH",
+      "latestCommit": "59e35c08b30c5542026e3d3ce6b8df404ebc340f",
+      "analysedCommit": "59e35c08b30c5542026e3d3ce6b8df404ebc340f",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 60,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/60",
+      "branch": "ward/typescript-S2310-AaKYuxfO-6484a5",
+      "issueKey": "AaKYuxfO-VPDTCjKO5y9",
+      "latestCommit": "223dd9f90a8e427276cdd60a989cda161eb8edd6",
+      "analysedCommit": "223dd9f90a8e427276cdd60a989cda161eb8edd6",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 59,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/59",
+      "branch": "ward/typescript-S2310-AaKYuxfK-44ace4",
+      "issueKey": "AaKYuxfK-VPDTCjKO5y7",
+      "latestCommit": "2439c21588f17b7240a6b52af05415be2ffedb9d",
+      "analysedCommit": "2439c21588f17b7240a6b52af05415be2ffedb9d",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 58,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/58",
+      "branch": "ward/typescript-S8786-AaKYuxeo-b56bc1",
+      "issueKey": "AaKYuxeo-VPDTCjKO5y4",
+      "latestCommit": "9cb5ccf23ee8441604f440d179dc32149d889ac6",
+      "analysedCommit": "9cb5ccf23ee8441604f440d179dc32149d889ac6",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 56,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/56",
+      "branch": "ward/typescript-S9383-AaKYuxb--1048bd",
+      "issueKey": "AaKYuxb--VPDTCjKO5ys",
+      "latestCommit": "09cddd8980bfc7717ef119cabbc625a99f136555",
+      "analysedCommit": "09cddd8980bfc7717ef119cabbc625a99f136555",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 55,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/55",
+      "branch": "ward/typescript-S9383-AaKYuxb--d9bb2f",
+      "issueKey": "AaKYuxb--VPDTCjKO5yr",
+      "latestCommit": "add290070785039babf7a7fde4a28895e6888f38",
+      "analysedCommit": "add290070785039babf7a7fde4a28895e6888f38",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 54,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/54",
+      "branch": "ward/typescript-S9383-AaKYuxb--36d20b",
+      "issueKey": "AaKYuxb--VPDTCjKO5y1",
+      "latestCommit": "4cc3776ca0528a2fd7c784aac478b4d49ea758cc",
+      "analysedCommit": "4cc3776ca0528a2fd7c784aac478b4d49ea758cc",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 42,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/42",
+      "branch": "ward/typescript-S7773-AaKYuxfQ-121fd7",
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zF",
+      "latestCommit": "34485549e43508a025138a70204febdd2f77dd7d",
+      "analysedCommit": "34485549e43508a025138a70204febdd2f77dd7d",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint, SonarQube scratch project"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 40,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/40",
+      "branch": "ward/typescript-S7773-AaKYuxfQ-e8123f",
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zD",
+      "latestCommit": "a390e5da7f2c1a044eb593aaccf9e0d73fe1f997",
+      "analysedCommit": "a390e5da7f2c1a044eb593aaccf9e0d73fe1f997",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint, SonarQube scratch project"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 38,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/38",
+      "branch": "ward/typescript-S8786-AaKYuxfS-88a6b7",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zM",
+      "latestCommit": "6a295d9a7969b98d78bc090ce01433803e9d4ffa",
+      "gate": "PENDING",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 35,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/35",
+      "branch": "ward/typescript-S8786-AaKYuxfS-da1917",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zJ",
+      "latestCommit": "1ed62aab118071f973cfbf332781b51433f295c5",
+      "analysedCommit": "1ed62aab118071f973cfbf332781b51433f295c5",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint, SonarQube scratch project"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 34,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/34",
+      "branch": "ward/typescript-S8786-AaKYuxfS-72797c",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zI",
+      "latestCommit": "13dad5af07d22b7eebacb97bee2e6c15541d78cf",
+      "analysedCommit": "13dad5af07d22b7eebacb97bee2e6c15541d78cf",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 26,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/26",
+      "branch": "ward/typescript-S9383-AaKYuxb--8cad47",
+      "issueKey": "AaKYuxb--VPDTCjKO5yu",
+      "latestCommit": "4ea5cd8803aabc9913427587970f96a44ea228a6",
+      "analysedCommit": "4ea5cd8803aabc9913427587970f96a44ea228a6",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 22,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/22",
+      "branch": "ward/typescript-S9383-AaKYuxb--9fae9c",
+      "issueKey": "AaKYuxb--VPDTCjKO5y3",
+      "latestCommit": "2c84fda34d4ca62e4f2ccaf55cb4dd914b5790b6",
+      "analysedCommit": "2c84fda34d4ca62e4f2ccaf55cb4dd914b5790b6",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 19,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/19",
+      "branch": "ward/typescript-S2871-AaKYuxfO-afa788",
+      "issueKey": "AaKYuxfO-VPDTCjKO5y-",
+      "latestCommit": "23f6c59ec81416d9a8a6c3664fb6e93732f9dceb",
+      "analysedCommit": "23f6c59ec81416d9a8a6c3664fb6e93732f9dceb",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint, SonarQube scratch project"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 12,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/12",
+      "branch": "ward/typescript-S7773-AaKYuxfQ",
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zB",
+      "latestCommit": "f19fc6d9a73dcf10372d6b7af73797bcaefd5836",
+      "analysedCommit": "f19fc6d9a73dcf10372d6b7af73797bcaefd5836",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 10,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/10",
+      "branch": "ward/typescript-S2201-AaKYuxfQ",
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zA",
+      "latestCommit": "e3df42aca9d1a21b165309019c2bef41e29b3d73",
+      "analysedCommit": "e3df42aca9d1a21b165309019c2bef41e29b3d73",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 8,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/8",
+      "branch": "ward/typescript-S8786-AaKYuxfS",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zG",
+      "latestCommit": "6365ebea92165079da34c90728639389f644a150",
+      "analysedCommit": "6365ebea92165079da34c90728639389f644a150",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 6,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/6",
+      "branch": "ward/typescript-S2310-AaKYuxfK",
+      "issueKey": "AaKYuxfK-VPDTCjKO5y6",
+      "latestCommit": "e1ef0aaeaa33aa17eba89800b9f5528d54d72185",
+      "analysedCommit": "e1ef0aaeaa33aa17eba89800b9f5528d54d72185",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 4,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/4",
+      "branch": "ward/typescript-S9383-AaKYuxb-",
+      "issueKey": "AaKYuxb--VPDTCjKO5y0",
+      "latestCommit": "1dbb94cd8ddf1a034aa5d868a85b0a0aa6e2bfe6",
+      "analysedCommit": "1dbb94cd8ddf1a034aa5d868a85b0a0aa6e2bfe6",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 3,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/3",
+      "branch": "ward/typescript-S2871-AaKYuxfO",
+      "issueKey": "AaKYuxfO-VPDTCjKO5y_",
+      "latestCommit": "07c1f7970974edd868e0360d46a6c3145292da58",
+      "analysedCommit": "07c1f7970974edd868e0360d46a6c3145292da58",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "judge": "eslint"
+      },
+      "decision": "already treated"
+    },
+    {
+      "number": 2,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/2",
+      "branch": "ward/typescript-S3516-AaKYuxeo",
+      "issueKey": "AaKYuxeo-VPDTCjKO5y5",
+      "latestCommit": "2a3b4b5c85a4a04bbd0e75f9e771c289b495ada2",
+      "analysedCommit": "2a3b4b5c85a4a04bbd0e75f9e771c289b495ada2",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    }
+  ]
+}

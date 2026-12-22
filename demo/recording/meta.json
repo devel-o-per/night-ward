@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-12-22T15:59:20.976Z",
+  "night": "2026-12-22",
+  "target": "devel-o-per/node-casbin",
+  "patients": 3,
+  "sha256": "d85e851ec9149401360fb053ac359ff0680a995320094f5c0adab03d1b884bff",
+  "only": [
+    "AaKYuxfK-VPDTCjKO5y6",
+    "AaKYuxfS-VPDTCjKO5zK",
+    "AaKYuxfS-VPDTCjKO5zI"
+  ],
+  "killAt": 1
+}

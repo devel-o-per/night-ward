@@ -134,7 +134,7 @@ What this does not cover: a green gate alone did not prove that a problem was so
 
 - In run 1 "healed" meant: tests passed and the PR's gate was green. The crew did not check that the original issue was gone. PRs 36, 45 and 46 were merged with a green gate, and SonarQube still lists their issues. None of the three is in the 16.
 - In run 1 the check for reverted fixes failed every time with a 404: it asked for the branch `main`, and node-casbin uses `master`. A revert would not have been noticed. It is fixed on `build/crew`, not yet on `main`.
-- `npm run demo` is meant to replay a recorded night offline. Its recording is not in the repository yet, so it does not work.
+- `npm run demo` replays three patients of the real night of 22 December offline, in under a minute and without keys. The kill in it belongs to the demo, and nothing is run again: [what is recorded and what is not](demo/recording/README.md).
 - The laptop was on a phone hotspot. In one-minute tests that morning, 10 of 78 IPv4 and 7 of 96 IPv6 connections failed. Three patients lost their last step to it.
 - Issues inside test files are referred to a human, because the crew may not change tests. The handover counts them.
 - Lessons and trust start empty each night: they live in that night's folder and are not carried to the next one.

@@ -1,5 +1,13 @@
 # Build progress
 
+## Official run, Dec 22 (observations only; nobody touches the run)
+
+- Pre-flight 08:58 IST, all passed: 273/273 tests at `single-target-ok` (`fd03ef93`), main CI green, gates OK
+  (night-ward and node-casbin), node-casbin clone clean, 52 open issues (12 held by open PRs), Haiku answering, nothing
+  else running.
+- **08:59:37 IST: started** in tmux session `night` from `~/night-ward-official`, deadline 15:14:37 IST (6 h 15 min),
+  Haiku budget $1.50, `--record` on. Round 1: 15 patients planned.
+
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**
 > State: main `2b30918` is green (CI success, gate OK, 281 tests) and holds multi-target support (09a-09c).
 > Fallback tag `single-target-ok` = `fd03ef93` (green, 273 tests, everything up to 04b6 and the drill evidence, no 09a-09c).

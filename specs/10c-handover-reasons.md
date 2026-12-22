@@ -9,7 +9,8 @@ Write each file in several small edits (no single write over 150 lines), and do 
 ## Heal rates
 Right under the headline, both rates side by side, from `state/pool.json` (task 14b):
 `Healed <n> of <n> treatable patients (<p>%), and <n> of <n> open issues (<p>%).` Then:
-`Treatable means every open issue that is not in a test file. <n> issues in test files were referred to a human. <n> were already treated and wait in an open PR.`
+`Treatable means every open issue that is not in a test file and has no open PR with a green gate. <n> issues in test files were referred to a human.`
+Then a list titled `Already treated, PR open: <n>`, each with its PR link and gate, and `Closed for a retry: <n>`, each with its PR link and why.
 - Healed means the patient's PR passed the gate on its last commit tonight. The first rate divides by all treatable issues in the
   pool, reached or not. The second divides by every open issue in the pool, also the test-file and already-treated ones.
 - Patients never reached are listed as `not reached`. Percentages are rounded down.

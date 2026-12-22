@@ -3,7 +3,11 @@
 ## Plan for the second run (owner's targets, Dec 22; no build or test runs until the official run ends)
 
 **Target:** heal 90% of treatable patients, 85% at least, under $0.05 per healed patient, nothing merged on a red gate.
-**Treatable:** every open issue not in a test file. Fixed before the run (`specs/14b`). Issues with an open Night Ward PR are counted separately.
+**Treatable:** every open issue not in a test file, unless its open PR has a green gate on its latest commit when the run starts (`specs/14b`; the
+PRs and gates are saved in `pool.json`). Red, pending or missing gate: that PR is closed unmerged and the issue is retried.
+**Rates:** rehearsal, night and combined, each with raw counts (`specs/10d`).
+**Demo:** `npm run demo` must work on main at all times. It does not yet: there is no recording. Nothing that changes prompts is merged to main
+until a new recording replays cleanly with it, from a clean clone.
 **Never:** weaken the gate, exclude code from coverage, suppress issues, or skip hard patients. Below 85%: report the real number and why.
 **Money:** $6 in total, $1.50 of it kept for the night. Everything before the night must stay under $4.50; tell the owner before it would not.
 
@@ -12,16 +16,16 @@ After the official run ends (15:14 IST):
 2. Report: healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
 3. Close, unmerged and with a comment, the PRs of all parked treatable patients of that night. List them; touch no other PR. Their old branches
    hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
-4. Build, biggest park reason first (today that is coverage): `14a`, `14b`, `14c`, `14d`, `10b`, `10b2`. Before `14a`: one tiny Tirion call to check that Sonnet
-   works (`claude-sonnet-5-5` is in Tirion's list; use 5.6 if `tirion providers refresh` offers it, same price).
-5. Rehearse on about 8 of today's parked treatable patients with different reasons (`--only`, `--record`, `runs/rehearsal`). Reported apart from the night.
-   Under 85%: fix the top cause and rehearse again.
-6. `10c` (both heal rates, reasons, time worked).
-7. `10a`, then sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
-8. `11` memory between nights. 9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. ts-jest (`13`) is dropped.
-10. Main green, gate OK, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
-- `npm run demo` must use a recording made by the new code (the rehearsal or tonight's run): replay compares prompts exactly, so today's
-  recording will not replay after `14c`.
+4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
+   merge. Its test then guards every later merge.
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Before `14a`: one tiny
+   Tirion call to check that Sonnet 5.5 works.
+6. Rehearse from `build/crew` on about 8 of today's parked treatable patients with different reasons (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
+   the top cause and rehearse again; every rehearsal is reported.
+7. Cut the new demo recording from the rehearsal, check that it replays with the new code, and merge code and recording **together**.
+8. `10c`, `10d`. Then `10a` and sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
+9. `11` memory between nights. Then `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. ts-jest (`13`) is dropped.
+10. Main green, gate OK, demo works, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -34,6 +38,7 @@ After the official run ends (15:14 IST):
   The crew sent it back to the Surgeon once, Tirion changed nothing, and it was parked. The PR is open and unmerged.
 - 09:12 PR 21 parked the same way (new coverage 0.0%).
 - 09:20 check: 3 healed, 2 parked, no errors, $0.076.
+- 09:25: the 12 older PRs (2-13) and today's 19, 22 and 23 are green on their latest commit; 20, 21 and 24 are red, each only on new coverage 0.0%.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**

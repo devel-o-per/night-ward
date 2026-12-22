@@ -11,6 +11,7 @@ Write each file in several small edits (no single write over 150 lines), and do 
 2. The night wraps it when it records. The judge table is copied to `judges.json` in the recording's folder.
 3. The replay answers `run` from those entries, and reads the table from the recording. `npm run demo` needs no plugin and no `NIGHT_WARD_PLUGIN_DIR`.
 4. A recording without a `judges.json` replays as before: no check configured, nobody healed.
+5. The fixture night and the demo give their check through `deps.ward.confirm`; it counts as a configured check, so the line `no issue check configured` is not logged then. `--judges` wins when both are given. `recordedOptions` wraps whichever is used.
 
 ## Tests
 - The recorded fixture night has a patient whose issue the judge calls gone, with a fake ESLint that finds the issue in the `-confirm` folder and not in the patient's worktree. It is healed when recorded, and healed when replayed, with no entry missing.

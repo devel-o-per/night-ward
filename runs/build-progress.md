@@ -337,6 +337,8 @@ After the official run ends (15:14 IST):
 - 16:55:57 IST: finish build 14b4c-clearing-at-night, exit 0, 127 s
 - 16:55:57 IST: start tests for 14b4c-clearing-at-night (6205 MB available)
 - 16:57:03 IST: finish tests for 14b4c-clearing-at-night, exit 0, 66 s
+- 16:57:58 IST: start node-casbin master, full tests and lint (6181 MB available)
+- 16:58:18 IST: finish node-casbin master, full tests and lint, exit 0, 20 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -840,3 +842,4 @@ inside Pacific day 2026-12-22, so on that day builds may use only 20% of the dai
 | 2026-12-21 23:36 | 2026-12-21 | 01d1a-workflow-tests-fixes | 1 | 0 | 0 | 302/475 (cap 475 of 500) |
 | 2026-12-21 23:58 | 2026-12-21 | 01d1a-workflow-tests-fixes | 5 | 86799 | 254 | 309/475 (cap 475 of 500) |
 | 2026-12-22 01:15 | 2026-12-21 | 03a-model-router | 81 | 2666959 | 19664 | 391/475 (cap 475 of 500) |
+- 16:58 IST: ready for the USB test. node-casbin master `f0acb3d9`: CI green, 352 tests passed, 1 skipped, lint clean; rehearsal copy frozen at `b6cac8b` (599 of 601 tests; the other 2 need the demo recording).

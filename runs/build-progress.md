@@ -127,6 +127,11 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - Parked: 4 new coverage 0.0% (PRs 20, 21, 24, 25), 2 pin tests that do not import the module (no PR), 1 PR in conflict that SonarQube never saw (PR 38).
   - The last patient's pin test was written by NVIDIA's free `nemotron-3-ultra-550b`, after Haiku and `laguna-xs-2.1` both failed one health check.
 - 12:00 check: no change. 16 healed, 7 parked, 3 passed the gate but failed on the network. $0.245. The crew keeps watch and looks for new patients every 10 minutes.
+- **12:19:10 the crew started again, because of a bug.** GitHub's list of open PRs timed out once, and the old code reads a failed list as "no open PRs". Round 10 planned 15 patients that all have an open PR:
+  - 12 from earlier nights (PRs 2-13, all green). The crew treats them again on new branches, so each can get a second PR. The old PRs are not changed.
+  - 3 whose last step failed on the network (PRs 36, 39, 41). The crew goes on at that last step.
+  - Nobody touches the run. The fix is already in the build branch (`bbf6b25`). Builds stopped at 12:19 and wait for 15 quiet minutes.
+- The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**

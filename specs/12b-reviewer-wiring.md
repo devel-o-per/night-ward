@@ -34,4 +34,4 @@ Task 12a added `src/agents/reviewer.ts` (`Reviewer`, `Review`, `createReviewer`)
 - A review adds a `stage: "review"` line to the spend file.
 - `--reviewer` parses; without it no reviewer is built.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/skeptic.test.ts test/ward.test.ts test/night.test.ts`. Both must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/skeptic.test.ts test/ward.test.ts test/night.test.ts`. Both must pass. Report failures honestly.

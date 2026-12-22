@@ -21,6 +21,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - A session that dies with `fetch failed` is repeated on the same model after `beforeRepeat`, and no attempt is used. The fourth lost session counts as a failure.
 - On attempt 3 the order asked is Sonnet, Haiku, then a free model.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/models.test.ts test/tirion.test.ts test/pinner.test.ts test/surgeon.test.ts test/night.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/models.test.ts test/tirion.test.ts test/pinner.test.ts test/surgeon.test.ts test/night.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

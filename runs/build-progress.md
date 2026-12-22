@@ -19,8 +19,8 @@ handover reads. If Haiku leaves the
 same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
 Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
 Done this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, first part of `14e4`. **Order from here (owner, 12:25): `14e7`, `14e6`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`.** Each is split so that one part fits one Haiku session:
-`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
-If time gets tight, drop `13` (ts-jest) first, then `11` (memory between nights). The reviewer stays.
+`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; **`10e`, `10e1` (a silenced warning is no fix), `10e1b` (the Surgeon is told first), `10e2`, `10e3` (healed needs proof, owner, 13:32)**; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
+`13` (ts-jest) moved to the very end, **only if everything else is ready by 20:30** (owner, 13:32); `11` (memory between nights) comes before it. The reviewer stays.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -40,6 +40,14 @@ After the official run ends (15:14 IST):
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
+   **Proof that issues are gone** (owner, 13:32; definition in `runs/second-run-definition.md`), after the run and its evidence:
+   a. Install `eslint-plugin-sonarjs` in its own folder, outside every project. Test it on known fixes: gone in PRs 27-30, 37, 39, 41, 47, 49, 50, 53; still there in 36, 45, 46. It has S8786, S2871, S2310, S3516, S2201 and S4335.
+      For the other two, checked in SonarSource's own source (13:36): **S7773** is `prefer-number-properties` of `eslint-plugin-unicorn`, unchanged; **S9383** is `no-floating-promises` of typescript-eslint, plus one exception (no report when a rejection handler has the type `any`).
+      SonarSource sets no options, so the defaults of the pinned versions count (our check is stricter in one point, `ignoreVoid: false`): `ignoreVoid: true`, `ignoreIIFE: false`, `checkThenables: false`; `checkInfinity: false`, `checkNaN: true`. Install the same versions: eslint 9.39.5, unicorn 65.0.1, typescript-eslint 8.76.0.
+      SonarQube Cloud may run another version than that source, so the test on known fixes still decides. Use a check only for rules it judges correctly.
+   b. A public scratch project on SonarQube Cloud, free plan. Analyse the commit before today's merges, then today's master, and compare with the same known cases. If right, merge the open PR branches into one throwaway branch, analyse that as the scratch project's main branch, and see which issues are gone.
+      Include the older open originals too (2, 3, 4, 5, 6, 8, 10, 12): an unconfirmed one would be treatable tonight. Branches that conflict are analysed one after another. **If time is short: once, for all open PRs together, not once per patient** (owner, 13:36). Never merge the throwaway branch; never change node-casbin's own project or gate.
+   c. Save the results as `confirmed.json` and the judge table, with the test that justifies it.
    **Before the rehearsal** (owner, 13:30): node-casbin's master must be healthy after today's merges: CI green, gate OK, full tests passing, and a fresh list of open issues. Tonight's pool is made from that list.
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -108,6 +116,7 @@ After the official run ends (15:14 IST):
 - 13:27:55 IST: finish build 14e7b-one-retry-setting, exit 0, 209 s
 - 13:27:55 IST: start tests for 14e7b-one-retry-setting (6071 MB available)
 - 13:28:51 IST: finish tests for 14e7b-one-retry-setting, exit 0, 56 s
+- 13:29:43 IST: start build 14e7c-sonar-retries (6096 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -163,6 +172,11 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   - Outside the 16: PR 36 and the repeats 45 and 46 were merged, but their issues are **still open**. All three are `typescript:S8786` (slow regular expressions). The originals of 45 and 46 are PRs 5 and 8.
   - SonarQube's PR results do not show the difference: fixed and unfixed PRs both report zero issues. So the 11 open PRs need another check, first of all 33, 34 and 35, which are S8786 too.
   - Master itself is healthy at 13:26: CI green, gate OK, 36 open issues, 14 of them in test files. To be checked again, with the full tests, before the rehearsal.
+- **13:36, `void`:** of the 7 S9383 fixes among the 16, five only put `void` in front of the call (PRs 22, 23, 26, 28, 30); PRs 27 and 29 use `await`. PR 50, a repeat, uses `void` too, and PR 47 uses `.catch(() => undefined)`. SonarQube accepts these and closes the issue, but an error in the
+  call is still not handled. **The owner decided (13:37): it counts as "still there" tonight.** Merged ones are not reverted; the report lists PRs 28, 30 and 50 as "warning silenced, error still not handled". PR 47, merged too, has a handler that ignores the error and belongs in the same list.
+- **13:39, all 16 fixes read:** PRs 31 and 32 (S2310) only silence the warning too: `i += end - i` instead of `i = end`. So do the repeats 48 and 49 (49 is merged). **Seven of the 16 only silenced it: 22, 23, 26, 28, 30, 31, 32.**
+  - Confirmed gone by SonarQube on master so far: 5 (PRs 27, 28, 29, 30, 37), of which 28 and 30 only silenced it. Real and confirmed: 3 (27, 29, 37).
+  - Still to be checked after the run: 6 (19, 33, 34, 35, 40, 42). So the first run really healed between 3 and 9 of 26.
 - The check for reverted fixes has failed with a 404 in every round: it asks for the branch `main`, and node-casbin uses `master`. Fix in `specs/14e6`.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
@@ -452,6 +466,7 @@ foreman's recommended options.
 | 2026-12-22 13:24 | 14e7-time-limit | built, on build/crew | claude-haiku-5-5 | 349 of 351 tests; the other 2 need demo/recording/. $0.010 |
 | 2026-12-22 13:27 | 14e7b-one-retry-setting | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $2.0709 of $4.50 |
 | 2026-12-22 13:29 | 14e7b-one-retry-setting | built, not committed: goes with 14e7c | claude-haiku-5-5 | 350 of 353; one new test fails because the spec was wrong (the handover is written after the deadline). $0.025 |
+| 2026-12-22 13:40 | 14e7c-sonar-retries | stopped by the foreman at 13:41 | claude-haiku-5-5 | An old test waited 15 minutes for real, because server errors are now repeated. Every test now has a 2-minute limit. Goes on in 14e7d. $0.022 |
 
 ## Gemini usage (builds)
 

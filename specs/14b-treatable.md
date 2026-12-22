@@ -7,7 +7,7 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
 
 ## Definition (fixed before the night, never changed during or after it)
-**Treatable: every open issue that is not in a test file, unless it already has an open Night Ward PR whose gate is `OK` on the PR's latest commit when the run starts.** An issue whose open PR has a red, pending or missing gate is treatable.
+**Treatable: every open issue that is not in a test file, unless it already has an open Night Ward PR whose gate is `OK` on the PR's latest commit and whose fix is confirmed when the run starts.** Task 14b2 decides that part.
 
 ## What to change
 1. Export `isTestFile(path)` from `triage.ts`: under `test/`, `tests/` or `__tests__/`, or a name ending in `.test.` or `.spec.` plus `ts`, `tsx`, `js` or `jsx`. It replaces `NON_PRODUCTION_PATH`.
@@ -22,6 +22,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - A test-file issue is skipped with the reason above.
 - A rule that gave up twice is planned, last. An `examples/` file and an issue without a line are planned.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/triage.test.ts test/night.test.ts test/ward.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/triage.test.ts test/night.test.ts test/ward.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

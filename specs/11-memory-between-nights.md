@@ -33,4 +33,4 @@ Lessons live in `<night folder>/state/memory`, so every night starts with none.
 - The trust ledger of night 2 is empty.
 - Without `--memory` nothing is read or written outside the night folder.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/night.test.ts test/lessons.test.ts`. Both must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/night.test.ts test/lessons.test.ts`. Both must pass. Report failures honestly.

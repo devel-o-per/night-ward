@@ -49,4 +49,4 @@ Then a list titled `Already treated, PR open: <n>`, each with its PR link and ga
 - 10 healed of 12 treatable and 20 open gives 83% and 50%; one not reached is listed and still in both denominators.
 - No parked patients shows the counts as zeros.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/night-json.test.ts test/handover-render.test.ts test/ward.test.ts`. All must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/night-json.test.ts test/handover-render.test.ts test/ward.test.ts`. All must pass. Report failures honestly.

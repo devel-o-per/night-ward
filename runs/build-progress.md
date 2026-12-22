@@ -231,6 +231,10 @@ After the official run ends (15:14 IST):
 - 15:22:36 IST: finish build 10e2-confirm-in-the-ward, exit 0, 107 s
 - 15:22:36 IST: start tests for 10e2-confirm-in-the-ward (6219 MB available)
 - 15:23:38 IST: finish tests for 10e2-confirm-in-the-ward, exit 0, 61 s
+- 15:25:33 IST: start build 10e0b-judge-real-plugins (6250 MB available)
+- 15:26:19 IST: finish build 10e0b-judge-real-plugins, exit 0, 46 s
+- 15:26:19 IST: start tests for 10e0b-judge-real-plugins (6236 MB available)
+- 15:27:25 IST: finish tests for 10e0b-judge-real-plugins, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -637,6 +641,51 @@ foreman's recommended options.
 | 2026-12-22 15:20 | 10e1b-surgeon-told-first | built, on build/crew | claude-haiku-5-5 | Full suite passes but for the 2 tests that need demo/recording/. A retry that says no safe fix still uses the attempts left; 10e2 stops that. $0.020 |
 | 2026-12-22 15:22 | 10e2-confirm-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0184, all builds $3.1128 of $4.50 |
 | 2026-12-22 15:25 | 10e2-confirm-in-the-ward | built, on build/crew | claude-haiku-5-5 | Full suite passes but for the 2 tests that need demo/recording/. An unconfirmed fix can still be merged until 10e2b. $0.018 |
+| 2026-12-22 15:26 | 10e0b-judge-real-plugins | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0060, all builds $3.1188 of $4.50 |
+| 2026-12-22 15:27 | 10e0b-judge-real-plugins | built, on build/crew | claude-haiku-5-5 | 514 of 516 tests, the other 2 need demo/recording/. Tried on 35 real PRs: no answer contradicts a known result. $0.006 |
+
+## The issue check, tried on real fixes (22 December, 15:25 IST)
+
+The crew's own check (`src/lib/confirm.ts`) on every PR of run 1. Known before: gone in 27, 29, 37, 39, 41, 53; still listed by SonarQube in 36, 45, 46; only silenced in 22, 23, 26, 28, 30, 31, 32, 47, 50. No answer contradicts these. S2871 and S2201 have no known case yet; the scratch SonarQube project decides.
+Of the 16 that passed every check in run 1: gone 7 (19, 27, 29, 35, 37, 40, 42), silenced 7 (22, 23, 26, 28, 30, 31, 32), still there 2 (33, 34). New: PR 49 (merged) only rewrote the counter.
+
+```
+PR 19 S2871 line 131: gone | 0 finding(s) after the fix, 2 before
+PR 20 S9383 line 281: gone | 12 finding(s) after the fix, 13 before
+PR 21 S9383 line 318: still there | line 318: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 22 S9383 line 320: still there | line 320: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 23 S9383 line 64: still there | line 64: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 24 S9383 line 66: still there | line 66: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 25 S9383 line 107: still there | line 107: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 26 S9383 line 109: still there | line 109: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 27 S9383 line 154: gone | 12 finding(s) after the fix, 13 before
+PR 28 S9383 line 201: still there | line 201: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 29 S9383 line 238: gone | 12 finding(s) after the fix, 13 before
+PR 30 S9383 line 240: still there | line 240: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 31 S2310 line 236: still there | the warning is gone, but the problem is not: i += ... - i is the same as assigning i
+PR 32 S2310 line 76: still there | the warning is gone, but the problem is not: i += ... - i is the same as assigning i
+PR 33 S8786 line 83: still there | line 83: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+PR 34 S8786 line 162: still there | line 162: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+PR 35 S8786 line 162: gone | 5 finding(s) after the fix, 7 before
+PR 36 S8786 line 195: still there | line 195: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+PR 37 S8786 line 238: gone | 5 finding(s) after the fix, 7 before
+PR 38 S8786 line 238: gone | 5 finding(s) after the fix, 7 before
+PR 39 S7773 line 85: gone | 4 finding(s) after the fix, 5 before
+PR 40 S7773 line 250: gone | 4 finding(s) after the fix, 5 before
+PR 41 S7773 line 253: gone | 0 finding(s) after the fix, 5 before
+PR 42 S7773 line 305: gone | 4 finding(s) after the fix, 5 before
+PR 43 S2871 line 131: gone | 0 finding(s) after the fix, 2 before
+PR 44 S9383 line 279: gone | 12 finding(s) after the fix, 13 before
+PR 45 S8786 line 112: still there | line 112: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+PR 46 S8786 line 83: still there | line 83: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+PR 47 S9383 line 263: still there | the warning is gone, but the problem is not: the handler only gives back undefined
+PR 48 S2310 line 164: still there | the warning is gone, but the problem is not: i += ... - i is the same as assigning i
+PR 49 S2310 line 37: still there | the warning is gone, but the problem is not: i += ... - i is the same as assigning i
+PR 50 S9383 line 50: still there | line 50: Promises must be awaited, end with a call to .catch, or end with a call to .then with a rejection handler.
+PR 51 S2201 line 42: gone | 0 finding(s) after the fix, 1 before
+PR 52 S7773 line 44: gone | 4 finding(s) after the fix, 5 before
+PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
+```
 
 ## Gemini usage (builds)
 

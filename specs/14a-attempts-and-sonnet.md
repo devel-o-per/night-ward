@@ -19,7 +19,8 @@ Write each file in several small edits (no single write over 150 lines), and do 
 1. `TirionCall` gets `attempt?: number`. For attempts 1 and 2 the routes are today's `MODEL_CHAIN` (Haiku first). For attempt 3
    `SONNET_ROUTE` comes first, then the same chain. Export `SONNET_ROUTE`: id and model `claude-sonnet-5-5`, provider `anthropic`, use `large`.
    Sonnet is never in the chain for attempts 1 and 2.
-2. A Sonnet session's cost cap is the smaller of the budget left and $0.20. If Sonnet is not healthy or the budget is used up, the
+2. A Sonnet session's cost cap is the smaller of the budget left and $0.30. (Tirion refuses a step that could pass the cap, so a session stops well before it: with
+   $0.10 a two-step test edit was cut off at $0.04. Checked on Dec 22: `claude-sonnet-5-5` works through Tirion, and its own price matches the table below.) If Sonnet is not healthy or the budget is used up, the
    chain goes on as today and the log says so.
 3. Log every Tirion call from `tirion`: `patient <key> attempt <n>/3 <stage>: <model that answered>`. The receipt already has the model.
 

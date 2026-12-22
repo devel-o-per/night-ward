@@ -25,8 +25,8 @@ After the official run ends (15:14 IST):
    hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e2` (network and fresh base, approved 11:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Before `14a`: one tiny
-   Tirion call to check that Sonnet 5.5 works.
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e2` (network and fresh base, approved 11:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
+   checked at 11:31, works, prices match (two test calls, $0.059).
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
 7. Cut the new demo recording from the rehearsal, check that it replays with the new code, and merge code and recording **together**.
@@ -42,6 +42,14 @@ After the official run ends (15:14 IST):
 - 11:26:08 IST: finish build 15 (demo), exit 0, 145 s
 - 11:26:13 IST: start tests for 15 (6018 MB available)
 - 11:27:14 IST: finish tests for 15, exit 0, 60 s
+- 11:27:54 IST: start build 15b (demo checks) (6054 MB available)
+- 11:30:00 IST: finish build 15b (demo checks), exit 0, 125 s
+- 11:30:00 IST: start tests for 15 and 15b (6038 MB available)
+- 11:30:55 IST: finish tests for 15 and 15b, exit 0, 55 s
+- 11:31:20 IST: start Sonnet test call (6047 MB available)
+- 11:31:30 IST: finish Sonnet test call, exit 0, 10 s
+- 11:31:42 IST: start Sonnet test call, cap 0.20 (6042 MB available)
+- 11:31:52 IST: finish Sonnet test call, cap 0.20, exit 0, 10 s
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -336,6 +344,8 @@ foreman's recommended options.
 | 2026-12-22 08:45 | 09c-record-two-targets | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0160, all builds $1.6496 of $4.50 |
 | 2026-12-22 08:46 | 09a-09c multi-target | done | haiku | project key per patient, several --target values with alternating rounds, recorder/replay with <target2>; 281/281; single-target-ok tag = fd03ef93 fallback |
 | 2026-12-22 11:26 | 15-demo-real-stretch | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0242, all builds $1.6739 of $4.50 |
+| 2026-12-22 11:29 | 15b-demo-honest-checks | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0101, all builds $1.6840 of $4.50 |
+| 2026-12-22 11:31 | 15 + 15b demo | built, on build/crew | claude-haiku-5-5 | 286 of 288 tests; the other 2 need demo/recording/. $0.034 |
 
 ## Gemini usage (builds)
 

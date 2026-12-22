@@ -106,3 +106,4 @@
 {"at":"2026-12-22T08:44:34+00:00","task":"14e2f-network-turn-healed-once","model":"anthropic:claude-haiku-5-5","usd":0.024442,"input":929781,"cached":875680,"cache_write":54043,"output":17903,"requests":20,"source":"tirion-result"}
 {"at":"2026-12-22T08:48:03+00:00","task":"14e2g-network-turn-fake","model":"anthropic:claude-haiku-5-5","usd":0.016907,"input":534862,"cached":496961,"cache_write":37851,"output":14460,"requests":17,"source":"tirion-result"}
 {"at":"2026-12-22T08:52:35+00:00","task":"10b-coverage-test","model":"anthropic:claude-haiku-5-5","usd":0.03081,"input":638433,"cached":578979,"cache_write":59406,"output":35228,"requests":14,"source":"tirion-result"}
+{"at":"2026-12-22T08:56:58+00:00","task":"10b1-coverage-proof","model":"anthropic:claude-haiku-5-5","usd":0.028214,"input":737952,"cached":688894,"cache_write":49004,"output":30436,"requests":18,"source":"tirion-result"}

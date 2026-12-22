@@ -11,13 +11,14 @@ Write each file in several small edits (no single write over 150 lines), and do 
 2. On each of these failures call `attempts.fail` with the exact text: failed or flaky tests (with the end of the output; `TestRunRecord` keeps it for failures), lint output, or the red gate's failed conditions and new issues.
 3. While attempts are left: if the failure is a red gate and `onlyCoverage(record)`, call `coverage` when it is given; otherwise call `surgeon.revise`. The revision chart has `failureSection`. Then go round again: all suites three times, lint, push, and the gate
    on the new commit.
-4. A refused coverage test, or a revision that changed nothing, is also a failed attempt. It does not park the patient while attempts are left.
+4. A revision that changed nothing is also a failed attempt: call `attempts.fail`. It does not park the patient while attempts are left.
+   A refused coverage test is a failed attempt too, but `addCoverageTest` in `src/agents/coverage.ts` already calls `attempts.fail` for each refusal and tries again by itself while attempts are left. So `verify` must **not** call `attempts.fail` for a coverage receipt, or one failure counts twice. A receipt with `ok: false` means that no attempt is left: park with its reason.
 5. With no attempt left, park with `<last reason> (after 3 attempts)`. **`ok` is never true unless the gate is `OK` on the pushed commit.** No attempt changes the gate, coverage settings, or issue status in SonarQube.
 6. A gate that never answers parks as today and uses no attempt. A `NetworkDownError` is thrown on and uses no attempt.
 
 ## Tests
 - Coverage-only red gate: `coverage` runs, the Surgeon does not, and a green gate gives `ok: true`.
-- A refused coverage test, then a good one: ok on attempt 3.
+- A refused coverage test, then a good one: ok on attempt 3. The fake `coverage` calls `attempts.fail` for the refusal, as the real one does, and the history then has exactly two entries: the red gate and the refused test.
 - Failed tests are retried with their output in the chart. So are lint errors.
 - Three failures park; there is no fourth call, and `ok` is false on a red gate in every path.
 - A red gate with a reliability failure goes to the Surgeon, also when coverage failed too.

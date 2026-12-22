@@ -238,6 +238,11 @@ After the official run ends (15:14 IST):
 - 15:28:19 IST: start build 10e2b-confirm-before-merging (6233 MB available)
 - 15:30:47 IST: finish build 10e2b-confirm-before-merging, exit 0, 148 s
 - 15:30:47 IST: start tests for 10e2b-confirm-before-merging (6144 MB available)
+- 15:31:54 IST: finish tests for 10e2b-confirm-before-merging, exit 0, 66 s
+- 15:31:56 IST: start build 10e2c-confirm-tests (6097 MB available)
+- 15:33:43 IST: finish build 10e2c-confirm-tests, exit 0, 107 s
+- 15:33:43 IST: start tests for 10e2c-confirm-tests (6082 MB available)
+- 15:34:49 IST: finish tests for 10e2c-confirm-tests, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -691,6 +696,7 @@ PR 52 S7773 line 44: gone | 4 finding(s) after the fix, 5 before
 PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 ```
 | 2026-12-22 15:30 | 10e2b-confirm-before-merging | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $3.1465 of $4.50 |
+| 2026-12-22 15:33 | 10e2c-confirm-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0152, all builds $3.1617 of $4.50 |
 
 ## Gemini usage (builds)
 

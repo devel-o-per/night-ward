@@ -15,7 +15,7 @@ until a new recording replays cleanly with it, from a clean clone.
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
 patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
-handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4` (every GitHub call), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -23,12 +23,13 @@ After the official run ends (15:14 IST):
 2. Report (PRs 36, 39 and 41 as "passed the gate, last step failed on the network", not healed): healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
 3. Close, unmerged and with a comment, the PRs of all parked treatable patients of that night. List them; touch no other PR. Their old branches
    hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
-   Then the connection test for the owner: `.foreman/nettest.sh 300 <label>`, once on the current connection and once on the phone's USB tethering. Report the
-   failure rate of each, and check first that WSL still has internet after the switch. Measure the traffic of one real rehearsal patient (bytes on
-   WSL's network card before and after, nothing else running) and estimate a full night's mobile data from it.
+   Then the connection test for the owner, `.foreman/nettest.sh 300 <label>`: (1) the phone's hotspot, which is today's connection (there is no Wi-Fi router); (2) USB
+   tethering, same phone and operator, so perhaps steadier but the same route to GitHub; (3) if the owner can arrange it, a second phone on another
+   operator, or Cloudflare WARP on the laptop. Report each failure rate, GitHub's apart. After every switch check first that WSL has internet (DNS,
+   HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e2` (network and fresh base, approved 11:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -69,6 +70,10 @@ After the official run ends (15:14 IST):
 - 11:55:34 IST: finish build 14d-retries-pin-fix, exit 0, 486 s
 - 11:55:34 IST: start tests for 14d-retries-pin-fix (6050 MB available)
 - 11:56:29 IST: finish tests for 14d-retries-pin-fix, exit 0, 55 s
+- 11:57:17 IST: start build 14e-fresh-base-and-network (6109 MB available)
+- 12:00:24 IST: finish build 14e-fresh-base-and-network, exit 0, 187 s
+- 12:00:24 IST: start tests for 14e-fresh-base-and-network (5986 MB available)
+- 12:01:25 IST: finish tests for 14e-fresh-base-and-network, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -102,6 +107,7 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
   network (PRs 36, 39, 41; not healed). $0.245, 49 Haiku calls. Worked 2 h 9 min.
   - Parked: 4 new coverage 0.0% (PRs 20, 21, 24, 25), 2 pin tests that do not import the module (no PR), 1 PR in conflict that SonarQube never saw (PR 38).
   - The last patient's pin test was written by NVIDIA's free `nemotron-3-ultra-550b`, after Haiku and `laguna-xs-2.1` both failed one health check.
+- 12:00 check: no change. 16 healed, 7 parked, 3 passed the gate but failed on the network. $0.245. The crew keeps watch and looks for new patients every 10 minutes.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**
@@ -380,6 +386,7 @@ foreman's recommended options.
 | 2026-12-22 11:53 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0463, all builds $1.8778 of $4.50 |
 | 2026-12-22 11:55 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0705, all builds $1.9020 of $4.50 |
 | 2026-12-22 11:56 | 14d-retries-pin-fix | built, on build/crew | claude-haiku-5-5 | 317 of 319 tests; the other 2 need demo/recording/. Two sessions, $0.071 |
+| 2026-12-22 12:00 | 14e-fresh-base-and-network | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0353, all builds $1.9372 of $4.50 |
 
 ## Gemini usage (builds)
 

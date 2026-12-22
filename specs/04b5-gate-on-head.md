@@ -30,3 +30,9 @@ not analysed the new commit yet. `awaitGate` returns as soon as the status is OK
 - `analysedCommit` parses a `project_pull_requests/list` response (fake fetch).
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/sonar.test.ts test/skeptic.test.ts test/record.test.ts`. Both must pass. Report failures honestly.
+
+## Review note after the first attempt
+In `awaitGate`, read `analysedOn(...)` BEFORE `gateStatus(...)` in each poll. Reading the gate first leaves a window where the
+new analysis lands between the two reads and the old verdict is returned as the new one. Add a test: a fake whose
+`analysedCommit` switches to the new SHA on the same poll where `gateStatus` still returns the old ERROR must not return that
+ERROR.

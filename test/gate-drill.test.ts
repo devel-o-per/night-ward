@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SRC_TEXT, TEST_TEXT, branchFor, closeUnmerged, drillBase, drillGithub, drillLog, drillWorktree, newestRecording, removeDrillWorktree, stampOf } from "../src/drill/gate-drill.ts";
+import { SRC_TEXT, TEST_TEXT, branchFor, closeUnmerged, drillBase, drillGithub, drillLog, drillWorktree, newestRecording, removeDrillWorktree, skepticSonarWith, stampOf } from "../src/drill/gate-drill.ts";
 import { prepareWorktree } from "../src/agents/surgeon.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { SkepticGithub } from "../src/agents/skeptic.ts";
+import type { SonarClient } from "../src/lib/sonar.ts";
 
 function collect(): { lines: string[]; log: NightLog } {
     const lines: string[] = [];
@@ -73,6 +74,19 @@ test("the drill worktree branches from the target's real default branch", async 
     const base = await drillBase("/t", run);
     assert.equal(base, "origin/master");
     assert.ok(calls.some((args) => args.includes("symbolic-ref")));
+});
+
+test("the drill's Skeptic sonar keeps the client's analysedCommit", async () => {
+    const client: SonarClient = {
+        openIssues: async () => [],
+        rule: async () => {
+            throw new Error("unused");
+        },
+        gateStatus: async () => ({ status: "OK", conditions: [] }),
+        analysedCommit: async (pullRequest) => `sha-of-${pullRequest}`,
+    };
+    const sonar = skepticSonarWith(client, async () => []);
+    assert.equal(await sonar.analysedCommit?.("17"), "sha-of-17");
 });
 
 test("the drill worktree sits under the drill's state folder", () => {

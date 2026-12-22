@@ -87,6 +87,14 @@ describe("replay", () => {
         assert.deepEqual([await replay.sonar.rule("k"), await replay.sonar.rule("k"), await replay.sonar.rule("k")], ["first", "second", "second"]);
     });
 
+    test("analysedCommit is offered only when the recording has that sonar entry", async () => {
+        const withSha = recordingOf([{ seq: 1, at: "t", kind: "sonar", name: "analysedCommit", input: { pullRequest: "16" }, output: "e15a1216" }]);
+        const replay = createReplay(withSha, pathsOf());
+        assert.equal(await replay.sonar.analysedCommit?.("16"), "e15a1216");
+        const without = recordingOf([{ seq: 1, at: "t", kind: "sonar", name: "rule", input: { key: "k" }, output: 1 }]);
+        assert.equal(createReplay(without, pathsOf()).sonar.analysedCommit, undefined);
+    });
+
     test("unused lists the seq numbers never matched", async () => {
         const calls = [
             { seq: 1, at: "t", kind: "sonar", name: "rule", input: { key: "a" }, output: 1 },

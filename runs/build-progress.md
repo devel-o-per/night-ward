@@ -185,6 +185,18 @@ After the official run ends (15:14 IST):
 - 14:40:24 IST: finish build 10b3-coverage-in-the-ward, exit 0, 188 s
 - 14:40:24 IST: start tests for 10b3-coverage-in-the-ward (6021 MB available)
 - 14:41:30 IST: finish tests for 10b3-coverage-in-the-ward, exit 0, 66 s
+- 14:42:13 IST: start build 10b3b-two-safety-tests (Sonnet) (6042 MB available)
+- 14:43:19 IST: finish build 10b3b-two-safety-tests (Sonnet), exit 0, 66 s
+- 14:43:19 IST: start tests for 10b3b-two-safety-tests (6040 MB available)
+- 14:44:26 IST: finish tests for 10b3b-two-safety-tests, exit 0, 66 s
+- 14:44:26 IST: start build 10b3c-receipt-and-ward-tests (6003 MB available)
+- 14:48:15 IST: finish build 10b3c-receipt-and-ward-tests, exit 0, 229 s
+- 14:48:15 IST: start tests for 10b3c-receipt-and-ward-tests (6004 MB available)
+- 14:49:16 IST: finish tests for 10b3c-receipt-and-ward-tests, exit 0, 61 s
+- 14:49:16 IST: start build 10b3d-fixture-coverage (5994 MB available)
+- 14:54:28 IST: finish build 10b3d-fixture-coverage, exit 0, 312 s
+- 14:54:28 IST: start tests for 10b3d-fixture-coverage (6046 MB available)
+- 14:55:34 IST: finish tests for 10b3d-fixture-coverage, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -570,6 +582,11 @@ foreman's recommended options.
 | 2026-12-22 14:37 | 10b2b-refused-revision | built, on build/crew | claude-haiku-5-5 | 10b2 and 10b2b together; 443 of 445 tests, the other 2 need demo/recording/. $0.058 |
 | 2026-12-22 14:40 | 10b3-coverage-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0270, all builds $2.7582 of $4.50 |
 | 2026-12-22 14:42 | 10b3-coverage-in-the-ward | built, not committed: goes with 10b3b to 10b3d | claude-haiku-5-5 | 443 of 445 tests, but none of the new tests were written. Review: wrong attempt count in the PR body, sessions missing in the receipt. $0.027 |
+| 2026-12-22 14:42 | 10b3b-two-safety-tests | to Sonnet | claude-sonnet-5-5 | Haiku left these two tests unfinished at least twice (10b2, 10b2b, 10b3) |
+| 2026-12-22 14:43 | 10b3b-two-safety-tests | spend | anthropic:claude-sonnet-5-5 | Anthropic: this build $0.1409, all builds $2.8991 of $4.50 |
+| 2026-12-22 14:48 | 10b3c-receipt-and-ward-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0352, all builds $2.9343 of $4.50 |
+| 2026-12-22 14:54 | 10b3d-fixture-coverage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0364, all builds $2.9707 of $4.50 |
+| 2026-12-22 14:55 | 10b3d-fixture-coverage | built, on build/crew | claude-haiku-5-5 | 10b3 to 10b3d together; 449 of 451 tests, the other 2 need demo/recording/. $0.24, of it $0.14 Sonnet. The recorded coverage night follows in 10b3e |
 
 ## Gemini usage (builds)
 

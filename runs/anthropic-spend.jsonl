@@ -110,3 +110,6 @@
 {"at":"2026-12-22T09:01:08+00:00","task":"10b2-coverage-wiring","model":"anthropic:claude-haiku-5-5","usd":0.029426,"input":681040,"cached":623922,"cache_write":57070,"output":32145,"requests":16,"source":"tirion-result"}
 {"at":"2026-12-22T09:05:27+00:00","task":"10b2b-refused-revision","model":"anthropic:claude-haiku-5-5","usd":0.028261,"input":872840,"cached":809951,"cache_write":62833,"output":24662,"requests":17,"source":"tirion-result"}
 {"at":"2026-12-22T09:10:20+00:00","task":"10b3-coverage-in-the-ward","model":"anthropic:claude-haiku-5-5","usd":0.026986,"input":976675,"cached":925676,"cache_write":50935,"output":22784,"requests":22,"source":"tirion-result"}
+{"at":"2026-12-22T09:13:15+00:00","task":"10b3b-two-safety-tests","model":"anthropic:claude-sonnet-5-5","usd":0.140888,"input":209229,"cached":175386,"cache_write":33817,"output":3876,"requests":8,"source":"tirion-result"}
+{"at":"2026-12-22T09:18:11+00:00","task":"10b3c-receipt-and-ward-tests","model":"anthropic:claude-haiku-5-5","usd":0.035174,"input":1321425,"cached":1260345,"cache_write":61004,"output":29963,"requests":27,"source":"tirion-result"}
+{"at":"2026-12-22T09:24:24+00:00","task":"10b3d-fixture-coverage","model":"anthropic:claude-haiku-5-5","usd":0.036409,"input":1667280,"cached":1604753,"cache_write":62433,"output":25198,"requests":35,"source":"tirion-result"}

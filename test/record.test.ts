@@ -143,6 +143,18 @@ describe("record", () => {
         assert.deepEqual(entries[1]?.input, { worktree: "/wt", files: ["src/a.ts"] });
     });
 
+    test("analysedCommit is recorded with its pull request and answer, and absent when the client has none", async () => {
+        const dir = tempDir();
+        const recorder = createRecorder({ dir, secrets: [], paths: NO_PATHS });
+        const withSha: SonarClient = { ...fakeSonar, analysedCommit: async () => "e15a1216" };
+        assert.equal(await recordSonar(withSha, recorder).analysedCommit?.("16"), "e15a1216");
+        const entry = firstEntry(dir);
+        assert.equal(entry.name, "analysedCommit");
+        assert.deepEqual(entry.input, { pullRequest: "16" });
+        assert.equal(entry.output, "e15a1216");
+        assert.equal(recordSonar(fakeSonar, recorder).analysedCommit, undefined);
+    });
+
     test("secretsFromEnv keeps only the non-empty secret values", () => {
         const secrets = secretsFromEnv({ SONAR_TOKEN: "abc", GH_TOKEN: "", GITHUB_TOKEN: "abc", UNRELATED: "x" });
         assert.deepEqual(secrets, ["abc"]);

@@ -206,6 +206,7 @@ export function createReplay(recording: Recording, paths: ReplayPaths, options: 
         openIssues: async (options?: OpenIssuesOptions) => settle<Issue[]>(matcher.find("sonar", "openIssues", { options }), paths),
         rule: async (key: string) => settle<RuleInfo>(matcher.find("sonar", "rule", { key }), paths),
         gateStatus: async (target: GateTarget) => settle<GateResult>(matcher.find("sonar", "gateStatus", { target }), paths),
+        analysedCommit: async (pullRequest: string) => settle<string | undefined>(matcher.find("sonar", "analysedCommit", { pullRequest }), paths),
     };
     const runTirion: TirionRunner = async (call) => {
         const input = { cwd: call.cwd, promptFile: call.promptFile, prompt: promptText(call.promptFile), task: call.task, stage: call.stage };

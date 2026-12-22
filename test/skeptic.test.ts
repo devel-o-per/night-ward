@@ -27,6 +27,8 @@ const SESSION = { id: "sess-1", model: "claude-haiku-5-5" };
 const OK: GateResult = { status: "OK", conditions: [] };
 const ERROR: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_bugs", status: "ERROR", actualValue: "2" }] };
 const PENDING: GateResult = { status: "PENDING", conditions: [] };
+const OLD_SHA = `6e0938d7${"a".repeat(32)}`;
+const NEW_SHA = `e15a1216${"b".repeat(32)}`;
 
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 
@@ -171,6 +173,56 @@ describe("verify", () => {
         base.deps.git.changedFiles = async () => ["src/x.ts", "src/gone.ts", "README.md"];
         await verify(optionsFor(base, gatesOf(OK), passing, { runLint: recordingLint, worktree: dir }));
         assert.deepEqual(linted, [["src/x.ts"]]);
+    });
+
+    test("a gate from an older commit is not read: the verdict waits for the pushed commit", async () => {
+        const base = fakes();
+        base.deps.git.head = async () => NEW_SHA;
+        const gates = [ERROR, ERROR, OK];
+        const shas = [OLD_SHA, OLD_SHA, NEW_SHA];
+        let gatePolls = 0;
+        let shaPolls = 0;
+        const sonar: SkepticDeps["sonar"] = {
+            gateStatus: async () => gates[gatePolls++] ?? OK,
+            prIssues: async () => [],
+            analysedCommit: async () => shas[shaPolls++] ?? NEW_SHA,
+        };
+        const receipt = await verify(optionsFor(base, sonar));
+        assert.equal(receipt.ok, true);
+        assert.equal(receipt.gates[0]?.status, "OK");
+        assert.equal(base.revisions.length, 0);
+    });
+
+    test("an analysis that lands after the commit check does not return the old ERROR of that poll", async () => {
+        const base = fakes();
+        base.deps.git.head = async () => NEW_SHA;
+        const gates = [ERROR, ERROR, ERROR, OK];
+        const shas = [OLD_SHA, OLD_SHA, OLD_SHA, NEW_SHA];
+        let gatePolls = 0;
+        let shaPolls = 0;
+        const sonar: SkepticDeps["sonar"] = {
+            gateStatus: async () => gates[gatePolls++] ?? OK,
+            prIssues: async () => [],
+            analysedCommit: async () => shas[shaPolls++] ?? NEW_SHA,
+        };
+        const receipt = await verify(optionsFor(base, sonar));
+        assert.equal(receipt.ok, true);
+        assert.equal(receipt.gates[0]?.status, "OK");
+        assert.equal(gatePolls, 4);
+    });
+
+    test("a gate that never reaches the pushed commit parks as PENDING with a note, not ERROR", async () => {
+        const base = fakes();
+        base.deps.git.head = async () => NEW_SHA;
+        const sonar: SkepticDeps["sonar"] = {
+            gateStatus: async () => ERROR,
+            prIssues: async () => [],
+            analysedCommit: async () => OLD_SHA,
+        };
+        const receipt = await verify(optionsFor(base, sonar, passing, { maxWaitMs: 5 }));
+        assert.equal(receipt.ok, false);
+        assert.equal(receipt.reason, `SonarQube has not analysed ${NEW_SHA.slice(0, 8)} yet`);
+        assert.equal(base.revisions.length, 0);
     });
 
     test("the commit has the trailers and the PR body links the SonarQube PR", async () => {

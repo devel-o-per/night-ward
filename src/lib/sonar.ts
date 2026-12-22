@@ -37,6 +37,7 @@ export interface GateCondition {
 export interface GateResult {
     readonly status: GateStatus;
     readonly conditions: readonly GateCondition[];
+    readonly note?: string;
 }
 
 export type GateTarget = { readonly pullRequest: string } | { readonly branch: string };
@@ -63,6 +64,7 @@ export interface SonarClient {
     openIssues(options?: OpenIssuesOptions): Promise<Issue[]>;
     rule(key: string): Promise<RuleInfo>;
     gateStatus(target: GateTarget): Promise<GateResult>;
+    analysedCommit?(pullRequest: string): Promise<string | undefined>;
 }
 
 const API_BASE = "https://sonarcloud.io/api";
@@ -100,6 +102,10 @@ interface GateResponse {
         readonly status: GateStatus;
         readonly conditions?: readonly GateCondition[];
     };
+}
+
+interface ProjectPullRequestsResponse {
+    readonly pullRequests: readonly { readonly key: string; readonly commit?: { readonly sha: string } }[];
 }
 
 interface Context {
@@ -190,6 +196,11 @@ async function fetchGate(ctx: Context, target: GateTarget): Promise<GateResult> 
     return { status: body.projectStatus.status, conditions: body.projectStatus.conditions ?? [] };
 }
 
+async function fetchAnalysedCommit(ctx: Context, pullRequest: string): Promise<string | undefined> {
+    const body = await getJson<ProjectPullRequestsResponse>(ctx, "/project_pull_requests/list", { project: ctx.projectKey });
+    return body.pullRequests.find((entry) => entry.key === pullRequest)?.commit?.sha;
+}
+
 export function createSonarClient(options: SonarClientOptions): SonarClient {
     const ctx: Context = {
         token: options.token,
@@ -201,5 +212,6 @@ export function createSonarClient(options: SonarClientOptions): SonarClient {
         openIssues: ({ pageSize = 100, maxPages = 5 } = {}) => fetchIssues(ctx, pageSize, maxPages),
         rule: (key) => fetchRule(ctx, key),
         gateStatus: (target) => fetchGate(ctx, target),
+        analysedCommit: (pullRequest) => fetchAnalysedCommit(ctx, pullRequest),
     };
 }

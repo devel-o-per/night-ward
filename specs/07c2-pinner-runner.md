@@ -1,6 +1,6 @@
 # Task 07c2: the Pinner's git calls go through the command runner too
 
-Edit only `src/agents/pinner.ts`, `src/ward.ts` and `test/pinner.test.ts`. Edit nothing else.
+Edit only `src/agents/pinner.ts`, `src/ward.ts`, `test/pinner.test.ts` and `test/helpers/fixture-night.ts`. Edit nothing else.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -16,6 +16,8 @@ runner. With `--record` those calls are missing from the recording, and replay (
 1. `PinOptions` gets an optional `run?: CommandRunner` (type from `src/agents/skeptic.ts`); `pin()` passes it to
    `prepareWorktree`, `git` and `changedFiles` (they already take it as their last argument).
 2. `src/ward.ts` passes `run: options.run` to `pin(...)`.
+3. `test/helpers/fixture-night.ts`: the fake runner now also receives the `cp -al` of node_modules; run `cp` for real
+   there, as it runs `git` (it currently throws `fixture has no answer for cp`).
 
 ## Tests
 - A `pin()` with a fake runner that records calls sees the `worktree add` call go through it.

@@ -243,6 +243,8 @@ After the official run ends (15:14 IST):
 - 15:33:43 IST: finish build 10e2c-confirm-tests, exit 0, 107 s
 - 15:33:43 IST: start tests for 10e2c-confirm-tests (6082 MB available)
 - 15:34:49 IST: finish tests for 10e2c-confirm-tests, exit 0, 66 s
+- 15:35:16 IST: start build 10e2d-confirm-tests-rest (Sonnet) (6249 MB available)
+- 15:37:24 IST: finish build 10e2d-confirm-tests-rest (Sonnet), exit 4, 128 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -697,6 +699,10 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 ```
 | 2026-12-22 15:30 | 10e2b-confirm-before-merging | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $3.1465 of $4.50 |
 | 2026-12-22 15:33 | 10e2c-confirm-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0152, all builds $3.1617 of $4.50 |
+| 2026-12-22 15:35 | 10e2d-confirm-tests-rest | to Sonnet | claude-sonnet-5-5 | Haiku left the same safety tests unfinished twice (10e2b, 10e2c) |
+| 2026-12-22 15:36 | 10e2d-confirm-tests-rest | spend | anthropic:claude-sonnet-5-5 | Anthropic: this build $0.2627, all builds $3.4244 of $4.50 |
+| 2026-12-22 15:37 | 10e2d-confirm-tests-rest | spend | anthropic:claude-sonnet-5-5 | Anthropic: this build $0.3255, all builds $3.4872 of $4.50 |
+| 2026-12-22 15:37 | 10e2d-confirm-tests-rest | stopped at its cap, 2 of 3 parts done | claude-sonnet-5-5 | $0.33. The tests that prove 'no merge without a confirmation' are written and pass (17 of 17). The ward tests go back to Haiku as 10e2e and 10e2f |
 
 ## Gemini usage (builds)
 

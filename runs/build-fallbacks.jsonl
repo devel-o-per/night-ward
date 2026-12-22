@@ -46,3 +46,5 @@
 {"at": "2026-12-22T08:36:27+00:00", "source": "build", "event": "switch", "task": "14e2d-network-turn-tests", "model": "claude-haiku-5-5", "reason": "Haiku left the attempt-3 order test unfinished in 14e2b and 14e2c", "to": "claude-sonnet-5-5"}
 {"at":"2026-12-22T08:38:52+00:00","source":"build","event":"stall","task":"14e2d-network-turn-tests","model":"anthropic:claude-sonnet-5-5","reason":"build cost $0.3069, at the $0.40 limit: stopped for the owner"}
 {"at": "2026-12-22T09:12:13+00:00", "source": "build", "event": "switch", "task": "10b3b-two-safety-tests", "model": "claude-haiku-5-5", "reason": "Haiku left these two tests unfinished at least twice (10b2, 10b2b, 10b3)", "to": "claude-sonnet-5-5"}
+{"at": "2026-12-22T10:05:16+00:00", "source": "build", "event": "switch", "task": "10e2d-confirm-tests-rest", "model": "claude-haiku-5-5", "reason": "Haiku left the same safety tests unfinished twice (10e2b, 10e2c)", "to": "claude-sonnet-5-5"}
+{"at":"2026-12-22T10:07:22+00:00","source":"build","event":"stall","task":"10e2d-confirm-tests-rest","model":"anthropic:claude-sonnet-5-5","reason":"build cost $0.3255, at the $0.40 limit: stopped for the owner"}

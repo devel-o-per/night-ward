@@ -1,6 +1,6 @@
 # Night Ward
 
-Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and merges only when the tests and SonarQube's quality gate pass. A third check, that the problem is really gone, is built and gets its first real test tonight, 22 December 2026.
+Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and merges only when the tests and SonarQube's quality gate pass. A third check, that the problem is really gone, is built and passed its rehearsal on 22 December 2026. Its first full night is still to come.
 
 ## Run 1: 6 h 15 min, untouched
 
@@ -21,7 +21,9 @@ The models for these 26 cost $0.25, or about $0.035 for each patient really heal
 
 Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and about 3 h 19 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
 
-**Not proven yet:** the check that a problem is really gone is on the branch [`build/crew`](https://github.com/devel-o-per/night-ward/tree/build/crew), not on `main`. Tonight it is used for the first time, on [patients chosen beforehand](runs/rehearsal-plan.md). Its results will be added here, good or bad.
+**Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But one of the eight, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which today's code blocks. A person found it, not the crew. [Every patient, with cost and attempts](runs/rehearsal/README.md).
+
+**Not proven yet:** the check is on the branch [`build/crew`](https://github.com/devel-o-per/night-ward/tree/build/crew), not on `main`, and it has not run for a whole night.
 
 ## The main lesson of the first run: a green gate is not a fixed problem
 Sixteen patients passed every check the crew had: a pin test, three full test runs, lint, and SonarQube's gate on the exact commit. Then we checked each fix, by reading it and with a check built for the next run. Two did not fix the issue at all, and seven only made the warning go away:
@@ -38,7 +40,7 @@ And three PRs that the crew merged later that day (36, 45, 46) had a green gate 
 
 So the number that matters is not 16 of 26. It is 7 of 26. We also asked SonarQube, for the open PRs in a [separate scratch project](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward-scratch-judge). It agrees on every fix we call gone or still there. It no longer lists the seven silenced ones, although their problem is still in the code ([every answer](runs/2026-12-22/issue-check.json)). Before the second run we wrote down [a stricter meaning of "healed"](runs/second-run-definition.md): the gate is green, a check proves the issue is gone, and the fix does more than silence it.
 
-Merged fixes we did not revert, "warning silenced, error still not handled": PRs 28, 30, 47 and 50. PR 49 is the loop counter written another way.
+Merged fixes we did not revert, "warning silenced, error still not handled": PRs 28, 30, 47 and 50. PR 49 is the loop counter written another way. PR 46 has a bigger problem, found after the rehearsal: it changed which paths `keyMatch2` accepts, and the crew merged it. On `build/crew` the crew no longer merges fixes that can rewrite logic; a person does.
 
 ## When the gate said no
 **A real case from run 1:** [PR 20](https://github.com/devel-o-per/node-casbin/pull/20), 22 December.
@@ -55,7 +57,7 @@ The path where a fix recovers after a red gate is covered by a separate, labelle
 run in `runs/drills/2026-12-22-0828/`.
 
 ## For judges
-Everything here is true today unless it is marked *tonight*.
+Everything here is true today.
 
 | Scoring line | Proof |
 |---|---|

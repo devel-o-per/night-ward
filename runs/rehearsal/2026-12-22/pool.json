@@ -1,0 +1,135 @@
+{
+  "decidedAt": "2026-12-22T12:15:01.684Z",
+  "rehearsal": true,
+  "definition": "Treatable: every open issue that is not in a test file, unless it already has an open Night Ward PR whose gate is OK on the PR's latest commit and whose fix is confirmed when the run starts. An issue whose open PR has a red, pending or missing gate, or a fix that failed or was not confirmed, is treatable. (Full text: runs/second-run-definition.md.)",
+  "issues": [
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y7",
+      "rule": "typescript:S2310",
+      "path": "src/matcherIndex.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfO-VPDTCjKO5y9",
+      "rule": "typescript:S2310",
+      "path": "src/util/util.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y4",
+      "rule": "typescript:S8786",
+      "path": "src/model/model.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yw",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yr",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5ys",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y1",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "rule": "typescript:S8786",
+      "path": "src/util/builtinOperators.ts",
+      "target": "node-casbin",
+      "class": "treatable"
+    }
+  ],
+  "openPrs": [
+    {
+      "number": 33,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/33",
+      "branch": "ward/typescript-S8786-AaKYuxfS-8483a3",
+      "issueKey": "AaKYuxfS-VPDTCjKO5zH",
+      "latestCommit": "5f31bfae3247a730e353821a1e4c5b571379b643",
+      "analysedCommit": "5f31bfae3247a730e353821a1e4c5b571379b643",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 32,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/32",
+      "branch": "ward/typescript-S2310-AaKYuxfO-6484a5",
+      "issueKey": "AaKYuxfO-VPDTCjKO5y9",
+      "latestCommit": "69fad97b8b2ef1bb524692f1187f709cb09c215a",
+      "analysedCommit": "69fad97b8b2ef1bb524692f1187f709cb09c215a",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 31,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/31",
+      "branch": "ward/typescript-S2310-AaKYuxfK-44ace4",
+      "issueKey": "AaKYuxfK-VPDTCjKO5y7",
+      "latestCommit": "9bc97c24c9d98e1da289fada97d6148170b6621d",
+      "analysedCommit": "9bc97c24c9d98e1da289fada97d6148170b6621d",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 23,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/23",
+      "branch": "ward/typescript-S9383-AaKYuxb--d9bb2f",
+      "issueKey": "AaKYuxb--VPDTCjKO5yr",
+      "latestCommit": "bee53f941d057b1e6c4981e12098a31be712037b",
+      "analysedCommit": "bee53f941d057b1e6c4981e12098a31be712037b",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    },
+    {
+      "number": 5,
+      "url": "https://github.com/devel-o-per/node-casbin/pull/5",
+      "branch": "ward/typescript-S8786-AaKYuxeo",
+      "issueKey": "AaKYuxeo-VPDTCjKO5y4",
+      "latestCommit": "97d8980d7f531a9b00bc38e14a742fe50cf59d73",
+      "analysedCommit": "97d8980d7f531a9b00bc38e14a742fe50cf59d73",
+      "gate": "OK",
+      "failed": [],
+      "confirmed": {
+        "reason": "no confirmation for the latest commit"
+      },
+      "decision": "closed and retried"
+    }
+  ]
+}

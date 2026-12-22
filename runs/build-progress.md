@@ -173,6 +173,10 @@ After the official run ends (15:14 IST):
 - 14:27:01 IST: finish build 10b1-coverage-proof, exit 0, 168 s
 - 14:27:02 IST: start tests for 10b1-coverage-proof (6105 MB available)
 - 14:28:03 IST: finish tests for 10b1-coverage-proof, exit 0, 61 s
+- 14:28:23 IST: start build 10b2-coverage-wiring (6119 MB available)
+- 14:31:12 IST: finish build 10b2-coverage-wiring, exit 0, 169 s
+- 14:31:12 IST: start tests for 10b2-coverage-wiring (6108 MB available)
+- 14:32:18 IST: finish tests for 10b2-coverage-wiring, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -552,6 +556,8 @@ foreman's recommended options.
 | 2026-12-22 14:24 | 10b-coverage-test | built, not committed: goes with 10b1 | claude-haiku-5-5 | 417 of 419 tests. Review: the clean-up would delete a source file that the fix had not touched. $0.031 |
 | 2026-12-22 14:26 | 10b1-coverage-proof | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0282, all builds $2.6735 of $4.50 |
 | 2026-12-22 14:28 | 10b1-coverage-proof | built, on build/crew | claude-haiku-5-5 | 10b and 10b1 together; 429 of 431 tests, the other 2 need demo/recording/. Not connected yet (10b2, 10b3). $0.059 |
+| 2026-12-22 14:31 | 10b2-coverage-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0294, all builds $2.7030 of $4.50 |
+| 2026-12-22 14:32 | 10b2-coverage-wiring | built, not committed: goes with 10b2b | claude-haiku-5-5 | 436 of 438 tests. Review: a refused revision stays in the worktree and could be merged; one attempt is wasted. $0.029 |
 
 ## Gemini usage (builds)
 

@@ -12,7 +12,13 @@ until a new recording replays cleanly with it, from a clean clone.
 **Money:** $6 in total, $1.50 of it kept for the night. Everything before the night must stay under $4.50; tell the owner before it would not.
 
 **Scope is frozen (owner, 13:43).** No new features or specs, unless a bug could merge something wrong, lose data, end the night or miscount healed. Everything else goes in `runs/cleanup-list.md`. Where an older line below disagrees with this block, this block counts.
-- **Order:** `14e6`, `14e6b`, `14e2`, `14e2b`, `14e2c`, `10b`, `10b1`, `10b2`, `10b3`, `10e`, `10e1`, `10e1b`, `10e2`, `10e3`, `14b`, `14b2`, `14b3`, `10c`, `10d`, reviewer (`12a`-`12c`), sql-formatter (`10a`, then install and one real patient).
+- **New order (owner, 16:29), it replaces the one below:**
+  1. Only what the rehearsal needs: `14b2b`, `14b3`, `14b4`. Then the USB test, then the rehearsal with the 8 published patients, to start by about 17:30.
+  2. The report work (`10c`, `10c2`, `10d`, `10f`, `10f2`) comes after the rehearsal and is built from its saved data. Checked at 16:32: none of it has to run before. `pool.json` has each issue's rule and file, `attempts.jsonl` each failed attempt with model and reason, the journal the gates and the issue check.
+  3. The rehearsal runs from its own frozen copy, `~/night-ward-rehearsal`. Its code is not changed while it runs.
+  4. After it: every patient that was not healed, with the exact reason, to the owner. The most common cause is fixed before any report work.
+  5. The rehearsal list, the definition of healed and the gate do not change. Go/no-go stays at 22:00.
+- **Older order:** `14e6`, `14e6b`, `14e2`, `14e2b`, `14e2c`, `10b`, `10b1`, `10b2`, `10b3`, `10e`, `10e1`, `10e1b`, `10e2`, `10e3`, `14b`, `14b2`, `14b3`, `10c`, `10d`, reviewer (`12a`-`12c`), sql-formatter (`10a`, then install and one real patient).
   Only if everything else is ready: `11` memory between nights, `13` ts-jest, `14e5`.
 - **Rehearsal:** about 8 patients, not all. They cover the different failure types: low coverage, `void`, S8786, S2310, a bad import. The list is chosen and committed before it starts; the others stay for tonight.
 - **Models:** if the rehearsal shows that Haiku's second attempt rarely works, use Sonnet from attempt 2. First show the owner the numbers and the expected cost. It must stay within the night's $1.50.
@@ -307,6 +313,7 @@ After the official run ends (15:14 IST):
 - 16:27:07 IST: finish build 14b2-pool-file, exit 0, 189 s
 - 16:27:07 IST: start tests for 14b2-pool-file (6125 MB available)
 - 16:28:12 IST: finish tests for 14b2-pool-file, exit 0, 65 s
+- 16:29:00 IST: start build 14b2b-pool-wiring (6180 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -784,6 +791,7 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 16:21 | 10e3c-confirm-in-the-handover | built, on build/crew | claude-haiku-5-5 | 556 of 558 tests, the other 2 need the demo recording |
 | 2026-12-22 16:22 | 14b-treatable | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0072, all builds $3.7204 of $4.50 |
 | 2026-12-22 16:27 | 14b2-pool-file | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0282, all builds $3.7486 of $4.50 |
+| 2026-12-22 16:33 | 14b2b-pool-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0280, all builds $3.7766 of $4.50 |
 
 ## Gemini usage (builds)
 

@@ -16,6 +16,16 @@ function kindsIn(file: string): Set<string> {
     return new Set(lines.map((line) => (JSON.parse(line) as { kind: string }).kind));
 }
 
+interface Entry {
+    readonly kind: string;
+    readonly name: string;
+    readonly input?: { readonly worktree?: string; readonly args?: readonly string[] };
+}
+
+function entriesIn(file: string): Entry[] {
+    return readFileSync(file, "utf8").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as Entry);
+}
+
 describe("fixture night", () => {
     test("the recorded night heals FIXTURE-1 and logs each boundary call without raw paths", async () => {
         const root = tempDir();
@@ -44,4 +54,21 @@ describe("fixture night", () => {
         assert.ok(replay.unused().every((seq) => !tirionSeqs.has(seq)), "a tirion call went unused");
     });
 
+    test("a red gate with a client that has no prIssues records the PR issues the night read", async () => {
+        const root = tempDir();
+        const target = await makeFixtureTarget(root);
+        const { folder } = await recordFixtureNight(root, target, { withoutPrIssues: true });
+        const entries = entriesIn(join(folder, "recording", "calls.jsonl"));
+        assert.ok(entries.some((entry) => entry.kind === "sonar" && entry.name === "prIssues"), "no prIssues entry");
+    });
+
+    test("the coverage night records a coverage Tirion call, -check test runs and git worktree commands", async () => {
+        const root = tempDir();
+        const target = await makeFixtureTarget(root);
+        const { folder } = await recordFixtureNight(root, target);
+        const entries = entriesIn(join(folder, "recording", "calls.jsonl"));
+        assert.ok(entries.some((entry) => entry.kind === "tirion" && entry.name === "coverage"), "no coverage Tirion call");
+        assert.ok(entries.some((entry) => entry.kind === "test" && (entry.input?.worktree ?? "").endsWith("-check")), "no test run in a -check folder");
+        assert.ok(entries.some((entry) => entry.kind === "command" && entry.name === "git" && (entry.input?.args ?? []).includes("worktree")), "no git worktree command");
+    });
 });

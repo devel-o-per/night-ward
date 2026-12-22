@@ -10,6 +10,7 @@ import { createOutage, type Outage } from "./lib/online.ts";
 import { createSonarClient, type Issue, type SonarClient } from "./lib/sonar.ts";
 import { createRecorder, recordCommand, recordCoverage, recordLint, recordSonar, recordTests, recordTirion, secretsFromEnv, type Recorder } from "./lib/record.ts";
 import { runJest, runLint } from "./agents/pinner.ts";
+import { createPrIssues } from "./agents/skeptic.ts";
 import { runCoverage } from "./agents/test-quality.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
 import { worktreePath } from "./agents/surgeon.ts";
@@ -66,6 +67,8 @@ export interface NightDeps {
     readonly pause?: (ms: number) => Promise<void>;
     readonly quietCheckMs?: number;
     readonly recorder?: Recorder;
+    /** The fetch behind the real PR-issues read, when a client lacks it; the fixture answers it. */
+    readonly fetchJson?: typeof fetch;
 }
 
 export interface NightSummary {
@@ -483,13 +486,19 @@ function recordedOptions(options: OnePatientOptions, recorder: Recorder): OnePat
     };
 }
 
+/** A client without prIssues gets the real one, so the recorder sees the PR issues the Skeptic reads. */
+function withPrIssues(client: SonarClient, deps: NightDeps, projectKey: string, retry?: RetryOptions): SonarClient {
+    if (client.prIssues !== undefined) return client;
+    return { ...client, prIssues: createPrIssues(deps.env.SONAR_TOKEN ?? "", projectKey, deps.fetchJson ?? fetch, retry) };
+}
+
 function withRecorder(deps: NightDeps, dir: string, targets: readonly string[]): NightDeps {
     const recorder = createRecorder({ dir: join(dir, "recording"), secrets: secretsFromEnv(deps.env), paths: { night: dir, targets } });
     const sonarFor = deps.sonarFor;
     return {
         ...deps,
-        sonar: recordSonar(deps.sonar, recorder),
-        ...(sonarFor === undefined ? {} : { sonarFor: (projectKey: string, retry?: RetryOptions) => recordSonar(sonarFor(projectKey, retry), recorder) }),
+        sonar: recordSonar(withPrIssues(deps.sonar, deps, PROJECT), recorder),
+        ...(sonarFor === undefined ? {} : { sonarFor: (projectKey: string, retry?: RetryOptions) => recordSonar(withPrIssues(sonarFor(projectKey, retry), deps, projectKey, retry), recorder) }),
         recorder,
     };
 }

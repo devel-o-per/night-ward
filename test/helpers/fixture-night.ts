@@ -60,7 +60,7 @@ export async function makeFixtureTarget(dir: string): Promise<string> {
 const COVERAGE_GATE: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_coverage", status: "ERROR" }] };
 const OK_GATE: GateResult = { status: "OK", conditions: [] };
 
-function fakeSonar(gateStatus: () => Promise<GateResult>): SonarClient {
+function fakeSonar(gateStatus: () => Promise<GateResult>, withPrIssues: boolean): SonarClient {
     const issue: Issue = {
         key: FIXTURE_KEY,
         rule: RULE,
@@ -77,7 +77,7 @@ function fakeSonar(gateStatus: () => Promise<GateResult>): SonarClient {
         openIssues: async () => [issue],
         rule: async () => rule,
         gateStatus,
-        prIssues: async () => [],
+        ...(withPrIssues ? { prIssues: async () => [] } : {}),
     };
 }
 
@@ -177,6 +177,7 @@ function fakeHandover(): HandoverGithub {
 /** The seams a night reaches outside the code: what replay answers from a recording. */
 export interface Boundary {
     readonly sonar: SonarClient;
+    readonly fetchJson?: typeof fetch;
     readonly runTirion: TirionRunner;
     readonly run: CommandRunner;
     readonly runTests: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
@@ -187,6 +188,18 @@ export interface Boundary {
 export interface BoundaryOptions {
     /** The first gate is red on new coverage alone, so the night writes a coverage test. */
     readonly coverageGate?: boolean;
+    /** The client has no prIssues, so the night must supply the real one through fetchJson. */
+    readonly withoutPrIssues?: boolean;
+}
+
+/** The coverage test passes on the old code and fails once the fix's lines are gone. */
+function coverageTests(): Boundary["runTests"] {
+    let checks = 0;
+    return async (worktree) => {
+        if (!worktree.endsWith("-check")) return { passed: true, output: "" };
+        checks += 1;
+        return checks === 1 ? { passed: true, output: "" } : { passed: false, output: "coverage test fails without the fix" };
+    };
 }
 
 export function fakeBoundary(options: BoundaryOptions = {}): Boundary {
@@ -194,10 +207,11 @@ export function fakeBoundary(options: BoundaryOptions = {}): Boundary {
     const pass = async () => ({ passed: true, output: "" });
     const gateStatus = options.coverageGate === true ? gateSequence() : async () => OK_GATE;
     return {
-        sonar: fakeSonar(gateStatus),
+        sonar: fakeSonar(gateStatus, options.withoutPrIssues !== true),
+        fetchJson: async () => new Response(JSON.stringify({ issues: [] }), { status: 200 }),
         runTirion: fakeTirion(),
         run: fakeRun(prs),
-        runTests: pass,
+        runTests: options.coverageGate === true ? coverageTests() : pass,
         runLint: pass,
         runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 2, end: 2, hits: 1 }] }),
     };
@@ -223,6 +237,7 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
     return {
         env: {},
         sonar: boundary.sonar,
+        fetchJson: boundary.fetchJson,
         now: clock.now,
         pause: clock.pause,
         roundPauseMs: 60_000,
@@ -240,8 +255,8 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
 }
 
 /** Runs one recorded night against the target; returns its folder and summary. */
-export async function recordFixtureNight(dir: string, target: string): Promise<{ folder: string; summary: NightSummary }> {
+export async function recordFixtureNight(dir: string, target: string, options: BoundaryOptions = {}): Promise<{ folder: string; summary: NightSummary }> {
     const args: NightArgs = { target, hours: 1, cap: 1, date: "night", runs: join(dir, "runs"), record: true };
-    const summary = await runNight(args, fixtureDeps(fakeBoundary(), fakeClock(START_MS)));
+    const summary = await runNight(args, fixtureDeps(fakeBoundary({ coverageGate: true, ...options }), fakeClock(START_MS)));
     return { folder: join(dir, "runs", "night"), summary };
 }

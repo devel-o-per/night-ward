@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { unknown, type PatientRecord } from "../src/handover/build.ts";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { buildNightJson, unknown, type PatientRecord } from "../src/handover/build.ts";
 import { healRates } from "../src/handover/heal-rates.ts";
 import { morningReport } from "../src/handover/morning.ts";
 import type { Night } from "../src/handover/render-md.ts";
@@ -27,6 +29,26 @@ function night(overrides: Partial<Night> = {}): Night {
         ...overrides,
     };
 }
+
+for (let n = 1; n <= 8; n += 1) {
+    test(`${n} healed PR${n === 1 ? "" : "s"} named in the merge line`, () => {
+        const patients = Array.from({ length: n }, (_, i) => patient(`${i + 1}`, "healed", { prNumber: 50 + i }));
+        const out = morningReport(night({ patients }), {});
+        const numbers = patients.map((p) => `#${p.prNumber}`).join(", ");
+        const expected = n === 1 ? "- 1 healed PR waits for a person to merge." : `- ${n} healed PRs wait for a person to merge: ${numbers}.`;
+        assert.ok(out.includes(expected));
+    });
+}
+
+test("the real rehearsal night gives a report with no model-skip, undefined or devel-o-per_", async () => {
+    const nightDir = join(process.cwd(), "runs/rehearsal/2026-12-22");
+    if (!existsSync(join(nightDir, "night.log"))) return;
+    const real: Night = JSON.parse(JSON.stringify(await buildNightJson(nightDir)));
+    const out = morningReport(real, {});
+    assert.ok(!out.includes("model-skip"));
+    assert.ok(!out.includes("undefined"));
+    assert.ok(!out.includes("devel-o-per_"));
+});
 
 const SAME = { verdict: "gone", behaviour: "same answers on the pin test", detail: "" };
 
@@ -65,7 +87,7 @@ test("sixty patients with long titles stay under 5000 characters and count the r
 
 test("nobody healed says so and gives the nothing-to-do line for an empty night", () => {
     const failed = morningReport(night({ patients: [patient("1", "failed", { error: "boom" })] }), {});
-    assert.ok(failed.includes("solved none of them for certain"));
+    assert.ok(failed.includes("None of them is confirmed healed."));
     const empty = morningReport(night(), {});
     assert.ok(empty.includes("Nothing. Have your coffee."));
 });

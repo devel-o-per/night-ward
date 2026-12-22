@@ -20,8 +20,6 @@ interface Row {
     readonly line: (facts: Facts) => string;
 }
 
-const NETWORK = /network/i;
-
 function countOf(patients: readonly PatientRecord[], outcome: string): number {
     return patients.filter((p) => p.outcome === outcome).length;
 }
@@ -56,7 +54,7 @@ function factsOf(night: Night): Facts {
         parked,
         accounted: healed + notConfirmed + parked + failed,
         reverted: ledger?.reverted?.length ?? 0,
-        network: night.incidents.filter((i) => NETWORK.test(i.text)).length,
+        network: night.incidents.filter((i) => i.kind === "network").length,
         watch: timed?.watchMinutes,
         worked: timed?.workedMinutes,
     };

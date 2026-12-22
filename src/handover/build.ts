@@ -88,14 +88,16 @@ export function logEvents(text: string): LogEvent[] {
     return events;
 }
 
-function incidentKind(text: string): string | undefined {
-    return INCIDENT_KINDS.find(([, pattern]) => pattern.test(text))?.[0];
+function incidentKind(event: LogEvent): string | undefined {
+    if (event.actor === "network" && event.text.startsWith("back after")) return "network";
+    if (event.text.includes("skipped: open Night Ward PR")) return undefined;
+    return INCIDENT_KINDS.find(([, pattern]) => pattern.test(event.text))?.[0];
 }
 
 export function incidentsOf(events: readonly LogEvent[]): Incident[] {
     const incidents: Incident[] = [];
     for (const event of events) {
-        const kind = incidentKind(event.text);
+        const kind = incidentKind(event);
         if (kind !== undefined) incidents.push({ kind, ...event });
     }
     return incidents;
@@ -201,6 +203,7 @@ export interface PatientRecord extends ReviewPatient {
     readonly key: string;
     readonly parkedReason?: string;
     readonly path?: string;
+    readonly rule?: string;
     readonly parkedGroup?: ParkedGroup;
     readonly causeRecorded?: boolean;
     readonly redGateRetry: boolean;
@@ -339,17 +342,17 @@ function stringsOf(value: unknown): string[] {
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 }
 
-/** The path openIssues reported for an issue key; the last recorded lookup that names it wins. */
-function recordedPathOf(calls: readonly Json[], key: string): string | undefined {
-    let path: string | undefined;
+/** A field openIssues reported for an issue key; the last recorded lookup that names it wins. */
+function recordedIssueFieldOf(calls: readonly Json[], key: string, field: string): string | undefined {
+    let value: string | undefined;
     for (const call of calls) {
         const found = fieldOf(call, "output");
         if (fieldOf(call, "name") !== "openIssues" || !Array.isArray(found)) continue;
         for (const issue of found) {
-            if (stringField(issue, "key") === key) path = stringField(issue, "path") ?? path;
+            if (stringField(issue, "key") === key) value = stringField(issue, field) ?? value;
         }
     }
-    return path;
+    return value;
 }
 
 function failedConditionsOf(gate: unknown): string[] {
@@ -389,10 +392,13 @@ function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[
     const verify = succeededStep(records, taskId, "verify");
     const changedLines = changedLinesOf(fix);
     const parked = parkedReason(records, taskId);
-    const path = stringField(receiptOf(succeededStep(records, taskId, "triage")), "path") ?? recordedPathOf(calls, taskId);
+    const triage = receiptOf(succeededStep(records, taskId, "triage"));
+    const path = stringField(triage, "path") ?? recordedIssueFieldOf(calls, taskId, "path");
+    const rule = stringField(triage, "rule") ?? recordedIssueFieldOf(calls, taskId, "rule");
     const prNumber = numberField(receiptOf(verify), "prNumber");
     return {
         ...(path === undefined ? {} : { path }),
+        ...(rule === undefined ? {} : { rule }),
         ...(parked === undefined ? {} : parkedFields(parked, path, verify, calls, prNumber)),
         key: taskId,
         outcome,

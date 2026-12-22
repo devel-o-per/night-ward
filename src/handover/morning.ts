@@ -2,6 +2,7 @@ import { isUnknown, type PatientRecord } from "./build.ts";
 import { nurseLine } from "./nurse-line.ts";
 import { NOT_CONFIRMED } from "./review-time.ts";
 import { causeOf, timeWorkedOf, type Night } from "./render-md.ts";
+import { rewritesLogic } from "../lib/merge-rules.ts";
 
 export interface MorningLinks {
     readonly report?: string;
@@ -12,9 +13,27 @@ export interface MorningLinks {
 const TEXT_MAX = 100;
 const NEEDS_MAX = 5;
 const WRONG_MAX = 5;
+const PRS_MAX = 8;
 const SAME_ANSWERS = "same answers";
 const NO_SAFE_FIX = /no safe fix/i;
-const BEHAVIOUR = /behaviour/i;
+const NO_VERDICT = "no verdict recorded";
+
+const PARKED_CAUSES: ReadonlyArray<readonly [string, string]> = [
+    ["low coverage", "the tests do not run the changed lines well enough"],
+    ["does not import", "the test did not load the code it should test"],
+    ["has not analysed", "SonarQube did not answer in time"],
+    ["behaviour changed", "the fix changed what the code does"],
+    ["still there", "the fix did not remove the issue"],
+];
+
+const INCIDENT_LINES: Record<string, (n: number) => string> = {
+    network: (n) => `The connection dropped ${times(n)}; the crew waited and went on.`,
+    resumed: (n) => `The crew was stopped and started again ${times(n)}, and went on where it was.`,
+    "rate-limit": (n) => `A model was busy ${times(n)}.`,
+    stall: (n) => `A session hung ${times(n)} and was stopped.`,
+    "model-switch": (n) => `The crew changed to another model ${times(n)}.`,
+    flaky: (n) => `Tests gave different answers ${times(n)}.`,
+};
 
 /** One plain line: no line breaks, pipes, angle brackets or raw @names, cut to max characters. */
 export function plain(text: string, max = TEXT_MAX): string {
@@ -29,6 +48,10 @@ export function plain(text: string, max = TEXT_MAX): string {
 
 function plural(n: number, one: string, many: string): string {
     return n === 1 ? one : many;
+}
+
+function times(n: number): string {
+    return n === 1 ? "1 time" : `${n} times`;
 }
 
 function listOf(patients: Night["patients"]): PatientRecord[] {
@@ -61,8 +84,13 @@ function isRehearsal(night: Night): boolean {
     return rates !== undefined && !isUnknown(rates) && Boolean(rates.rehearsal);
 }
 
+/** The project's name without its owner: everything up to the first "_" is dropped. */
+function projectNameOf(project: string): string {
+    return project.replace(/^[^_]*_/, "");
+}
+
 function projectsOf(patients: readonly PatientRecord[]): string {
-    const names = [...new Set(patients.flatMap((p) => (p.project === undefined ? [] : [p.project])))];
+    const names = [...new Set(patients.flatMap((p) => (p.project === undefined ? [] : [projectNameOf(p.project)])))];
     return names.length === 0 ? "" : ` in ${plain(names.join(", "), 60)}`;
 }
 
@@ -71,7 +99,8 @@ function sentenceOf(night: Night): string {
     if (isUnknown(patients)) return "Night Ward could not read tonight's patients.";
     const healed = countOf(patients, "healed");
     const treated = `treated ${patients.length} ${plural(patients.length, "patient", "patients")}${projectsOf(patients)}`;
-    return `Night Ward ${treated} and solved ${healed === 0 ? "none" : healed} of them for certain.`;
+    const result = healed === 0 ? "None of them is confirmed healed." : `${healed} passed every check, and their issues are gone.`;
+    return `Night Ward ${treated}. ${result}`;
 }
 
 function countText(patients: Night["patients"], outcome: string): string {
@@ -86,7 +115,8 @@ function costText(night: Night): string {
 function workedText(night: Night): string {
     const time = timeWorkedOf(night);
     if (isUnknown(time)) return "Worked unknown, kept watch unknown";
-    return `Worked ${hm(time.workedMinutes)}, kept watch ${hm(time.watchMinutes)}`;
+    const worked = `Worked ${hm(time.workedMinutes)}`;
+    return time.watchMinutes === 0 ? worked : `${worked}, kept watch ${hm(time.watchMinutes)}`;
 }
 
 export function numberLines(night: Night): string[] {
@@ -113,24 +143,29 @@ function fallbackLink(links: MorningLinks): string | undefined {
     return links.report ?? links.log ?? links.pool;
 }
 
+/** The PR numbers of a group of more than one patient, at most PRS_MAX, as a suffix. */
+function prSuffix(members: readonly PatientRecord[]): string {
+    const numbers = members.flatMap((p) => (p.prNumber === undefined ? [] : [`#${p.prNumber}`])).slice(0, PRS_MAX);
+    return members.length > 1 && numbers.length > 0 ? `: ${numbers.join(", ")}` : "";
+}
+
 function groupItems(
     rank: number,
     patients: readonly PatientRecord[],
     reasonOf: (p: PatientRecord) => string,
-    textOf: (count: number, reason: string) => string,
+    textOf: (members: readonly PatientRecord[], reason: string) => string,
     links: MorningLinks,
 ): Item[] {
-    const groups = new Map<string, { first: PatientRecord; count: number }>();
+    const groups = new Map<string, PatientRecord[]>();
     for (const p of patients) {
         const reason = reasonOf(p);
-        const group = groups.get(reason);
-        groups.set(reason, group === undefined ? { first: p, count: 1 } : { first: group.first, count: group.count + 1 });
+        groups.set(reason, [...(groups.get(reason) ?? []), p]);
     }
-    return [...groups].map(([reason, { first, count }]) => ({
+    return [...groups].map(([reason, members]) => ({
         rank,
-        count,
-        text: textOf(count, reason),
-        url: first.prUrl ?? fallbackLink(links),
+        count: members.length,
+        text: `${textOf(members, reason)}${prSuffix(members)}.`,
+        url: members[0]?.prUrl ?? fallbackLink(links),
     }));
 }
 
@@ -145,12 +180,18 @@ function revertedItems(night: Night, links: MorningLinks): Item[] {
     }));
 }
 
+function notConfirmedText(members: readonly PatientRecord[], reason: string): string {
+    const subject = members.length === 1 ? "A fix" : `${members.length} fixes`;
+    if (reason === NO_VERDICT) return `${subject} passed the gate, but nobody checked whether the issue is gone`;
+    return `${subject} passed the gate, but the issue is not confirmed gone (${reason})`;
+}
+
 function notConfirmedItems(patients: readonly PatientRecord[], links: MorningLinks): Item[] {
     return groupItems(
         2,
         withOutcome(patients, NOT_CONFIRMED),
-        (p) => plain(p.confirmation?.verdict ?? "no verdict recorded"),
-        (n, reason) => `${n === 1 ? "A fix" : `${n} fixes`} passed the gate, but the issue is not confirmed gone (${reason}).`,
+        (p) => plain(p.confirmation?.verdict ?? NO_VERDICT),
+        notConfirmedText,
         links,
     );
 }
@@ -161,45 +202,56 @@ function changedBehaviour(p: PatientRecord): boolean {
     return behaviour === undefined || !behaviour.startsWith(SAME_ANSWERS);
 }
 
-function behaviourItems(healed: readonly PatientRecord[], links: MorningLinks): Item[] {
+/** Only a rule whose rewrite can change behaviour needs that comparison before a merge. */
+function needsComparison(p: PatientRecord): boolean {
+    return p.rule !== undefined && rewritesLogic(p.rule) && changedBehaviour(p);
+}
+
+function behaviourItems(waiting: readonly PatientRecord[], links: MorningLinks): Item[] {
     return groupItems(
         3,
-        healed.filter(changedBehaviour),
+        waiting.filter(needsComparison),
         () => "behaviour",
-        (n) => `${n === 1 ? "A healed fix" : `${n} healed fixes`}: old and new code were not compared.`,
+        (members) => `${members.length === 1 ? "A healed fix" : `${members.length} healed fixes`}: old and new code were not compared`,
         links,
     );
 }
 
-function mergeItems(healed: readonly PatientRecord[], links: MorningLinks): Item[] {
+function mergeItems(waiting: readonly PatientRecord[], links: MorningLinks): Item[] {
     return groupItems(
         4,
-        healed.filter((p) => !changedBehaviour(p)),
+        waiting.filter((p) => !needsComparison(p)),
         () => "merge",
-        (n) => `${n} healed ${plural(n, "PR waits", "PRs wait")} for a person to merge.`,
+        (members) => `${members.length} healed ${plural(members.length, "PR waits", "PRs wait")} for a person to merge`,
         links,
     );
+}
+
+/** The cause of a parked patient in plain words; patients with the same cause share a line. */
+function parkedCause(reason: string): string {
+    const known = PARKED_CAUSES.find(([needle]) => reason.includes(needle));
+    return known === undefined ? plain(reason) : known[1];
 }
 
 function parkedItems(patients: readonly PatientRecord[], links: MorningLinks): Item[] {
     const parked = withOutcome(patients, "parked");
-    const reasonOf = (p: PatientRecord): string => plain(p.parkedReason ?? "no reason recorded");
+    const causeOf = (p: PatientRecord): string => parkedCause(p.parkedReason ?? "no reason recorded");
     const noSafe = parked.filter((p) => NO_SAFE_FIX.test(p.parkedReason ?? ""));
     const other = parked.filter((p) => !NO_SAFE_FIX.test(p.parkedReason ?? ""));
     return [
-        ...groupItems(5, noSafe, reasonOf, (n) => `${n} ${plural(n, "patient is", "patients are")} parked with no safe fix.`, links),
-        ...groupItems(6, other, reasonOf, (n, reason) => `${n} parked: ${reason}.`, links),
+        ...groupItems(5, noSafe, () => "no safe fix", (members) => `${members.length} ${plural(members.length, "patient is", "patients are")} parked with no safe fix`, links),
+        ...groupItems(6, other, causeOf, (members, reason) => `${members.length} parked: ${reason}`, links),
     ];
 }
 
 function needItems(night: Night, links: MorningLinks): Item[] {
     const patients = listOf(night.patients);
-    const healed = withOutcome(patients, "healed");
+    const waiting = withOutcome(patients, "healed").filter((p) => p.dischargeAction !== "merged");
     const items = [
         ...revertedItems(night, links),
         ...notConfirmedItems(patients, links),
-        ...behaviourItems(healed, links),
-        ...mergeItems(healed, links),
+        ...behaviourItems(waiting, links),
+        ...mergeItems(waiting, links),
         ...parkedItems(patients, links),
     ];
     return items.sort((a, b) => a.rank - b.rank);
@@ -223,45 +275,43 @@ interface Trouble {
     readonly line: string;
 }
 
-/** The cause of an error in plain words: worktree paths and numbers the cause helper blanked are dropped. */
+function byCount(a: Trouble, b: Trouble): number {
+    return b.count - a.count;
+}
+
+/** The cause of an error in plain words: git and gh failures are named, worktree paths and numbers are dropped. */
 function causeText(error: string): string {
+    if (error.startsWith("Command failed: gh")) return "a GitHub call failed";
+    if (error.startsWith("Command failed: git")) return "a git command failed";
     return plain(causeOf(error).replace(/<(?:path|n)>/g, ""));
 }
 
 function failedTroubles(patients: readonly PatientRecord[]): Trouble[] {
     return tally(withOutcome(patients, "failed"), (p) => causeText(p.error ?? "no error recorded")).map(([cause, count]) => ({
         count,
-        line: `${count} ${plural(count, "patient was", "patients were")} lost to an error: ${cause}. Nothing was healed from ${plural(count, "it", "them")}.`,
+        line: `${count} ${plural(count, "patient was", "patients were")} lost to an error: ${cause}.`,
     }));
 }
 
-function parkedText(reason: string, count: number): string {
-    if (BEHAVIOUR.test(reason)) {
-        return `${count} ${plural(count, "fix", "fixes")} changed behaviour, so ${plural(count, "it was", "they were")} parked instead of merged.`;
-    }
-    return `${count} parked: ${reason}. A person has to look at ${plural(count, "it", "them")}.`;
-}
-
 function parkedTroubles(patients: readonly PatientRecord[]): Trouble[] {
-    return tally(withOutcome(patients, "parked"), (p) => plain(p.parkedReason ?? "no reason recorded")).map(([reason, count]) => ({
+    return tally(withOutcome(patients, "parked"), (p) => parkedCause(p.parkedReason ?? "no reason recorded")).map(([cause, count]) => ({
         count,
-        line: parkedText(reason, count),
+        line: `${count} parked: ${cause}. A person has to look at ${plural(count, "it", "them")}.`,
     }));
 }
 
 function incidentTroubles(night: Night): Trouble[] {
-    return tally(night.incidents, (i) => i.kind).map(([kind, count]) => {
-        const sample = night.incidents.find((i) => i.kind === kind)?.text ?? "";
-        return { count, line: `${plain(kind)} happened ${count} ${plural(count, "time", "times")}, e.g. "${causeText(sample)}".` };
+    return tally(night.incidents, (i) => i.kind).flatMap(([kind, count]) => {
+        const line = INCIDENT_LINES[kind]?.(count);
+        return line === undefined ? [] : [{ count, line }];
     });
 }
 
 export function wrongLines(night: Night): string[] {
     const patients = listOf(night.patients);
     const head = isUnknown(night.patients) ? ["- Tonight's patients could not be read, so I cannot list the failures."] : [];
-    const troubles = [...failedTroubles(patients), ...parkedTroubles(patients), ...incidentTroubles(night)]
-        .sort((a, b) => b.count - a.count)
-        .map((t) => `- ${t.line}`);
+    const patientTroubles = [...failedTroubles(patients), ...parkedTroubles(patients)].sort(byCount);
+    const troubles = [...patientTroubles, ...incidentTroubles(night).sort(byCount)].map((t) => `- ${t.line}`);
     const lines = [...head, ...troubles].slice(0, WRONG_MAX);
     return lines.length === 0 ? ["Nothing that we know of."] : lines;
 }

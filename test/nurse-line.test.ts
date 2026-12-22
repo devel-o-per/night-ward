@@ -9,8 +9,8 @@ function patient(key: string, outcome: string): PatientRecord {
     return { key, outcome, redGateRetry: false, changedLines: 10, pinPassedOnOld: true, gateGreen: true };
 }
 
-function incident(text: string): Incident {
-    return { kind: "flaky", at: "2026-05-02T01:00:00Z", actor: "tirion", text };
+function incident(text: string, kind = "flaky"): Incident {
+    return { kind, at: "2026-05-02T01:00:00Z", actor: "tirion", text };
 }
 
 function night(overrides: Partial<Night> = {}): Night {
@@ -61,7 +61,7 @@ test("everyone healed gives the all row", () => {
 test("a network wait gives the network row", () => {
     const line = nurseLine(night({
         patients: [patient("1", "healed"), patient("2", "failed")],
-        incidents: [incident("network down, retried"), incident("network down again")],
+        incidents: [incident("network down, retried", "network"), incident("network down again", "network")],
     }));
     assert.equal(line, "The network left the building 2 times. The patients did not.");
 });
@@ -69,7 +69,7 @@ test("a network wait gives the network row", () => {
 test("one network wait is written in the singular", () => {
     const line = nurseLine(night({
         patients: [patient("1", "healed"), patient("2", "failed")],
-        incidents: [incident("network down, retried")],
+        incidents: [incident("network down, retried", "network")],
     }));
     assert.equal(line, "The network left the building 1 time. The patients did not.");
 });
@@ -105,7 +105,7 @@ test("the revert row wins over the nobody row", () => {
 test("the network row wins over the parked row", () => {
     const line = nurseLine(night({
         patients: [patient("1", "healed"), patient("2", "parked")],
-        incidents: [incident("network down")],
+        incidents: [incident("network down", "network")],
     }));
     assert.equal(line, "The network left the building 1 time. The patients did not.");
 });

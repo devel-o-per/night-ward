@@ -29,7 +29,7 @@ export interface DischargeInput {
 export interface DischargeResult {
     readonly status: "done" | "parked";
     readonly note: string;
-    readonly action: "merged" | "left open" | "parked";
+    readonly action: "merged" | "left open" | "left open, not confirmed" | "parked";
     readonly prUrl?: string;
     readonly ledgerChange: string;
 }
@@ -123,7 +123,17 @@ async function leaveOpen(input: DischargeInput, pr: number, streakAfter: number)
     return { status: "done", note: `PR ${pr} left open for review`, action: "left open", prUrl: prUrlOf(verifyReceipt), ledgerChange: ledgerChange(before, after) };
 }
 
+/** A fix the check did not confirm gone is never merged or counted: it stays open for a person to check. */
+async function unconfirmedOutcome(input: DischargeInput, pr: number): Promise<DischargeResult> {
+    const { verifyReceipt, github } = input;
+    const reason = verifyReceipt.confirmation?.detail ?? "the verify receipt has no confirmation";
+    await github.label(pr, NIGHT_LABEL);
+    await github.comment(pr, `gate passed, not confirmed: ${reason}. A person should check that the issue is gone.`);
+    return { status: "done", note: `PR ${pr} left open, not confirmed: ${reason}`, action: "left open, not confirmed", prUrl: prUrlOf(verifyReceipt), ledgerChange: "none" };
+}
+
 async function goodOutcome(input: DischargeInput, pr: number): Promise<DischargeResult> {
+    if (input.verifyReceipt.confirmation?.verdict !== "gone") return unconfirmedOutcome(input, pr);
     const streakAfter = input.ledger.snapshot(input.patient.rule).streak + 1;
     if (input.ledger.snapshot(input.patient.rule).promoted) return mergeIfPromoted(input, pr, streakAfter);
     return leaveOpen(input, pr, streakAfter);

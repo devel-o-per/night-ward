@@ -9,6 +9,7 @@ import { prepareWorktree } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult } from "../src/lib/sonar.ts";
+import type { Confirmation } from "../src/lib/confirm.ts";
 import { openLedger, type TrustLedger } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { localCommand } from "../src/ward.ts";
@@ -33,11 +34,12 @@ const ERROR: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_bugs
 const PENDING: GateResult = { status: "PENDING", conditions: [] };
 const NONE: GateResult = { status: "NONE", conditions: [] };
 const SILENT: NightLog = { event() {} };
+const GONE = async (): Promise<Confirmation> => ({ verdict: "gone", judge: "eslint", detail: "gone" });
 
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 
 /** Verify options whose gate answers `gate`, with SonarQube analysing `analysed` as the pushed commit. */
-function verifyOptions(gate: GateResult, analysed: string): VerifyOptions {
+function verifyOptions(gate: GateResult, analysed: string, confirm?: () => Promise<Confirmation>): VerifyOptions {
     return {
         worktree: "/tmp/wt",
         patient: PATIENT,
@@ -61,6 +63,7 @@ function verifyOptions(gate: GateResult, analysed: string): VerifyOptions {
             editBody: async () => {},
         },
         sonar: { gateStatus: async () => gate, prIssues: async () => [], analysedCommit: async () => analysed },
+        ...(confirm === undefined ? {} : { confirm }),
     };
 }
 
@@ -86,10 +89,10 @@ function countingGithub(calls: string[]): ChargeGithub {
 }
 
 /** Verifies once, then lets the Charge Nurse decide with the rule promoted; returns the receipt and how many merges ran. */
-async function verifyThenDischarge(gate: GateResult, analysed: string): Promise<{ receipt: VerifyReceipt; merges: number }> {
+async function verifyThenDischarge(gate: GateResult, analysed: string, confirm?: () => Promise<Confirmation>): Promise<{ receipt: VerifyReceipt; merges: number }> {
     const dir = mkdtempSync(join(tmpdir(), "safety-gate-"));
     try {
-        const receipt = await verify(verifyOptions(gate, analysed));
+        const receipt = await verify(verifyOptions(gate, analysed, confirm));
         const calls: string[] = [];
         await discharge({ patient: PATIENT, verifyReceipt: receipt, ledger: promotedLedger(dir), github: countingGithub(calls), log: SILENT });
         return { receipt, merges: calls.filter((call) => call.startsWith("merge ")).length };
@@ -115,9 +118,37 @@ describe("safety rules", () => {
         }
 
         test("an OK gate on the pushed commit merges the PR once", async () => {
-            const { receipt, merges } = await verifyThenDischarge(OK, NEW_SHA);
+            const { receipt, merges } = await verifyThenDischarge(OK, NEW_SHA, GONE);
             assert.equal(receipt.ok, true);
             assert.equal(merges, 1);
+        });
+    });
+
+    describe("nothing is merged unless the issue is confirmed gone", () => {
+        const unconfirmed: [string, (() => Promise<Confirmation>) | undefined][] = [
+            ["an unknown answer", async () => ({ verdict: "unknown", detail: "no judge" })],
+            ["no confirm check at all", undefined],
+        ];
+        for (const [name, confirm] of unconfirmed) {
+            test(`${name} merges nothing`, async () => {
+                const { receipt, merges } = await verifyThenDischarge(OK, NEW_SHA, confirm);
+                assert.equal(receipt.ok, true);
+                assert.equal(merges, 0);
+            });
+        }
+
+        test("a receipt whose confirmation was taken away merges nothing", async () => {
+            const dir = mkdtempSync(join(tmpdir(), "safety-stripped-"));
+            try {
+                const receipt = await verify(verifyOptions(OK, NEW_SHA, GONE));
+                assert.equal(receipt.ok, true);
+                const { confirmation: _removed, ...stripped } = receipt;
+                const calls: string[] = [];
+                await discharge({ patient: PATIENT, verifyReceipt: stripped, ledger: promotedLedger(dir), github: countingGithub(calls), log: SILENT });
+                assert.equal(calls.filter((call) => call.startsWith("merge ")).length, 0);
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
         });
     });
 });

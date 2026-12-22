@@ -26,7 +26,7 @@ function patientFor(n: number): Patient {
 }
 
 function greenReceipt(pr: number): VerifyReceipt {
-    return { ok: true, prNumber: pr, prUrl: `https://github.com/x/y/pull/${pr}`, gates: [], testRuns: [] };
+    return { ok: true, prNumber: pr, prUrl: `https://github.com/x/y/pull/${pr}`, gates: [], testRuns: [], confirmation: { verdict: "gone", judge: "eslint", detail: "gone" } };
 }
 
 function fakeGithub(calls: string[]): ChargeGithub {
@@ -74,6 +74,43 @@ describe("charge nurse", () => {
             assert.equal(result.action, "parked");
             assert.deepEqual(calls, []);
             assert.equal(ledger.snapshot(RULE).parked, 1);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    const unconfirmed: [string, (pr: number) => VerifyReceipt][] = [
+        ["an unknown answer", (pr) => ({ ...greenReceipt(pr), confirmation: { verdict: "unknown", detail: "no judge" } })],
+        ["a receipt without confirmation", (pr) => ({ ok: true, prNumber: pr, gates: [], testRuns: [] })],
+    ];
+    for (const [name, receiptFor] of unconfirmed) {
+        test(`${name} on a promoted rule merges nothing and leaves the ledger alone`, async () => {
+            const dir = mkdtempSync(join(tmpdir(), "charge-test-"));
+            try {
+                const ledger = openLedger(join(dir, "trust-ledger.json"));
+                for (let i = 1; i <= ledger.promoteAfter; i++) ledger.record(RULE, "clean", { pr: i });
+                const before = ledger.snapshot(RULE);
+                assert.equal(before.promoted, true);
+                const calls: string[] = [];
+                const log = createNightLog(join(dir, "night.log"));
+                await discharge({ patient: patientFor(9), verifyReceipt: receiptFor(50), ledger, github: fakeGithub(calls), log });
+                assert.equal(calls.filter((c) => c.startsWith("merge ")).length, 0);
+                assert.deepEqual(ledger.snapshot(RULE), before);
+                assert.ok(calls.some((c) => c.startsWith("comment 50: gate passed, not confirmed")));
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        });
+    }
+
+    test("a gone fix on a rule that is not promoted grows the streak by one", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "charge-test-"));
+        try {
+            const ledger = openLedger(join(dir, "trust-ledger.json"));
+            const log = createNightLog(join(dir, "night.log"));
+            const before = ledger.snapshot(RULE).streak;
+            await discharge({ patient: patientFor(1), verifyReceipt: greenReceipt(60), ledger, github: fakeGithub([]), log });
+            assert.equal(ledger.snapshot(RULE).streak, before + 1);
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

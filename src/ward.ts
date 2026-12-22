@@ -1,12 +1,14 @@
 import { execFile } from "node:child_process";
 import type { SkepticSonar } from "./agents/skeptic.ts";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, linkNodeModules, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
 import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
 import { proveTest } from "./agents/coverage-proof.ts";
+import { createConfirm, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
+import { eslintJudge, type RunCommand } from "./lib/eslint-judge.ts";
 import {
     createPrIssues,
     createRealGit,
@@ -76,6 +78,8 @@ export interface OnePatientOptions {
     /** The clock and pause the network retries use; defaults to the real ones. */
     readonly retry?: RetryOptions;
     readonly outage?: Outage;
+    /** The issue check's judge table and plugin folder; without it the check is unknown and nothing is confirmed. */
+    readonly confirm?: ConfirmSetup;
 }
 
 export interface PatientState {
@@ -443,13 +447,15 @@ function verifyReceiptJson(receipt: VerifyReceipt, where: { projectKey: string; 
         gateFailures: gateFailuresOf(receipt),
         attempts: (receipt.attempts ?? []).map((attempt) => ({ stage: attempt.stage, model: attempt.model, reason: attempt.reason })),
         provenByRemoval: receipt.provenByRemoval ?? null,
+        confirmation: receipt.confirmation ?? null,
     };
 }
 
 /** The verify receipt a restarted run rebuilds for discharge. Discharge only runs after a passing verify. */
 function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefined {
     if (receipt === undefined) return undefined;
-    return { ok: true, prNumber: numberField(receipt, "prNumber"), prUrl: textField(receipt, "prUrl"), gates: [], testRuns: [] };
+    const confirmation = confirmationFrom(receipt["confirmation"]);
+    return { ok: true, prNumber: numberField(receipt, "prNumber"), prUrl: textField(receipt, "prUrl"), gates: [], testRuns: [], ...(confirmation === undefined ? {} : { confirmation }) };
 }
 
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
@@ -501,6 +507,74 @@ function coverageFor(options: OnePatientOptions, runner: TirionRunner, patient: 
         });
 }
 
+export interface ConfirmSetup {
+    /** The judge table the night reads; without it every issue check is unknown. */
+    readonly table: JudgeTable | undefined;
+    /** The folder of the eslint plugin the judge runs from. */
+    readonly pluginDir: string;
+    /** Runs the judge's eslint command. */
+    readonly run: RunCommand;
+}
+
+function judgesFor(setup: ConfirmSetup): ReadonlyMap<string, Judge> {
+    if (setup.table === undefined) return new Map();
+    return new Map([["eslint", eslintJudge({ pluginDir: setup.pluginDir, table: setup.table, run: setup.run })]]);
+}
+
+/** A confirmation read back from a journaled receipt; anything unreadable is undefined, which discharge counts as unknown. */
+function confirmationFrom(value: unknown): Confirmation | undefined {
+    if (typeof value !== "object" || value === null || !("verdict" in value) || !("detail" in value)) return undefined;
+    const { verdict, detail } = value;
+    if (verdict !== "gone" && verdict !== "still there" && verdict !== "unknown") return undefined;
+    if (typeof detail !== "string") return undefined;
+    const judge = "judge" in value && typeof value.judge === "string" ? value.judge : undefined;
+    return { verdict, detail, ...(judge === undefined ? {} : { judge }) };
+}
+
+/** Checks the fix against the base in a throwaway worktree that is removed even when a judge throws. The diff names only the patient's own file. */
+async function checkFix(options: OnePatientOptions, confirm: Confirm, patient: Patient, worktree: string, base: string): Promise<Confirmation> {
+    const run = options.run ?? localCommand;
+    const check = `${worktree}-confirm`;
+    const prepared = await prepareCheck(options, patient, worktree, base, check, run);
+    if (typeof prepared !== "string") return prepared;
+    try {
+        return await confirm({ key: patient.issueKey, file: patient.path, rule: patient.rule, line: patient.line }, check, worktree, prepared);
+    } finally {
+        await removeCheck(options, check, run);
+    }
+}
+
+/** The fix's diff for the patient's file, once the throwaway worktree is made; a verdict instead when there is nothing to check or git fails. */
+async function prepareCheck(options: OnePatientOptions, patient: Patient, worktree: string, base: string, check: string, run: CommandRunner): Promise<string | Confirmation> {
+    try {
+        const diff = await run("git", ["diff", "-U0", base, "--", patient.path], worktree);
+        if (diff.trim() === "") return { verdict: "unknown", detail: `the fix did not change ${patient.path}` };
+        await removeCheck(options, check, run);
+        await run("git", ["worktree", "add", "--detach", check, base], options.targetRepo);
+        await linkNodeModules(options.targetRepo, check, run);
+        return diff;
+    } catch (error) {
+        if (error instanceof NetworkDownError) throw error;
+        await removeCheck(options, check, run);
+        return { verdict: "unknown", detail: `the check could not run: ${errorText(error).split("\n")[0]}` };
+    }
+}
+
+/** Removes the -confirm worktree, if a killed run or this check left it, and forgets it in git. */
+async function removeCheck(options: OnePatientOptions, check: string, run: CommandRunner): Promise<void> {
+    await run("git", ["worktree", "remove", "--force", check], options.targetRepo).catch(() => "");
+    rmSync(check, { recursive: true, force: true });
+    await run("git", ["worktree", "prune"], options.targetRepo).catch(() => "");
+}
+
+/** The issue check for the verify stage; absent when the night gives no confirm setup, so the verdict stays unknown. */
+function confirmOption(options: OnePatientOptions, patient: Patient, worktree: string, base: string): { readonly confirm?: () => Promise<Confirmation> } {
+    const setup = options.confirm;
+    if (setup === undefined) return {};
+    const confirm = createConfirm({ judges: judgesFor(setup), table: setup.table, log: options.log });
+    return { confirm: () => checkFix(options, confirm, patient, worktree, base) };
+}
+
 async function verifyStage(
     options: OnePatientOptions,
     patient: Patient,
@@ -528,6 +602,7 @@ async function verifyStage(
         log: options.log,
         attempts,
         coverage: coverageFor(options, runner, patient, worktree, baseOf(state, previous), attempts),
+        ...confirmOption(options, patient, worktree, baseOf(state, previous)),
     });
     state.verify = receipt;
     const json = verifyReceiptJson(receipt, { projectKey, targetRepo: options.targetRepo });

@@ -1,19 +1,22 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { branchName, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
-import { healthCheckFor, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type OnePatientOptions } from "../src/ward.ts";
+import { healthCheckFor, localCommand, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type ConfirmSetup, type OnePatientOptions } from "../src/ward.ts";
+import type { CommandRunner } from "../src/agents/skeptic.ts";
 import { openLedger, type RevertSource } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
 import type { GateStatus, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
+import type { JudgeTable } from "../src/lib/confirm.ts";
+import type { RunCommand } from "../src/lib/eslint-judge.ts";
 
 const SILENT: NightLog = { event() {} };
 const cleanups: Array<() => void> = [];
@@ -234,6 +237,32 @@ function options(
     };
 }
 
+/** Like editing(), and the fix also adds src/y.ts with an eslint-disable comment, which the check must not judge. */
+function editingWithOtherFile(): TirionRunner {
+    const edit = editing();
+    return async (call) => {
+        const receipt = await edit(call);
+        if (call.stage === "fix") writeFileSync(join(call.cwd, "src", "y.ts"), "// eslint-disable-next-line\nexport const y = 1;\n");
+        return receipt;
+    };
+}
+
+/** An issue check whose eslint judge reports the issue only where finds(cwd) is true. */
+function judging(finds: (cwd: string) => boolean): ConfirmSetup {
+    const table: JudgeTable = { [ISSUE.rule]: { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] } };
+    const run: RunCommand = async (_command, args, cwd) => {
+        const found = finds(cwd);
+        const messages = found ? [{ ruleId: "judge/dead-stores", line: ISSUE.line, message: "found" }] : [];
+        return { code: found ? 1 : 0, stdout: JSON.stringify([{ filePath: join(cwd, args.at(-1) ?? ""), messages }]) };
+    };
+    return { table, pluginDir: "", run };
+}
+
+/** The -confirm folder the check makes for the patient's first run. */
+function checkPath(stateDir: string): string {
+    return join(stateDir, "worktrees", `1-${patientSlug(ISSUE.key)}-confirm`);
+}
+
 function succeededResults(stateDir: string): Record<string, unknown> {
     const results: Record<string, unknown> = {};
     const lines = readFileSync(join(stateDir, "journal.jsonl"), "utf8").split("\n").filter((line) => line !== "");
@@ -281,14 +310,32 @@ describe("runOnePatient", () => {
                 gateFailures: [],
                 attempts: [],
                 provenByRemoval: null,
+                confirmation: { verdict: "unknown", detail: "no check configured" },
             },
         });
-        assert.equal((results.discharge as { note: string }).note, "PR 1 left open for review");
-        assert.equal((results.discharge as { receipt: { action: string } }).receipt.action, "left open");
+        assert.equal((results.discharge as { note: string }).note, "PR 1 left open, not confirmed: no check configured");
+        assert.equal((results.discharge as { receipt: { action: string } }).receipt.action, "left open, not confirmed");
         assert.deepEqual(fake.counts, { commits: 1, pushes: 1, prs: 1 });
         assert.deepEqual(charge.merges, []);
         assert.equal(charge.labels.length, 1);
         assert.equal(summaryLine(result), `patient AXQ7kz2abcdef: discharged, branch ward/typescript-S1854-${patientSlug("AXQ7kz2abcdef")}, 1 files changed, Tirion session sess-fix on claude-haiku-5-5`);
+    });
+
+    test("a check whose git worktree add fails is unknown, and the patient is not merged", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const charge = fakeCharge();
+        const failingAdd: CommandRunner = async (program, args, cwd) => {
+            if (args.includes("add") && args.some((arg) => arg.endsWith("-confirm"))) throw new Error("fatal: simulated worktree failure");
+            return localCommand(program, args, cwd);
+        };
+        const base = options(repo, state, sessionedEditing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github });
+        const result = await runOnePatient({ ...base, run: failingAdd, confirm: { table: undefined, pluginDir: "", run: async () => ({ code: 0, stdout: "[]" }) } });
+        assert.equal(result.outcome, "discharged");
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; detail: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "unknown");
+        assert.match(verify.receipt.confirmation.detail, /^the check could not run: /);
+        assert.deepEqual(charge.merges, []);
     });
 
     test("a patient run with projectKey other_project gives the Skeptic that project and records it", async () => {
@@ -370,15 +417,83 @@ describe("runOnePatient", () => {
         assert.equal(result.outcome, "discharged");
     });
 
-    test("a ledger with 3 clean fixes for the rule makes the Charge Nurse merge the PR", async () => {
+    test("a ledger with 3 clean fixes for the rule does not merge an unconfirmed fix", async () => {
         const state = tempDir("ward-state-");
         const seeded = openLedger(join(state, "trust-ledger.json"));
         for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
         const charge = fakeCharge();
         const result = await runOnePatient(options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }));
         assert.equal(result.outcome, "discharged");
-        assert.deepEqual(charge.merges, [1]);
-        assert.deepEqual(charge.labels, []);
+        assert.deepEqual(charge.merges, []);
+        assert.equal(charge.labels.length, 1);
+    });
+
+    test("a confirmed fix of a promoted rule is merged", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        assert.equal(result.outcome, "discharged");
+        assert.equal(charge.merges.length, 1);
+    });
+
+    test("an issue that is still there is not merged", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const charge = fakeCharge();
+        const confirm = judging(() => true);
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "still there");
+        assert.equal(result.outcome, "parked");
+        assert.deepEqual(charge.merges, []);
+    });
+
+    test("the check has the packages and cleans up after itself", async () => {
+        const repo = makeTarget();
+        mkdirSync(join(repo, "node_modules"));
+        writeFileSync(join(repo, "node_modules", "dep.txt"), "x\n");
+        let packagesSeen = false;
+        const confirm = judging((cwd) => {
+            if (!cwd.endsWith("-confirm")) return false;
+            packagesSeen = existsSync(join(cwd, "node_modules", "dep.txt"));
+            return true;
+        });
+        const charge = fakeCharge();
+        const state = tempDir("ward-state-");
+        await runOnePatient({ ...options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        assert.equal(packagesSeen, true);
+        assert.equal(existsSync(checkPath(state)), false);
+    });
+
+    test("a check whose run throws is unknown, merges nothing, and cleans up", async () => {
+        const state = tempDir("ward-state-");
+        const charge = fakeCharge();
+        const confirm: ConfirmSetup = { ...judging(() => true), run: async () => { throw new Error("judge crashed"); } };
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(result.outcome, "discharged");
+        assert.equal(verify.receipt.confirmation.verdict, "unknown");
+        assert.deepEqual(charge.merges, []);
+        assert.equal(existsSync(checkPath(state)), false);
+    });
+
+    test("a check folder left by a killed run does not stop the check", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        mkdirSync(checkPath(state), { recursive: true });
+        writeFileSync(join(checkPath(state), "leftover.txt"), "from a killed run\n");
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; detail: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "gone", verify.receipt.confirmation.detail);
+        assert.equal(result.outcome, "discharged");
+        assert.equal(charge.merges.length, 1);
     });
 
     test("a gate that stays ERROR after one revision parks the patient at verify", async () => {
@@ -486,6 +601,58 @@ describe("runOnePatient", () => {
         const again = await runOnePatient(options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }));
         assert.equal(again.outcome, "discharged");
         assert.equal(charge.labels.length, 1);
+    });
+
+    test("after a kill at discharge an unconfirmed fix is still not merged", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const failingCharge: ChargeGithub = {
+            merge: async () => {},
+            comment: async () => {},
+            label: async () => {
+                throw new Error("gh down");
+            },
+        };
+        await runOnePatient({ ...options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: failingCharge }) });
+        const charge = fakeCharge();
+        const again = await runOnePatient(options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }));
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "unknown");
+        assert.equal(again.outcome, "discharged");
+        assert.deepEqual(charge.merges, []);
+    });
+
+    test("after a kill at discharge a confirmed fix is merged once", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const charge = fakeCharge();
+        const failingCharge: ChargeGithub = { ...charge.github, label: async () => {
+            throw new Error("gh down");
+        } };
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        await runOnePatient({ ...options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: failingCharge }), confirm });
+        const again = await runOnePatient({ ...options(repo, state, editing(), [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "gone");
+        assert.equal(again.outcome, "discharged");
+        assert.equal(charge.merges.length, 1);
+    });
+
+    test("only the patient's own file is judged", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(ISSUE.rule, "clean");
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const run = editingWithOtherFile();
+        await runOnePatient({ ...options(repo, state, run, [ISSUE], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "gone");
     });
 
     test("no open issue gives outcome none", async () => {

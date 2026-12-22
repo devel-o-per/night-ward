@@ -3,12 +3,12 @@ export type Silenced = { verdict: Verdict; detail: string };
 export type SilencedInput = { rule: string; message: string; added: readonly string[]; removed: readonly string[] };
 
 const SUPPRESSION = /eslint-disable|NOSONAR|@ts-ignore|@ts-expect-error|@ts-nocheck/;
-const VOID_OPERATOR = /(?:^|[;{)]|=>)\s*void\s/m;
+const VOID_KEYWORD = /\bvoid\s/g;
 const AWAIT_OR_RETURN = /^\s*(await|return)\s/;
 const PROMISE_HANDLER = /\.(catch|then)\(/g;
-const CATCH_BLOCK = /(?<!\.)\bcatch\s*(?:\([^)]*\))?\s*\{/g;
-const CALL = /(\w+)\s*\(/g;
-const ARROW = /^\s*\(?\s*(\w*)[^)]*\)?\s*=>/;
+const CATCH_BLOCK = /(?<!\.)\bcatch\s*(?:\([^()]*\)\s*)?\{/g;
+const CALL = /\b(\w+)\s*\(/g;
+const ARROW_HEAD = /^\s*\(?\s*(\w*)/;
 const BARE_NAME = /^\s*\w+\s*$/;
 const CONSTANT_BODY = /^(undefined|null|void 0|-?\d+(\.\d+)?|true|false|'[^']*'|"[^"]*")$/;
 const QUOTED_NAME = /['"`]([A-Za-z_]\w*)['"`]/;
@@ -74,15 +74,45 @@ function classifyBody(param: string, raw: string): Silenced {
     return unknown(`the handler body ${body} neither uses its parameter nor gives a constant`);
 }
 
+// Whether a `void ` keyword starts an expression statement or an arrow body, not a type such as `Promise<void>`.
+function isVoidStart(head: string): boolean {
+    const kept = head.trimEnd();
+    if (kept === "" || /(?:[;{)]|=>)$/.test(kept)) return true;
+    return head.slice(kept.length).includes("\n");
+}
+
+function hasVoidOperator(text: string): boolean {
+    return [...text.matchAll(VOID_KEYWORD)].some((match) => isVoidStart(text.slice(0, match.index ?? 0)));
+}
+
+function arrowBefore(arg: string, close: number, start: number, param: string): { param: string; end: number } | undefined {
+    const limit = close === -1 ? arg.length : close;
+    const k = arg.slice(0, limit).lastIndexOf("=>");
+    return k >= start ? { param, end: k + 2 } : undefined;
+}
+
+// The parameter of an arrow function at the start of `arg`, and the index after its `=>`; undefined when there is none.
+function arrowHead(arg: string): { param: string; end: number } | undefined {
+    const head = ARROW_HEAD.exec(arg);
+    const param = head?.[1] ?? "";
+    const start = head?.[0].length ?? 0;
+    const close = arg.indexOf(")", start);
+    if (close !== -1) {
+        const rest = arg.slice(close + 1).trimStart();
+        if (rest.startsWith("=>")) return { param, end: arg.length - rest.length + 2 };
+    }
+    return arrowBefore(arg, close, start, param);
+}
+
 function judgeHandler(arg: string): Silenced {
-    const arrow = ARROW.exec(arg);
+    const arrow = arrowHead(arg);
     if (!arrow) {
         const shape = BARE_NAME.test(arg) ? "is only a name" : "is not an arrow function";
         return unknown(`the handler ${arg.trim()} ${shape}`);
     }
-    const body = braceBody(arg.slice(arrow[0].length).trim());
+    const body = braceBody(arg.slice(arrow.end).trim());
     if (body === undefined) return unknown("the handler body has no end");
-    return classifyBody(arrow[1] ?? "", body);
+    return classifyBody(arrow.param, body);
 }
 
 function promiseHandlers(text: string): Silenced[] {
@@ -141,7 +171,7 @@ function awaitedCall(input: SilencedInput): Silenced | undefined {
 
 function handlerRule(input: SilencedInput): Silenced {
     const joined = input.added.join("\n");
-    if (VOID_OPERATOR.test(joined)) {
+    if (hasVoidOperator(joined)) {
         return silencedWith("an added void operator drops the promise and its error with it");
     }
     const handlers = [...promiseHandlers(joined), ...catchBlocks(joined)];

@@ -55,7 +55,7 @@ interface Candidate {
 }
 
 const SEVERITY_WEIGHT: Record<Severity, number> = { BLOCKER: 5, CRITICAL: 4, MAJOR: 3, MINOR: 2, INFO: 1 };
-const TEST_FILE = /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\.(ts|tsx|js|jsx)$/;
+const TEST_FILE = /(?:(?:^|\/)(?:test|tests|__tests__)\/)|(?:\.(?:test|spec)\.(?:ts|tsx|js|jsx)$)/;
 const DEFAULT_CAP = 15;
 
 export function blastRadius(issue: Issue): number {

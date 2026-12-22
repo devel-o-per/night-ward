@@ -44,7 +44,17 @@ export function plain(text: string, max = TEXT_MAX): string {
         .replace(/@(\w)/g, "$1")
         .replace(/\s+/g, " ")
         .trim();
-    return flat.length <= max ? flat : `${flat.slice(0, max - 3).replace(/[\s,;:.]+$/, "")}...`;
+    if (flat.length <= max) return flat;
+    return `${trimTail(flat.slice(0, max - 3))}...`;
+}
+
+const TRAILING = " ,;:.\t\n\r\f\v";
+
+// Drops trailing spaces and the marks in TRAILING, one character at a time from the end.
+function trimTail(text: string): string {
+    let end = text.length;
+    while (end > 0 && TRAILING.includes(text.charAt(end - 1))) end--;
+    return text.slice(0, end);
 }
 
 /** Ends a sentence with a full stop, unless the text was cut and already ends with dots. */

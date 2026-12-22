@@ -10,6 +10,25 @@ function check(rule: string, added: readonly string[], message = "", removed: re
     return silenced({ rule, message, added, removed }).verdict;
 }
 
+describe("silenced: typescript:S9383 void and handler forms", () => {
+    test("silenced: a void keyword that starts a statement, an if body, an arrow body or a new line", () => {
+        assert.equal(check(S9383, ["void f();"]), "silenced");
+        assert.equal(check(S9383, ["if (a) void f();"]), "silenced");
+        assert.equal(check(S9383, ["() => void f()"]), "silenced");
+        assert.equal(check(S9383, ["x;", "  void f();"]), "silenced");
+    });
+
+    test("not silenced: a void in a type is not an operator", () => {
+        assert.notEqual(check(S9383, ["const a: Promise<void> = f();"]), "silenced");
+    });
+
+    test("keeps the verdicts of arrow and block handlers", () => {
+        assert.equal(check(S9383, ["p.catch((e) => log(e));"]), "real");
+        assert.equal(check(S9383, ["p.catch(e => { log(e); });"]), "real");
+        assert.equal(check(S9383, ["p.catch(() => {});"]), "silenced");
+    });
+});
+
 describe("silenced: typescript:S9383", () => {
     test("silenced: void statements, including a chain on the next lines", () => {
         assert.equal(check(S9383, ["void this.watcher.update();"]), "silenced");

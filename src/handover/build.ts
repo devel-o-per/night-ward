@@ -481,7 +481,7 @@ function totalsOf(rows: readonly SpendRow[]): Json {
 function spendOf(text: string | undefined, budgetUsd: number): Json | Unknown {
     if (text === undefined) return unknown("state/anthropic-spend.jsonl not found");
     const rows = parseJsonl(text);
-    const names = [...new Set(rows.map((r) => String(r.model ?? "")))].sort();
+    const names = [...new Set(rows.map((r) => String(r.model ?? "")))].sort((a, b) => a.localeCompare(b));
     return {
         ...totalsOf(rows),
         budgetUsd,

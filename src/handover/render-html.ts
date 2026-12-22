@@ -53,7 +53,7 @@ function sectionHtml(section: Section): string {
 }
 
 function linkify(html: string): string {
-    return html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+    return html.replace(/\[([^[\]]+)\]\(([^()\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
 /** The morning report: "## " lines are headings, the rest go through the section blocks; links are escaped first, then made anchors. */

@@ -45,7 +45,7 @@ function findFile(base: string): string | undefined {
 
 function wrap(source: string, expose: readonly string[]): string {
     const table = expose.map((name) => `${name}: ${name}`).join(", ");
-    return `(function (exports, require, module, __filename, __dirname) {\n${source}\nmodule.exports.__fns = { ${table} };\n})`;
+    return `(function (exports, require, module, __filename, __dirname) {\n${source}\nmodule.exports.__fns = { ${table} };\nmodule.exports.__math = Math;\n})`;
 }
 
 function runModule(env: Env, file: string, expose: readonly string[]): Exports {
@@ -96,9 +96,10 @@ function makeRequire(env: Env, fromFile: string): (name: string) => unknown {
 
 function loadSide(ts: typeof TS, file: string, seed: number, expose: string[]): Side {
     const context = createContext({});
-    const math = runInContext("Math", context) as MathLike;
     const env: Env = { ts, context, cache: new Map(), anchor: resolve(file) };
-    const table = (runModule(env, resolve(file), expose).__fns ?? {}) as Record<string, unknown>;
+    const loaded = runModule(env, resolve(file), expose);
+    const math = loaded.__math as MathLike;
+    const table = (loaded.__fns ?? {}) as Record<string, unknown>;
     const fns = new Map<string, Fn>();
     for (const [name, value] of Object.entries(table)) {
         if (typeof value === "function") fns.set(name, value as Fn);
@@ -236,7 +237,7 @@ function planFor(job: Job, change: Changed, literals: Literals, count: number): 
 }
 
 function main(): void {
-    const job = JSON.parse(readFileSync(process.argv[2] ?? "", "utf8")) as Job;
+    const job = JSON.parse(readFileSync(0, "utf8")) as Job;
     const ts = nodeRequire(join(job.typescript, "lib", "typescript.js")) as typeof TS;
     const beforeFns = topFunctions(ts, parseFile(ts, job.before));
     const afterFns = topFunctions(ts, parseFile(ts, job.after));

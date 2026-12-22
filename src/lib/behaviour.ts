@@ -1,6 +1,5 @@
 import { execFile, type ExecFileException } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { setPriority } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,18 +33,11 @@ export async function compareBehaviour(input: BehaviourInput): Promise<Behaviour
 
 async function compareInFolder(input: BehaviourInput): Promise<Behaviour> {
     const budgetMs = input.budgetMs ?? DEFAULT_BUDGET_MS;
-    const folder = await mkdtemp(join(tmpdir(), "behaviour-"));
-    try {
-        const jobPath = join(folder, "job.json");
-        await writeFile(jobPath, JSON.stringify(jobFor(input, budgetMs)));
-        const run = await runChild(jobPath, budgetMs);
-        if (!run.ok) return notCompared(run.detail);
-        const functions = parseOutput(run.stdout);
-        if (functions === undefined) return notCompared("the check produced unreadable output");
-        return verdictOf(functions);
-    } finally {
-        await rm(folder, { recursive: true, force: true });
-    }
+    const run = await runChild(jobFor(input, budgetMs), budgetMs);
+    if (!run.ok) return notCompared(run.detail);
+    const functions = parseOutput(run.stdout);
+    if (functions === undefined) return notCompared("the check produced unreadable output");
+    return verdictOf(functions);
 }
 
 function jobFor(input: BehaviourInput, budgetMs: number) {
@@ -59,14 +51,26 @@ function jobFor(input: BehaviourInput, budgetMs: number) {
     };
 }
 
-function runChild(jobPath: string, budgetMs: number): Promise<RunResult> {
+function runChild(job: object, budgetMs: number): Promise<RunResult> {
     const timeout = budgetMs + GRACE_MS;
     return new Promise((resolve) => {
-        const options = { encoding: "utf8" as const, timeout, maxBuffer: MAX_OUTPUT_BYTES };
-        execFile("nice", ["-n", "10", process.execPath, CHILD, jobPath], options, (error, stdout, stderr) => {
+        const options = { encoding: "utf8" as const, timeout, maxBuffer: MAX_OUTPUT_BYTES, env: {} };
+        const child = execFile(process.execPath, [CHILD], options, (error, stdout, stderr) => {
             resolve(error ? failureOf(error, timeout, stderr) : { ok: true, stdout });
         });
+        lowerPriority(child.pid);
+        child.stdin?.on("error", () => undefined);
+        child.stdin?.end(JSON.stringify(job));
     });
+}
+
+function lowerPriority(pid: number | undefined): void {
+    if (pid === undefined) return;
+    try {
+        setPriority(pid, 10);
+    } catch {
+        // The child keeps its normal priority when the change is refused.
+    }
 }
 
 function failureOf(error: ExecFileException, timeout: number, stderr: string): RunResult {

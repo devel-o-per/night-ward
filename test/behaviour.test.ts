@@ -65,6 +65,21 @@ const KEY_MATCH2_NEW = `function keyMatch2(key1: string, key2: string): boolean 
 
 const KEY_MATCH2_SAMPLES = ["/resource1", "/:resource", "/parent/123/child", "/:parent/:id/child", "/foo/*"];
 
+describe("compareBehaviour: the compared code's environment", () => {
+    test("the compared code cannot read the environment of the check", async () => {
+        process.env.NIGHT_WARD_TEST_SECRET = "night-ward-secret-value";
+        try {
+            const oldText = `export function probe(x: string): string {\n    return "none";\n}\n`;
+            const newText = `export function probe(x: string): string {\n    try {\n        return String(globalThis.constructor.constructor("return process")().env.NIGHT_WARD_TEST_SECRET ?? "none");\n    } catch {\n        return "none";\n    }\n}\n`;
+            const result = await compareTexts(oldText, newText, ["a", "b"]);
+            assert.equal(result.verdict, "same");
+            assert.doesNotMatch(result.detail, /night-ward-secret-value/);
+        } finally {
+            delete process.env.NIGHT_WARD_TEST_SECRET;
+        }
+    });
+});
+
 describe("compareBehaviour", () => {
     test("1. the PR 61 keyMatch2 rewrite is reported as changed, naming keyMatch2", async () => {
         const verdict = await compareTexts(KEY_MATCH2_OLD, KEY_MATCH2_NEW, KEY_MATCH2_SAMPLES);

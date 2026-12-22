@@ -17,7 +17,8 @@ import { runJest, runLint } from "./agents/pinner.ts";
 import { createPrIssues } from "./agents/skeptic.ts";
 import { runCoverage } from "./agents/test-quality.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
-import { decidePool, extendPool, issueRow, poolLine, writePool, type Confirmation } from "./lib/pool.ts";
+import { decidePool, extendPool, issueRow, poolLine, writePool, type Confirmation, type Pool } from "./lib/pool.ts";
+import { closeForRetry, parkLeftovers, type CloseOptions } from "./lib/pool-close.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
 import type { RetryOptions } from "./lib/retry.ts";
@@ -403,15 +404,23 @@ async function decideTargetPool(n: Night, target: TargetRun, issues: Issue[]): P
     const name = target === n.targets[0] ? "pool.json" : `pool-${target.name}.json`;
     const file = join(n.state, name);
     const copy = join(n.dir, name);
+    const confirmations: Confirmation[] = n.args.confirmed === undefined ? [] : JSON.parse(readFileSync(n.args.confirmed, "utf8"));
     if (existsSync(file)) {
         const later = issues.filter((issue) => n.args.only === undefined || n.args.only.includes(issue.key));
         extendPool(file, copy, later.map((issue) => issueRow(issue, target.name, false)));
-        return;
+    } else {
+        const pool = await decidePool({ target: target.name, repo: target.options.targetRepo, run: target.options.run ?? localCommand, sonar: target.sonar, issues, confirmations, retry: target.options.retry ?? {}, ...(n.args.only === undefined ? {} : { only: n.args.only }), now: n.deps.now() });
+        writePool(file, copy, pool);
+        n.log.event("triage", poolLine(pool, target.name));
     }
-    const confirmations: Confirmation[] = n.args.confirmed === undefined ? [] : JSON.parse(readFileSync(n.args.confirmed, "utf8"));
-    const pool = await decidePool({ target: target.name, repo: target.options.targetRepo, run: target.options.run ?? localCommand, sonar: target.sonar, issues, confirmations, retry: target.options.retry ?? {}, ...(n.args.only === undefined ? {} : { only: n.args.only }), now: n.deps.now() });
-    writePool(file, copy, pool);
-    n.log.event("triage", poolLine(pool, target.name));
+    const written: Pool = JSON.parse(readFileSync(file, "utf8"));
+    const cleared = join(n.state, `${name.slice(0, -".json".length)}-cleared.json`);
+    if (existsSync(cleared)) return;
+    const closing: CloseOptions = { repo: target.options.targetRepo, run: target.options.run ?? localCommand, sonar: target.sonar, retry: target.options.retry ?? {}, night: n.args.date, confirmations, log: (message) => n.log.event("triage", message) };
+    await closeForRetry(written, closing);
+    const journaled = new Set((await n.journal.list({ epochId: "night" })).flatMap((record) => (record.taskId === undefined ? [] : [record.taskId])));
+    await parkLeftovers(written, { ...closing, journaled });
+    writeFileSync(cleared, `${JSON.stringify({ at: new Date().toISOString() })}\n`);
 }
 
 /** Plans the next target in turn that is neither stopped nor idle; a target that plans none is idle until the quiet check. */

@@ -67,9 +67,13 @@ function fakeHandlers(clock: { now: number }, calls: string[]): (o: OnePatientOp
 /** Every patient sits on line 1, and the coverage run reports that line as run. */
 const fakeCoverage: CoverageRunner = async () => ({ passed: true, output: "ok", statements: [{ start: 1, end: 1, hits: 1 }] });
 
-/** The open PR list answers `[]`; every other command runs as `fallback` says. */
+/** The open PR list answers `[]` and `git remote` names no remote; every other command runs as `fallback` says. */
 function pullListOr(fallback: typeof localCommand): typeof localCommand {
-    return async (program, args, cwd) => (program === "gh" && args.some((arg) => arg.startsWith("repos/{owner}/{repo}/pulls?state=open")) ? "[]" : fallback(program, args, cwd));
+    return async (program, args, cwd) => {
+        if (program === "gh" && args.some((arg) => arg.startsWith("repos/{owner}/{repo}/pulls?state=open"))) return "[]";
+        if (program === "git" && args[0] === "remote") return "";
+        return fallback(program, args, cwd);
+    };
 }
 
 function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []): Fixture {
@@ -774,5 +778,87 @@ describe("the network never uses a turn", () => {
         await runNight(args(runs), { ...f2.deps, handlersFor: scriptedHandlers(calls2, ["bad"]) });
         assert.equal(triageCalls(calls1, "A") + triageCalls(calls2, "A"), 3);
         assert.equal(calls2.includes("A:discharge"), false);
+    });
+});
+
+const PR_LIST = `[{"number":7,"html_url":"https://fake.test/pull/7","head":{"ref":"ward/old","sha":"aaaaaaaaaaaaaaaaaaaa"},"labels":[{"name":"night-ward"}],"body":"Issue A: x"}]`;
+const PR_NOW = `{"number":7,"html_url":"https://fake.test/pull/7","head":{"ref":"ward/old","sha":"aaaaaaaaaaaaaaaaaaaa"},"labels":[{"name":"night-ward"}],"body":"Issue A: x","state":"open","merged":false}`;
+const READ_PR = "gh api repos/{owner}/{repo}/pulls/7";
+const POST_COMMENT = "gh api --method POST repos/{owner}/{repo}/issues/7/comments";
+const RED_GATE: GateResult = { status: "ERROR", conditions: [] };
+
+/** Answers the night's git and gh calls for one open PR, 7, whose gate is red; every call is recorded in `calls`. */
+function redPrRun(calls: string[], fail?: () => boolean): typeof localCommand {
+    return async (program, args, cwd) => {
+        calls.push(`${program} ${args.join(" ")}`);
+        if (program === "git" && ["remote", "ls-remote", "for-each-ref"].includes(args[0] ?? "")) return "";
+        if (program !== "gh") return localCommand(program, args, cwd);
+        if (args.includes("--method")) return "";
+        if (args.some((arg) => arg.startsWith("repos/{owner}/{repo}/pulls?state=open"))) return PR_LIST;
+        if (args.includes("repos/{owner}/{repo}/pulls/7")) {
+            if (fail?.() === true) throw new Error("gh: HTTP 404");
+            return PR_NOW;
+        }
+        if (args.some((arg) => arg.endsWith("/comments"))) return "[]";
+        return localCommand(program, args, cwd);
+    };
+}
+
+function closingDeps(f: Fixture, calls: string[], fail?: () => boolean): NightDeps {
+    return {
+        ...f.deps,
+        sonar: { ...f.deps.sonar, gateStatus: async () => RED_GATE, analysedCommit: async () => "aaaaaaaaaaaaaaaaaaaa" },
+        ward: { ...f.deps.ward, run: redPrRun(calls, fail) },
+    };
+}
+
+/** The calls that read PR 7, comment on it, or close it. */
+function closingCalls(calls: string[]): string[] {
+    return calls.filter((call) => call === READ_PR || call.startsWith(POST_COMMENT) || call.includes("state=closed"));
+}
+
+function poolIssues(day: string): unknown {
+    return JSON.parse(readFileSync(join(day, "state", "pool.json"), "utf8")).issues;
+}
+
+describe("a red PR is closed once, at the night's first planning", () => {
+    const batches = [[issue("A")], [issue("A"), issue("B")], [issue("A"), issue("B"), issue("C")]];
+
+    test("three rounds read, comment on and close PR 7 once, and mark the pool cleared; a second start adds no such call", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        await runNight(args(runs), closingDeps(fixture(batches, { now: BASE }), calls));
+        const first = closingCalls(calls);
+        assert.equal(first.filter((call) => call === READ_PR).length, 1);
+        assert.equal(first.filter((call) => call.startsWith(POST_COMMENT)).length, 1);
+        assert.equal(first.filter((call) => call.includes("state=closed")).length, 1);
+        assert.ok(existsSync(join(runs, "2026-12-21", "state", "pool-cleared.json")));
+        await runNight(args(runs), closingDeps(fixture(batches, { now: BASE }), calls));
+        assert.deepEqual(closingCalls(calls), first);
+    });
+
+    test("a start that fails reading PR 7 leaves the pool unmarked; the next start closes PR 7 and treats A", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const handlerCalls: string[] = [];
+        const day = join(runs, "2026-12-21");
+        await assert.rejects(runNight(args(runs), closingDeps(fixture([[issue("A")]], { now: BASE }, handlerCalls), calls, () => true)), /PR 7/);
+        assert.equal(handlerCalls.length, 0);
+        assert.ok(existsSync(join(day, "state", "pool.json")));
+        assert.equal(existsSync(join(day, "state", "pool-cleared.json")), false);
+        await runNight(args(runs), closingDeps(fixture([[issue("A")]], { now: BASE }, handlerCalls), calls));
+        assert.ok(existsSync(join(day, "state", "pool-cleared.json")));
+        assert.equal(closingCalls(calls).filter((call) => call.includes("state=closed")).length, 1);
+        assert.ok(handlerCalls.includes("A:discharge"));
+    });
+
+    test("the pool's issues are the same before and after the clearing", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const day = join(runs, "2026-12-21");
+        await assert.rejects(runNight(args(runs), closingDeps(fixture([[issue("A"), issue("B")]], { now: BASE }), calls, () => true)), /PR 7/);
+        const before = poolIssues(day);
+        await runNight(args(runs), closingDeps(fixture([[issue("A"), issue("B")]], { now: BASE }), calls));
+        assert.deepEqual(poolIssues(day), before);
     });
 });

@@ -11,6 +11,8 @@ export interface FakePull {
     comments: string[];
     merged: boolean;
     open: boolean;
+    /** The PR's latest commit, read by `gh api repos/{owner}/{repo}/pulls/N`. */
+    sha?: string;
 }
 
 export interface FakeIssue {
@@ -92,7 +94,10 @@ function apply(name: string, args: readonly string[], state: GithubState): strin
     }
     if (name === "PR view") return JSON.stringify({ mergeable: "MERGEABLE", baseRefName: "master" });
     if (name === "open-PR list") return JSON.stringify(state.pulls.filter((item) => item.open).map((item) => ({ head: { ref: item.head }, labels: item.labels.map((label) => ({ name: label })), body: item.body })));
-    if (name === "PR edit" && pull !== undefined) pull.body = bodyArg(args);
+    if (name === "PR edit" && pull !== undefined) {
+        if (args.includes("state=closed")) pull.open = false;
+        else pull.body = bodyArg(args);
+    }
     if (name === "comment" && pull !== undefined) pull.comments.push(bodyArg(args));
     if (name === "label" && pull !== undefined) {
         const label = (args.find((arg) => arg.startsWith("labels[]=")) ?? "").slice("labels[]=".length);
@@ -104,7 +109,7 @@ function apply(name: string, args: readonly string[], state: GithubState): strin
         pull.open = false;
         state.merges.push(pull.number);
     }
-    if (name === "PR read") return JSON.stringify({ merged: pull?.merged === true });
+    if (name === "PR read") return JSON.stringify(pull === undefined ? {} : { merged: pull.merged, state: pull.open ? "open" : "closed", body: pull.body, labels: pull.labels.map((name) => ({ name })), head: { sha: pull.sha ?? "" } });
     if (name === "commit list") return "[]";
     if (name === "comments list") return (pull?.comments ?? []).map((body) => JSON.stringify(body)).join("\n");
     return applyIssues(name, args, state);

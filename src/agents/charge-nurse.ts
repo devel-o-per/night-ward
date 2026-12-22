@@ -3,10 +3,11 @@ import { promisify } from "node:util";
 import type { NightLog } from "../lib/log.ts";
 import type { LedgerEvent, RevertSource, RuleRecord, TrustLedger } from "../lib/ledger.ts";
 import type { LessonInput, Lessons } from "../lib/lessons.ts";
-import type { VerifyReceipt } from "./skeptic.ts";
+import type { CommandRunner, VerifyReceipt } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
+const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
 const NIGHT_LABEL = "night-ward";
 
 export interface ChargeGithub {
@@ -32,31 +33,30 @@ export interface DischargeResult {
     readonly ledgerChange: string;
 }
 
-async function gh(cwd: string, args: string[]): Promise<string> {
-    const { stdout } = await execFileAsync("gh", args, { cwd });
-    return stdout;
+function gh(run: CommandRunner, cwd: string, args: string[]): Promise<string> {
+    return run("gh", args, cwd);
 }
 
 /** The REST calls for PR actions, run in the target repo so gh fills in {owner}/{repo}. */
-export function realChargeGithub(cwd: string): ChargeGithub {
+export function realChargeGithub(cwd: string, run: CommandRunner = localCommand): ChargeGithub {
     return {
         merge: async (pr) => {
-            await gh(cwd, ["api", "--method", "PUT", `repos/{owner}/{repo}/pulls/${pr}/merge`, "-f", "merge_method=squash"]);
+            await gh(run, cwd, ["api", "--method", "PUT", `repos/{owner}/{repo}/pulls/${pr}/merge`, "-f", "merge_method=squash"]);
         },
         comment: async (pr, body) => {
-            await gh(cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/comments`, "-f", `body=${body}`]);
+            await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/comments`, "-f", `body=${body}`]);
         },
         label: async (pr, label) => {
-            await gh(cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/labels`, "-f", `labels[]=${label}`]);
+            await gh(run, cwd, ["api", "--method", "POST", `repos/{owner}/{repo}/issues/${pr}/labels`, "-f", `labels[]=${label}`]);
         },
     };
 }
 
 /** Commit messages on the default branch, for the ledger's revert check. */
-export function realRevertSource(cwd: string): RevertSource {
+export function realRevertSource(cwd: string, run: CommandRunner = localCommand): RevertSource {
     return {
         commitMessages: async (branch) => {
-            const out = await gh(cwd, ["api", `repos/{owner}/{repo}/commits?sha=${branch}&per_page=100`]);
+            const out = await gh(run, cwd, ["api", `repos/{owner}/{repo}/commits?sha=${branch}&per_page=100`]);
             const commits: { commit: { message: string } }[] = JSON.parse(out);
             return commits.map((item) => item.commit.message);
         },

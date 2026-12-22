@@ -7,6 +7,7 @@ import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps 
 import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { OnePatientOptions } from "../src/ward.ts";
+import type { TirionReceipt } from "../src/lib/tirion.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
 import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
 
@@ -253,5 +254,45 @@ describe("night loop", () => {
 
     test("--night without --target is refused", () => {
         assert.equal(parseNightFlags(["--hours", "2"]).ok, false);
+    });
+
+    test("--record is a flag: it parses, and a value after it is rejected", () => {
+        const parsed = parseNightFlags(["--target", "/t", "--record"]);
+        assert.equal(parsed.ok && parsed.options.record, true);
+        assert.equal(parseNightFlags(["--target", "/t", "--record", "x"]).ok, false);
+    });
+
+    test("--record writes recording/calls.jsonl with sonar, tirion and command calls", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const receipt: TirionReceipt = { ok: true, exitCode: 0, stalled: false, attempts: [] };
+        const deps: NightDeps = {
+            ...f.deps,
+            ward: { revertSource: { commitMessages: async () => [] }, runTirion: async () => receipt },
+            openWardBranches: async () => [],
+            handlersFor: (options, patient) => ({
+                ...fakeHandlers(f.clock, calls)(options, patient),
+                fix: async () => {
+                    await options.runTirion?.({ cwd: runs, promptFile: join(runs, "prompt.md"), task: patient.issueKey, stage: "fix" });
+                    await options.run?.("echo", ["hi"], runs);
+                    return { status: "done" as const, note: "fix" };
+                },
+            }),
+        };
+        await runNight({ ...args(runs), record: true }, deps);
+        const kinds = readFileSync(join(runs, "2026-12-21", "recording", "calls.jsonl"), "utf8")
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line).kind);
+        assert.ok(kinds.includes("sonar"));
+        assert.ok(kinds.includes("tirion"));
+        assert.ok(kinds.includes("command"));
+    });
+
+    test("without --record no recording folder is made", async () => {
+        const runs = tempRuns();
+        await runNight(args(runs), fixture([[issue("A")]]).deps);
+        assert.equal(existsSync(join(runs, "2026-12-21", "recording")), false);
     });
 });

@@ -1,7 +1,9 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import type { CommandRunner } from "../agents/skeptic.ts";
 
 const execFileAsync = promisify(execFile);
+const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
 const LABEL = "night-ward-handover";
 
 export interface HandoverGithub {
@@ -55,20 +57,19 @@ export function parseIssueList(stdout: string): IssueRef[] {
     return Array.isArray(items) ? items.filter(isIssueRef) : [];
 }
 
-async function gh(cwd: string, args: string[]): Promise<string> {
-    const { stdout } = await execFileAsync("gh", args, { cwd });
-    return stdout;
+function gh(run: CommandRunner, cwd: string, args: string[]): Promise<string> {
+    return run("gh", args, cwd);
 }
 
 /** The REST calls for the handover issue, run in the target repo so gh fills in {owner}/{repo}. */
-export function realHandoverGithub(cwd: string): HandoverGithub {
+export function realHandoverGithub(cwd: string, run: CommandRunner = localCommand): HandoverGithub {
     return {
         findIssue: async (title) => {
-            const stdout = await gh(cwd, ["api", "repos/{owner}/{repo}/issues?state=all&labels=night-ward-handover&per_page=100"]);
+            const stdout = await gh(run, cwd, ["api", "repos/{owner}/{repo}/issues?state=all&labels=night-ward-handover&per_page=100"]);
             return parseIssueList(stdout).find((issue) => issue.title === title)?.number;
         },
         createIssue: async (title, body) => {
-            await gh(cwd, [
+            await gh(run, cwd, [
                 "api",
                 "--method",
                 "POST",
@@ -82,7 +83,7 @@ export function realHandoverGithub(cwd: string): HandoverGithub {
             ]);
         },
         updateIssue: async (number, body) => {
-            await gh(cwd, ["api", "--method", "PATCH", `repos/{owner}/{repo}/issues/${number}`, "-f", `body=${body}`]);
+            await gh(run, cwd, ["api", "--method", "PATCH", `repos/{owner}/{repo}/issues/${number}`, "-f", `body=${body}`]);
         },
     };
 }

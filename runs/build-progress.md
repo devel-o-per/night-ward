@@ -235,6 +235,9 @@ After the official run ends (15:14 IST):
 - 15:26:19 IST: finish build 10e0b-judge-real-plugins, exit 0, 46 s
 - 15:26:19 IST: start tests for 10e0b-judge-real-plugins (6236 MB available)
 - 15:27:25 IST: finish tests for 10e0b-judge-real-plugins, exit 0, 66 s
+- 15:28:19 IST: start build 10e2b-confirm-before-merging (6233 MB available)
+- 15:30:47 IST: finish build 10e2b-confirm-before-merging, exit 0, 148 s
+- 15:30:47 IST: start tests for 10e2b-confirm-before-merging (6144 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -245,6 +248,7 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
 - 12:54 hourly test: IPv4 failed 4 of 109 (4%), IPv6 5 of 110 (5%), all 9 of 219 (4%); 12 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 - 13:55 hourly test: IPv4 failed 3 of 126 (2%), IPv6 0 of 140 (0%), all 3 of 266 (1%); 5 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 - 14:55 hourly test: IPv4 failed 3 of 127 (2%), IPv6 7 of 109 (6%), all 10 of 236 (4%); 2 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
+- All tests above were on the phone's hotspot: they are the baseline. At about 17:00, after the required specs: USB tethering, 5 minutes. As good or better: stay on USB for the rehearsal and the night. Worse: back to the hotspot.
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -686,6 +690,7 @@ PR 51 S2201 line 42: gone | 0 finding(s) after the fix, 1 before
 PR 52 S7773 line 44: gone | 4 finding(s) after the fix, 5 before
 PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 ```
+| 2026-12-22 15:30 | 10e2b-confirm-before-merging | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $3.1465 of $4.50 |
 
 ## Gemini usage (builds)
 

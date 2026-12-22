@@ -13,9 +13,20 @@ Started 08:59:37 IST, ended by itself at 15:14:43 IST. Nobody touched the agents
 | Parked | 7 |
 | Passed the gate, last step lost to the network | 3 |
 
-Of the 16, by reading each fix and checking SonarQube: 3 are confirmed fixed, 7 only silenced the warning, 6 are not checked yet. `patients.json` has the row for each patient.
+We checked the 16 afterwards with the issue check built for the second run, and by reading each fix. SonarQube's own verdict on the open PRs is still to come.
+
+| Of the 16 | PRs |
+|---|---|
+| Issue gone: 7 | 19, 27, 29, 35, 37, 40, 42 |
+| Only the warning silenced: 7 | 22, 23, 26, 28, 30, 31, 32 |
+| Issue still there: 2 | 33, 34 |
+
+`patients.json` has the row for each patient, as known when the run ended.
 
 The handover was not posted as a GitHub issue: GitHub refused it (HTTP 422, last lines of `night.log`). The text has 97,839 characters, more than an issue can hold.
+
+## The gap from 10:23:34 to 10:44:11
+`night.log` has no line for 20 min 37 s. The crew was running: it was waiting for SonarQube to analyse PR 38, and it did not log while it waited. The analysis could not come. The PR conflicted with `master`, because an earlier fix in the same file had just been merged, and GitHub starts no checks on a PR with a conflict. After its limit of 20 minutes the crew parked the patient (`SonarQube has not analysed 6a295d9a yet`) and went on. The gaps of about 10 minutes after 13:06 are the ward's normal pause between checks when there is nobody to treat.
 
 ## Files
 - `night.log`: every step with its time. `../official-console.log`: what the terminal showed.

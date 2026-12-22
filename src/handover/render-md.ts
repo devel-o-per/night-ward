@@ -1,14 +1,23 @@
 import { isUnknown, unknown, type Incident, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
 import { assumptionsText, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
 
-export interface SpendSummary {
+export interface ModelSpend {
     readonly model: string;
+    readonly calls: number;
+    readonly usd: number;
+    readonly inputTokens: number;
+    readonly cachedTokens: number;
+    readonly outputTokens: number;
+}
+
+export interface SpendSummary {
     readonly calls: number;
     readonly usd: number;
     readonly budgetUsd: number;
     readonly inputTokens: number;
     readonly cachedTokens: number;
     readonly outputTokens: number;
+    readonly models: readonly ModelSpend[];
 }
 
 export interface LedgerSummary {
@@ -185,9 +194,11 @@ function reviewLines(totals: Maybe<ReviewTotals>): string[] {
     ];
 }
 
-function haikuLine(spend: Maybe<SpendSummary>): string {
-    if (isUnknown(spend)) return `- Haiku spend: ${na(spend)}`;
-    return `- ${spend.model}: ${spend.calls} call(s), $${spend.usd} of the $${spend.budgetUsd} night budget; ${spend.inputTokens} input, ${spend.cachedTokens} cached, ${spend.outputTokens} output tokens.`;
+function spendLines(spend: Maybe<SpendSummary>): string[] {
+    if (isUnknown(spend)) return [`- Anthropic spend: ${na(spend)}`];
+    const total = `- Anthropic total: ${spend.calls} call(s), $${spend.usd} of the $${spend.budgetUsd} night budget.`;
+    const perModel = spend.models.map((m) => `- ${m.model}: ${m.calls} call(s), $${m.usd}; ${m.inputTokens} input, ${m.cachedTokens} cached, ${m.outputTokens} output tokens.`);
+    return [total, ...perModel];
 }
 
 function geminiLine(gemini: Maybe<GeminiSummary>): string {
@@ -197,7 +208,7 @@ function geminiLine(gemini: Maybe<GeminiSummary>): string {
 
 function costLines(night: Night): string[] {
     return [
-        haikuLine(night.spend),
+        ...spendLines(night.spend),
         geminiLine(night.gemini),
         "- Groq: unknown (no Groq usage is recorded in night.json)",
         "- Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)",

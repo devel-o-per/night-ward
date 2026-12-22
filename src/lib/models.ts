@@ -72,6 +72,53 @@ export const MODEL_CHAIN: readonly ModelRoute[] = [
     { id: "openai/gpt-oss-120b", provider: "groq", model: "openai/gpt-oss-120b", pingLimitMs: DEFAULT_PING_MS, use: "small" },
 ];
 
+export const SONNET_ROUTE: ModelRoute = { id: "claude-sonnet-5-5", provider: "anthropic", model: "claude-sonnet-5-5", pingLimitMs: DEFAULT_PING_MS, use: "large" };
+const SONNET_CAP_USD = 0.3;
+
+/** Dollars per million tokens. */
+export interface Price {
+    readonly input: number;
+    readonly cacheRead: number;
+    readonly cacheWrite: number;
+    readonly output: number;
+}
+
+const SONNET_PRICE: Price = { input: 2, cacheRead: 0.1, cacheWrite: 2.5, output: 10 };
+const PRICES: Readonly<Record<string, Price>> = {
+    "claude-haiku-5-5": { input: 0.1, cacheRead: 0.01, cacheWrite: 0.125, output: 0.5 },
+    "claude-sonnet-5-5": SONNET_PRICE,
+    "claude-sonnet-5-6": SONNET_PRICE,
+};
+
+/** An unknown Anthropic model is priced as Sonnet, so spend is never undercounted. */
+export function priceOf(model: string): Price {
+    return PRICES[model] ?? SONNET_PRICE;
+}
+
+export interface TokenCounts {
+    readonly inputTokens: number;
+    readonly cachedInputTokens: number;
+    readonly outputTokens: number;
+}
+
+/** `inputTokens` includes the cached ones: the uncached part is priced at the cache-write rate. */
+export function usdOf(price: Price, tokens: TokenCounts): number {
+    const uncached = Math.max(0, tokens.inputTokens - tokens.cachedInputTokens);
+    const micros = uncached * price.cacheWrite + tokens.cachedInputTokens * price.cacheRead + tokens.outputTokens * price.output;
+    return micros / 1_000_000;
+}
+
+/** Sonnet runs under the smaller of the budget left and $0.30; other routes get the whole budget left. */
+export function sessionCapUsd(route: ModelRoute, budgetLeft: number): number {
+    const left = Math.max(0, budgetLeft);
+    return route.id === SONNET_ROUTE.id ? Math.min(left, SONNET_CAP_USD) : left;
+}
+
+/** Attempt 3 tries Sonnet first; attempts 1 and 2 never see it. */
+export function routesForAttempt(attempt: number, chain: readonly ModelRoute[]): ModelRoute[] {
+    return attempt >= 3 ? [SONNET_ROUTE, ...chain] : [...chain];
+}
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 function istTimestamp(date: Date): string {

@@ -50,7 +50,7 @@ function setup(): { dir: string; lines: string[]; log: (line: string) => void; e
         dir,
         lines,
         log: (line) => lines.push(line),
-        events: () => lines.map((line) => JSON.parse(line) as Record<string, unknown>),
+        events: () => lines.filter((line) => line.startsWith("{")).map((line) => JSON.parse(line) as Record<string, unknown>),
         done: () => rmSync(dir, { recursive: true, force: true }),
     };
 }

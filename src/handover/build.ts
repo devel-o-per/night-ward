@@ -358,18 +358,28 @@ export function budgetUsdOf(env: Record<string, string | undefined> = process.en
     return Number.isFinite(set) && set > 0 ? set : 1.5;
 }
 
-function spendOf(text: string | undefined, budgetUsd: number): Json | Unknown {
-    if (text === undefined) return unknown("state/anthropic-spend.jsonl not found");
-    const rows = parseJsonl(text).filter((r) => String(r.model ?? "").includes("haiku"));
+type SpendRow = ReturnType<typeof parseJsonl>[number];
+
+function totalsOf(rows: readonly SpendRow[]): Json {
     const sum = (field: string): number => rows.reduce((total, r) => total + Number(r[field] ?? 0), 0);
     return {
-        model: "claude-haiku",
         calls: rows.length,
         usd: Number(sum("usd").toFixed(6)),
-        budgetUsd,
         inputTokens: sum("inputTokens"),
         cachedTokens: sum("cachedInputTokens"),
         outputTokens: sum("outputTokens"),
+    };
+}
+
+/** Every row counts, grouped by model, so Sonnet calls are not hidden. */
+function spendOf(text: string | undefined, budgetUsd: number): Json | Unknown {
+    if (text === undefined) return unknown("state/anthropic-spend.jsonl not found");
+    const rows = parseJsonl(text);
+    const names = [...new Set(rows.map((r) => String(r.model ?? "")))].sort();
+    return {
+        ...totalsOf(rows),
+        budgetUsd,
+        models: names.map((name) => ({ model: name, ...totalsOf(rows.filter((r) => String(r.model ?? "") === name)) })),
     };
 }
 

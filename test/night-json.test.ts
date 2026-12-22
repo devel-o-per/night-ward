@@ -141,10 +141,10 @@ describe("buildNightJson", () => {
         assert.ok(!patientsOf(night).some((p) => p.key.startsWith("DRILL")));
     });
 
-    test("Haiku spend counts only Haiku lines", async () => {
+    test("spend counts every model's rows, Sonnet included", async () => {
         const spend = (await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }))).spend as Record<string, unknown>;
-        assert.equal(spend.calls, 2);
-        assert.equal(spend.usd, 0.75);
+        assert.equal(spend.calls, 3);
+        assert.equal(spend.usd, 9.75);
         assert.equal(spend.budgetUsd, 1.5);
     });
 

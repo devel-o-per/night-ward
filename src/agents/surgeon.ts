@@ -20,6 +20,8 @@ export interface TirionCall {
     readonly promptFile: string;
     readonly task: string;
     readonly stage: string;
+    /** 1-based attempt number for this patient; attempt 3 tries Sonnet first. */
+    readonly attempt?: number;
 }
 
 export type TirionRunner = (call: TirionCall) => Promise<TirionReceipt>;

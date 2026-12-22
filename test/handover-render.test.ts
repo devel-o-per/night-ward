@@ -25,7 +25,13 @@ const night: Night = {
     sessions: ["sess-1", "sess-2"],
     ledger: { promoted: ["lint-fix"], demoted: [], note: "current ledger state" },
     lessonsSaved: ["pin tests first"],
-    spend: { model: "claude-haiku", calls: 4, usd: 0.42, budgetUsd: 1.5, inputTokens: 1000, cachedTokens: 200, outputTokens: 300 },
+    spend: {
+        calls: 5, usd: 0.5, budgetUsd: 1.5, inputTokens: 1000, cachedTokens: 200, outputTokens: 300,
+        models: [
+            { model: "claude-haiku-5-5", calls: 4, usd: 0.42, inputTokens: 1000, cachedTokens: 200, outputTokens: 300 },
+            { model: "claude-sonnet-5-5", calls: 1, usd: 0.08, inputTokens: 0, cachedTokens: 0, outputTokens: 0 },
+        ],
+    },
     gemini: { requests: 7, inputTokens: 900, outputTokens: 100 },
     reviewTime: totalsFor(patients),
 };

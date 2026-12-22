@@ -9,15 +9,14 @@ import {
     SubagentSupervisor,
     type SubagentRunResult,
 } from "@future-agi/omega-core";
-import type { HealthResult, ModelEvent, ModelLog, ModelRoute } from "./models.ts";
+import { priceOf, routesForAttempt, sessionCapUsd, usdOf, type HealthResult, type ModelEvent, type ModelLog, type ModelRoute } from "./models.ts";
+import { MAX_ATTEMPTS } from "./attempts.ts";
 
 const execFileAsync = promisify(execFile);
 const USAGE_EXITS = new Set([2, 3]);
 const CANCEL_EXITS = new Set([130, 143]);
 const SESSION_LINE = /^tirion: session (\S+)/m;
 const TOOL_LINE = /(^|\n)tool: /;
-const INPUT_USD_PER_TOKEN = 0.1e-6;
-const OUTPUT_USD_PER_TOKEN = 0.5e-6;
 const DEFAULT_TIMEOUT_SEC = 900;
 const DEFAULT_STALL_MS = 480_000;
 const RUNNER_GRACE_SEC = 60;
@@ -32,6 +31,8 @@ export interface TirionRunOptions {
     readonly stage: string;
     readonly task: string;
     readonly routes: readonly ModelRoute[];
+    /** 1-based attempt number for this patient; attempt 3 tries Sonnet first. */
+    readonly attempt?: number;
     readonly healthCheck: HealthCheck;
     readonly log: ModelLog;
     readonly timeoutSec?: number;
@@ -169,17 +170,17 @@ function parseResult(stdout: string): ResultJson | undefined {
     }
 }
 
-// Without `estimated_usd_micros` every input token is priced as input and every output token as output, so it never undercounts.
-function spendFrom(result: ResultJson | undefined): Pick<SpendRecord, "usd" | "inputTokens" | "cachedInputTokens" | "outputTokens"> {
+// Tirion's own `estimated_usd_micros` wins; otherwise the model's price from the table in models.ts.
+function spendFrom(result: ResultJson | undefined, model: string): Pick<SpendRecord, "usd" | "inputTokens" | "cachedInputTokens" | "outputTokens"> {
     const turn = result?.usage?.turn;
-    const inputTokens = turn?.input_tokens ?? 0;
-    const cachedInputTokens = turn?.cached_input_tokens ?? 0;
-    const outputTokens = turn?.output_tokens ?? 0;
+    const tokens = {
+        inputTokens: turn?.input_tokens ?? 0,
+        cachedInputTokens: turn?.cached_input_tokens ?? 0,
+        outputTokens: turn?.output_tokens ?? 0,
+    };
     const micros = result?.usage?.session?.estimated_usd_micros;
-    const usd = typeof micros === "number"
-        ? micros / 1_000_000
-        : (inputTokens + cachedInputTokens) * INPUT_USD_PER_TOKEN + outputTokens * OUTPUT_USD_PER_TOKEN;
-    return { usd, inputTokens, cachedInputTokens, outputTokens };
+    const usd = typeof micros === "number" ? micros / 1_000_000 : usdOf(priceOf(model), tokens);
+    return { usd, ...tokens };
 }
 
 function isRefusal(stderr: string): boolean {
@@ -199,7 +200,7 @@ function providerEnv(route: ModelRoute, budgetLeft: number): Record<string, stri
     if (route.provider !== "anthropic") return {};
     return {
         TIRION_BUILD_PROVIDER_PROFILE: "anthropic",
-        TIRION_SESSION_COST_CAP_USD: Math.max(0, budgetLeft).toFixed(2),
+        TIRION_SESSION_COST_CAP_USD: sessionCapUsd(route, budgetLeft).toFixed(2),
         TIRION_CONTEXT_WORKING_BUDGET_TOKENS: "80000",
         TIRION_PROMPT_CACHE_MODE: "short",
     };
@@ -339,7 +340,7 @@ async function appendSpend(run: Run, route: ModelRoute, outcome: AttemptOutcome)
         stage: run.options.stage,
         model: route.model,
         sessionId: outcome.sessionId,
-        ...spendFrom(outcome.result),
+        ...spendFrom(outcome.result, route.model),
     };
     await appendFile(run.spendFile, `${JSON.stringify(record)}\n`);
 }
@@ -378,7 +379,7 @@ function reasonOf(outcome: AttemptOutcome): string {
 }
 
 async function nextRoute(run: Run): Promise<ModelRoute | undefined> {
-    const remaining = run.options.routes.filter((route) => !run.dropped.has(route.id));
+    const remaining = routesForAttempt(run.options.attempt ?? 1, run.options.routes).filter((route) => !run.dropped.has(route.id));
     if (remaining.length === 0) return undefined;
     return (await run.options.healthCheck(remaining)).route;
 }
@@ -428,16 +429,27 @@ async function openRun(options: TirionRunOptions): Promise<Run> {
 export async function runTirion(options: TirionRunOptions): Promise<TirionReceipt> {
     const run = await openRun(options);
     try {
-        let route = await nextRoute(run);
-        while (route !== undefined) {
-            const outcome = await attempt(run, route);
-            const step = verdictOf(run, route, outcome);
-            if (step === "done") return receiptOf(run, true);
-            if (step === "stop") return receiptOf(run, false);
-            if (step === "drop") route = await dropRoute(run, route, outcome);
-        }
-        return receiptOf(run, false);
+        const receipt = await drive(run);
+        logCall(run, receipt);
+        return receipt;
     } finally {
         run.supervisor.dispose();
     }
+}
+
+async function drive(run: Run): Promise<TirionReceipt> {
+    let route = await nextRoute(run);
+    while (route !== undefined) {
+        const outcome = await attempt(run, route);
+        const step = verdictOf(run, route, outcome);
+        if (step === "done") return receiptOf(run, true);
+        if (step === "stop") return receiptOf(run, false);
+        if (step === "drop") route = await dropRoute(run, route, outcome);
+    }
+    return receiptOf(run, false);
+}
+
+function logCall(run: Run, receipt: TirionReceipt): void {
+    const attemptNo = run.options.attempt ?? 1;
+    run.options.log(`patient ${run.options.task} attempt ${attemptNo}/${MAX_ATTEMPTS} ${run.options.stage}: ${receipt.model ?? "no model answered"}`);
 }

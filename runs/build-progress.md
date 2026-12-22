@@ -36,6 +36,13 @@ After the official run ends (15:14 IST):
    Last, `11` memory between nights, the first to go if time gets short.
 10. Main green, gate OK, demo works, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
 
+## Work done while the ward was quiet (guard log)
+
+- 11:23:43 IST: start build 15 (demo) (6055 MB available)
+- 11:26:08 IST: finish build 15 (demo), exit 0, 145 s
+- 11:26:13 IST: start tests for 15 (6018 MB available)
+- 11:27:14 IST: finish tests for 15, exit 0, 60 s
+
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
 - Pre-flight 08:58 IST, all passed: 273/273 tests at `single-target-ok` (`fd03ef93`), main CI green, gates OK
@@ -328,6 +335,7 @@ foreman's recommended options.
 | 2026-12-22 08:43 | 09b-two-targets | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0384, all builds $1.6337 of $4.50 |
 | 2026-12-22 08:45 | 09c-record-two-targets | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0160, all builds $1.6496 of $4.50 |
 | 2026-12-22 08:46 | 09a-09c multi-target | done | haiku | project key per patient, several --target values with alternating rounds, recorder/replay with <target2>; 281/281; single-target-ok tag = fd03ef93 fallback |
+| 2026-12-22 11:26 | 15-demo-real-stretch | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0242, all builds $1.6739 of $4.50 |
 
 ## Gemini usage (builds)
 

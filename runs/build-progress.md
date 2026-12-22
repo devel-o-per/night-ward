@@ -15,7 +15,10 @@ until a new recording replays cleanly with it, from a clean clone.
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
 patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
-handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5` (every GitHub call), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+handover reads. If Haiku leaves the
+same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
+Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
+Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e6` (every GitHub call, safety tests), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -29,7 +32,7 @@ After the official run ends (15:14 IST):
    HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e5`, `14e6`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
    checked at 11:31, works, prices match (two test calls, $0.059).
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -86,6 +89,7 @@ After the official run ends (15:14 IST):
 - 12:14:10 IST: finish build 14e3c-lost-reply-tests, exit 0, 145 s
 - 12:14:10 IST: start tests for 14e3c-lost-reply-tests (6064 MB available)
 - 12:15:10 IST: finish tests for 14e3c-lost-reply-tests, exit 0, 61 s
+- 12:15:53 IST: start build 14e4-no-hanging-calls (6085 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 

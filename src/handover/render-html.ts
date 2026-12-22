@@ -1,4 +1,4 @@
-import { headlineOf, sectionsOf, type Night, type Section } from "./render-md.ts";
+import { headlineOf, sectionsOf, timeLine, type Night, type Section } from "./render-md.ts";
 
 const STYLE = [
     "body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2328;background:#fbfbf8}",
@@ -66,6 +66,7 @@ export function renderHtml(night: Night): string {
         "<body>",
         `<h1>${inline(title)}</h1>`,
         `<p class="headline">${inline(headlineOf(night))}</p>`,
+        `<p class="time">${inline(timeLine(night))}</p>`,
         body,
         "</body>",
         "</html>",

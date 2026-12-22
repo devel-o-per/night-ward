@@ -49,6 +49,7 @@ export interface Night {
     readonly spend: Maybe<SpendSummary>;
     readonly gemini: Maybe<GeminiSummary>;
     readonly reviewTime: Maybe<ReviewTotals>;
+    readonly watchedBetween?: boolean;
 }
 
 export interface Section {
@@ -78,6 +79,48 @@ export function headlineOf(night: Night): string {
     if (isUnknown(night.patients)) return `The handover for ${night.date} is thin: ${na(night.patients)}.`;
     const count = (outcome: string): number => keysWith(listOf(night.patients), outcome).length;
     return `Night ${night.date}: ${count("healed")} healed, ${count(NOT_CONFIRMED)} not confirmed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
+}
+
+export interface TimeWorked {
+    readonly workedMinutes: number;
+    readonly watchMinutes: number;
+}
+
+function dateMs(value: unknown): number | undefined {
+    if (typeof value !== "string") return undefined;
+    const ms = Date.parse(value);
+    return Number.isNaN(ms) ? undefined : ms;
+}
+
+function finiteOf(value: unknown): number | undefined {
+    return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+/** Worked time is the night's span less quiet (watch) time, never below 0; both rounded to whole minutes. */
+export function timeWorkedOf(night: Night): TimeWorked | Unknown {
+    const summary = night.summary;
+    if (isUnknown(summary)) return unknown(summary.why);
+    const start = dateMs(summary.start);
+    if (start === undefined) return unknown("the night summary has no readable start");
+    const end = dateMs(summary.end);
+    if (end === undefined) return unknown("the night summary has no readable end");
+    const quiet = finiteOf(summary.quietMinutes);
+    if (quiet === undefined) return unknown("the night summary has no quietMinutes");
+    const workedMinutes = Math.max(0, Math.round((end - start) / 60000 - quiet));
+    return { workedMinutes, watchMinutes: Math.round(quiet) };
+}
+
+function hm(minutes: number): string {
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+export function timeLine(night: Night): string {
+    const time = timeWorkedOf(night);
+    if (isUnknown(time)) return `Time worked: unknown (${time.why})`;
+    const worked = `Worked for ${hm(time.workedMinutes)}`;
+    if (time.watchMinutes === 0) return `${worked}.`;
+    const joiner = night.watchedBetween === true ? "and" : "then";
+    return `${worked}, ${joiner} kept watch with nothing to treat for ${hm(time.watchMinutes)}.`;
 }
 
 function revertedOf(ledger: Maybe<LedgerSummary>): string[] {
@@ -132,6 +175,11 @@ function diffStatText(p: PatientRecord): string {
     return isUnknown(stat) ? na(stat) : summaryStat(stat);
 }
 
+function behaviourLines(patient: PatientRecord): string[] {
+    const behaviour = patient.confirmation?.behaviour;
+    return behaviour === undefined ? [] : [`- Behaviour: ${behaviour}`];
+}
+
 function healedLines(patient: PatientRecord): string[] {
     return [
         `### ${patient.key}`,
@@ -144,6 +192,7 @@ function healedLines(patient: PatientRecord): string[] {
         `- SonarQube: ${patient.sonarUrl ?? "unknown (no PR number recorded)"}`,
         `- PR: ${prText(patient)}`,
         `- Issue gone: checked by ${patient.confirmation?.judge ?? "unknown (no judge recorded)"}`,
+        ...behaviourLines(patient),
         `- Review time: ${reviewText(patient)}`,
     ];
 }
@@ -280,5 +329,5 @@ export function sectionsOf(night: Night): Section[] {
 
 export function renderMarkdown(night: Night): string {
     const body = sectionsOf(night).map((s) => `## ${s.title}\n\n${s.lines.join("\n")}`);
-    return [`# Night Ward handover: ${night.date}`, headlineOf(night), ...body].join("\n\n") + "\n";
+    return [`# Night Ward handover: ${night.date}`, headlineOf(night), timeLine(night), ...body].join("\n\n") + "\n";
 }

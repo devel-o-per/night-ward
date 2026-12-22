@@ -192,6 +192,7 @@ export interface TirionSession {
 export interface Confirmation {
     readonly verdict: string;
     readonly judge?: string;
+    readonly behaviour?: string;
     readonly detail: string;
 }
 
@@ -299,7 +300,8 @@ function confirmationOf(verify: JournalRecord | undefined): Confirmation | undef
     const verdict = stringField(found, "verdict");
     if (verdict === undefined) return undefined;
     const judge = stringField(found, "judge");
-    return { verdict, ...(judge === undefined ? {} : { judge }), detail: stringField(found, "detail") ?? "no detail recorded" };
+    const behaviour = stringField(found, "behaviour");
+    return { verdict, ...(judge === undefined ? {} : { judge }), detail: stringField(found, "detail") ?? "no detail recorded", ...(behaviour === undefined ? {} : { behaviour }) };
 }
 
 /** Healed only when the verify receipt says the issue is gone and the discharge did not leave it open. */
@@ -499,6 +501,12 @@ async function lessonsOf(memoryDir: string, startText: string | undefined): Prom
     return createLessons({ dir: memoryDir }).listSince(startedAt);
 }
 
+/** True when a patient started after the first line saying the ward went quiet. */
+function watchedBetweenOf(lines: readonly string[]): boolean {
+    const quiet = lines.findIndex((line) => line.includes("ward quiet:"));
+    return quiet !== -1 && lines.slice(quiet + 1).some((line) => line.includes(" triage start"));
+}
+
 export async function buildNightJson(nightDir: string): Promise<Json> {
     const state = join(nightDir, "state");
     const logText = readText(join(nightDir, "night.log"));
@@ -521,6 +529,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
         spend: spendOf(spendText, budgetUsdOf()),
         gemini: geminiOf(readText(join(dirname(nightDir), "gemini-usage.jsonl")), basename(nightDir)),
         reviewTime: review,
+        watchedBetween: watchedBetweenOf(real),
     };
 }
 

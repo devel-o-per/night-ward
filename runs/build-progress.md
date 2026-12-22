@@ -1,6 +1,6 @@
 # Build progress
 
-## Plan for the second run (owner's targets, Dec 22; no build or test runs until the official run ends)
+## Plan for the second run (owner's targets, Dec 22)
 
 **Target:** heal 90% of treatable patients, 85% at least, under $0.05 per healed patient, nothing merged on a red gate.
 **Treatable:** every open issue not in a test file, unless its open PR has a green gate on its latest commit when the run starts (`specs/14b`; the
@@ -10,6 +10,13 @@ PRs and gates are saved in `pool.json`). Red, pending or missing gate: that PR i
 until a new recording replays cleanly with it, from a clean clone.
 **Never:** weaken the gate, exclude code from coverage, suppress issues, or skip hard patients. Below 85%: report the real number and why.
 **Money:** $6 in total, $1.50 of it kept for the night. Everything before the night must stay under $4.50; tell the owner before it would not.
+
+**Building before the run ends** (owner, 09:30): only once the log shows `ward quiet` for 15 minutes with no patient in progress. One job at a time,
+nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
+tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
+patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
+handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `10b`, `10b2`, `14b`, `12a`.
+The demo recording, closing PRs, the rehearsal and sql-formatter wait until the run has ended.
 
 After the official run ends (15:14 IST):
 1. Commit and push its evidence (never `state/`), after a secret scan.
@@ -24,7 +31,8 @@ After the official run ends (15:14 IST):
    the top cause and rehearse again; every rehearsal is reported.
 7. Cut the new demo recording from the rehearsal, check that it replays with the new code, and merge code and recording **together**.
 8. `10c`, `10d`. Then `10a` and sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
-9. `11` memory between nights. Then `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. ts-jest (`13`) is dropped.
+9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. Then `11` memory between nights, the first to go if time gets short.
+   ts-jest (`13`) is dropped.
 10. Main green, gate OK, demo works, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
 
 ## Official run, Dec 22 (observations only; nobody touches the run)

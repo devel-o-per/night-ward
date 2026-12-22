@@ -68,3 +68,16 @@ test("newestRecording picks the latest drill folder with a calls.jsonl", () => {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test("newestRecording picks the newest of three stamped drill folders", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gate-drill-test-"));
+    try {
+        for (const name of ["2025-12-22-0130", "2025-12-23-0000", "2025-12-21-0900"]) {
+            mkdirSync(join(dir, name, "recording"), { recursive: true });
+            writeFileSync(join(dir, name, "recording", "calls.jsonl"), "{}\n");
+        }
+        assert.equal(newestRecording(dir), join(dir, "2025-12-23-0000", "recording"));
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});

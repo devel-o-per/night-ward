@@ -268,7 +268,7 @@ export async function runLive(target: string, now: Date = new Date()): Promise<s
 /** The newest runs/drills/<stamp>/recording folder that holds a calls.jsonl, if any. */
 export function newestRecording(drillsDir: string): string | undefined {
     if (!existsSync(drillsDir)) return undefined;
-    const names = readdirSync(drillsDir).filter((name) => existsSync(join(drillsDir, name, "recording", "calls.jsonl"))).sort();
+    const names = readdirSync(drillsDir).filter((name) => existsSync(join(drillsDir, name, "recording", "calls.jsonl"))).sort((a, b) => a.localeCompare(b));
     const newest = names.at(-1);
     return newest === undefined ? undefined : join(drillsDir, newest, "recording");
 }

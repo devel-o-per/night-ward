@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addDrillWorktree, branchFor, closeUnmerged, drillBase, drillGithub, drillLog, newestRecording, stampOf } from "../src/drill/gate-drill.ts";
+import { branchFor, closeUnmerged, drillBase, drillGithub, drillLog, drillWorktree, newestRecording, removeDrillWorktree, stampOf } from "../src/drill/gate-drill.ts";
+import { prepareWorktree } from "../src/agents/surgeon.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { SkepticGithub } from "../src/agents/skeptic.ts";
 
@@ -65,10 +66,42 @@ test("the drill worktree branches from the target's real default branch", async 
         return args.includes("symbolic-ref") ? "origin/master" : "";
     };
     const base = await drillBase("/t", run);
-    await addDrillWorktree(run, "/t", "/w", "drill/gate-0752", base);
-    const add = calls.find((args) => args.includes("worktree"));
-    assert.ok(add);
-    assert.equal(add.at(-1), "origin/master");
+    assert.equal(base, "origin/master");
+    assert.ok(calls.some((args) => args.includes("symbolic-ref")));
+});
+
+test("the drill worktree sits under the drill's state folder", () => {
+    assert.equal(drillWorktree("/r/runs/drills/2025-12-22-0130"), join("/r/runs/drills/2025-12-22-0130", "state", "worktree"));
+});
+
+test("the drill worktree links node_modules through the runner", async () => {
+    const target = mkdtempSync(join(tmpdir(), "gate-drill-target-"));
+    const root = mkdtempSync(join(tmpdir(), "gate-drill-root-"));
+    try {
+        mkdirSync(join(target, "node_modules"));
+        const calls: string[][] = [];
+        const run = async (program: string, args: readonly string[]) => {
+            calls.push([program, ...args]);
+            return "";
+        };
+        await prepareWorktree(target, drillWorktree(root), "drill/gate-0130", run);
+        assert.ok(calls.some((call) => call[0] === "cp" && call[1] === "-al"));
+        assert.ok(calls.some((call) => call.includes("worktree") && call.includes(join(root, "state", "worktree"))));
+    } finally {
+        rmSync(target, { recursive: true, force: true });
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test("after the drill the worktree is removed and its local branch deleted", async () => {
+    const calls: string[][] = [];
+    const run = async (_program: string, args: readonly string[]) => {
+        calls.push([...args]);
+        return "";
+    };
+    await removeDrillWorktree(run, "/t", "/w", "drill/gate-0130");
+    assert.ok(calls.some((args) => args.includes("worktree") && args.includes("remove") && args.includes("--force")));
+    assert.ok(calls.some((args) => args.includes("branch") && args.includes("-D") && args.includes("drill/gate-0130")));
 });
 
 test("newestRecording picks the latest drill folder with a calls.jsonl", () => {

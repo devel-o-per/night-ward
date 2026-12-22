@@ -30,7 +30,7 @@ function healedSteps(taskId: string, lines: number, gateNote: string): string[] 
             note: "fixed",
             receipt: { diffStat: `2 files changed, ${lines} insertions(+), 0 deletions(-)` },
         }),
-        journalLine(taskId, "verify", "succeeded", { status: "done", note: gateNote, receipt: { gateGreen: true } }),
+        journalLine(taskId, "verify", "succeeded", { status: "done", note: gateNote, receipt: { gateGreen: true, confirmation: { verdict: "gone", judge: "charge nurse", detail: "issue closed" } } }),
         journalLine(taskId, "discharge", "succeeded", { status: "done", note: "merged" }),
     ];
 }
@@ -105,6 +105,31 @@ describe("buildNightJson", () => {
         assert.equal(byKey.get("P1"), "parked");
         assert.equal(byKey.get("F1"), "failed");
         assert.equal(byKey.size, 4);
+    });
+
+    test("one gone, one unknown and one parked make 1 healed, 1 not confirmed and 1 parked in the JSON", async () => {
+        const journal = [
+            ...healedSteps("G1", 10, "green"),
+            journalLine("U1", "verify", "succeeded", { status: "done", note: "green", receipt: { gateGreen: true, confirmation: { verdict: "unknown", detail: "the issue is still listed" } } }),
+            journalLine("U1", "discharge", "succeeded", { status: "done", note: "merged", receipt: { action: "merged" } }),
+            journalLine("K1", "verify", "succeeded", { status: "parked", note: "needs a human", receipt: { gateGreen: false } }),
+        ];
+        const patients = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) })));
+        const count = (outcome: string) => patients.filter((p) => p.outcome === outcome).length;
+        assert.equal(count("healed"), 1);
+        assert.equal(count("gate passed, not confirmed"), 1);
+        assert.equal(count("parked"), 1);
+        assert.equal(patients.find((p) => p.key === "G1")?.confirmation?.judge, "charge nurse");
+    });
+
+    test("a journal from before confirmations heals nobody and records no confirmation", async () => {
+        const journal = [
+            journalLine("O1", "verify", "succeeded", { status: "done", note: "green", receipt: { gateGreen: true } }),
+            journalLine("O1", "discharge", "succeeded", { status: "done", note: "merged", receipt: { action: "merged" } }),
+        ];
+        const patient = patientsOf(await buildNightJson(makeNight({ journal, ledger: JSON.stringify({ rules: {} }) }))).find((p) => p.key === "O1");
+        assert.equal(patient?.outcome, "gate passed, not confirmed");
+        assert.equal(patient?.confirmation, undefined);
     });
 
     test("the red-gate retry is flagged on its patient only", async () => {

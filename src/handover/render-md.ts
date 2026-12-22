@@ -1,5 +1,5 @@
 import { isUnknown, unknown, type Incident, type PatientRecord, type TirionSession, type Unknown } from "./build.ts";
-import { assumptionsText, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
+import { assumptionsText, NOT_CONFIRMED, reviewMinutes, savedMinutes, type ReviewTotals } from "./review-time.ts";
 
 export interface ModelSpend {
     readonly model: string;
@@ -77,7 +77,7 @@ function keysWith(patients: readonly PatientRecord[], outcome: string): PatientR
 export function headlineOf(night: Night): string {
     if (isUnknown(night.patients)) return `The handover for ${night.date} is thin: ${na(night.patients)}.`;
     const count = (outcome: string): number => keysWith(listOf(night.patients), outcome).length;
-    return `Night ${night.date}: ${count("healed")} healed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
+    return `Night ${night.date}: ${count("healed")} healed, ${count(NOT_CONFIRMED)} not confirmed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
 }
 
 function revertedOf(ledger: Maybe<LedgerSummary>): string[] {
@@ -143,6 +143,7 @@ function healedLines(patient: PatientRecord): string[] {
         `- Tirion sessions: ${sessionsText(patient.tirionSessions)}`,
         `- SonarQube: ${patient.sonarUrl ?? "unknown (no PR number recorded)"}`,
         `- PR: ${prText(patient)}`,
+        `- Issue gone: checked by ${patient.confirmation?.judge ?? "unknown (no judge recorded)"}`,
         `- Review time: ${reviewText(patient)}`,
     ];
 }
@@ -151,6 +152,21 @@ function healedSection(patients: Maybe<PatientRecord[]>): string[] {
     if (isUnknown(patients)) return [`- ${na(patients)}`];
     const healed = keysWith(patients, "healed");
     return healed.length === 0 ? ["- No patient healed tonight."] : healed.flatMap(healedLines);
+}
+
+function notConfirmedLines(patient: PatientRecord): string[] {
+    const reason = patient.confirmation?.detail ?? "the verify stage recorded no confirmation";
+    return [
+        `### ${patient.key}`,
+        `- PR: ${prText(patient)}`,
+        `- Not confirmed: ${reason}. A person should check that the issue is gone.`,
+    ];
+}
+
+function notConfirmedSection(patients: Maybe<PatientRecord[]>): string[] {
+    if (isUnknown(patients)) return [`- ${na(patients)}`];
+    const found = keysWith(patients, NOT_CONFIRMED);
+    return found.length === 0 ? ["- No patient passed the gate without confirmation."] : found.flatMap(notConfirmedLines);
 }
 
 function parkedLines(patients: readonly PatientRecord[]): string[] {
@@ -221,6 +237,7 @@ export function sectionsOf(night: Night): Section[] {
     return [
         { title: "What I broke", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : failedLines(keysWith(patients, "failed"), revertedOf(night.ledger)) },
         { title: "Healed", lines: healedSection(night.patients) },
+        { title: "Passed the gate, not confirmed", lines: notConfirmedSection(night.patients) },
         { title: "Parked", lines: isUnknown(night.patients) ? [`- ${na(night.patients)}`] : parkedLines(keysWith(patients, "parked")) },
         { title: "Not sure about", lines: unsureLines(patients) },
         { title: "Lessons learned tonight", lines: bulletsOr(night.lessonsSaved, "No lessons saved tonight.") },

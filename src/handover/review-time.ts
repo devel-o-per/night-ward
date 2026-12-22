@@ -7,6 +7,9 @@ export const REVIEW_TIME_ASSUMPTIONS = {
     greenGateMin: 3,
 } as const;
 
+/** Outcome of a finished discharge whose issue was not confirmed gone. */
+export const NOT_CONFIRMED = "gate passed, not confirmed";
+
 export interface ReviewPatient {
     readonly outcome: string;
     readonly changedLines: number | "unknown";
@@ -34,9 +37,9 @@ export function savedMinutes(patient: ReviewPatient): number {
     return Math.max(0, pinTestMin + greenGateMin - receiptCheckMin);
 }
 
-/** Review minutes are counted only for healed PRs whose changed lines are known. */
+/** Review minutes are counted for healed and not-confirmed PRs whose changed lines are known. */
 function countsForReview(patient: ReviewPatient): boolean {
-    return patient.outcome === "healed" && typeof patient.changedLines === "number";
+    return (patient.outcome === "healed" || patient.outcome === NOT_CONFIRMED) && typeof patient.changedLines === "number";
 }
 
 export function totalsFor(patients: readonly ReviewPatient[]): ReviewTotals {

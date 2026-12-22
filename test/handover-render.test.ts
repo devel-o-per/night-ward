@@ -39,6 +39,7 @@ const night: Night = {
 const SECTIONS = [
     "## What I broke",
     "## Healed",
+    "## Passed the gate, not confirmed",
     "## Parked",
     "## Not sure about",
     "## Lessons learned tonight",
@@ -60,7 +61,7 @@ describe("renderMarkdown", () => {
     });
 
     test("the headline carries the counts", () => {
-        assert.match(renderMarkdown(night), /2 healed, 1 parked, 1 failed/);
+        assert.match(renderMarkdown(night), /2 healed, 0 not confirmed, 1 parked, 1 failed/);
     });
 
     test("the retried patient shows both gate results", () => {
@@ -160,6 +161,33 @@ describe("receipts and failures", () => {
         const md = renderMarkdown({ ...night, patients: [healed] });
         assert.match(md, /- Diff stat: 2 files changed, 3 insertions\(\+\)\n/);
         assert.doesNotMatch(md, /a\.ts/);
+    });
+});
+
+describe("confirmation", () => {
+    const confirmed: PatientRecord[] = [
+        { key: "g-1", outcome: "healed", changedLines: 20, pinPassedOnOld: true, gateGreen: true, redGateRetry: false, confirmation: { verdict: "gone", judge: "charge nurse", detail: "issue closed" }, prNumber: 7, prUrl: "https://github.com/x/y/pull/7" },
+        { key: "u-1", outcome: "gate passed, not confirmed", changedLines: 20, pinPassedOnOld: true, gateGreen: true, redGateRetry: false, confirmation: { verdict: "unknown", detail: "the issue is still listed" }, prNumber: 8, prUrl: "https://github.com/x/y/pull/8" },
+        { key: "p-1", outcome: "parked", changedLines: "unknown", pinPassedOnOld: "unknown", gateGreen: "unknown", redGateRetry: false, parkedReason: "flaky gate" },
+    ];
+    const mixed: Night = { ...night, patients: confirmed, reviewTime: totalsFor(confirmed) };
+
+    test("one gone, one unknown and one parked count 1 healed, 1 not confirmed, 1 parked", () => {
+        assert.match(renderMarkdown(mixed), /1 healed, 1 not confirmed, 1 parked, 0 failed/);
+        assert.match(renderHtml(mixed), /1 healed, 1 not confirmed, 1 parked, 0 failed/);
+    });
+
+    test("the not-confirmed patient is listed with its PR and the check note", () => {
+        assert.match(renderMarkdown(mixed), /## Passed the gate, not confirmed[\s\S]*### u-1[\s\S]*#8 https:\/\/github\.com\/x\/y\/pull\/8[\s\S]*Not confirmed: the issue is still listed\. A person should check that the issue is gone\./);
+    });
+
+    test("an old patient with no confirmation says why it is not confirmed", () => {
+        const old: Night = { ...night, patients: [{ key: "o-1", outcome: "gate passed, not confirmed", changedLines: 5, pinPassedOnOld: true, gateGreen: true, redGateRetry: false }] };
+        assert.match(renderMarkdown(old), /Not confirmed: the verify stage recorded no confirmation\. A person should check that the issue is gone\./);
+    });
+
+    test("a healed patient names the judge who saw the issue gone", () => {
+        assert.match(renderMarkdown(mixed), /Issue gone: checked by charge nurse/);
     });
 });
 

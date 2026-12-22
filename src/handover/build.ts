@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { createLessons } from "../lib/lessons.ts";
-import { totalsFor, type ReviewPatient } from "./review-time.ts";
+import { NOT_CONFIRMED, totalsFor, type ReviewPatient } from "./review-time.ts";
 import { PROJECT } from "../ward.ts";
 import { isNetworkDownText } from "../lib/retry.ts";
 
@@ -188,6 +188,13 @@ export interface TirionSession {
     readonly model: string;
 }
 
+/** The verify stage's verdict on whether the issue is gone. */
+export interface Confirmation {
+    readonly verdict: string;
+    readonly judge?: string;
+    readonly detail: string;
+}
+
 export interface PatientRecord extends ReviewPatient {
     readonly key: string;
     readonly parkedReason?: string;
@@ -202,6 +209,7 @@ export interface PatientRecord extends ReviewPatient {
     readonly gates?: unknown;
     readonly dischargeAction?: string;
     readonly ledgerChange?: string;
+    readonly confirmation?: Confirmation;
     readonly error?: string;
 }
 
@@ -256,6 +264,7 @@ function receiptsOf(records: readonly JournalRecord[], taskId: string): Partial<
         gates: fieldOf(receiptOf(verify), "gates"),
         dischargeAction: stringField(receiptOf(discharge), "action"),
         ledgerChange: stringField(receiptOf(discharge), "ledgerChange"),
+        confirmation: confirmationOf(verify),
     };
 }
 
@@ -281,9 +290,25 @@ function taskIds(records: readonly JournalRecord[]): string[] {
     return [...new Set(records.map((r) => r.taskId))];
 }
 
+/** The verify receipt's confirmation; a journal from before confirmations existed has none. */
+function confirmationOf(verify: JournalRecord | undefined): Confirmation | undefined {
+    const found = fieldOf(receiptOf(verify), "confirmation");
+    const verdict = stringField(found, "verdict");
+    if (verdict === undefined) return undefined;
+    const judge = stringField(found, "judge");
+    return { verdict, ...(judge === undefined ? {} : { judge }), detail: stringField(found, "detail") ?? "no detail recorded" };
+}
+
+/** Healed only when the verify receipt says the issue is gone and the discharge did not leave it open. */
+function isConfirmed(records: readonly JournalRecord[], taskId: string): boolean {
+    const verify = succeededStep(records, taskId, "verify");
+    const discharge = succeededStep(records, taskId, "discharge");
+    return confirmationOf(verify)?.verdict === "gone" && stringField(receiptOf(discharge), "action") !== "left open, not confirmed";
+}
+
 function outcomeFor(records: readonly JournalRecord[], taskId: string): string | undefined {
     if (parkedReason(records, taskId) !== undefined) return "parked";
-    if (succeededStep(records, taskId, "discharge")) return "healed";
+    if (succeededStep(records, taskId, "discharge")) return isConfirmed(records, taskId) ? "healed" : NOT_CONFIRMED;
     if (records.some((r) => r.taskId === taskId && r.status === "failed")) return "failed";
     return undefined;
 }

@@ -6,7 +6,7 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 
 Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
 
-Needs `pool.json` (14b) and the heal rates (10c).
+Needs `healRates` in `src/handover/heal-rates.ts` (10c2a) and `buildNightJson` in `src/handover/build.ts`, whose JSON has `patients`, `spend.usd`, `rates` and `attempts`. Each folder is a night's folder with `pool.json`, for example `runs/rehearsal/2026-12-22`. Compare issues by their key. Write the counting as pure functions and test those; the command only reads the folders and prints.
 
 ## What to write
 `node src/handover/rates.ts <rehearsal folder>... --night <night folder>` prints Markdown with three rows: `Rehearsal`, `Night` and `Combined`. Each row

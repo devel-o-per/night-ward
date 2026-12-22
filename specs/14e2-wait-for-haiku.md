@@ -42,3 +42,5 @@ On Dec 22 one failed health check was enough to skip Haiku for a weaker free mod
   repeating a finished stage.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/online.test.ts test/models.test.ts test/tirion.test.ts test/night.test.ts test/ward.test.ts`. All must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

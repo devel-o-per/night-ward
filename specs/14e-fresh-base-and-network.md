@@ -38,3 +38,5 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - A pending gate on a conflicting PR parks with the new reason.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/retry.test.ts test/surgeon.test.ts test/skeptic.test.ts test/charge-nurse.test.ts`. All must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

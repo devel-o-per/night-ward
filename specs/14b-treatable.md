@@ -49,3 +49,5 @@ commit when the run starts.** An issue whose open PR has a red, pending or missi
 - A pool with `--only` holds only those keys and says `REHEARSAL`.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/pool.test.ts test/triage.test.ts test/night.test.ts test/ward.test.ts`. All must pass. Report failures honestly.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

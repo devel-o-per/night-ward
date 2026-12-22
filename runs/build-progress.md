@@ -68,6 +68,7 @@ After the official run ends (15:14 IST):
 - 11:47:27 IST: start build 14d-retries-pin-fix (6186 MB available)
 - 11:55:34 IST: finish build 14d-retries-pin-fix, exit 0, 486 s
 - 11:55:34 IST: start tests for 14d-retries-pin-fix (6050 MB available)
+- 11:56:29 IST: finish tests for 14d-retries-pin-fix, exit 0, 55 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -378,6 +379,7 @@ foreman's recommended options.
 | 2026-12-22 11:47 | 14c2-coverage-wiring | built, on build/crew | claude-haiku-5-5 | with 14c. 312 of 314 tests; the other 2 need demo/recording/. $0.055 |
 | 2026-12-22 11:53 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0463, all builds $1.8778 of $4.50 |
 | 2026-12-22 11:55 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0705, all builds $1.9020 of $4.50 |
+| 2026-12-22 11:56 | 14d-retries-pin-fix | built, on build/crew | claude-haiku-5-5 | 317 of 319 tests; the other 2 need demo/recording/. Two sessions, $0.071 |
 
 ## Gemini usage (builds)
 

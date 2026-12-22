@@ -204,6 +204,9 @@ After the official run ends (15:14 IST):
 - 14:54:28 IST: start tests for 10b3d-fixture-coverage (6046 MB available)
 - 14:55:34 IST: finish tests for 10b3d-fixture-coverage, exit 0, 66 s
 - 14:56:06 IST: start build 10b3e-record-pr-issues (6055 MB available)
+- 14:58:54 IST: finish build 10b3e-record-pr-issues, exit 0, 168 s
+- 14:58:54 IST: start tests for 10b3e-record-pr-issues (6053 MB available)
+- 15:00:01 IST: finish tests for 10b3e-record-pr-issues, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -595,6 +598,8 @@ foreman's recommended options.
 | 2026-12-22 14:48 | 10b3c-receipt-and-ward-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0352, all builds $2.9343 of $4.50 |
 | 2026-12-22 14:54 | 10b3d-fixture-coverage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0364, all builds $2.9707 of $4.50 |
 | 2026-12-22 14:55 | 10b3d-fixture-coverage | built, on build/crew | claude-haiku-5-5 | 10b3 to 10b3d together; 449 of 451 tests, the other 2 need demo/recording/. $0.24, of it $0.14 Sonnet. The recorded coverage night follows in 10b3e |
+| 2026-12-22 14:58 | 10b3e-record-pr-issues | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0228, all builds $2.9935 of $4.50 |
+| 2026-12-22 15:00 | 10b3e-record-pr-issues | built, on build/crew | claude-haiku-5-5 | 451 of 453 tests, the other 2 need demo/recording/. $0.023 |
 
 ## Gemini usage (builds)
 

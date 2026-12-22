@@ -1,6 +1,6 @@
 # Task 10e: is the original issue really gone?
 
-Create `src/lib/confirm.ts` and `test/confirm.test.ts`. Edit nothing else. Task 10e2 connects it.
+Create `src/lib/confirm.ts` and `test/confirm.test.ts`. Edit nothing else. Task 10e0 adds the real judge, task 10e2 connects it.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -25,18 +25,13 @@ On Dec 22 three PRs were merged with a green gate, and SonarQube still listed th
    ```
    A rule that is not in the
    table, an unknown judge name, a missing file, and a judge that throws are all `unknown` with the reason. **Nothing but a judge's own answer ever gives `gone`.** A `NetworkDownError` is thrown on.
-4. `eslintJudge({ pluginDir, table, run })` runs one lint rule on one file. The table gives, for each Sonar rule, the plugin package, the rule's name there, and its options:
-   - It writes a flat config to a temporary folder: the plugin and `@typescript-eslint/parser` loaded by absolute path from `pluginDir/node_modules`, `parserOptions.project` set to the checkout's `tsconfig.json` with `tsconfigRootDir` set to the checkout, and that one rule with its options. Some rules need
-     type information, so this is the same for all.
-   - It runs `<pluginDir>/node_modules/.bin/eslint --no-inline-config --format json --config <file> <path>` with the **checkout** as working folder, because ESLint ignores files outside it. `--no-inline-config` keeps a fix from hiding the issue with a comment.
-   - Exit code 1 means findings, not an error. Any message without the rule's own id (a parse error, a file that was ignored or is not in the tsconfig) is thrown, never read as "no findings". So is output without an entry for the file.
+4. (`eslintJudge` is task 10e0.)
 5. Log one line: `patient <key> issue check: <verdict>, <judge or "no judge">: <detail>`.
 
 ## Tests (fake judges and a fake `run`; no network, no real plugin)
 - Each branch of `compare`, also with lines moved by a hunk above, and with an issue that only moved to the next line.
 - The real case of PR 46: a finding on line 83 before, and one on line 83 after the line was rewritten: `still there`.
 - A rule without a judge, a judge that throws and a missing table: `unknown`.
-- `eslintJudge` runs in the checkout with `--no-inline-config` and the plugin, rule and options of the table; reads findings with exit code 1; throws on a parse error, on an ignored file, and on empty output.
 - A table entry with a missing field is an error that names the rule.
 
 Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.

@@ -6,7 +6,18 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 
 Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
 
-Read only these lines of `test/ward.test.ts`: 1 to 100 (repository, issue, Tirion fake), 150 to 246 (Skeptic and Charge Nurse fakes, `options`, `succeededResults`), 296 to 312 (a test that uses `confirm`), and 392 to 402 (a rule with three clean fixes). In `src/ward.ts` read only `ConfirmSetup` and `checkFix`. Read nothing else.
+Read only these lines of `test/ward.test.ts`: 1 to 100 (repository, issue, Tirion fake), 150 to 246 (Skeptic and Charge Nurse fakes, `options`, `succeededResults`), 296 to 312 (a test that uses `confirm`), and 392 to 402 (a rule with three clean fixes). Of `src/ward.ts` you need `ConfirmSetup` and `checkFix`. The types it uses:
+```ts
+// src/lib/confirm.ts
+export type JudgeEntry = { judge: string; plugin: string; rule: string; options: readonly unknown[] };
+export type JudgeTable = Record<string, JudgeEntry>;
+// src/lib/eslint-judge.ts
+export type RunResult = { code: number; stdout: string };
+export type RunCommand = (command: string, args: readonly string[], cwd: string) => Promise<RunResult>;
+// src/agents/surgeon.ts
+export function worktreePath(stateDir: string, patient: Patient): string; // <stateDir>/worktrees/<n>-<patientSlug(issueKey)>, n is 1 for the first patient
+```
+If you need something else, look it up: short reads are fine. Do not stop to ask, write the tests.
 
 ## First a helper
 `judging(finds)` gives a `confirm` setup: a table with one entry for `ISSUE.rule` (`judge: "eslint"`, any plugin and rule name, `options: []`), any `pluginDir`, and a `run(command, args, cwd)` that answers `{ code, stdout }` like `eslint --format json`: one entry whose `filePath` is the last argument joined to `cwd`, with one message (`ruleId: "judge/<rule name>"`, `line: ISSUE.line`,

@@ -15,17 +15,17 @@ until a new recording replays cleanly with it, from a clean clone.
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
 patient or memory runs low, and logs the times below. Builds use Haiku only: a Gemini fallback would write to a usage file the night's
-handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+handover reads. Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
 1. Commit and push its evidence (never `state/`), after a secret scan.
-2. Report: healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
+2. Report (PRs 36, 39 and 41 as "passed the gate, last step failed on the network", not healed): healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
 3. Close, unmerged and with a comment, the PRs of all parked treatable patients of that night. List them; touch no other PR. Their old branches
    hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
-5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Before `14a`: one tiny
+5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e2` (network and fresh base, approved 11:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Before `14a`: one tiny
    Tirion call to check that Sonnet 5.5 works.
 6. Rehearse from `build/crew` on **all** of today's parked treatable patients, the import one included (`--only`, `--record`, `runs/rehearsal`). Under 85%: fix
    the top cause and rehearse again; every rehearsal is reported. Patients that park again stay in tonight's pool.
@@ -53,7 +53,10 @@ After the official run ends (15:14 IST):
   - Errors: PRs 36 and 39 have a green gate, but the merge (36) and the comment (39) timed out. Neither is merged.
   - PR 38 parked: it conflicts with `master`, because its branch started from an old local `master` after PR 37 was merged. SonarQube never saw it.
   - Haiku was skipped five times on `fetch failed`; NVIDIA's free `poolside/laguna-xs-2.1` did four pin tests and one fix instead.
-  - Fix for tonight: `specs/14e` (not built).
+  - Fix for tonight: `specs/14e` and `14e2` (not built).
+- 11:05 PR 41 ended the same way as 36 and 39: gate green, the comment timed out, not merged.
+- 11:06 read-only network check, one minute, five services: IPv4 failed 10 of 78 connections, IPv6 7 of 96. IPv6 is not the weak part; the whole
+  connection drops. Tonight's crew keeps both. Nothing was changed on this machine.
 - Correction: of the 52 open issues, 14 are in test files and Triage skips them, and 12 are held by open PRs. That leaves 26 to treat, not about 40.
 
 > **NEXT STEPS (written 09:00 IST Dec 22, before the owner restarts Claude Code for Opus 5.6). Nothing is running.**

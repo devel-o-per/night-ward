@@ -1,6 +1,6 @@
 # What counts in the second run
 
-Written on Dec 22, 2026 at 13:35 IST, before the second run and before its rehearsal. Decided by the owner. It is not changed during or after the run.
+Written on Dec 22, 2026 at 13:32 IST, before the second run and before its rehearsal. Decided by the owner. It is not changed during or after the run.
 
 - **Healed:** the pull request's SonarQube gate is `OK` on its latest commit, **and** a check proves that the original issue is gone.
 - **Gate passed, not confirmed:** the gate is `OK`, but no reliable check exists for that rule, or the check could not run. Never counted as healed.

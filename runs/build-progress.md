@@ -227,6 +227,10 @@ After the official run ends (15:14 IST):
 - 15:18:49 IST: finish build 10e1b-surgeon-told-first, exit 0, 168 s
 - 15:18:49 IST: start tests for 10e1b-surgeon-told-first (6289 MB available)
 - 15:19:50 IST: finish tests for 10e1b-surgeon-told-first, exit 0, 61 s
+- 15:20:49 IST: start build 10e2-confirm-in-the-ward (5732 MB available)
+- 15:22:36 IST: finish build 10e2-confirm-in-the-ward, exit 0, 107 s
+- 15:22:36 IST: start tests for 10e2-confirm-in-the-ward (6219 MB available)
+- 15:23:38 IST: finish tests for 10e2-confirm-in-the-ward, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -631,6 +635,8 @@ foreman's recommended options.
 | 2026-12-22 15:18 | 10e1b-surgeon-told-first | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0195, all builds $3.0944 of $4.50 |
 | 2026-12-22 15:19 | node-casbin PRs | 13 closed unmerged, each with a comment | - | Duplicates 43, 44, 48, 51, 52 (originals 3, 4, 6, 10, 12 stay open); originals 7, 9, 11, 13 (merged as 49, 47, 50, 53); parked for low coverage 20, 21, 24, 25, to be retried. Left open: 5 and 8 (issue still open after 45 and 46 merged), 38 (issue already closed on master) |
 | 2026-12-22 15:20 | 10e1b-surgeon-told-first | built, on build/crew | claude-haiku-5-5 | Full suite passes but for the 2 tests that need demo/recording/. A retry that says no safe fix still uses the attempts left; 10e2 stops that. $0.020 |
+| 2026-12-22 15:22 | 10e2-confirm-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0184, all builds $3.1128 of $4.50 |
+| 2026-12-22 15:25 | 10e2-confirm-in-the-ward | built, on build/crew | claude-haiku-5-5 | Full suite passes but for the 2 tests that need demo/recording/. An unconfirmed fix can still be merged until 10e2b. $0.018 |
 
 ## Gemini usage (builds)
 

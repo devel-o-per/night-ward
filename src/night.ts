@@ -21,7 +21,7 @@ import {
     localCommand,
     realTirion,
     type OnePatientOptions,
-    type OpenWardBranches,
+    type OpenWardPrs,
 } from "./ward.ts";
 import { runWard, STAGES, type Outcome, type Stage, type StageHandler } from "./workflow.ts";
 
@@ -43,7 +43,7 @@ export interface NightDeps {
     readonly sonar: SonarClient;
     readonly now: () => Date;
     readonly ward?: WardOverrides;
-    readonly openWardBranches?: OpenWardBranches;
+    readonly openWardPrs?: OpenWardPrs;
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
@@ -292,7 +292,7 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     const log = createNightLog(join(dir, "night.log"));
     if (deps.recorder !== undefined) log.event("night", `recording to ${join(dir, "recording")}`);
     const start = startTime(join(state, "night-start.json"), deps.now());
-    const plain: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardBranches: deps.openWardBranches };
+    const plain: OnePatientOptions = { targetRepo: args.target, stateDir: state, env: deps.env, sonar: deps.sonar, log, ...deps.ward, openWardPrs: deps.openWardPrs };
     const options = deps.recorder === undefined ? plain : recordedOptions(plain, deps.recorder);
     const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
     const n: Night = {

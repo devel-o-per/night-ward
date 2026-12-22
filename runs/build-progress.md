@@ -223,6 +223,10 @@ After the official run ends (15:14 IST):
 - 15:13:32 IST: finish build 10e1c-silenced-gaps, exit 0, 128 s
 - 15:13:32 IST: start tests for 10e1c-silenced-gaps (6094 MB available)
 - 15:14:34 IST: finish tests for 10e1c-silenced-gaps, exit 0, 61 s
+- 15:16:01 IST: start build 10e1b-surgeon-told-first (6260 MB available)
+- 15:18:49 IST: finish build 10e1b-surgeon-told-first, exit 0, 168 s
+- 15:18:49 IST: start tests for 10e1b-surgeon-told-first (6289 MB available)
+- 15:19:50 IST: finish tests for 10e1b-surgeon-told-first, exit 0, 61 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -623,6 +627,10 @@ foreman's recommended options.
 | 2026-12-22 15:09 | 10e1-silenced | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0293, all builds $3.0529 of $4.50 |
 | 2026-12-22 15:13 | 10e1c-silenced-gaps | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0220, all builds $3.0749 of $4.50 |
 | 2026-12-22 15:14 | 10e1c-silenced-gaps | built, on build/crew | claude-haiku-5-5 | 10e1 and 10e1c together; 499 of 501 tests, the other 2 need demo/recording/. My own 22 trial fixes: none that throws the error away counts as real, except the contrived catch (e) { e; }. $0.051 |
+| 2026-12-22 15:15 | official run | ended by itself 15:14:43 IST | - | 6 h 15 min unattended, 26 patients: 16 passed every check, 7 parked, 3 lost to the network. Handover issue refused by GitHub (too long). Evidence scanned: 9 files, 0 findings |
+| 2026-12-22 15:18 | 10e1b-surgeon-told-first | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0195, all builds $3.0944 of $4.50 |
+| 2026-12-22 15:19 | node-casbin PRs | 13 closed unmerged, each with a comment | - | Duplicates 43, 44, 48, 51, 52 (originals 3, 4, 6, 10, 12 stay open); originals 7, 9, 11, 13 (merged as 49, 47, 50, 53); parked for low coverage 20, 21, 24, 25, to be retried. Left open: 5 and 8 (issue still open after 45 and 46 merged), 38 (issue already closed on master) |
+| 2026-12-22 15:20 | 10e1b-surgeon-told-first | built, on build/crew | claude-haiku-5-5 | Full suite passes but for the 2 tests that need demo/recording/. A retry that says no safe fix still uses the attempts left; 10e2 stops that. $0.020 |
 
 ## Gemini usage (builds)
 

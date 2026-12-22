@@ -1,0 +1,850 @@
+# Night Ward handover: 2026-12-22
+
+Night 2026-12-22: 28 healed, 9 parked, 1 failed. Everyone is accounted for.
+
+## What I broke
+
+- 1 × Command failed: gh api --method POST repos<path> -f body=merged by Night Ward: rule typescript:S<n> is promoted (<n> clean fixes in a row): AaKZHsYd9XhccBRMwCsM
+
+## Healed
+
+### AaKYuxfO-VPDTCjKO5y-
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 5
+- Pin test file: test/night-ward/AaKYuxfO-afa788.test.ts
+- Diff stat: 1 file changed, 4 insertions(+), 1 deletion(-)
+- Tirion sessions: pin sess_a37cf52a8e6f52c1 (claude-haiku-5-5); fix sess_cc217ac116313c27 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=19
+- PR: #19 https://github.com/devel-o-per/node-casbin/pull/19
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5y3
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--9fae9c.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_375363e6f9fa3771 (claude-haiku-5-5); fix sess_2b0bb33665d726fc (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=22
+- PR: #22 https://github.com/devel-o-per/node-casbin/pull/22
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yr
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--d9bb2f.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_ad4b24a2299c1aa2 (claude-haiku-5-5); fix sess_05fb8a1d5b3fac92 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=23
+- PR: #23 https://github.com/devel-o-per/node-casbin/pull/23
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yu
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--8cad47.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_d2439ff2ae71fe15 (claude-haiku-5-5); fix sess_5e31e7b2a9060d47 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=26
+- PR: #26 https://github.com/devel-o-per/node-casbin/pull/26
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yv
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--ca842f.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_2e960ea5b6a6a5eb (claude-haiku-5-5); fix sess_abce33a8027a2795 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=27
+- PR: #27 https://github.com/devel-o-per/node-casbin/pull/27
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yx
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--3a5222.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_8ea065e25eaff387 (claude-haiku-5-5); fix sess_cb7102eb266f77a9 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=28
+- PR: #28 https://github.com/devel-o-per/node-casbin/pull/28
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yy
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--014af3.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_81c24c40f1a8a658 (claude-haiku-5-5); fix sess_b991e8bd6ea7d87b (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=29
+- PR: #29 https://github.com/devel-o-per/node-casbin/pull/29
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxb--VPDTCjKO5yz
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxb--178881.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_5e446f78627549cd (claude-haiku-5-5); fix sess_49b2ba2c9e668fa7 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=30
+- PR: #30 https://github.com/devel-o-per/node-casbin/pull/30
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfK-VPDTCjKO5y7
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 5
+- Pin test file: test/night-ward/AaKYuxfK-44ace4.test.ts
+- Diff stat: 1 file changed, 3 insertions(+), 2 deletions(-)
+- Tirion sessions: pin sess_577c12bf2ee5a866 (claude-haiku-5-5); fix sess_461089b1f315c28d (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=31
+- PR: #31 https://github.com/devel-o-per/node-casbin/pull/31
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxfO-VPDTCjKO5y9
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfO-6484a5.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_373bdd91c4f23445 (claude-haiku-5-5); fix sess_7037dbd71f095e72 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=32
+- PR: #32 https://github.com/devel-o-per/node-casbin/pull/32
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zH
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfS-8483a3.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_2257d69cd988e49a (claude-haiku-5-5); fix sess_123b37f72aabb6d1 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=33
+- PR: #33 https://github.com/devel-o-per/node-casbin/pull/33
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zI
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 4
+- Pin test file: test/night-ward/AaKYuxfS-72797c.test.ts
+- Diff stat: 1 file changed, 2 insertions(+), 2 deletions(-)
+- Tirion sessions: pin sess_f3214b758ffdf8fb (claude-haiku-5-5); fix sess_55201755a9b3086a (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=34
+- PR: #34 https://github.com/devel-o-per/node-casbin/pull/34
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zJ
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 3
+- Pin test file: test/night-ward/AaKYuxfS-da1917.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 2 deletions(-)
+- Tirion sessions: pin sess_75211f12c3a7c72f (claude-haiku-5-5); fix sess_fca09f644b4e6d06 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=35
+- PR: #35 https://github.com/devel-o-per/node-casbin/pull/35
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zK
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfS-89b018.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_1f6ac5d9dd453cbf (claude-haiku-5-5); fix sess_f0c3a124e42fe0bc (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=36
+- PR: #36 https://github.com/devel-o-per/node-casbin/pull/36
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zL
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 4
+- Pin test file: test/night-ward/AaKYuxfS-253599.test.ts
+- Diff stat: 1 file changed, 2 insertions(+), 2 deletions(-)
+- Tirion sessions: pin sess_7a740bd7c3d8f4a6 (poolside/laguna-xs-2.1); fix sess_cc79fdbd2adbb039 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=37
+- PR: #37 https://github.com/devel-o-per/node-casbin/pull/37
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zC
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfQ-c56d80.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_90b9039ef10fda21 (claude-haiku-5-5); fix sess_d429053a03de038b (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=39
+- PR: #39 https://github.com/devel-o-per/node-casbin/pull/39
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zD
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfQ-e8123f.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_673a565b60036fed (poolside/laguna-xs-2.1); fix sess_777796f9117efa9b (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=40
+- PR: #40 https://github.com/devel-o-per/node-casbin/pull/40
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zE
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 10
+- Pin test file: test/night-ward/AaKYuxfQ-7ca5b6.test.ts
+- Diff stat: 1 file changed, 5 insertions(+), 5 deletions(-)
+- Tirion sessions: pin sess_967c5150a4afa329 (poolside/laguna-xs-2.1); fix sess_dc9975908b94ba53 (poolside/laguna-xs-2.1)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=41
+- PR: #41 https://github.com/devel-o-per/node-casbin/pull/41
+- Review time: about 4 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zF
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfQ-121fd7.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_5f03b81ffb2990eb (claude-haiku-5-5); fix sess_17680747c299bb95 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=42
+- PR: #42 https://github.com/devel-o-per/node-casbin/pull/42
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfO-VPDTCjKO5y_
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 5
+- Pin test file: test/night-ward/AaKYuxfO-8071e0.test.ts
+- Diff stat: 1 file changed, 4 insertions(+), 1 deletion(-)
+- Tirion sessions: pin sess_e6610d3f64f44567 (claude-haiku-5-5); fix sess_e408921765d86781 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=43
+- PR: #43 https://github.com/devel-o-per/node-casbin/pull/43
+- Review time: about 3 min to review, saves about 11 min (estimate)
+### AaKYuxeo-VPDTCjKO5y4
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxeo-b56bc1.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_fafff44383c002cf (claude-haiku-5-5); fix sess_3d0bf6365d1be4fd (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=45
+- PR: #45 https://github.com/devel-o-per/node-casbin/pull/45
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfS-VPDTCjKO5zG
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfS-4aa942.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_aeb7342df3033fcf (claude-haiku-5-5); fix sess_ba1798024280dfd5 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=46
+- PR: #46 https://github.com/devel-o-per/node-casbin/pull/46
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxgD-VPDTCjKO5zN
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxgD-68c6a4.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_d05236c8f140ab20 (claude-haiku-5-5); fix sess_975fc5e91a46eebf (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=47
+- PR: #47 https://github.com/devel-o-per/node-casbin/pull/47
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfK-VPDTCjKO5y6
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfK-7e5fb0.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_1a1fa11495a0f89b (claude-haiku-5-5); fix sess_e6b57279af4cdfa4 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=48
+- PR: #48 https://github.com/devel-o-per/node-casbin/pull/48
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfO-VPDTCjKO5y8
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfO-4fc3b9.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_496c82d96e3ee47c (claude-haiku-5-5); fix sess_edd6e32bfdca8eae (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=49
+- PR: #49 https://github.com/devel-o-per/node-casbin/pull/49
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zA
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfQ-5f5fd3.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_842622819e4ae207 (claude-haiku-5-5); fix sess_56f25046c6a14195 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=51
+- PR: #51 https://github.com/devel-o-per/node-casbin/pull/51
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxfQ-VPDTCjKO5zB
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxfQ-df28a2.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_0eddd2d6db2dc99c (claude-haiku-5-5); fix sess_96d4c4590aa1f9cc (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=52
+- PR: #52 https://github.com/devel-o-per/node-casbin/pull/52
+- Review time: about 2 min to review, saves about 11 min (estimate)
+### AaKYuxgD-VPDTCjKO5zO
+- Pin test passed on old code: true
+- Gate: green: true
+- Changed lines: 2
+- Pin test file: test/night-ward/AaKYuxgD-6244c8.test.ts
+- Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+- Tirion sessions: pin sess_5e363876c37864f1 (claude-haiku-5-5); fix sess_2d7c75f28bb5f031 (claude-haiku-5-5)
+- SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=53
+- PR: #53 https://github.com/devel-o-per/node-casbin/pull/53
+- Review time: about 2 min to review, saves about 11 min (estimate)
+
+## Parked
+
+- AaKYuxb--VPDTCjKO5y1: Surgeon could not revise after the red gate
+- AaKYuxb--VPDTCjKO5y2: Surgeon could not revise after the red gate
+- AaKYuxb--VPDTCjKO5ys: Surgeon could not revise after the red gate
+- AaKYuxb--VPDTCjKO5yt: Surgeon could not revise after the red gate
+- AaKYuxb--VPDTCjKO5yw: pin test does not import src/internalEnforcer.ts
+- AaKYuxfS-VPDTCjKO5zM: SonarQube has not analysed 6a295d9a yet
+- AaKYuxgD-VPDTCjKO5zP: pin test does not import src/coreEnforcer.ts
+- AaKYuxeo-VPDTCjKO5y5: tests failed: pin test run 1, full suite run 1, pin test run 2, full suite run 2, pin test run 3, full suite run 3
+- AaKYuxb--VPDTCjKO5y0: Surgeon could not revise after the red gate
+
+## Not sure about
+
+- AaKYuxb--VPDTCjKO5yw: pin or gate result unknown
+- AaKYuxgD-VPDTCjKO5zP: pin or gate result unknown
+
+## Lessons learned tonight
+
+- typescript:S2871 in src/util/util.ts: PR 19 left open for review
+- verify parked: Surgeon could not revise after the red gate
+- verify parked: Surgeon could not revise after the red gate
+- typescript:S9383 in src/internalEnforcer.ts: PR 22 left open for review
+- typescript:S9383 in src/internalEnforcer.ts: PR 23 left open for review
+- verify parked: Surgeon could not revise after the red gate
+- verify parked: Surgeon could not revise after the red gate
+- typescript:S9383 in src/internalEnforcer.ts: PR 26 left open for review
+- typescript:S9383 in src/internalEnforcer.ts: merged PR 27
+- pin parked: pin test does not import src/internalEnforcer.ts
+- typescript:S9383 in src/internalEnforcer.ts: merged PR 28
+- typescript:S9383 in src/internalEnforcer.ts: merged PR 29
+- typescript:S9383 in src/internalEnforcer.ts: merged PR 30
+- typescript:S2310 in src/matcherIndex.ts: PR 31 left open for review
+- typescript:S2310 in src/util/util.ts: PR 32 left open for review
+- typescript:S8786 in src/util/builtinOperators.ts: PR 33 left open for review
+- typescript:S8786 in src/util/builtinOperators.ts: PR 34 left open for review
+- typescript:S8786 in src/util/builtinOperators.ts: PR 35 left open for review
+- typescript:S8786 in src/util/builtinOperators.ts: merged PR 37
+- verify parked: SonarQube has not analysed 6a295d9a yet
+- typescript:S7773 in src/util/ip.ts: PR 40 left open for review
+- typescript:S7773 in src/util/ip.ts: PR 42 left open for review
+- pin parked: pin test does not import src/coreEnforcer.ts
+- verify parked: tests failed: pin test run 1, full suite run 1, pin test run 2, full suite run 2, pin test run 3, full suite run 3
+- typescript:S2871 in src/util/util.ts: PR 43 left open for review
+- verify parked: Surgeon could not revise after the red gate
+- typescript:S8786 in src/model/model.ts: merged PR 45
+- typescript:S8786 in src/util/builtinOperators.ts: merged PR 46
+- typescript:S8786 in src/util/builtinOperators.ts: merged PR 36
+- typescript:S9383 in src/coreEnforcer.ts: merged PR 47
+- typescript:S2310 in src/matcherIndex.ts: PR 48 left open for review
+- typescript:S2310 in src/util/util.ts: merged PR 49
+- typescript:S2201 in src/util/ip.ts: PR 51 left open for review
+- typescript:S7773 in src/util/ip.ts: PR 52 left open for review
+- typescript:S7773 in src/util/ip.ts: merged PR 39
+- typescript:S7773 in src/util/ip.ts: merged PR 41
+- typescript:S7773 in src/coreEnforcer.ts: merged PR 53
+
+## Incidents
+
+- 474 incident(s): model-skip 471, resumed 3.
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T08:59:39+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T09:54:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T10:14:02+05:30 router [model-skip]: {"at":"2026-12-22T10:14:02+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T10:20:42+05:30 router [model-skip]: {"at":"2026-12-22T10:20:42+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T10:48:39+05:30 router [model-skip]: {"at":"2026-12-22T10:48:39+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T10:54:46+05:30 router [model-skip]: {"at":"2026-12-22T10:54:46+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T10:56:24+05:30 router [model-skip]: {"at":"2026-12-22T10:56:24+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T11:04:59+05:30 router [model-skip]: {"at":"2026-12-22T11:04:59+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"error: fetch failed"}
+- 2026-12-22T11:05:09+05:30 router [model-skip]: {"at":"2026-12-22T11:05:09+05:30","source":"crew","event":"skip","task":"tirion","model":"poolside/laguna-xs-2.1","reason":"error: fetch failed"}
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:08:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:18:18+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:28:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:38:25+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:48:28+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T11:58:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y8 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zN skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxgD
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zD skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-e8123f
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zE skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-7ca5b6
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zB skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zC skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-c56d80
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zF skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ-121fd7
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxgD-VPDTCjKO5zO skipped: open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxgD
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKZHsYd9XhccBRMwCsM skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKZHsYd
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T12:08:37+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T12:37:46+05:30 ward [resumed]: RESUMED at discharge of patient 1/1; skipped 4 finished steps
+- 2026-12-22T13:01:46+05:30 ward [resumed]: RESUMED at discharge of patient 1/1; skipped 4 finished steps
+- 2026-12-22T13:01:50+05:30 ward [resumed]: RESUMED at discharge of patient 1/1; skipped 4 finished steps
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T13:16:53+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T13:27:06+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T13:37:19+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T13:47:32+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T13:57:47+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:08:02+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:18:15+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:28:30+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:38:50+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:49:07+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-8071e0
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5yu skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--8cad47
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--66118e
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ-5f5fd3
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+- 2026-12-22T14:59:21+05:30 ward [model-skip]: patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+- 0 DRILL line(s) set aside, not counted.
+
+## Trust ledger promotions and demotions
+
+- Promoted: typescript:S9383, typescript:S2310, typescript:S8786, typescript:S7773
+- Demoted: none
+- current ledger state; history is not split by night
+
+## Review time saved
+
+- Review time (estimate): 72 min across 28 PR(s).
+- Time saved (estimate): 308 min.
+Assumptions (estimate only):
+- Reading speed: 300 changed lines per hour, from SmartBear's guidance based on its Cisco code review study.
+- 2 min to check the receipts; 10 min saved by a pin test that passed on old and new code; 3 min saved by a green SonarQube gate.
+- The minutes are Night Ward's own assumptions, not measured values.
+- Reading the diff is never counted as saved; a person still reads it.
+
+## Cost and time
+
+- claude-haiku: 74 call(s), $0.359425 of the $1.5 night budget; 9536146 input, 8371975 cached, 261788 output tokens.
+- Gemini: 0 request(s), 0 input, 0 output tokens.
+- Groq: unknown (no Groq usage is recorded in night.json)
+- Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)
+- Tirion sessions: 80 (sess_a37cf52a8e6f52c1, sess_cc217ac116313c27, sess_2146935d00c4f475, sess_407de39e1b24b7b9, sess_ea606735336cf91c, sess_b19cf4e561620a72, sess_375363e6f9fa3771, sess_2b0bb33665d726fc, sess_ad4b24a2299c1aa2, sess_05fb8a1d5b3fac92, sess_35f1b78a671148a0, sess_1a963edef585f882, sess_09f6808ebcf47a17, sess_04414a8c754b0124, sess_d2439ff2ae71fe15, sess_5e31e7b2a9060d47, sess_2e960ea5b6a6a5eb, sess_abce33a8027a2795, sess_0ec86ea2a948ef1c, sess_8ea065e25eaff387, sess_cb7102eb266f77a9, sess_81c24c40f1a8a658, sess_b991e8bd6ea7d87b, sess_5e446f78627549cd, sess_49b2ba2c9e668fa7, sess_577c12bf2ee5a866, sess_461089b1f315c28d, sess_373bdd91c4f23445, sess_7037dbd71f095e72, sess_2257d69cd988e49a, sess_123b37f72aabb6d1, sess_f3214b758ffdf8fb, sess_55201755a9b3086a, sess_75211f12c3a7c72f, sess_fca09f644b4e6d06, sess_1f6ac5d9dd453cbf, sess_f0c3a124e42fe0bc, sess_7a740bd7c3d8f4a6, sess_cc79fdbd2adbb039, sess_4f5ff7c568caad16, sess_d8aee6aab257bb4a, sess_90b9039ef10fda21, sess_d429053a03de038b, sess_673a565b60036fed, sess_777796f9117efa9b, sess_967c5150a4afa329, sess_dc9975908b94ba53, sess_5f03b81ffb2990eb, sess_17680747c299bb95, sess_7fa3b4d6ab1c5c58, sess_b692b809f70ae8d9, sess_30293bb2cd8da121, sess_e6610d3f64f44567, sess_e408921765d86781, sess_2446885bf9f7a631, sess_293d7a728af32b86, sess_fafff44383c002cf, sess_3d0bf6365d1be4fd, sess_aeb7342df3033fcf, sess_ba1798024280dfd5, sess_d05236c8f140ab20, sess_975fc5e91a46eebf, sess_1a1fa11495a0f89b, sess_e6b57279af4cdfa4, sess_496c82d96e3ee47c, sess_edd6e32bfdca8eae, sess_216791c800169b2d, sess_312709ecd2b4d727, sess_842622819e4ae207, sess_56f25046c6a14195, sess_0eddd2d6db2dc99c, sess_96d4c4590aa1f9cc, sess_5e363876c37864f1, sess_2d7c75f28bb5f031, sess_17bba4411644b83f, sess_0969971c92d4d7e9, sess_0260da0dded0fa91, sess_edaa278314eb0ecb, sess_0d393b7e67634144, sess_aef5ef321d0d3906).

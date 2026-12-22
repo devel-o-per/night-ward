@@ -39,6 +39,6 @@ On Dec 22 three PRs were merged with a green gate, and SonarQube still listed th
 - `eslintJudge` runs in the checkout with `--no-inline-config` and the plugin, rule and options of the table; reads findings with exit code 1; throws on a parse error, on an ignored file, and on empty output.
 - A table entry with a missing field is an error that names the rule.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

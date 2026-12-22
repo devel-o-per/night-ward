@@ -13,7 +13,7 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - Every fifth `gh` or remote `git` call fails, counted over a night with three patients: all three are healed and nothing exists twice.
 - A guard: read the files under `src/` except `src/drill/`. `gh`, `git fetch` and `git push` are run only in `skeptic.ts`, `surgeon.ts`, `charge-nurse.ts`, `ward.ts` and `handover/issue.ts`, and the test names any other file.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/bad-network-night.test.ts test/sonar.test.ts test/github-retry.test.ts test/skeptic.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. Before you finish run
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/bad-network-night.test.ts test/sonar.test.ts test/github-retry.test.ts test/skeptic.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. Before you finish run
 `grep -c "test(" test/bad-network-night.test.ts` and put the result in your last message.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, and do not create a recording.

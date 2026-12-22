@@ -18,4 +18,4 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - A recording without `review` calls replays with no reviewer.
 - A changed diff is a `RecordingError`.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/record.test.ts test/replay.test.ts`. Both must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/record.test.ts test/replay.test.ts`. Both must pass. Report failures honestly.

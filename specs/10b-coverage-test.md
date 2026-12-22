@@ -33,6 +33,6 @@ threshold and the coverage settings are never changed, and no coverage exclusion
 - A good test is accepted. `provenByRemoval: false` from `prove` is accepted too and reaches the receipt.
 - Refused, each with its own reason: only `toBeDefined`; `expect(true).toBe(true)`; an ignore comment; runs none of the added lines; `prove` says no; Tirion also edited a source file. After each the worktree is as it was.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/coverage.test.ts test/pinner.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/coverage.test.ts test/pinner.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -466,6 +466,7 @@ foreman's recommended options.
 | 2026-12-22 13:24 | 14e7-time-limit | built, on build/crew | claude-haiku-5-5 | 349 of 351 tests; the other 2 need demo/recording/. $0.010 |
 | 2026-12-22 13:27 | 14e7b-one-retry-setting | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $2.0709 of $4.50 |
 | 2026-12-22 13:29 | 14e7b-one-retry-setting | built, not committed: goes with 14e7c | claude-haiku-5-5 | 350 of 353; one new test fails because the spec was wrong (the handover is written after the deadline). $0.025 |
+| 2026-12-22 13:40 | 14e7c-sonar-retries | stopped by the foreman at 13:41 | claude-haiku-5-5 | An old test waited 15 minutes for real, because server errors are now repeated. Every test now has a 2-minute limit. Goes on in 14e7d. $0.022 |
 
 ## Gemini usage (builds)
 

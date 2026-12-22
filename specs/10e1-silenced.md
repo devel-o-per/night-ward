@@ -25,6 +25,6 @@ On Dec 22 seven of sixteen fixes made SonarQube's warning go away and left the p
 - Silenced: `catch {}` around an `await`, and each of the comments.
 - In `createConfirm`: gone and silenced is `still there`; gone and unknown is `unknown`; still there stays still there.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/silenced.test.ts test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/silenced.test.ts test/confirm.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

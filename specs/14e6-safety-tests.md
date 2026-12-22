@@ -18,6 +18,6 @@ Read `test/helpers/fake-github.ts` and the first 60 lines of `test/skeptic.test.
    with a 404 every time and a revert would never have been noticed. Leave the branch out: `commitMessages()` takes no argument and the request has no `sha`, so GitHub answers for the default branch. Test with a
    fake that answers 404 whenever the request contains `sha=main`: a commit that reverts a merged fix demotes the rule.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/safety-rules.test.ts test/ledger.test.ts test/skeptic.test.ts test/charge-nurse.test.ts test/github-retry.test.ts test/ward.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/safety-rules.test.ts test/ledger.test.ts test/skeptic.test.ts test/charge-nurse.test.ts test/github-retry.test.ts test/ward.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

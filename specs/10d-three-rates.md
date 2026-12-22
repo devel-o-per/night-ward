@@ -24,4 +24,4 @@ is shown with its raw counts, as `7 of 8 (87%)`.
 - An issue parked in the rehearsal and healed at night counts once, as healed.
 - Two rehearsals both appear. A missing `pool.json` is an error, not a zero.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/rates.test.ts`. All must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/rates.test.ts`. All must pass. Report failures honestly.

@@ -18,6 +18,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - Three red gates: parked, and no merge call.
 - **The recorded fixture night has one patient that needs the coverage test, and its recording replays cleanly.** If that needs a change in `src/night.ts`, `src/lib/record.ts` or `src/lib/replay.ts`, make it and say so.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/ward.test.ts test/skeptic.test.ts test/fixture-night.test.ts test/demo.test.ts test/coverage.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/ward.test.ts test/skeptic.test.ts test/fixture-night.test.ts test/demo.test.ts test/coverage.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

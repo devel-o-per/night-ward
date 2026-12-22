@@ -17,6 +17,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - Without `--judges` nobody is healed, and the log says why.
 - The recorded fixture night has a confirmed patient and replays cleanly.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/night.test.ts test/night-json.test.ts test/handover-render.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/night.test.ts test/night-json.test.ts test/handover-render.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

@@ -29,6 +29,6 @@ On Dec 22 one failed health check was enough to skip Haiku for a weaker free mod
 - After 10 minutes the next `ask` makes one call and no wait. An answer resets the clock.
 - `401` comes back at once.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/online.test.ts test/retry.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/online.test.ts test/retry.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

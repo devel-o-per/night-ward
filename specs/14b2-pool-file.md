@@ -29,6 +29,6 @@ Write each file in several small edits (no single write over 150 lines), and do 
 - The file is unchanged after a resume, also when an issue is closed or a new one appears.
 - `--only` holds only those keys and says it is a rehearsal.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/pool.test.ts test/night.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/pool.test.ts test/night.test.ts test/fixture-night.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

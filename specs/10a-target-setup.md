@@ -33,6 +33,6 @@ it. Its TypeScript setup (NodeNext) and eslint also require relative imports to 
 - With no `.night-ward.json` the existing tests pass unchanged.
 - A pin test importing `'../../src/x.js'` for `src/x.ts` is accepted; the chart names `../../src/x.js` when the extension is `.js`.
 
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/surgeon.test.ts test/pinner.test.ts`. Both must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 --test-timeout=120000 test/surgeon.test.ts test/pinner.test.ts`. Both must pass. Report failures honestly.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

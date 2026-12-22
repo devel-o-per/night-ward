@@ -5,10 +5,10 @@ import type { LedgerEvent, RevertSource, RuleRecord, TrustLedger } from "../lib/
 import type { LessonInput, Lessons } from "../lib/lessons.ts";
 import type { CommandRunner, VerifyReceipt } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
-import { errorText, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { errorText, remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
-const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
+const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout;
 const NIGHT_LABEL = "night-ward";
 
 export interface ChargeGithub {

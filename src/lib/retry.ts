@@ -8,6 +8,30 @@ export class NetworkDownError extends Error {
     }
 }
 
+const REMOTE_TIMEOUT_MS = 120_000;
+
+/** The time limit for a call that talks to GitHub or a remote: gh, git fetch and git push. */
+export function remoteLimit(program: string, args: readonly string[]): { timeout?: number } {
+    if (program === "gh") return { timeout: REMOTE_TIMEOUT_MS };
+    if (program !== "git") return {};
+    return REMOTE_GIT_SUBCOMMANDS.has(gitSubcommand(args) ?? "") ? { timeout: REMOTE_TIMEOUT_MS } : {};
+}
+
+const REMOTE_GIT_SUBCOMMANDS: ReadonlySet<string> = new Set(["fetch", "push"]);
+
+/** The first argument after git's global -c and -C options, which take a value. */
+function gitSubcommand(args: readonly string[]): string | undefined {
+    let i = 0;
+    while (i < args.length && (args[i] === "-c" || args[i] === "-C")) i += 2;
+    return args[i];
+}
+
+/** Node reports a call that ran out of its time limit as killed by SIGTERM. */
+function ranOutOfTime(error: unknown): boolean {
+    const { killed, signal } = error as { killed?: unknown; signal?: unknown };
+    return killed === true && signal === "SIGTERM";
+}
+
 export interface RetryOptions {
     /** Short name of the call, for the log line. */
     readonly name?: string;
@@ -55,6 +79,7 @@ export function errorText(error: unknown): string {
 /** Whether the error is a network failure worth repeating; a 4xx is an answer, except 408 and 429. */
 export function isNetworkError(error: unknown): boolean {
     if (error instanceof NetworkDownError) return false;
+    if (ranOutOfTime(error)) return true;
     const text = errorText(error);
     if (HTTP_RETRYABLE_4XX.test(text)) return true;
     if (HTTP_4XX.test(text)) return false;

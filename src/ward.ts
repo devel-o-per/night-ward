@@ -24,7 +24,7 @@ import { acquireLock } from "./lib/lock.ts";
 import { createLessons, type Lessons } from "./lib/lessons.ts";
 import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
-import { withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
+import { remoteLimit, withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
 import {
     anthropicSpent,
     runTirion,
@@ -262,7 +262,7 @@ const execFileAsync = promisify(execFile);
 const WARD_LABEL = "night-ward";
 
 /** Runs one command in cwd and returns its stdout; the default for every gh and git call. */
-export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout.trim();
+export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout.trim();
 
 interface PullRecord {
     readonly head: { readonly ref: string };

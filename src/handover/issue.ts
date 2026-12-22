@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { CommandRunner } from "../agents/skeptic.ts";
-import { withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
-const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
+const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout;
 const LABEL = "night-ward-handover";
 
 export interface HandoverGithub {

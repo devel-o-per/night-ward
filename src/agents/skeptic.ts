@@ -6,7 +6,7 @@ import type { NightLog } from "../lib/log.ts";
 import { componentPath, type GateCondition, type GateResult, type GateStatus, type GateTarget } from "../lib/sonar.ts";
 import { runLint, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { Patient } from "./triage.ts";
-import { errorText, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { errorText, remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 
 const execFileAsync = promisify(execFile);
 const SONAR_API = "https://sonarcloud.io/api";
@@ -299,7 +299,7 @@ export async function verify(options: VerifyOptions): Promise<VerifyReceipt> {
 export type CommandRunner = (program: string, args: readonly string[], cwd: string) => Promise<string>;
 
 const execCommand: CommandRunner = async (program, args, cwd) => {
-    const { stdout } = await execFileAsync(program, [...args], { cwd });
+    const { stdout } = await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) });
     return stdout.trim();
 };
 

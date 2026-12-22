@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
 import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
-import { withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
+import { remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { failureSection, memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
@@ -14,7 +14,7 @@ import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
 const execFileAsync = promisify(execFile);
-const defaultRun: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout.trim();
+const defaultRun: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout.trim();
 const NOISE_PREFIXES = ["node_modules/", ".tirion/"];
 
 export interface TirionCall {

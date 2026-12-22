@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { describe, test } from "node:test";
-import { isNetworkError, NetworkDownError, withNetworkRetry } from "../src/lib/retry.ts";
+import { isNetworkError, NetworkDownError, remoteLimit, withNetworkRetry } from "../src/lib/retry.ts";
 
 function clock() {
     let now = 0;
@@ -14,6 +15,32 @@ function clock() {
         waits,
     };
 }
+
+describe("remoteLimit", () => {
+    test("gh calls, git fetch and git push get the 120 s limit, also after -c or -C", () => {
+        const limit = { timeout: 120_000 };
+        assert.deepEqual(remoteLimit("gh", ["api", "x"]), limit);
+        assert.deepEqual(remoteLimit("git", ["fetch", "origin", "main"]), limit);
+        assert.deepEqual(remoteLimit("git", ["-c", "a=b", "push", "origin", "x"]), limit);
+        assert.deepEqual(remoteLimit("git", ["-C", "dir", "fetch"]), limit);
+    });
+
+    test("other git commands and other programs get no limit", () => {
+        assert.deepEqual(remoteLimit("git", ["status"]), {});
+        assert.deepEqual(remoteLimit("git", ["commit", "-m", "push"]), {});
+        assert.deepEqual(remoteLimit("cp", ["a", "b"]), {});
+    });
+
+    test("a call past its limit ends as a network error and its process is gone", async () => {
+        const outcome = await new Promise<{ error: unknown; pid?: number }>((resolve) => {
+            const child = execFile("sleep", ["30"], { timeout: 200 }, (error) => resolve({ error, pid: child.pid }));
+        });
+        assert.equal(isNetworkError(outcome.error), true);
+        assert.ok(outcome.pid !== undefined);
+        const pid: number = outcome.pid;
+        assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
+    });
+});
 
 describe("isNetworkError", () => {
     test("reads timeouts, resets, DNS and HTTP 5xx from the message, stderr or cause", () => {

@@ -389,6 +389,10 @@ After the official run ends (15:14 IST):
 - 20:24:41 IST: finish build 10d-three-rates, exit 0, 148 s
 - 20:24:41 IST: start tests for 10d-three-rates (5836 MB available)
 - 20:25:57 IST: finish tests for 10d-three-rates, exit 0, 76 s
+- 20:26:35 IST: start build 10d2-no-hidden-patients (5781 MB available)
+- 20:28:43 IST: finish build 10d2-no-hidden-patients, exit 0, 128 s
+- 20:28:43 IST: start tests for 10d2-no-hidden-patients (5810 MB available)
+- 20:30:00 IST: finish tests for 10d2-no-hidden-patients, exit 0, 76 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -899,6 +903,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 20:22 | 15d-sonnet-from-attempt-2 | built, on build/crew | claude-haiku-5-5 | Owner's decision after the rehearsal; cap 1.50 dollars unchanged. First build after the move to E: |
 | 2026-12-22 20:24 | 10d-three-rates | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0230, all builds $4.1615 of $4.50 |
 | 2026-12-22 20:26 | 10d-three-rates | built, on build/crew | claude-haiku-5-5 | Known fault: the night's row leaves out issues healed in the rehearsal; corrected next in 10d2 |
+| 2026-12-22 20:28 | 10d2-no-hidden-patients | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0199, all builds $4.1814 of $4.50 |
+| 2026-12-22 20:30 | 10d2-no-hidden-patients | built, on build/crew | claude-haiku-5-5 | Right on the real rehearsal files and on a made-up night. 670 of 673, 1 skipped (needs state/), 2 need the demo recording |
 
 ## Gemini usage (builds)
 

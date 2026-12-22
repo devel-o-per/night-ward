@@ -17,6 +17,7 @@ import { runJest, runLint } from "./agents/pinner.ts";
 import { createPrIssues } from "./agents/skeptic.ts";
 import { runCoverage } from "./agents/test-quality.ts";
 import { triage, writeWardPlan, type Patient, type WardPlan } from "./agents/triage.ts";
+import { decidePool, extendPool, issueRow, poolLine, writePool, type Confirmation } from "./lib/pool.ts";
 import { worktreePath } from "./agents/surgeon.ts";
 import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
 import type { RetryOptions } from "./lib/retry.ts";
@@ -55,6 +56,7 @@ export interface NightArgs {
     readonly record?: boolean;
     readonly only?: readonly string[];
     readonly judges?: string;
+    readonly confirmed?: string;
 }
 
 export type NightParse = { ok: true; options: NightArgs } | { ok: false; error: string };
@@ -97,7 +99,7 @@ const MIN_PATIENT_MS = 10 * 60_000;
 const DEFAULT_HOURS = 6;
 const DEFAULT_CAP = 15;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs", "--only", "--judges"]);
+const FLAGS = new Set(["--target", "--hours", "--cap", "--date", "--runs", "--only", "--judges", "--confirmed"]);
 const RECORD_FLAG = "--record";
 const FINAL_STAGE: Stage = STAGES[STAGES.length - 1]!;
 const DEFAULT_ROUND_PAUSE_MS = 120_000;
@@ -175,7 +177,8 @@ export function parseNightFlags(args: string[]): NightParse {
     const only = parseOnly(pairs.flags.get("--only"));
     if (!only.ok) return only;
     const judges = pairs.flags.get("--judges");
-    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record, ...(only.keys === undefined ? {} : { only: only.keys }), ...(judges === undefined ? {} : { judges }) } };
+    const confirmed = pairs.flags.get("--confirmed");
+    return { ok: true, options: { target: first.repo, targets: parsed.targets, hours, cap, date, runs: pairs.flags.get("--runs") ?? "runs", record: pairs.record, ...(only.keys === undefined ? {} : { only: only.keys }), ...(judges === undefined ? {} : { judges }), ...(confirmed === undefined ? {} : { confirmed }) } };
 }
 
 /** The night's folder, made absolute against the working directory. */
@@ -312,6 +315,7 @@ async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
     const issues: Issue[] = await target.sonar.openIssues();
     const done = await finishedKeys(n.journal);
     checkOnly(n, target, issues, done);
+    await decideTargetPool(n, target, issues);
     const open = await skipOpenWardPrs(target.options, issues, n.networkDown);
     const plan = onlyPatients(n, addSkipped(triage({
         issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
@@ -392,6 +396,22 @@ async function analysedAt(n: Night, target: TargetRun): Promise<string | undefin
         n.log.event("triage", `round ${n.rounds} on ${target.name}: analysed commit unknown, ${errorText(error).split("\n")[0]}`);
         return undefined;
     }
+}
+
+/** Writes the target's pool at the night's first planning; later plans only add issues the file does not know. A network outage parks the planning. */
+async function decideTargetPool(n: Night, target: TargetRun, issues: Issue[]): Promise<void> {
+    const name = target === n.targets[0] ? "pool.json" : `pool-${target.name}.json`;
+    const file = join(n.state, name);
+    const copy = join(n.dir, name);
+    if (existsSync(file)) {
+        const later = issues.filter((issue) => n.args.only === undefined || n.args.only.includes(issue.key));
+        extendPool(file, copy, later.map((issue) => issueRow(issue, target.name, false)));
+        return;
+    }
+    const confirmations: Confirmation[] = n.args.confirmed === undefined ? [] : JSON.parse(readFileSync(n.args.confirmed, "utf8"));
+    const pool = await decidePool({ target: target.name, repo: target.options.targetRepo, run: target.options.run ?? localCommand, sonar: target.sonar, issues, confirmations, retry: target.options.retry ?? {}, ...(n.args.only === undefined ? {} : { only: n.args.only }), now: n.deps.now() });
+    writePool(file, copy, pool);
+    n.log.event("triage", poolLine(pool, target.name));
 }
 
 /** Plans the next target in turn that is neither stopped nor idle; a target that plans none is idle until the quiet check. */

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { triage, writeWardPlan, type TriageMemory } from "../src/agents/triage.ts";
+import { isTestFile, triage, writeWardPlan, type TriageMemory } from "../src/agents/triage.ts";
 import type { Issue, Severity, TextRange } from "../src/lib/sonar.ts";
 
 const NO_HISTORY: TriageMemory = { ruleStats: () => ({ promoted: false, gaveUpTwice: false }) };
@@ -73,37 +73,50 @@ describe("triage ranking", () => {
 });
 
 describe("triage skips", () => {
-    test("a rule marked gave up twice is dropped with the reason", () => {
+    test("a rule marked gave up twice is planned last, not dropped", () => {
         const memory: TriageMemory = {
             ruleStats: (rule) => ({ promoted: false, gaveUpTwice: rule === "typescript:S1186" }),
         };
         const plan = triage({
-            issues: [issue("AX-1", { rule: "typescript:S1186" }), issue("AX-2")],
+            issues: [issue("AX-1", { rule: "typescript:S1186", severity: "BLOCKER" }), issue("AX-2")],
             memory,
             budgetMinutes: 60,
         });
-        assert.deepEqual(plan.patients.map((p) => p.issueKey), ["AX-2"]);
-        assert.equal(plan.skipped.length, 1);
-        assert.equal(plan.skipped[0]?.issueKey, "AX-1");
-        assert.match(plan.skipped[0]?.reason ?? "", /gave up twice/);
+        assert.deepEqual(plan.patients.map((p) => p.issueKey), ["AX-2", "AX-1"]);
+        assert.equal(plan.skipped.length, 0);
     });
 
-    test("files under test/, examples/ and benchmark/ and issues without a line are skipped with reasons", () => {
+    test("an issue in a test file is skipped with the reason", () => {
+        const plan = triage({
+            issues: [issue("AX-1", { path: "src/a.spec.ts" }), issue("AX-2")],
+            memory: NO_HISTORY,
+            budgetMinutes: 60,
+        });
+        assert.deepEqual(plan.patients.map((p) => p.issueKey), ["AX-2"]);
+        assert.equal(plan.skipped[0]?.reason, "issue in a test file: referred to a human");
+    });
+
+    test("isTestFile matches test folders and test file names only", () => {
+        assert.equal(isTestFile("test/a.ts"), true);
+        assert.equal(isTestFile("src/__tests__/a.ts"), true);
+        assert.equal(isTestFile("src/a.spec.ts"), true);
+        assert.equal(isTestFile("src/latest.ts"), false);
+        assert.equal(isTestFile("src/contest/a.ts"), false);
+        assert.equal(isTestFile("examples/a.ts"), false);
+    });
+
+    test("an examples/ file and an issue without a line are planned", () => {
         const plan = triage({
             issues: [
-                issue("AX-1", { path: "test/app.test.ts" }),
-                issue("AX-2", { path: "examples/demo.ts" }),
-                issue("AX-3", { path: "benchmark/run.ts" }),
-                issue("AX-4", { line: undefined }),
-                issue("AX-5"),
+                issue("AX-1", { path: "examples/demo.ts" }),
+                issue("AX-2", { line: undefined }),
             ],
             memory: NO_HISTORY,
             budgetMinutes: 60,
         });
-        assert.deepEqual(plan.patients.map((p) => p.issueKey), ["AX-5"]);
-        assert.deepEqual(plan.skipped.map((s) => s.issueKey), ["AX-1", "AX-2", "AX-3", "AX-4"]);
-        assert.equal(plan.skipped.every((s) => s.reason.length > 0), true);
-        assert.equal(plan.skipped.at(-1)?.reason, "no line");
+        assert.deepEqual(plan.patients.map((p) => p.issueKey).sort(), ["AX-1", "AX-2"]);
+        assert.equal(plan.patients.find((p) => p.issueKey === "AX-2")?.line, 1);
+        assert.equal(plan.skipped.length, 0);
     });
 });
 

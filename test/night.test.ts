@@ -6,7 +6,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
-import { PROJECT, realOpenWardPrs, type OnePatientOptions } from "../src/ward.ts";
+import { localCommand, PROJECT, realOpenWardPrs, type OnePatientOptions } from "../src/ward.ts";
 import type { TirionReceipt } from "../src/lib/tirion.ts";
 import type { CoverageRunner } from "../src/agents/test-quality.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
@@ -67,13 +67,18 @@ function fakeHandlers(clock: { now: number }, calls: string[]): (o: OnePatientOp
 /** Every patient sits on line 1, and the coverage run reports that line as run. */
 const fakeCoverage: CoverageRunner = async () => ({ passed: true, output: "ok", statements: [{ start: 1, end: 1, hits: 1 }] });
 
+/** The open PR list answers `[]`; every other command runs as `fallback` says. */
+function pullListOr(fallback: typeof localCommand): typeof localCommand {
+    return async (program, args, cwd) => (program === "gh" && args.some((arg) => arg.startsWith("repos/{owner}/{repo}/pulls?state=open")) ? "[]" : fallback(program, args, cwd));
+}
+
 function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []): Fixture {
     const deps: NightDeps = {
         env: {},
         openWardPrs: async () => [],
         sonar: fakeSonar(batches),
         now: () => new Date(clock.now),
-        ward: { revertSource: { commitMessages: async () => [] }, runCoverage: fakeCoverage },
+        ward: { revertSource: { commitMessages: async () => [] }, runCoverage: fakeCoverage, run: pullListOr(localCommand) },
         handlersFor: fakeHandlers(clock, calls),
         pause: async (ms) => {
             clock.now += ms;
@@ -493,6 +498,70 @@ describe("night loop", () => {
         assert.equal(summary.quietMinutes, 45);
     });
 
+    test("the first plan writes state/pool.json and an equal pool.json, and the pool line is logged once over several rounds", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")], [issue("A"), issue("B")], [issue("A"), issue("B")]]);
+        await runNight(args(runs, 1), f.deps);
+        const day = join(runs, "2026-12-21");
+        assert.equal(readFileSync(join(day, "pool.json"), "utf8"), readFileSync(join(day, "state", "pool.json"), "utf8"));
+        const log = readFileSync(join(day, "night.log"), "utf8");
+        assert.equal(log.split("pool on ").length - 1, 1);
+    });
+
+    test("an issue that first appears in round 2 is under newDuringTheNight, and issues is unchanged", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")], [issue("A"), issue("B")]]);
+        await runNight(args(runs, 1), f.deps);
+        const pool = JSON.parse(readFileSync(join(runs, "2026-12-21", "state", "pool.json"), "utf8"));
+        assert.deepEqual(pool.issues.map((i: { key: string }) => i.key), ["A"]);
+        assert.deepEqual(pool.newDuringTheNight.map((i: { key: string }) => i.key), ["B"]);
+    });
+
+    test("a PR list down during the first planning plans nobody and writes no pool; the next round writes it and treats the patient", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const answer = pullListOr(localCommand);
+        const down: typeof localCommand = async (program, argv, cwd) => {
+            if (f.clock.now < BASE + 20 * MINUTE && argv.some((arg) => arg.startsWith("repos/{owner}/{repo}/pulls?state=open"))) {
+                throw Object.assign(new Error("gh"), { stderr: "Could not resolve host: api.github.com" });
+            }
+            return answer(program, argv, cwd);
+        };
+        const deps: NightDeps = { ...f.deps, ward: { ...f.deps.ward, run: down } };
+        const summary = await runNight(args(runs, 1), deps);
+        const day = join(runs, "2026-12-21");
+        assert.ok(readFileSync(join(day, "night.log"), "utf8").includes("planning parked"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.ok(existsSync(join(day, "state", "pool.json")));
+    });
+
+    test("--only A with issues A and B: the pool holds only A, is a rehearsal, and its line starts with REHEARSAL", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A"), issue("B")]]);
+        await runNight({ ...args(runs, 1), only: ["A"] }, f.deps);
+        const day = join(runs, "2026-12-21");
+        const pool = JSON.parse(readFileSync(join(day, "state", "pool.json"), "utf8"));
+        assert.deepEqual(pool.issues.map((i: { key: string }) => i.key), ["A"]);
+        assert.equal(pool.rehearsal, true);
+        assert.ok(readFileSync(join(day, "night.log"), "utf8").includes("REHEARSAL pool on "));
+    });
+
+    test("two targets have two pool files, each with its own issues", async () => {
+        const runs = tempRuns();
+        const f = fixture([]);
+        const sonarA = fakeSonar([[issue("A")]]);
+        const sonarB = fakeSonar([[issue("B")]]);
+        const deps: NightDeps = { ...f.deps, sonarFor: (key) => (key === "key_a" ? sonarA : sonarB) };
+        const targets = [{ repo: "/unused/a", projectKey: "key_a" }, { repo: "/unused/b", projectKey: "key_b" }];
+        await runNight({ ...args(runs), target: "/unused/a", targets }, deps);
+        const state = join(runs, "2026-12-21", "state");
+        const first = JSON.parse(readFileSync(join(state, "pool.json"), "utf8"));
+        const second = JSON.parse(readFileSync(join(state, "pool-b.json"), "utf8"));
+        assert.deepEqual(first.issues.map((i: { key: string }) => i.key), ["A"]);
+        assert.deepEqual(second.issues.map((i: { key: string }) => i.key), ["B"]);
+    });
+
     test("--target may repeat: a bare path uses the default project, path=key sets it", () => {
         const parsed = parseNightFlags(["--target", "a", "--target", "b=key_b", "--date", "2026-12-21"]);
         assert.equal(parsed.ok, true);
@@ -535,6 +604,7 @@ describe("night loop", () => {
                 runTests: async () => ({ passed: true, output: "ok" }),
                 runLint: async () => ({ passed: true, output: "ok" }),
                 runCoverage: fakeCoverage,
+                run: pullListOr(localCommand),
             },
             openWardPrs: async () => [],
             handlersFor: (options, patient) => ({

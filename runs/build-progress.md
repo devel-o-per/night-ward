@@ -350,6 +350,8 @@ After the official run ends (15:14 IST):
 - 18:54:22 IST: start tests for 15b-behaviour-compare (6187 MB available)
 - 18:55:38 IST: finish tests for 15b-behaviour-compare, exit 0, 77 s
 - 18:56:53 IST: start build 15c-behaviour-in-the-check (6174 MB available)
+- 18:59:02 IST: finish build 15c-behaviour-in-the-check, exit 0, 128 s
+- 18:59:02 IST: start tests for 15c-behaviour-in-the-check (6177 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -841,6 +843,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 18:48 | 15b-behaviour-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0000, all builds $3.9312 of $4.50 |
 | 2026-12-22 18:54 | 15b-behaviour-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0392, all builds $3.9704 of $4.50 |
 | 2026-12-22 18:56 | 15b-behaviour-compare | built, on build/crew | claude-haiku-5-5 | On 8 real PRs: changed for 35, 36, 46, 61; same for 49, 59, 60; 58 not compared (class method). Not connected yet (15c) |
+| 2026-12-22 18:58 | 15c-behaviour-in-the-check | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0232, all builds $3.9935 of $4.50 |
+| 2026-12-22 18:59 | 15c-behaviour-in-the-check | built, on build/crew | claude-haiku-5-5 | Connected for S8786, S2310, S3516. 5 of 7 test items missing, they follow in 15c2 |
 
 ## Gemini usage (builds)
 

@@ -225,6 +225,8 @@ foreman's recommended options.
 | 2026-12-22 07:37 | 07e-demo | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0100, all builds $1.4758 of $4.50 |
 | 2026-12-22 07:40 | 07e3-replay-cursor | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0147, all builds $1.4905 of $4.50 |
 | 2026-12-22 07:42 | 07c-07f, 08a-08b | done | haiku | record local effects; replay; fixture night recorded and replayed through the real stage handlers; npm run demo (SIGKILL + RESUMED, heals after resume); gate drill (live + offline); cleanup: network retry, lint existing files, lesson on park, absolute state; 257/257. Notes: 07e needed 4 sessions and a split (Haiku context); one foreman glue fix (a test path argument), disclosed in 9ad1d70 |
+| 2026-12-22 07:49 | 07f2-sort-compare | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0051, all builds $1.4956 of $4.50 |
+| 2026-12-22 07:52 | main gate red, fixed | done | haiku | 07:42-07:50 IST: merging 07c-08b turned main red twice: CI tests failed (fixture repo had no git identity on CI; foreman glue: two config values) and the gate failed on a real CRITICAL bug, typescript:S2871, a sort without a compare function in src/drill/gate-drill.ts:271; fixed by 07f2 (Tirion); gate not changed; green at run 50952918317 |
 
 ## Gemini usage (builds)
 

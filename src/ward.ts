@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { branchName, legacyBranchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import {
     createPrIssues,
@@ -62,7 +62,7 @@ export interface OnePatientOptions {
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
     readonly revertSource?: RevertSource;
-    readonly openWardBranches?: OpenWardBranches;
+    readonly openWardPrs?: OpenWardPrs;
     /** Runs every gh and git call; defaults to running the program directly. */
     readonly run?: CommandRunner;
 }
@@ -217,7 +217,10 @@ export async function checkRevertsSafely(options: OnePatientOptions, ledger: Tru
     }
 }
 
-export type OpenWardBranches = () => Promise<string[]>;
+/** An open Night Ward PR: its head branch, and the issue key its body names when it has an `Issue <key>:` line. */
+export type OpenPr = { readonly branch: string; readonly issueKey?: string };
+
+export type OpenWardPrs = () => Promise<OpenPr[]>;
 
 const execFileAsync = promisify(execFile);
 const WARD_LABEL = "night-ward";
@@ -228,22 +231,40 @@ export const localCommand: CommandRunner = async (program, args, cwd) => (await 
 interface PullRecord {
     readonly head: { readonly ref: string };
     readonly labels: readonly { readonly name: string }[];
+    readonly body: string | null;
 }
 
-/** Head branches of the open PRs labelled night-ward, listed in the target repo. */
-export function realOpenWardBranches(targetRepo: string, run: CommandRunner = localCommand): OpenWardBranches {
+const ISSUE_LINE = /^Issue (\S+):/m;
+
+function issueKeyOf(body: string | null): string | undefined {
+    return ISSUE_LINE.exec(body ?? "")?.[1];
+}
+
+function openPrOf(pull: PullRecord): OpenPr {
+    const issueKey = issueKeyOf(pull.body);
+    return { branch: pull.head.ref, ...(issueKey === undefined ? {} : { issueKey }) };
+}
+
+/** The open PRs labelled night-ward in the target repo, with the issue key each names. */
+export function realOpenWardPrs(targetRepo: string, run: CommandRunner = localCommand): OpenWardPrs {
     return async () => {
         const stdout = await run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo);
         const pulls: PullRecord[] = JSON.parse(stdout);
-        return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map((pull) => pull.head.ref);
+        return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map(openPrOf);
     };
+}
+
+/** The open PR for this issue: same issue key, or the issue's current branch name. Never the legacy name. */
+function openPrFor(issue: Issue, prs: readonly OpenPr[]): OpenPr | undefined {
+    const branch = branchName(issue.rule, issue.key);
+    return prs.find((pr) => pr.issueKey === issue.key || pr.branch === branch);
 }
 
 /** Splits out the issues whose Night Ward PR is still open; a failed listing is logged and nothing is skipped. */
 export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
-    let branches: string[];
+    let prs: OpenPr[];
     try {
-        branches = await (options.openWardBranches ?? realOpenWardBranches(options.targetRepo, options.run))();
+        prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run))();
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         options.log.event("ward", `open PR check failed: ${message}`);
@@ -252,12 +273,12 @@ export async function skipOpenWardPrs(options: OnePatientOptions, issues: readon
     const kept: Issue[] = [];
     const skipped: Skipped[] = [];
     for (const issue of issues) {
-        const branch = [branchName(issue.rule, issue.key), legacyBranchName(issue.rule, issue.key)].find((name) => branches.includes(name));
-        if (branch === undefined) {
+        const pr = openPrFor(issue, prs);
+        if (pr === undefined) {
             kept.push(issue);
             continue;
         }
-        const reason = `open Night Ward PR waiting for review: ${branch}`;
+        const reason = `open Night Ward PR waiting for review: ${pr.branch}`;
         options.log.event("ward", `patient ${issue.key} skipped: ${reason}`);
         skipped.push({ issueKey: issue.key, rule: issue.rule, path: issue.path, line: issue.line, reason });
     }

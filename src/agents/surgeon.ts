@@ -68,7 +68,7 @@ export function branchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${patientSlug(issueKey)}`;
 }
 
-/** The branch name used before patientSlug, so PRs opened under it are still recognised. */
+/** The branch name used before patientSlug. Kept for reference only: open PRs are matched by issue key, not this name. */
 export function legacyBranchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
 }

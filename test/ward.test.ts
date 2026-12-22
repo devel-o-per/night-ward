@@ -4,11 +4,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
+import { branchName, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
-import { healthCheckFor, runOnePatient, summaryLine, type OnePatientOptions } from "../src/ward.ts";
+import { healthCheckFor, runOnePatient, skipOpenWardPrs, summaryLine, type OnePatientOptions } from "../src/ward.ts";
 import { openLedger, type RevertSource } from "../src/lib/ledger.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import { MODEL_CHAIN } from "../src/lib/models.ts";
@@ -307,6 +307,44 @@ describe("runOnePatient", () => {
     test("no open issue gives outcome none", async () => {
         const result = await runOnePatient(options(makeTarget(), tempDir("ward-state-"), editing(), [], fakeSkeptic().deps));
         assert.equal(result.outcome, "none");
+    });
+});
+
+describe("skipOpenWardPrs", () => {
+    const RULE_KEY = "typescript:S7773";
+    const FIRST = "AaKYuxfQ-VPDTCjKO5zB";
+    const SECOND = "AaKYuxfQ-VPDTCjKO5zC";
+    const ISSUES: Issue[] = [
+        { ...ISSUE, key: FIRST, rule: RULE_KEY },
+        { ...ISSUE, key: SECOND, rule: RULE_KEY },
+    ];
+
+    test("an open PR naming one issue key skips only that issue", async () => {
+        const prs = [{ branch: "ward/typescript-S7773-AaKYuxfQ", issueKey: FIRST }];
+        const base = options(makeTarget(), tempDir("ward-state-"), editing(), ISSUES, fakeSkeptic().deps);
+        const result = await skipOpenWardPrs({ ...base, openWardPrs: async () => prs }, ISSUES);
+        assert.deepEqual(result.kept.map((issue) => issue.key), [SECOND]);
+        assert.deepEqual(result.skipped.map((skip) => skip.issueKey), [FIRST]);
+        assert.equal(result.skipped[0]?.reason, "open Night Ward PR waiting for review: ward/typescript-S7773-AaKYuxfQ");
+    });
+
+    test("a PR body without an Issue line skips the issue whose new branch name matches", async () => {
+        const prs = [{ branch: branchName(RULE_KEY, SECOND) }];
+        const base = options(makeTarget(), tempDir("ward-state-"), editing(), ISSUES, fakeSkeptic().deps);
+        const result = await skipOpenWardPrs({ ...base, openWardPrs: async () => prs }, ISSUES);
+        assert.deepEqual(result.kept.map((issue) => issue.key), [FIRST]);
+        assert.deepEqual(result.skipped.map((skip) => skip.issueKey), [SECOND]);
+    });
+
+    test("a failed listing skips nothing and logs", async () => {
+        const lines: string[] = [];
+        const log: NightLog = { event: (_actor, message) => void lines.push(message) };
+        const base = options(makeTarget(), tempDir("ward-state-"), editing(), ISSUES, fakeSkeptic().deps);
+        const failing = { ...base, log, openWardPrs: async () => { throw new Error("gh offline"); } };
+        const result = await skipOpenWardPrs(failing, ISSUES);
+        assert.deepEqual(result.kept.map((issue) => issue.key), [FIRST, SECOND]);
+        assert.deepEqual(result.skipped, []);
+        assert.ok(lines.some((line) => line.includes("open PR check failed: gh offline")));
     });
 });
 

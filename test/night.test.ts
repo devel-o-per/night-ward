@@ -188,7 +188,7 @@ describe("night loop", () => {
         const calls: string[] = [];
         const branch = branchName(RULE.key, "A");
         const f = fixture([[issue("A"), issue("B")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, openWardBranches: async () => [branch] };
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => [{ branch }] };
         await runNight(args(runs), deps);
         assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
         assert.ok(calls.includes("B:discharge"));
@@ -197,13 +197,13 @@ describe("night loop", () => {
         assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes(`patient A skipped: open Night Ward PR waiting for review: ${branch}`));
     });
 
-    test("an open PR on the pre-slug branch name still skips its issue", async () => {
+    test("an open PR on the pre-slug branch name does not skip its issue", async () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A"), issue("B")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, openWardBranches: async () => [legacyBranchName(RULE.key, "A")] };
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => [{ branch: legacyBranchName(RULE.key, "A") }] };
         await runNight(args(runs), deps);
-        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
+        assert.ok(calls.includes("A:discharge"));
         assert.ok(calls.includes("B:discharge"));
     });
 
@@ -211,7 +211,7 @@ describe("night loop", () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, openWardBranches: async () => { throw new Error("gh offline"); } };
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => { throw new Error("gh offline"); } };
         const summary = await runNight(args(runs), deps);
         assert.equal(summary.patients.discharged, 1);
         assert.ok(calls.includes("A:discharge"));
@@ -270,7 +270,7 @@ describe("night loop", () => {
         const deps: NightDeps = {
             ...f.deps,
             ward: { revertSource: { commitMessages: async () => [] }, runTirion: async () => receipt },
-            openWardBranches: async () => [],
+            openWardPrs: async () => [],
             handlersFor: (options, patient) => ({
                 ...fakeHandlers(f.clock, calls)(options, patient),
                 fix: async () => {

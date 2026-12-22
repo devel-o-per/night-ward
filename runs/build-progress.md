@@ -23,6 +23,9 @@ After the official run ends (15:14 IST):
 2. Report (PRs 36, 39 and 41 as "passed the gate, last step failed on the network", not healed): healed of treatable, healed of all, cost and minutes per healed patient, worked and watch time, park reasons ranked by count.
 3. Close, unmerged and with a comment, the PRs of all parked treatable patients of that night. List them; touch no other PR. Their old branches
    hold the old fix and would be reused, so rename them to `parked/2026-12-22/...` (local and remote) instead of deleting them.
+   Then the connection test for the owner: `.foreman/nettest.sh 300 <label>`, once on the current connection and once on the phone's USB tethering. Report the
+   failure rate of each, and check first that WSL still has internet after the switch. Measure the traffic of one real rehearsal patient (bytes on
+   WSL's network card before and after, nothing else running) and estimate a full night's mobile data from it.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e2` (network and fresh base, approved 11:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
@@ -62,6 +65,16 @@ After the official run ends (15:14 IST):
 - 11:45:54 IST: finish build 14c2-coverage-wiring, exit 0, 285 s
 - 11:45:54 IST: start tests for 14c2-coverage-wiring (6079 MB available)
 - 11:46:54 IST: finish tests for 14c2-coverage-wiring, exit 0, 60 s
+- 11:47:27 IST: start build 14d-retries-pin-fix (6186 MB available)
+- 11:55:34 IST: finish build 14d-retries-pin-fix, exit 0, 486 s
+- 11:55:34 IST: start tests for 14d-retries-pin-fix (6050 MB available)
+
+## Connection test, hourly (read-only, no keys)
+
+Five services over IPv4 and IPv6 for one minute; a failure is no answer within 10 seconds.
+
+- 11:05 first test: IPv4 failed 10 of 78 (13%), IPv6 7 of 96 (7%), all 17 of 174 (10%)
+- 11:54 second test: IPv4 failed 4 of 110 (4%), IPv6 7 of 104 (7%), all 11 of 214 (5%); 9 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 0%
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -362,6 +375,9 @@ foreman's recommended options.
 | 2026-12-22 11:36 | 14a-attempts-and-sonnet | built, on build/crew | claude-haiku-5-5 | 296 of 298 tests; the other 2 need demo/recording/. $0.033 |
 | 2026-12-22 11:39 | 14c-pin-runs-the-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0285, all builds $1.8049 of $4.50 |
 | 2026-12-22 11:45 | 14c2-coverage-wiring | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0266, all builds $1.8315 of $4.50 |
+| 2026-12-22 11:47 | 14c2-coverage-wiring | built, on build/crew | claude-haiku-5-5 | with 14c. 312 of 314 tests; the other 2 need demo/recording/. $0.055 |
+| 2026-12-22 11:53 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0463, all builds $1.8778 of $4.50 |
+| 2026-12-22 11:55 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0705, all builds $1.9020 of $4.50 |
 
 ## Gemini usage (builds)
 

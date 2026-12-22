@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
@@ -8,6 +8,7 @@ import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
+import { failureSection, memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
 import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 
@@ -35,6 +36,8 @@ export interface OperateOptions {
     readonly log: NightLog;
     readonly lessons?: Lessons;
     readonly run?: CommandRunner;
+    /** The patient's attempts over all stages; a fresh in-memory count when not given. */
+    readonly attempts?: Attempts;
 }
 
 export interface SurgeryReceipt {
@@ -47,6 +50,7 @@ export interface SurgeryReceipt {
     readonly changedFiles: readonly string[];
     readonly diffStat: string;
     readonly tirion: TirionReceipt;
+    readonly attempts?: AttemptsSummary;
 }
 
 const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&amp;": "&" };
@@ -166,10 +170,10 @@ export async function prepareWorktree(targetRepo: string, worktree: string, bran
     await linkNodeModules(targetRepo, worktree, run);
 }
 
-function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons: readonly string[]): string {
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons: readonly string[], history: readonly FailedAttempt[]): string {
     const chart = join(stateDir, "charts", `${patient.n}-fix.md`);
     mkdirSync(dirname(chart), { recursive: true });
-    writeFileSync(chart, chartText(patient, rule, lessons));
+    writeFileSync(chart, chartText(patient, rule, lessons) + failureText(history));
     return chart;
 }
 
@@ -205,6 +209,55 @@ function problemOf(tirion: TirionReceipt, files: readonly string[], pinFile: str
     return testFile === undefined ? undefined : `Tirion changed a test file: ${testFile}`;
 }
 
+export type FailureRecord = { stage: string; model: string; reason: string };
+
+/** The receipt's view of the attempts; `model` is the last run's, the one that worked when the stage passed. */
+export type AttemptsSummary = { failures: FailureRecord[]; model: string };
+
+export function summarize(history: readonly FailedAttempt[], model: string): AttemptsSummary {
+    return { failures: history.map(({ stage, model: failedModel, reason }) => ({ stage, model: failedModel, reason })), model };
+}
+
+/** Stands in for Tirion's receipt when no attempt ran in this process. */
+export const NOT_RUN: TirionReceipt = { ok: false, exitCode: -1, outcome: "not run", stalled: false, attempts: [] };
+
+/** Chart lines for the last failure, appended to a chart; empty before the first failure. */
+export function failureText(history: readonly FailedAttempt[]): string {
+    const section = failureSection(history);
+    return section.length === 0 ? "" : `\n${section.join("\n")}\n`;
+}
+
+/** Puts one file back as the base commit has it, or removes it when the base has no such file. */
+export async function restoreFile(worktree: string, base: string, file: string, run?: CommandRunner): Promise<void> {
+    const inBase = (await git(worktree, ["ls-tree", "--name-only", base, "--", file], run)) !== "";
+    if (inBase) await git(worktree, ["checkout", base, "--", file], run);
+    else rmSync(join(worktree, file), { force: true });
+}
+
+export async function resetFiles(worktree: string, base: string, files: readonly string[], run?: CommandRunner): Promise<void> {
+    for (const file of files) await restoreFile(worktree, base, file, run);
+}
+
+function contentOf(path: string): string | undefined {
+    return existsSync(path) ? readFileSync(path, "utf8") : undefined;
+}
+
+function restoreContent(path: string, text: string | undefined): void {
+    if (text === undefined) {
+        rmSync(path, { force: true });
+        return;
+    }
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+}
+
+/** Before a retry: new files go back to the base, and every file that was already changed gets its content from before the first attempt. */
+async function resetAttempt(worktree: string, base: string, before: ReadonlyMap<string, string | undefined>, run?: CommandRunner): Promise<void> {
+    const fresh = (await changedFiles(worktree, base, run)).filter((file) => !before.has(file));
+    await resetFiles(worktree, base, fresh, run);
+    for (const [file, text] of before) restoreContent(join(worktree, file), text);
+}
+
 /** Fixes one patient's issue in a fresh worktree on its own ward branch and reports what Tirion changed. */
 export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
     const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
@@ -212,18 +265,30 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
     const branch = branchName(patient.rule, patient.issueKey);
     const worktree = worktreePath(stateDir, patient);
     await prepareWorktree(targetRepo, worktree, branch, run);
-    const chart = writeChart(stateDir, patient, rule, await lessonLines(options.lessons, patient.rule));
+    const lessons = await lessonLines(options.lessons, patient.rule);
     const base = await git(worktree, ["rev-parse", "HEAD"], run);
     const alreadyChanged = await changedFiles(worktree, base, run);
     const pinHashes = hashFiles(worktree, alreadyChanged);
+    const before = new Map(alreadyChanged.map((file) => [file, contentOf(join(worktree, file))] as const));
+    const attempts = options.attempts ?? memoryAttempts({ issueKey: patient.issueKey, log: (line) => log.event("surgeon", line) });
     log.event("surgeon", `patient ${patient.issueKey} fix start on ${branch}`);
-    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix" });
-    const pinFile = changedPin(worktree, pinHashes);
-    const files = (await changedFiles(worktree, base, run)).filter((file) => !alreadyChanged.includes(file));
+    let chart = "";
+    let tirion = NOT_RUN;
+    let files: string[] = [];
+    let reason: string | undefined = attempts.history().at(-1)?.reason ?? "no attempt left";
+    while (attempts.left()) {
+        chart = writeChart(stateDir, patient, rule, lessons, attempts.history());
+        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix", attempt: attempts.current() });
+        const pinFile = changedPin(worktree, pinHashes);
+        files = (await changedFiles(worktree, base, run)).filter((file) => !alreadyChanged.includes(file));
+        reason = problemOf(tirion, files, pinFile);
+        if (reason === undefined) break;
+        attempts.fail({ stage: "fix", model: tirion.model ?? "none", reason });
+        if (attempts.left()) await resetAttempt(worktree, base, before, run);
+    }
     const diffStat = await git(worktree, ["diff", "--stat", base], run);
-    const reason = problemOf(tirion, files, pinFile);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
-    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: files, diffStat, tirion };
+    return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: files, diffStat, tirion, attempts: summarize(attempts.history(), tirion.model ?? "none") };
 }
 
 export interface ReviseOptions {

@@ -170,6 +170,28 @@ describe("operate", () => {
     });
 });
 
+describe("operate retries", () => {
+    test("a Surgeon that keeps editing the pin test is refused on all three attempts, and the pin test is put back each time", async () => {
+        const repo = makeTarget();
+        const state = tempDir("surgeon-state-");
+        const pinText = "test(\"pin\", () => {});\n";
+        const attemptsSeen: number[] = [];
+        const runTirion: TirionRunner = async (call) => {
+            attemptsSeen.push(call.attempt ?? 0);
+            const target = join(call.cwd, "test/pin.test.ts");
+            const before = readFileSync(target, "utf8");
+            assert.equal(before, pinText);
+            writeFileSync(target, "test(\"changed\", () => {});\n");
+            return receipt(true);
+        };
+        const result = await surgeryAfterPin(repo, state, "test/pin.test.ts", runTirion);
+        assert.deepEqual(attemptsSeen, [1, 2, 3]);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Surgeon changed the pin test: test/pin.test.ts");
+        assert.equal(result.attempts?.failures.length, 3);
+    });
+});
+
 describe("revise", () => {
     test("a revision that edits src/x.ts is ok", async () => {
         const state = tempDir("surgeon-state-");

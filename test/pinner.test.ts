@@ -232,3 +232,37 @@ describe("pin", () => {
         assert.ok(chart.includes("'../../index'"));
     });
 });
+
+describe("pin retries", () => {
+    test("a pin refused once is healed on attempt 2, and that chart carries the first failure", async () => {
+        const charts: string[] = [];
+        const attemptsSeen: number[] = [];
+        const runTirion: TirionRunner = async (call) => {
+            attemptsSeen.push(call.attempt ?? 0);
+            charts.push(readFileSync(call.promptFile, "utf8"));
+            if (charts.length === 1) return receipt(true);
+            return writing({ [TEST_FILE]: PINNING_TEST })(call);
+        };
+        const result = await run(runTirion);
+        assert.equal(result.ok, true);
+        assert.deepEqual(attemptsSeen, [1, 2]);
+        assert.equal(result.attempts.failures.length, 1);
+        assert.equal(result.attempts.failures[0]?.stage, "pin");
+        assert.equal(result.attempts.model, "claude-haiku-5-5");
+        assert.ok(!charts[0]?.includes("What went wrong last time"));
+        assert.ok(charts[1]?.includes("What went wrong last time"));
+    });
+
+    test("three refused pins park the patient and no fourth call is made", async () => {
+        let calls = 0;
+        const runTirion: TirionRunner = async (call) => {
+            calls += 1;
+            assert.equal(call.attempt, calls);
+            return receipt(true);
+        };
+        const result = await run(runTirion);
+        assert.equal(calls, 3);
+        assert.equal(result.ok, false);
+        assert.equal(result.attempts.failures.length, 3);
+    });
+});

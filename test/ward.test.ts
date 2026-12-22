@@ -209,7 +209,13 @@ describe("runOnePatient", () => {
         assert.deepEqual(results.pin, {
             status: "done",
             note: `pin ${PIN_FILE}`,
-            receipt: { testFile: PIN_FILE, passedOnOldCode: true, sessionId: "sess-pin", model: "claude-haiku-5-5" },
+            receipt: {
+                testFile: PIN_FILE,
+                passedOnOldCode: true,
+                sessionId: "sess-pin",
+                model: "claude-haiku-5-5",
+                attempts: { failures: [], model: "claude-haiku-5-5" },
+            },
         });
         assert.deepEqual(results.verify, {
             status: "done",
@@ -262,6 +268,34 @@ describe("runOnePatient", () => {
         assert.equal(charge.labels.length, 1);
         assert.equal(charge.comments.length, 1);
         assert.equal(again.outcome, "discharged");
+    });
+
+    test("a pin refused on every attempt parks after three calls, numbered 1 to 3, with no fourth call", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const attemptsSeen: number[] = [];
+        const refusing: TirionRunner = async (call) => {
+            attemptsSeen.push(call.attempt ?? 0);
+            return receipt(true);
+        };
+        const result = await runOnePatient(options(repo, state, refusing, [ISSUE], fakeSkeptic().deps));
+        assert.deepEqual(attemptsSeen, [1, 2, 3]);
+        assert.notEqual(result.outcome, "discharged");
+    });
+
+    test("a resumed patient goes on from the saved attempt count", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        mkdirSync(state, { recursive: true });
+        const saved = { at: "2025-01-01T00:00:00.000Z", issueKey: ISSUE.key, attempt: 1, stage: "pin", model: "claude-haiku-5-5", reason: "earlier refusal" };
+        writeFileSync(join(state, "attempts.jsonl"), `${JSON.stringify(saved)}\n`);
+        const attemptsSeen: number[] = [];
+        const refusing: TirionRunner = async (call) => {
+            attemptsSeen.push(call.attempt ?? 0);
+            return receipt(true);
+        };
+        await runOnePatient(options(repo, state, refusing, [ISSUE], fakeSkeptic().deps));
+        assert.deepEqual(attemptsSeen, [2, 3]);
     });
 
     test("a revertSource that throws is logged and the run still reaches verify and discharge", async () => {

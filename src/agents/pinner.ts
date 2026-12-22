@@ -7,7 +7,8 @@ import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
-import { branchName, changedFiles, git, patientSlug, plainText, prepareWorktree, type TirionRunner } from "./surgeon.ts";
+import { memoryAttempts, type Attempts, type FailedAttempt } from "../lib/attempts.ts";
+import { branchName, changedFiles, failureText, git, NOT_RUN, patientSlug, plainText, prepareWorktree, resetFiles, summarize, type AttemptsSummary, type TirionRunner } from "./surgeon.ts";
 import type { CommandRunner } from "./skeptic.ts";
 import type { Patient } from "./triage.ts";
 import { assertionProblem, lineRun, runCoverage, type CoverageRun, type CoverageRunner } from "./test-quality.ts";
@@ -42,6 +43,7 @@ export interface PinReceipt extends LineFields {
     readonly passedOnOldCode: boolean;
     readonly reason?: string;
     readonly tirion: TirionReceipt;
+    readonly attempts: AttemptsSummary;
 }
 
 export interface PinOptions {
@@ -57,6 +59,8 @@ export interface PinOptions {
     readonly log: NightLog;
     readonly lessons?: Lessons;
     readonly run?: CommandRunner;
+    /** The patient's attempts over all stages; a fresh in-memory count when not given. */
+    readonly attempts?: Attempts;
 }
 
 export function pinTestFile(patient: Patient): string {
@@ -94,10 +98,10 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
     ].join("\n");
 }
 
-function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[]): string {
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[], history: readonly FailedAttempt[]): string {
     const chart = join(stateDir, "charts", `${patient.n}-pin.md`);
     mkdirSync(dirname(chart), { recursive: true });
-    writeFileSync(chart, pinChartText(patient, rule, testFile, lessons));
+    writeFileSync(chart, pinChartText(patient, rule, testFile, lessons) + failureText(history));
     return chart;
 }
 
@@ -185,8 +189,32 @@ async function lintProblem(lint: LintRunner, worktree: string, testFile: string)
     return `pin test fails the target's lint: ${run.output.split("\n").slice(0, 5).join(" | ")}`;
 }
 
-function receiptOf(testFile: string, tirion: TirionReceipt, passedOnOldCode: boolean, reason?: string, line: LineFields = {}): PinReceipt {
-    return { ok: reason === undefined, testFile, passedOnOldCode, reason, tirion, ...line };
+interface PinCheck {
+    readonly reason?: string;
+    readonly output?: string;
+    readonly passedOnOldCode: boolean;
+    readonly line?: PinLine;
+}
+
+interface PinAttempt {
+    readonly worktree: string;
+    readonly base: string;
+    readonly testFile: string;
+    readonly patient: Patient;
+    readonly run?: CommandRunner;
+    readonly runTests: TestRunner;
+    readonly lint: LintRunner;
+    readonly coverageOf: CoverageRunner;
+}
+
+function receiptOf(testFile: string, tirion: TirionReceipt, check: PinCheck, attempts: AttemptsSummary): PinReceipt {
+    return { ok: check.reason === undefined, testFile, passedOnOldCode: check.passedOnOldCode, reason: check.reason, tirion, attempts, ...(check.line ?? {}) };
+}
+
+/** The failure as the next attempt's chart shows it: the reason, then the test or lint output when there is some. */
+function reasonOf(check: PinCheck): string {
+    const reason = check.reason ?? "pin failed";
+    return check.output ? `${reason}\n${check.output}` : reason;
 }
 
 /** Whether the pin test runs the patient's line on unchanged code; no code there is accepted but noted. */
@@ -206,24 +234,54 @@ function conclude(log: NightLog, patient: Patient, receipt: PinReceipt): PinRece
     return receipt;
 }
 
-/** Writes a characterization test for the issue's code, then proves it passes on the unchanged code. */
+/** One attempt's checks, in the order the rules name them; the first refusal is the reason. */
+async function checkPin(attempt: PinAttempt, tirion: TirionReceipt): Promise<PinCheck> {
+    const files = await changedFiles(attempt.worktree, attempt.base, attempt.run);
+    const problem = await pinProblem(tirion, attempt.worktree, files, attempt.testFile, attempt.patient.path);
+    if (problem !== undefined) return { reason: problem, passedOnOldCode: false };
+    const testRun = await attempt.runTests(attempt.worktree, [attempt.testFile]);
+    if (!testRun.passed) return { reason: "pin test fails on unchanged code", output: testRun.output, passedOnOldCode: false };
+    const lintReason = await lintProblem(attempt.lint, attempt.worktree, attempt.testFile);
+    if (lintReason !== undefined) return { reason: lintReason, passedOnOldCode: true };
+    const line = lineCheck(await attempt.coverageOf(attempt.worktree, attempt.testFile, attempt.patient.path), attempt.patient);
+    return { reason: line.reason, passedOnOldCode: true, line };
+}
+
+/** Before a retry: every file goes back to the base commit except the pin test, which the next attempt may rewrite. */
+async function resetPin(attempt: PinAttempt): Promise<void> {
+    const files = (await changedFiles(attempt.worktree, attempt.base, attempt.run)).filter((file) => file !== attempt.testFile);
+    await resetFiles(attempt.worktree, attempt.base, files, attempt.run);
+}
+
+/** Writes a characterization test for the issue's code, then proves it passes on the unchanged code. Retries while attempts are left. */
 export async function pin(options: PinOptions): Promise<PinReceipt> {
     const { targetRepo, worktree, stateDir, patient, rule, runTirion, log } = options;
-    const runTests = options.runTests ?? runJest;
-    const lint = options.runLint ?? runLint;
-    const coverageOf = options.runCoverage ?? runCoverage;
     const testFile = pinTestFile(patient);
     await prepareWorktree(targetRepo, worktree, branchName(patient.rule, patient.issueKey), options.run);
-    const chart = writeChart(stateDir, patient, rule, testFile, await lessonLines(options.lessons, patient.rule));
+    const lessons = await lessonLines(options.lessons, patient.rule);
     const base = await git(worktree, ["rev-parse", "HEAD"], options.run);
+    const attempts = options.attempts ?? memoryAttempts({ issueKey: patient.issueKey, log: (line) => log.event("pinner", line) });
+    const attempt: PinAttempt = {
+        worktree,
+        base,
+        testFile,
+        patient,
+        run: options.run,
+        runTests: options.runTests ?? runJest,
+        lint: options.runLint ?? runLint,
+        coverageOf: options.runCoverage ?? runCoverage,
+    };
     log.event("pinner", `patient ${patient.issueKey} pin start`);
-    const tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin" });
-    const files = await changedFiles(worktree, base, options.run);
-    const problem = await pinProblem(tirion, worktree, files, testFile, patient.path);
-    if (problem !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, false, problem));
-    const run = await runTests(worktree, [testFile]);
-    const reason = run.passed ? await lintProblem(lint, worktree, testFile) : "pin test fails on unchanged code";
-    if (reason !== undefined) return conclude(log, patient, receiptOf(testFile, tirion, run.passed, reason));
-    const line = lineCheck(await coverageOf(worktree, testFile, patient.path), patient);
-    return conclude(log, patient, receiptOf(testFile, tirion, true, line.reason, line));
+    let tirion = NOT_RUN;
+    let check: PinCheck = { reason: attempts.history().at(-1)?.reason ?? "no attempt left", passedOnOldCode: false };
+    while (attempts.left()) {
+        const chart = writeChart(stateDir, patient, rule, testFile, lessons, attempts.history());
+        tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin", attempt: attempts.current() });
+        check = await checkPin(attempt, tirion);
+        if (check.reason === undefined) break;
+        attempts.fail({ stage: "pin", model: tirion.model ?? "none", reason: reasonOf(check) });
+        if (attempts.left()) await resetPin(attempt);
+    }
+    const summary = summarize(attempts.history(), tirion.model ?? "none");
+    return conclude(log, patient, receiptOf(testFile, tirion, check, summary));
 }

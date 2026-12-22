@@ -22,6 +22,7 @@ import { openLedger, type RevertSource, type TrustLedger } from "./lib/ledger.ts
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createLessons, type Lessons } from "./lib/lessons.ts";
+import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
 import {
     anthropicSpent,
@@ -142,6 +143,7 @@ async function fixStage(
     runner: TirionRunner,
     state: PatientState,
     lessons: Lessons,
+    attempts: Attempts,
 ): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
@@ -153,6 +155,7 @@ async function fixStage(
         log: options.log,
         lessons,
         run: options.run,
+        attempts,
     });
     state.surgery = surgery;
     const receipt: Receipt = {
@@ -162,6 +165,7 @@ async function fixStage(
         targetRepo: options.targetRepo,
         diffStat: surgery.diffStat,
         changedFiles: [...surgery.changedFiles],
+        attempts: surgery.attempts ?? null,
         ...tirionFields(surgery.tirion),
     };
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
@@ -176,7 +180,7 @@ async function parkLesson(patient: Patient, lessons: Lessons, state: PatientStat
     await lessons.save({ rule: patient.rule, outcome: "parked", lesson: `${stage} parked: ${reason}`, issueKey: patient.issueKey });
 }
 
-async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons): Promise<StageResult> {
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons, attempts: Attempts): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const receipt = await pin({
         targetRepo: options.targetRepo,
@@ -191,9 +195,10 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         log: options.log,
         lessons,
         run: options.run,
+        attempts,
     });
     state.pin = receipt;
-    const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, ...tirionFields(receipt.tirion) };
+    const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, attempts: receipt.attempts, ...tirionFields(receipt.tirion) };
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}`, receipt: json };
     const reason = receipt.reason ?? "pin failed";
     await parkLesson(patient, lessons, state, "pin", reason);
@@ -208,10 +213,11 @@ export function stageHandlers(
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
     const lessons = createLessons({ dir: join(options.stateDir, "memory") });
+    const attempts = openAttempts({ file: join(options.stateDir, "attempts.jsonl"), issueKey: patient.issueKey, log: (line) => options.log.event("ward", line) });
     return {
         triage: async () => ({ status: "done", note: patient.reason }),
-        pin: async () => pinStage(options, patient, runner, state, lessons),
-        fix: async () => fixStage(options, patient, runner, state, lessons),
+        pin: async () => pinStage(options, patient, runner, state, lessons, attempts),
+        fix: async () => fixStage(options, patient, runner, state, lessons, attempts),
         verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, context.previous),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };

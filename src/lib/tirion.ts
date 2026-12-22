@@ -64,6 +64,7 @@ export interface TirionReceipt {
     readonly model?: string;
     readonly sessionId?: string;
     readonly outcome?: string;
+    readonly finalText?: string;
     readonly usage?: unknown;
     readonly tools?: unknown;
     readonly stalled: boolean;
@@ -79,6 +80,7 @@ interface TurnUsage {
 interface ResultJson {
     readonly session_id?: string;
     readonly outcome?: string;
+    readonly final_text?: string;
     readonly exit_classification?: string;
     readonly tools?: unknown;
     readonly usage?: {
@@ -410,6 +412,7 @@ function receiptOf(run: Run, ok: boolean): TirionReceipt {
         model: run.last?.route.model,
         sessionId: last?.sessionId,
         outcome: last?.result?.outcome,
+        finalText: last?.result?.final_text,
         usage: last?.result?.usage,
         tools: last?.result?.tools,
         stalled: run.attempts.some((item) => item.stalled),

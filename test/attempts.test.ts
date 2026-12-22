@@ -38,6 +38,14 @@ describe("attempt counter", () => {
         assert.equal(log[2], "patient P-2 attempt 3/3 failed at test (m): fail 2");
     });
 
+    test("giveUp stops further attempts at once", T, () => {
+        const log: string[] = [];
+        const attempts = memoryAttempts({ issueKey: "G-1", log: (line) => log.push(line) });
+        attempts.giveUp("no safe fix: clearPolicy is public and sync");
+        assert.equal(attempts.left(), false);
+        assert.equal(log.length, 1);
+    });
+
     test("a torn last line is ignored and the next record starts clean", T, () => {
         const s = setup();
         try {

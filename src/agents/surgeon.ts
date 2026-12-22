@@ -104,6 +104,35 @@ export function legacyBranchName(rule: string, issueKey: string): string {
     return `ward/${rule.replace(/:/g, "-")}-${issueKey.slice(0, 8)}`;
 }
 
+const GENERAL_RULES = [
+    "- Fix the problem, not the warning. A change that only makes the warning go away does not count: no comment that turns a check off, and no other way of writing the same code.",
+    "- If no safe fix exists, change nothing and end your answer with one line: NO SAFE FIX: <the reason, for a human>.",
+];
+
+const RULE_NOTES = new Map<string, string>([
+    ["typescript:S9383", "Handle the failure for real. Use await where the function is already async and waiting there is safe. Otherwise add a .catch that logs or passes on the error, the way this code already does it. Never use void, an empty handler or () => undefined. Do not change a public function from sync to async just to use await."],
+    ["typescript:S2310", "Do not change the loop counter inside a for loop in any form; i += end - i is the same as i = end. Use a while loop, or restructure the loop."],
+]);
+
+function ruleNotes(rule: string): string[] {
+    const note = RULE_NOTES.get(rule);
+    return note === undefined ? [] : [`- ${note}`];
+}
+
+/** Instruction lines appended to a revision chart, which the skeptic writes without these rules. */
+function revisionInstructions(rule: string): string {
+    return `\n${[...GENERAL_RULES, ...ruleNotes(rule)].join("\n")}\n`;
+}
+
+const NO_SAFE_FIX = /^NO SAFE FIX: (.+)$/m;
+
+/** The park reason when Tirion changed no file and said there is no safe fix; undefined otherwise. */
+export function noSafeFix(finalText: string | undefined, changed: readonly string[]): string | undefined {
+    if (changed.length > 0 || finalText === undefined) return undefined;
+    const reason = NO_SAFE_FIX.exec(finalText)?.[1];
+    return reason === undefined ? undefined : `no safe fix: ${reason.trim()}`;
+}
+
 export function chartText(patient: Patient, rule: RuleInfo, lessons: readonly string[] = []): string {
     return [
         `# Fix ${patient.issueKey}`,
@@ -125,6 +154,8 @@ export function chartText(patient: Patient, rule: RuleInfo, lessons: readonly st
         "- Run the target's tests for the changed file.",
         "- The changed files must pass the target's eslint (run node_modules/.bin/eslint on them).",
         "- Report what you changed and the test result.",
+        ...GENERAL_RULES,
+        ...ruleNotes(patient.rule),
         "",
     ].join("\n");
 }
@@ -293,6 +324,12 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
         tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "fix", attempt: attempts.current(), beforeRepeat: () => resetAttempt(worktree, base, before, run) });
         const pinFile = changedPin(worktree, pinHashes);
         files = (await changedFiles(worktree, base, run)).filter((file) => !alreadyChanged.includes(file));
+        const parked = noSafeFix(tirion.finalText, files);
+        if (parked !== undefined) {
+            attempts.giveUp(parked);
+            reason = parked;
+            break;
+        }
         reason = problemOf(tirion, files, pinFile);
         if (reason === undefined) break;
         attempts.fail({ stage: "fix", model: tirion.model ?? "none", reason });
@@ -345,7 +382,7 @@ export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
     const { worktree, stateDir, patient, base, runTirion, log } = options;
     const run = options.run ?? defaultRun;
     const branch = branchName(patient.rule, patient.issueKey);
-    const chart = writeRevisionChart(stateDir, patient, options.chart);
+    const chart = writeRevisionChart(stateDir, patient, options.chart + revisionInstructions(patient.rule));
     const alreadyChanged = await changedFiles(worktree, base, run);
     const before = hashFiles(worktree, alreadyChanged);
     const snapshot = new Map(alreadyChanged.map((file) => [file, contentOf(join(worktree, file))] as const));
@@ -358,7 +395,7 @@ export async function revise(options: ReviseOptions): Promise<SurgeryReceipt> {
     const addedTest = current.find((file) => file.startsWith("test/") && !alreadyChanged.includes(file));
     const diffStat = await git(worktree, ["diff", "--stat", base], run);
     const deleted = current.find((file) => !existsSync(join(worktree, file)));
-    const reason = reviseProblem(tirion, touched, pinFile, addedTest, deleted);
+    const reason = noSafeFix(tirion.finalText, touched) ?? reviseProblem(tirion, touched, pinFile, addedTest, deleted);
     log.event("surgeon", `patient ${patient.issueKey} revise finish: ${reason ?? "changed " + touched.join(", ")}`);
     if (reason !== undefined) await reset();
     return { ok: reason === undefined, reason, branch, base, worktree, chart, changedFiles: touched, diffStat, tirion };

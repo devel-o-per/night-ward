@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { branchName, legacyBranchName, operate, patientSlug, plainText, revise, worktreePath, type TirionRunner } from "../src/agents/surgeon.ts";
+import { branchName, chartText, legacyBranchName, operate, patientSlug, plainText, revise, worktreePath, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { RuleInfo } from "../src/lib/sonar.ts";
@@ -57,8 +57,8 @@ function makeTarget(): string {
     return repo;
 }
 
-function receipt(ok: boolean): TirionReceipt {
-    return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", stalled: false, attempts: [] };
+function receipt(ok: boolean, finalText?: string): TirionReceipt {
+    return { ok, exitCode: ok ? 0 : 1, model: "claude-haiku-5-5", sessionId: "sess-1", outcome: "done", finalText, stalled: false, attempts: [] };
 }
 
 function editing(file: string): TirionRunner {
@@ -167,6 +167,54 @@ describe("operate", () => {
         const result = await surgeryAfterPin(makeTarget(), tempDir("surgeon-state-"), "test/pin.test.ts", deleting("test/pin.test.ts"));
         assert.equal(result.ok, false);
         assert.equal(result.reason, "Surgeon changed the pin test: test/pin.test.ts");
+    });
+});
+
+describe("no safe fix", () => {
+    test("the first chart of an S9383 patient has its instruction and the general one", () => {
+        const text = chartText({ ...PATIENT, rule: "typescript:S9383" }, { ...RULE, key: "typescript:S9383" });
+        assert.ok(text.includes("Handle the failure for real."));
+        assert.ok(text.includes("Fix the problem, not the warning."));
+    });
+
+    test("a patient of another rule has only the general instruction", () => {
+        const text = chartText(PATIENT, RULE);
+        assert.ok(!text.includes("Handle the failure for real."));
+        assert.ok(text.includes("Fix the problem, not the warning."));
+    });
+
+    test("NO SAFE FIX with no changed file parks the patient after one call", async () => {
+        let calls = 0;
+        const runTirion: TirionRunner = async () => {
+            calls += 1;
+            return receipt(true, "NO SAFE FIX: clearPolicy is public and sync");
+        };
+        const result = await surgery(makeTarget(), tempDir("surgeon-state-"), runTirion);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "no safe fix: clearPolicy is public and sync");
+        assert.equal(calls, 1);
+    });
+
+    test("the same line is ignored when a file changed", async () => {
+        const runTirion: TirionRunner = async (call) => {
+            writeFileSync(join(call.cwd, "src/x.ts"), "export const x = 2;\n");
+            return receipt(true, "NO SAFE FIX: clearPolicy is public and sync");
+        };
+        const result = await surgery(makeTarget(), tempDir("surgeon-state-"), runTirion);
+        assert.equal(result.ok, true);
+        assert.equal(result.reason, undefined);
+    });
+
+    test("no changed file without the line is a failed attempt, as today", async () => {
+        let calls = 0;
+        const runTirion: TirionRunner = async () => {
+            calls += 1;
+            return receipt(true, "I could not find a fix.");
+        };
+        const result = await surgery(makeTarget(), tempDir("surgeon-state-"), runTirion);
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, "Tirion changed no file");
+        assert.equal(calls, 3);
     });
 });
 

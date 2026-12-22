@@ -23,6 +23,7 @@ export interface Attempts {
     current(): number;
     left(): boolean;
     fail(input: FailInput): void;
+    giveUp(reason: string): void;
     history(): readonly FailedAttempt[];
 }
 
@@ -74,9 +75,10 @@ export function openAttempts(options: AttemptsOptions & { readonly file?: string
     // A torn last line has no newline; the next record starts on its own line.
     let pendingBreak = text !== "" && !text.endsWith("\n");
     const current = (): number => records.length + 1;
+    let gaveUp = false;
     return {
         current,
-        left: () => current() <= MAX_ATTEMPTS,
+        left: () => !gaveUp && current() <= MAX_ATTEMPTS,
         fail({ stage, model, reason }: FailInput): void {
             const attempt = current();
             const record: FailedAttempt = { at: new Date().toISOString(), issueKey, attempt, stage, model, reason };
@@ -87,6 +89,10 @@ export function openAttempts(options: AttemptsOptions & { readonly file?: string
             }
             records.push(record);
             log(`patient ${issueKey} attempt ${attempt}/${MAX_ATTEMPTS} failed at ${stage} (${model}): ${firstLine(reason)}`);
+        },
+        giveUp(reason: string): void {
+            gaveUp = true;
+            log(`patient ${issueKey} given up: ${firstLine(reason)}`);
         },
         history: () => [...records],
     };

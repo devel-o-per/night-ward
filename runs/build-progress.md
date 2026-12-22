@@ -105,6 +105,9 @@ After the official run ends (15:14 IST):
 - 13:23:02 IST: start tests for 14e7-time-limit (6047 MB available)
 - 13:24:04 IST: finish tests for 14e7-time-limit, exit 0, 61 s
 - 13:24:26 IST: start build 14e7b-one-retry-setting (6123 MB available)
+- 13:27:55 IST: finish build 14e7b-one-retry-setting, exit 0, 209 s
+- 13:27:55 IST: start tests for 14e7b-one-retry-setting (6071 MB available)
+- 13:28:51 IST: finish tests for 14e7b-one-retry-setting, exit 0, 56 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -448,6 +451,7 @@ foreman's recommended options.
 | 2026-12-22 13:22 | 14e7-time-limit | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0097, all builds $2.0455 of $4.50 |
 | 2026-12-22 13:24 | 14e7-time-limit | built, on build/crew | claude-haiku-5-5 | 349 of 351 tests; the other 2 need demo/recording/. $0.010 |
 | 2026-12-22 13:27 | 14e7b-one-retry-setting | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0254, all builds $2.0709 of $4.50 |
+| 2026-12-22 13:29 | 14e7b-one-retry-setting | built, not committed: goes with 14e7c | claude-haiku-5-5 | 350 of 353; one new test fails because the spec was wrong (the handover is written after the deadline). $0.025 |
 
 ## Gemini usage (builds)
 

@@ -80,6 +80,83 @@ describe("renderMarkdown", () => {
     });
 });
 
+describe("receipts and failures", () => {
+    test("a healed entry shows the diff stat, both Tirion sessions, the SonarQube and PR links", () => {
+        const healed: PatientRecord = {
+            key: "h-1",
+            outcome: "healed",
+            changedLines: 4,
+            pinPassedOnOld: true,
+            gateGreen: true,
+            redGateRetry: false,
+            pinTest: "test/h.test.ts",
+            diffStat: "1 file changed, 4 insertions(+)",
+            tirionSessions: [
+                { stage: "pin", sessionId: "pin-s", model: "claude-haiku-5-5" },
+                { stage: "fix", sessionId: "fix-s", model: "claude-haiku-5-5" },
+            ],
+            prNumber: 42,
+            prUrl: "https://github.com/x/y/pull/42",
+            sonarUrl: "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=42",
+        };
+        const md = renderMarkdown({ ...night, patients: [healed] });
+        assert.match(md, /Diff stat: 1 file changed, 4 insertions\(\+\)/);
+        assert.match(md, /pin pin-s \(claude-haiku-5-5\); fix fix-s/);
+        assert.match(md, /pullRequest=42/);
+        assert.match(md, /#42 https:\/\/github\.com\/x\/y\/pull\/42/);
+    });
+
+    test("failures with one error group into one line with their keys", () => {
+        const failure = (key: string, error: string): PatientRecord => ({
+            key,
+            outcome: "failed",
+            changedLines: 5,
+            pinPassedOnOld: false,
+            gateGreen: false,
+            redGateRetry: false,
+            error,
+        });
+        const failures = [failure("f-1", "build broke"), failure("f-2", "build broke"), failure("f-3", "build broke"), failure("f-4", "lint failed")];
+        const md = renderMarkdown({ ...night, patients: failures });
+        assert.match(md, /- 3 × build broke: f-1, f-2, f-3/);
+        assert.match(md, /- 1 × lint failed: f-4/);
+    });
+
+    test("failures whose errors differ only in the worktree path group into one line", () => {
+        const failure = (key: string, error: string): PatientRecord => ({
+            key,
+            outcome: "failed",
+            changedLines: 5,
+            pinPassedOnOld: false,
+            gateGreen: false,
+            redGateRetry: false,
+            error,
+        });
+        const failures = [
+            failure("w-1", "git worktree add failed at /tmp/night/wt-1 (exit 128)"),
+            failure("w-2", "git worktree add failed at /tmp/night/wt-2 (exit 128)"),
+            failure("w-3", "git worktree add failed at /home/suraj/wt-3 (exit 128)"),
+        ];
+        const md = renderMarkdown({ ...night, patients: failures });
+        assert.match(md, /- 3 × git worktree add failed at <path> \(exit <n>\): w-1, w-2, w-3/);
+    });
+
+    test("a multi-line diff stat renders only its summary line", () => {
+        const healed: PatientRecord = {
+            key: "m-1",
+            outcome: "healed",
+            changedLines: 3,
+            pinPassedOnOld: true,
+            gateGreen: true,
+            redGateRetry: false,
+            diffStat: " 2 files changed, 3 insertions(+)\n a.ts | 2 ++\n b.ts | 1 +",
+        };
+        const md = renderMarkdown({ ...night, patients: [healed] });
+        assert.match(md, /- Diff stat: 2 files changed, 3 insertions\(\+\)\n/);
+        assert.doesNotMatch(md, /a\.ts/);
+    });
+});
+
 describe("renderHtml", () => {
     test("has no script element", () => {
         assert.doesNotMatch(renderHtml(night), /<script/i);

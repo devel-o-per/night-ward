@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { chartText, type TirionRunner } from "../src/agents/surgeon.ts";
+import { chartText, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import { pin, pinTestFile, runLint, type LintRunner, type TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
@@ -13,7 +13,7 @@ import type { TirionReceipt } from "../src/lib/tirion.ts";
 
 const SILENT: NightLog = { event() {} };
 const cleanups: Array<() => void> = [];
-const TEST_FILE = "test/night-ward/AXQ7kz2a.test.ts";
+const TEST_FILE = `test/night-ward/${patientSlug("AXQ7kz2abcdef")}.test.ts`;
 const PINNING_TEST = [
     "import { x } from \"../../src/x.ts\";",
     "",
@@ -85,7 +85,7 @@ function writing(files: Record<string, string>): TirionRunner {
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 const failing: TestRunner = async () => ({ passed: false, output: "expected 2" });
 const passingLint: LintRunner = async () => ({ passed: true, output: "" });
-const failingLint: LintRunner = async () => ({ passed: false, output: "test/night-ward/AXQ7kz2a.test.ts\n  1:1 error Forbidden non-null assertion" });
+const failingLint: LintRunner = async () => ({ passed: false, output: `${TEST_FILE}\n  1:1 error Forbidden non-null assertion` });
 
 function run(runTirion: TirionRunner, runTests: TestRunner = passing, runLint: LintRunner = passingLint) {
     const repo = makeTarget();
@@ -116,7 +116,11 @@ async function chartFor(path: string): Promise<string> {
 }
 
 describe("pin", () => {
-    test("the test file is named by the short issue key", () => {
+    test("issue keys sharing their first 8 characters get different pin test files", () => {
+        assert.notEqual(pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y_" }), pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y-" }));
+    });
+
+    test("the test file is named by the patient's slug", () => {
         assert.equal(pinTestFile(PATIENT), TEST_FILE);
     });
 
@@ -150,7 +154,7 @@ describe("pin", () => {
         const result = await run(writing({ [TEST_FILE]: PINNING_TEST }), passing, failingLint);
         assert.equal(result.ok, false);
         assert.equal(result.passedOnOldCode, true);
-        assert.match(result.reason ?? "", /^pin test fails the target's lint: test\/night-ward\/AXQ7kz2a\.test\.ts/);
+        assert.ok((result.reason ?? "").startsWith(`pin test fails the target's lint: ${TEST_FILE}`));
     });
 
     test("runLint passes with no eslint in the target", async () => {

@@ -8,7 +8,7 @@ import type { Patient } from "../src/agents/triage.ts";
 import type { GateResult, Issue, RuleInfo, SonarClient } from "../src/lib/sonar.ts";
 import type { OnePatientOptions } from "../src/ward.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
-import { branchName } from "../src/agents/surgeon.ts";
+import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
 
 const cleanups: Array<() => void> = [];
 const BASE = Date.parse("2026-12-21T20:00:00Z");
@@ -68,6 +68,9 @@ function fixture(batches: Issue[][], clock = { now: BASE }, calls: string[] = []
         now: () => new Date(clock.now),
         ward: { revertSource: { commitMessages: async () => [] } },
         handlersFor: fakeHandlers(clock, calls),
+        pause: async (ms) => {
+            clock.now += ms;
+        },
     };
     return { deps, calls, clock };
 }
@@ -103,7 +106,8 @@ describe("night loop", () => {
         const runs = tempRuns();
         const f = fixture([[issue("A"), issue("B")], [issue("A"), issue("B"), issue("C")]]);
         const summary = await runNight(args(runs), f.deps);
-        assert.equal(summary.rounds, 3);
+        assert.equal(summary.rounds, 2 + summary.quietRounds);
+        assert.ok(summary.quietRounds > 0);
         assert.equal(summary.patients.discharged, 3);
         assert.equal(f.calls.filter((call) => call.endsWith(":discharge")).length, 3);
         assert.ok(f.calls.includes("C:discharge"));
@@ -150,7 +154,7 @@ describe("night loop", () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async () => {} };
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
         const summary = await runNight(args(runs), deps);
         assert.equal(calls.filter((call) => call === "A:triage").length, 2);
         assert.equal(summary.patients.failed, 2);
@@ -162,16 +166,16 @@ describe("night loop", () => {
         const calls: string[] = [];
         const pauses: number[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { pauses.push(ms); } };
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, Number.POSITIVE_INFINITY), roundPauseMs: 50, pause: async (ms) => { pauses.push(ms); f.clock.now += ms; } };
         await runNight(args(runs), deps);
-        assert.deepEqual(pauses, [50, 50]);
+        assert.deepEqual(pauses.slice(0, 2), [50, 50]);
     });
 
     test("a patient that failed once and then succeeds in the next round counts as healed", async () => {
         const runs = tempRuns();
         const calls: string[] = [];
         const f = fixture([[issue("A")]], { now: BASE }, calls);
-        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, 1), roundPauseMs: 50, pause: async () => {} };
+        const deps: NightDeps = { ...f.deps, handlersFor: flakyHandlers(calls, 1), roundPauseMs: 50, pause: async (ms) => { f.clock.now += ms; } };
         const summary = await runNight(args(runs), deps);
         assert.equal(summary.patients.failed, 1);
         assert.equal(summary.patients.discharged, 1);
@@ -192,6 +196,16 @@ describe("night loop", () => {
         assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes(`patient A skipped: open Night Ward PR waiting for review: ${branch}`));
     });
 
+    test("an open PR on the pre-slug branch name still skips its issue", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A"), issue("B")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardBranches: async () => [legacyBranchName(RULE.key, "A")] };
+        await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
+        assert.ok(calls.includes("B:discharge"));
+    });
+
     test("a failed open-PR listing is logged and the night plans as before", async () => {
         const runs = tempRuns();
         const calls: string[] = [];
@@ -201,6 +215,40 @@ describe("night loop", () => {
         assert.equal(summary.patients.discharged, 1);
         assert.ok(calls.includes("A:discharge"));
         assert.ok(readFileSync(join(runs, "2026-12-21", "night.log"), "utf8").includes("open PR check failed: gh offline"));
+    });
+
+    test("with no patient ever, the night keeps watching until the deadline in 10-minute quiet rounds", async () => {
+        const runs = tempRuns();
+        const f = fixture([[]]);
+        const pauses: number[] = [];
+        const deps: NightDeps = { ...f.deps, pause: async (ms) => { pauses.push(ms); f.clock.now += ms; } };
+        const summary = await runNight(args(runs, 1), deps);
+        assert.deepEqual(pauses, Array(6).fill(10 * MINUTE));
+        assert.equal(summary.quietRounds, 6);
+        assert.equal(summary.quietMinutes, 60);
+        assert.equal(summary.rounds, 6);
+        assert.equal(summary.end, new Date(BASE + 60 * MINUTE).toISOString());
+        assert.equal(f.calls.length, 0);
+    });
+
+    test("a patient that appears in round 3 is run, then the night goes quiet again until the deadline", async () => {
+        const runs = tempRuns();
+        const f = fixture([[], [], [issue("A")]]);
+        const summary = await runNight(args(runs), f.deps);
+        assert.ok(f.calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.equal(summary.quietRounds, 36);
+        assert.equal(summary.rounds, 37);
+    });
+
+    test("the last quiet wait is cut to the time left", async () => {
+        const runs = tempRuns();
+        const f = fixture([[]]);
+        const pauses: number[] = [];
+        const deps: NightDeps = { ...f.deps, pause: async (ms) => { pauses.push(ms); f.clock.now += ms; } };
+        const summary = await runNight(args(runs, 0.75), deps);
+        assert.deepEqual(pauses, [10 * MINUTE, 10 * MINUTE, 10 * MINUTE, 10 * MINUTE, 5 * MINUTE]);
+        assert.equal(summary.quietMinutes, 45);
     });
 
     test("--night without --target is refused", () => {

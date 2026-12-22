@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { operate, plainText, revise, type TirionRunner } from "../src/agents/surgeon.ts";
+import { branchName, legacyBranchName, operate, patientSlug, plainText, revise, worktreePath, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { RuleInfo } from "../src/lib/sonar.ts";
@@ -109,8 +109,8 @@ describe("operate", () => {
         const state = tempDir("surgeon-state-");
         const result = await surgery(repo, state, editing("src/x.ts"));
         assert.equal(result.ok, true);
-        assert.equal(result.branch, "ward/typescript-S1854-AXQ7kz2a");
-        assert.equal(result.worktree, join(state, "worktrees", "1-AXQ7kz2a"));
+        assert.equal(result.branch, `ward/typescript-S1854-${patientSlug(PATIENT.issueKey)}`);
+        assert.equal(result.worktree, join(state, "worktrees", `1-${patientSlug(PATIENT.issueKey)}`));
         assert.deepEqual(result.changedFiles, ["src/x.ts"]);
         assert.ok(result.diffStat.includes("src/x.ts"));
         assert.ok(git(repo, ["branch", "--list", result.branch]).includes(result.branch));
@@ -193,6 +193,25 @@ describe("revise", () => {
         const result = await revisionAfter(state, first, creating("test/other.test.ts", "test(\"other\", () => {});\n"));
         assert.equal(result.ok, false);
         assert.ok(result.reason?.includes("test/other.test.ts"));
+    });
+});
+
+describe("patient names", () => {
+    const FIRST = "AaKYuxfO-VPDTCjKO5y_";
+    const SECOND = "AaKYuxfO-VPDTCjKO5y-";
+
+    test("keys sharing their first 8 characters get different branches and worktrees", () => {
+        assert.notEqual(branchName(RULE.key, FIRST), branchName(RULE.key, SECOND));
+        assert.notEqual(worktreePath("/state", { ...PATIENT, issueKey: FIRST }), worktreePath("/state", { ...PATIENT, issueKey: SECOND }));
+    });
+
+    test("the same key always gives the same slug", () => {
+        assert.equal(patientSlug(FIRST), patientSlug(FIRST));
+        assert.match(patientSlug(FIRST), /^AaKYuxfO-[0-9a-f]{6}$/);
+    });
+
+    test("the legacy branch name keeps the first 8 characters only", () => {
+        assert.equal(legacyBranchName(RULE.key, FIRST), "ward/typescript-S1854-AaKYuxfO");
     });
 });
 

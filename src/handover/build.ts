@@ -98,12 +98,17 @@ export function incidentsOf(events: readonly LogEvent[]): Incident[] {
     return incidents;
 }
 
-/** Sessions the night's Tirion runs reported in night.log, in order, without repeats. */
-export function sessionIds(events: readonly LogEvent[]): string[] {
+/** Distinct Tirion session ids from the patients' journal receipts, then the Anthropic spend file. */
+function sessionIdsOf(patients: PatientRecord[] | Unknown, spendText: string | undefined): string[] {
     const ids = new Set<string>();
-    for (const event of events) {
-        const match = /session=(\S+)/.exec(event.text);
-        if (match) ids.add(match[1]!);
+    if (!isUnknown(patients)) {
+        for (const patient of patients) {
+            for (const session of patient.tirionSessions ?? []) ids.add(session.sessionId);
+        }
+    }
+    for (const row of parseJsonl(spendText ?? "")) {
+        const id = stringField(row, "sessionId");
+        if (id !== undefined) ids.add(id);
     }
     return [...ids];
 }
@@ -345,7 +350,13 @@ function ledgerOf(text: string | undefined): Json | Unknown {
     return { promoted, demoted, reverted, note: "current ledger state; history is not split by night" };
 }
 
-function spendOf(text: string | undefined): Json | Unknown {
+/** NIGHT_WARD_ANTHROPIC_BUDGET_USD when it is a positive number, else the 1.50 night budget. */
+export function budgetUsdOf(env: Record<string, string | undefined> = process.env): number {
+    const set = Number(env.NIGHT_WARD_ANTHROPIC_BUDGET_USD);
+    return Number.isFinite(set) && set > 0 ? set : 1.5;
+}
+
+function spendOf(text: string | undefined, budgetUsd: number): Json | Unknown {
     if (text === undefined) return unknown("state/anthropic-spend.jsonl not found");
     const rows = parseJsonl(text).filter((r) => String(r.model ?? "").includes("haiku"));
     const sum = (field: string): number => rows.reduce((total, r) => total + Number(r[field] ?? 0), 0);
@@ -353,10 +364,10 @@ function spendOf(text: string | undefined): Json | Unknown {
         model: "claude-haiku",
         calls: rows.length,
         usd: Number(sum("usd").toFixed(6)),
-        budgetUsd: 1.5,
-        inputTokens: sum("input"),
-        cachedTokens: sum("cached"),
-        outputTokens: sum("output"),
+        budgetUsd,
+        inputTokens: sum("inputTokens"),
+        cachedTokens: sum("cachedInputTokens"),
+        outputTokens: sum("outputTokens"),
     };
 }
 
@@ -388,6 +399,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     const events = logEvents(logText ?? "");
     const patients = patientsOf(journalText, logText);
     const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
+    const spendText = readText(join(state, "anthropic-spend.jsonl"));
     return {
         date: basename(nightDir),
         summary: summaryOf(readText(join(state, "night-summary.json"))),
@@ -395,10 +407,10 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
         incidents: incidentsOf(events),
         drills,
         logLines: real.length,
-        sessions: sessionIds(events),
+        sessions: sessionIdsOf(patients, spendText),
         ledger: ledgerOf(readText(join(state, "trust-ledger.json"))),
         lessonsSaved: await lessonsOf(join(state, "memory"), readText(join(state, "night-start.json"))),
-        spend: spendOf(readText(join(state, "anthropic-spend.jsonl"))),
+        spend: spendOf(spendText, budgetUsdOf()),
         gemini: geminiOf(readText(join(dirname(nightDir), "gemini-usage.jsonl")), basename(nightDir)),
         reviewTime: review,
     };

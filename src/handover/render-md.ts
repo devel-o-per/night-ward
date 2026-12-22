@@ -75,14 +75,21 @@ function revertedOf(ledger: Maybe<LedgerSummary>): string[] {
     return isUnknown(ledger) ? [] : (ledger.reverted ?? []);
 }
 
-/** Failed patients grouped by their error: one line per error with its count and issue keys, then reverted rules. */
+/** The cause of a failure with worktree paths and numbers blanked, so one cause groups together. */
+export function causeOf(error: string): string {
+    const fatal = error.lastIndexOf("fatal: ");
+    if (fatal !== -1) return error.slice(fatal + "fatal: ".length).trim();
+    return error.replace(/\/\S+/g, "<path>").replace(/\d+/g, "<n>");
+}
+
+/** Failed patients grouped by cause: one line per cause with its count and issue keys, then reverted rules. */
 function failedLines(patients: readonly PatientRecord[], reverted: readonly string[]): string[] {
     const groups = new Map<string, string[]>();
     for (const p of patients) {
-        const error = p.error ?? "no error recorded";
-        groups.set(error, [...(groups.get(error) ?? []), p.key]);
+        const cause = causeOf(p.error ?? "no error recorded");
+        groups.set(cause, [...(groups.get(cause) ?? []), p.key]);
     }
-    const lines = [...groups].map(([error, keys]) => `- ${keys.length} × ${error}: ${keys.join(", ")}`);
+    const lines = [...groups].map(([cause, keys]) => `- ${keys.length} × ${cause}: ${keys.join(", ")}`);
     const all = [...lines, ...reverted.map((rule) => `- Reverted: ${rule}`)];
     return all.length === 0 ? ["Nothing broke that I could not put back."] : all;
 }
@@ -105,6 +112,17 @@ function prText(p: PatientRecord): string {
     return p.prNumber === undefined ? "unknown (no PR recorded)" : `#${p.prNumber} ${p.prUrl ?? ""}`.trim();
 }
 
+/** The summary line of a diff stat ("N files changed, ..."), so the per-file lines do not break the list. */
+function summaryStat(stat: string): string {
+    const lines = stat.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+    return lines.find((line) => /\bfiles? changed\b/.test(line)) ?? lines.at(-1) ?? "";
+}
+
+function diffStatText(p: PatientRecord): string {
+    const stat = p.diffStat ?? unknown("not recorded in night.json");
+    return isUnknown(stat) ? na(stat) : summaryStat(stat);
+}
+
 function healedLines(patient: PatientRecord): string[] {
     return [
         `### ${patient.key}`,
@@ -112,7 +130,7 @@ function healedLines(patient: PatientRecord): string[] {
         `- Gate: ${gateText(patient)}`,
         `- Changed lines: ${na(patient.changedLines)}`,
         `- Pin test file: ${na(patient.pinTest ?? unknown("not recorded in night.json"))}`,
-        `- Diff stat: ${na(patient.diffStat ?? unknown("not recorded in night.json"))}`,
+        `- Diff stat: ${diffStatText(patient)}`,
         `- Tirion sessions: ${sessionsText(patient.tirionSessions)}`,
         `- SonarQube: ${patient.sonarUrl ?? "unknown (no PR number recorded)"}`,
         `- PR: ${prText(patient)}`,

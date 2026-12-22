@@ -62,8 +62,8 @@ const LOG: string[] = [
 ];
 
 const SPEND: string[] = [
-    `{"at":"2026-12-21T18:46:40+00:00","task":"night","model":"anthropic:claude-haiku-5-5","usd":0.5,"input":1000,"cached":200,"output":300,"requests":3}`,
-    `{"at":"2026-12-21T19:00:00+00:00","task":"night","model":"anthropic:claude-haiku-5-5","usd":0.25,"input":500,"cached":0,"output":100,"requests":1}`,
+    `{"at":"2026-12-21T18:46:40+00:00","task":"night","model":"anthropic:claude-haiku-5-5","usd":0.5,"inputTokens":1000,"cachedInputTokens":200,"outputTokens":300,"requests":3}`,
+    `{"at":"2026-12-21T19:00:00+00:00","task":"night","model":"anthropic:claude-haiku-5-5","usd":0.25,"inputTokens":500,"cachedInputTokens":0,"outputTokens":100,"requests":1}`,
     `{"at":"2026-12-21T19:01:00+00:00","task":"night","model":"anthropic:claude-sonnet","usd":9,"input":1,"cached":0,"output":1,"requests":1}`,
 ];
 
@@ -146,6 +146,42 @@ describe("buildNightJson", () => {
         assert.equal(spend.calls, 2);
         assert.equal(spend.usd, 0.75);
         assert.equal(spend.budgetUsd, 1.5);
+    });
+
+    test("spend sums the input, cached and output tokens of the Haiku lines", async () => {
+        const spend = (await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }))).spend as Record<string, unknown>;
+        assert.equal(spend.inputTokens, 1500);
+        assert.equal(spend.cachedTokens, 200);
+        assert.equal(spend.outputTokens, 400);
+    });
+
+    test("NIGHT_WARD_ANTHROPIC_BUDGET_USD sets the budget; unset it is 1.50", async () => {
+        const before = process.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD;
+        try {
+            process.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD = "0.30";
+            const set = (await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }))).spend as Record<string, unknown>;
+            assert.equal(set.budgetUsd, 0.3);
+            delete process.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD;
+            const unset = (await buildNightJson(makeNight({ ledger: JSON.stringify({ rules: {} }) }))).spend as Record<string, unknown>;
+            assert.equal(unset.budgetUsd, 1.5);
+        } finally {
+            if (before === undefined) delete process.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD;
+            else process.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD = before;
+        }
+    });
+
+    test("sessions come from journal receipts and the spend file, without duplicates", async () => {
+        const journal = [
+            journalLine("S1", "pin", "succeeded", { status: "done", note: "pin ok", receipt: { sessionId: "s-pin", model: "claude-haiku-5-5" } }),
+            journalLine("S1", "fix", "succeeded", { status: "done", note: "fixed", receipt: { sessionId: "s-fix", model: "claude-haiku-5-5" } }),
+            journalLine("S1", "discharge", "succeeded", { status: "done", note: "merged" }),
+        ];
+        const spend = [
+            `{"at":"2026-12-21T19:00:00+00:00","task":"S1","model":"claude-haiku-5-5","sessionId":"s-fix","usd":0.1,"inputTokens":1,"cachedInputTokens":0,"outputTokens":1}`,
+            `{"at":"2026-12-21T19:05:00+00:00","task":"S2","model":"claude-haiku-5-5","sessionId":"s-spend","usd":0.1,"inputTokens":1,"cachedInputTokens":0,"outputTokens":1}`,
+        ];
+        const night = await buildNightJson(makeNight({ journal, spend, ledger: JSON.stringify({ rules: {} }) }));
+        assert.deepEqual(night.sessions, ["s-pin", "s-fix", "s-spend"]);
     });
 
     test("a missing trust-ledger.json gives unknown with a reason", async () => {

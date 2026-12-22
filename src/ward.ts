@@ -226,7 +226,7 @@ const execFileAsync = promisify(execFile);
 const WARD_LABEL = "night-ward";
 
 /** Runs one command in cwd and returns its stdout; the default for every gh and git call. */
-export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout;
+export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout.trim();
 
 interface PullRecord {
     readonly head: { readonly ref: string };

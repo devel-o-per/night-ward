@@ -623,6 +623,7 @@ foreman's recommended options.
 | 2026-12-22 15:09 | 10e1-silenced | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0293, all builds $3.0529 of $4.50 |
 | 2026-12-22 15:13 | 10e1c-silenced-gaps | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0220, all builds $3.0749 of $4.50 |
 | 2026-12-22 15:14 | 10e1c-silenced-gaps | built, on build/crew | claude-haiku-5-5 | 10e1 and 10e1c together; 499 of 501 tests, the other 2 need demo/recording/. My own 22 trial fixes: none that throws the error away counts as real, except the contrived catch (e) { e; }. $0.051 |
+| 2026-12-22 15:15 | official run | ended by itself 15:14:43 IST | - | 6 h 15 min unattended, 26 patients: 16 passed every check, 7 parked, 3 lost to the network. Handover issue refused by GitHub (too long). Evidence scanned: 9 files, 0 findings |
 
 ## Gemini usage (builds)
 

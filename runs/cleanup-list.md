@@ -35,3 +35,4 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - `revise` in `surgeon.ts` (10b2b): a revision is refused as "deleted a file" also when the first fix had already deleted that file. Rare; it costs attempts, never merges anything.
 - `failAttempt` in `skeptic.ts` (10b2b): the park reason for lint is only `lint failed: (after 3 attempts)`; the details are in the attempts file and the charts.
 - 10e1c: `silenced` calls `catch (e) { e; }` real because the body names `e`; `function () {}` handlers and catch blocks with only a comment are "not confirmed" instead of "silenced" (safe, they are never healed). An added line that starts with `++` is skipped, because the diff shows it as `+++`.
+- Handover: an issue body over 65,536 characters is refused by GitHub (HTTP 422), so run 1 has no handover issue. Shorten the issue text and link the full file.

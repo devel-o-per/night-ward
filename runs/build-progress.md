@@ -74,6 +74,10 @@ After the official run ends (15:14 IST):
 - 12:00:24 IST: finish build 14e-fresh-base-and-network, exit 0, 187 s
 - 12:00:24 IST: start tests for 14e-fresh-base-and-network (5986 MB available)
 - 12:01:25 IST: finish tests for 14e-fresh-base-and-network, exit 0, 61 s
+- 12:02:40 IST: start build 14e3-every-github-call (6108 MB available)
+- 12:04:45 IST: finish build 14e3-every-github-call, exit 0, 125 s
+- 12:04:45 IST: start tests for 14e3-every-github-call (6021 MB available)
+- 12:05:45 IST: finish tests for 14e3-every-github-call, exit 0, 60 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -387,6 +391,7 @@ foreman's recommended options.
 | 2026-12-22 11:55 | 14d-retries-pin-fix | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0705, all builds $1.9020 of $4.50 |
 | 2026-12-22 11:56 | 14d-retries-pin-fix | built, on build/crew | claude-haiku-5-5 | 317 of 319 tests; the other 2 need demo/recording/. Two sessions, $0.071 |
 | 2026-12-22 12:00 | 14e-fresh-base-and-network | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0353, all builds $1.9372 of $4.50 |
+| 2026-12-22 12:04 | 14e3-every-github-call | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0232, all builds $1.9605 of $4.50 |
 
 ## Gemini usage (builds)
 

@@ -86,3 +86,4 @@
 {"at":"2026-12-22T06:23:10+00:00","task":"14d-retries-pin-fix","model":"anthropic:claude-haiku-5-5","usd":0.046281,"input":1021293,"cached":917472,"cache_write":103755,"output":48336,"requests":24,"source":"tirion-result"}
 {"at":"2026-12-22T06:25:32+00:00","task":"14d-retries-pin-fix","model":"anthropic:claude-haiku-5-5","usd":0.024193,"input":1034906,"cached":978210,"cache_write":56630,"output":14725,"requests":25,"source":"tirion-result"}
 {"at":"2026-12-22T06:30:21+00:00","task":"14e-fresh-base-and-network","model":"anthropic:claude-haiku-5-5","usd":0.035279,"input":1033673,"cached":972449,"cache_write":61164,"output":35870,"requests":20,"source":"tirion-result"}
+{"at":"2026-12-22T06:34:41+00:00","task":"14e3-every-github-call","model":"anthropic:claude-haiku-5-5","usd":0.023238,"input":481924,"cached":418188,"cache_write":63706,"output":22201,"requests":8,"source":"tirion-result"}

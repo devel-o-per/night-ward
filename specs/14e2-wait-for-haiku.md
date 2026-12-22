@@ -1,7 +1,6 @@
-# Task 14e2: wait for Haiku, and never lose a patient to the network
+# Task 14e2: a clock that tells a dead internet from a dead model
 
-Needs 14e (`isNetworkError`, `NetworkDownError`). Create `src/lib/online.ts` and `test/online.test.ts`. Edit only `src/lib/models.ts`, `src/lib/tirion.ts`, `src/night.ts`, `src/ward.ts` and
-their tests.
+Create `src/lib/online.ts` and `test/online.test.ts`. Edit nothing else. Nothing uses the new file yet.
 
 Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
 
@@ -10,37 +9,26 @@ Write each file in several small edits (no single write over 150 lines), and do 
 ## Why
 On Dec 22 one failed health check was enough to skip Haiku for a weaker free model. It happened at least six times while the connection was dropping.
 
-## 1. Is it the internet or Haiku? (`online.ts`)
-`internetUp()` is true when GitHub or SonarQube answers a plain HTTPS request with any status within 10 seconds, on the first or second try. It sends no key.
+## What to write
+1. `internetUp(fetchFn = fetch): Promise<boolean>`: true when `https://api.github.com` or `https://sonarcloud.io` answers a plain request with any status within 10 seconds, on the first or second try. It sends no key.
+2. `waitable(reason: string): boolean`: true for a network error (`isNetworkError(new Error(reason))` from `retry.ts`), `no reply within`, and HTTP 408, 429, 5xx or 529 as a whole number in the text. False for 401, 403, `no API key in environment`, a used-up budget, and a refusal.
+3. `createOutage({ now?, sleep?, internetUp?, log?, deadline? }): Outage`, with one method
+   `ask(name: string, call: () => Promise<string | undefined>): Promise<string | undefined>`. `call` returns `undefined` when the model answered, or the reason it did not. `ask` does this:
+   - An answer: reset the clock and return `undefined`.
+   - A reason that is not `waitable`: return it at once.
+   - Internet down: wait 30 seconds and look again, for up to 15 minutes in a row, then throw `NetworkDownError`. This time does **not** count as the model being unavailable.
+   - Internet up: wait 30 seconds, add them to the unavailable time, and call again. At 10 minutes of unavailable time return the reason, so the caller may switch model.
+   - The unavailable time stays until an answer: the next `ask` after a switch calls once and returns at once if the model is still out.
+   - Never wait past `deadline`: throw `NetworkDownError`, as `withNetworkRetry` does.
+4. Log every wait, `waiting for <name>: internet down` or `waiting for <name>: <reason>`, and `<name> is back after <m> min` after an outage.
+5. `get unavailableMinutes()` gives the counted time, for the caller's log line.
 
-## 2. The rule for switching models
-1. When a health check or a Tirion session on an Anthropic route fails with a network error, no answer in time, or HTTP 429, 5xx or 529: check `internetUp()`.
-   - Internet down: wait 30 seconds and check again, for up to 15 minutes, then throw `NetworkDownError`. Do not switch model.
-   - Internet up: try the same model again every 30 seconds.
-2. Switch to a free model only when the Anthropic route has been unavailable for 10 minutes in total **while the internet was up**. Time with the internet down does
-   not count. The clock belongs to the provider and lasts until the route answers, so the next call does not wait another 10 minutes.
-3. Every later call tries Haiku first again. One answer ends the outage and resets the clock.
-4. A missing or refused key, or a used-up budget, cannot be waited out: switch at once, as today.
-5. Attempt 3 follows the same rule for Sonnet, and Haiku is asked before any free model.
-6. Before a session is repeated, put the worktree back as task 14d does for a retry. A network failure never calls `attempts.fail`.
-7. Log every wait, and every switch in both directions: `model switch: <from> -> <to>, <reason>, unavailable <m> min with the internet up`.
-   The receipt and the handover's model list name the model that did the work.
+## Tests (fake clock and a fake `internetUp`, no real waiting)
+- Internet down 14 minutes, then up: `ask` returns `undefined`. Down 15 minutes: `NetworkDownError`.
+- Out for 9 minutes with the internet up, then an answer: `undefined`. Out for 10 minutes: the reason comes back. 6 minutes up, 5 down, 3 up, then an answer: `undefined`.
+- After 10 minutes the next `ask` makes one call and no wait. An answer resets the clock.
+- `401` comes back at once.
 
-## 3. The night
-1. A patient that ends with `NetworkDownError` is not a failure: it does not count toward `failed twice tonight` or the three same failures in a row that stop the night. It
-   goes back into the plan for a later round and continues at the stage where it stopped, also when its own PR from tonight is already open.
-2. If it is still unfinished at the end and its gate was `OK`, its outcome is `passed the gate, last step failed on the network`. **It is not counted as healed.**
-3. At the start call `net.setDefaultAutoSelectFamilyAttemptTimeout(2500)`. Node gives each address only 250 ms, and connections here often need longer. Do not prefer
-   IPv4 or IPv6: measured on Dec 22, 10 of 78 IPv4 and 7 of 96 IPv6 connections failed, so either one is the other's backup.
-
-## Tests (fake clock, no real waiting)
-- Internet down 14 minutes, then up: Haiku is used, no switch, no attempt used. Down 15 minutes: `NetworkDownError`, still no switch.
-- Haiku unavailable 9 minutes with the internet up: no switch. 10 minutes: one switch, logged. 6 minutes up, 5 down, 3 up: no switch.
-- After a switch Haiku is asked first on the next call; when it answers, the switch back is logged.
-- `401` switches at once. A session that dies on the network is repeated on the same model from clean files.
-- Three patients in a row ending on the network do not stop the night. One with its own open PR and a green gate is finished in a later round without
-  repeating a finished stage.
-
-Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/online.test.ts test/models.test.ts test/tirion.test.ts test/night.test.ts test/ward.test.ts`. All must pass. Report failures honestly.
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/online.test.ts test/retry.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
 
 `test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

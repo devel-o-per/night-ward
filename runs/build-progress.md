@@ -18,7 +18,9 @@ patient or memory runs low, and logs the times below. Builds use Haiku only: a G
 handover reads. If Haiku leaves the
 same work unfinished twice, the next try goes to Sonnet 5.5 through Tirion, at most $0.40 a session; the model and the reason are logged (owner, 12:20).
 Tests that prove a safety rule are required; minor extras go to `runs/cleanup-list.md`. If `10b2` is not finished by 15:15, tell the owner what to cut for a 22:00 start.
-Allowed this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5` (every GitHub call, safety tests), `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`, in that order.
+Done this way: `15`, `14a`, `14c`, `14d`, `14e`, `14e3`, first part of `14e4`. **Order from here (owner, 12:25): `14e7`, `14e6`, `14e2`, `10b`, `10b2`, `14b`, `12a`, `10a`, `13`.** Each is split so that one part fits one Haiku session:
+`14e7`, `14e7b`, `14e7c` (SonarQube requests, which had no retry at all); `14e6`, `14e6b`; `14e2`, `14e2b`, `14e2c`; `10b`, `10b1`; `10b2`, `10b3`; `14b`, `14b2`, `14b3`; `12a`; `10a`; `13`. `14e5` (a whole night on a bad network) comes last, if there is time.
+If time gets tight, drop `13` (ts-jest) first, then `11` (memory between nights). The reviewer stays.
 The demo recording, closing PRs, the rehearsal, all installs and all real patients wait until the run has ended.
 
 After the official run ends (15:14 IST):
@@ -30,6 +32,10 @@ After the official run ends (15:14 IST):
    tethering, same phone and operator, so perhaps steadier but the same route to GitHub; (3) if the owner can arrange it, a second phone on another
    operator, or Cloudflare WARP on the laptop. Report each failure rate, GitHub's apart. After every switch check first that WSL has internet (DNS,
    HTTPS, `gh`, git over HTTPS). No data estimate is needed: the plan is unlimited on 5G.
+   **Duplicate PRs from the 12:19 restart** (owner, 12:25): once the evidence is pushed, close them unmerged with a comment naming the original PR and the cause, and list every one. The originals stay open. If a duplicate was merged, tell the owner before
+   touching its original.
+   **Report:** 16 of 26 at 11:08 is the main result. Repeats go in their own table, passed and parked, with cost and time, and their time is not counted as useful work. PRs 36, 39 and 41, if the crew completes them itself, are "finished later, after the network recovered",
+   with the time, outside the 16.
 4. **Demo first:** build `15`, cut a stretch of complete patients from today's recording into `demo/recording/`, check `npm run demo` in a clean clone,
    merge. Its test then guards every later merge.
 5. On `build/crew` only, not merged yet: `14a`, `14c`, `14d`, `14e`, `14e3`, `14e4`, `14e7`, `14e6`, `14e5`, `14e2` (network and fresh base, approved 11:05; every GitHub call, 12:05), `10b`, `10b2` (coverage is the biggest park reason so far), then `14b`. Sonnet 5.5 through Tirion:
@@ -40,7 +46,7 @@ After the official run ends (15:14 IST):
 8. `10c`, `10d`. Then `10a` and sql-formatter: install, grammar, tests under 2 minutes, lint clean, `.night-ward.json`, one real patient healed.
 9. `12a`-`12c` reviewer, **dropped if not tested by 21:00 IST**. Then `13` and ts-jest: install, `npm run build` (its Jest config
    needs `dist/`, so `.night-ward.json` lists it as generated), tests, lint, one real patient healed. **Not ready by 21:30 IST: run without it.**
-   Last, `11` memory between nights, the first to go if time gets short.
+   Last, `11` memory between nights. If time gets short, ts-jest goes first, then memory (owner, 12:25).
 10. Main green, gate OK, demo works, go/no-go. Start 22:00 IST, midnight at the latest, with its own `--runs` folder.
 
 ## Work done while the ward was quiet (guard log)

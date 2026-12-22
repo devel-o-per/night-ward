@@ -1,0 +1,29 @@
+# Task 14b3: close a PR without a green gate, keep its commits, and retry
+
+Needs 14b2 (`pool.json`). Create `src/lib/pool-close.ts` and `test/pool-close.test.ts`. Edit only `src/night.ts` and `test/helpers/fake-github.ts`.
+
+Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`.
+
+Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
+
+## What to write
+`closeForRetry(pool, options)` runs right after the pool is written, before the first patient. For each PR whose decision is `closed and retried`, in this order:
+1. Read the PR and its gate again. If it now is green on its latest commit, leave it alone and log that; `pool.json` is not changed.
+2. Comment `Closed unmerged by Night Ward: the gate was <status> on <sha8> (<failed conditions>). The fix will be retried tonight.`, unless the PR already has that comment.
+3. Close it. **Never merge it.** Never touch a PR without the label `night-ward` and the line `Issue <key>:`.
+4. Move its branch out of the way, so the retry starts from clean code and no commit is lost: create `parked/<night date>/<branch>` on the remote at the same commit, check that it is there, and only then delete the old name on the remote. Rename the local branch
+   the same way when it exists. If a worktree still uses that branch, remove the worktree first.
+5. Log `patient <key>: PR <n> closed, gate <status>; will be retried`.
+
+Every step first looks whether it is already done, so a resumed night, or a reply that was lost, goes on where it stopped and does nothing twice. All calls use `options.run` with `withNetworkRetry`. If a step fails for another reason, stop the night and name the PR.
+
+## Tests (the fake GitHub, and a real temporary repository with a local remote)
+- A red PR: one comment, closed, not merged; the new branch name has the same commit locally and on the remote, and the old name is gone.
+- A PR that is `already treated`, and one without the label, are not touched.
+- A PR that turned green in the meantime is left open.
+- A night that stops after any one of the steps and starts again ends in the same state, with one comment.
+- If the new branch name is not on the remote, the old one is not deleted.
+
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/pool-close.test.ts test/pool.test.ts test/night.test.ts test/demo.test.ts`. All must pass. In your last message go through every numbered item and every test, and say done or not done.
+
+`test/demo-recording.test.ts` fails until the foreman adds `demo/recording/`. That is expected: leave it, do not create a recording, and do not run the whole suite.

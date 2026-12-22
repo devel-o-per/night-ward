@@ -6,7 +6,7 @@ Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, na
 
 Write each file in several small edits (no single write over 150 lines), and do not delegate to sub-agents. Keep your context small: read only the functions named here. If something in this spec does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
 
-Needs 10a (`readTargetSetup`), 14b (`isTestFile`) and 10b (the coverage test's name).
+Needs 10a (`readTargetSetup`), 14b (`isTestFile`) and 10b (the coverage test's name in `coverage.ts`, which you may also edit).
 
 ## Why
 ts-jest's Jest config only runs `src/**/*.spec.ts`, so a pin test in `test/night-ward/` would never run.

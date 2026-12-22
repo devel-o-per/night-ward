@@ -19,6 +19,12 @@ until a new recording replays cleanly with it, from a clean clone.
 - **Go/no-go at 22:00.** Not ready: midnight. Still not ready at midnight: tell the owner what is missing, do not rush.
 - **15:15:** send the owner a short timeline: what is left, the time for each part, a realistic start.
 
+**Recordings and data for the video and the website (owner, 14:56).** None of this may delay the builds.
+- After today's run ends: install asciinema in user space. Record a rehearsal patient with Tirion at work, `npm run plug-drill`, one Tirion build session on this repo with its SonarQube result, and tonight the live `night.log`, read by a separate tmux window that only reads the file and never touches the crew.
+- Real output only. Waiting time may be cut if the cut is labelled. Every recording is checked for keys, tokens and the owner's email before it goes to `docs/recordings/`.
+- The evidence push includes `night.log`, `night-summary.json`, the handover files and `patients.json`: all 26 patients with PR, rule, result, and confirmed or not.
+- README: what the organisers' FAQ says about the 6 hours, with worked and watch time; and the other AI tools (Claude Code; the AI voice and artwork of the video).
+
 **Building before the run ends** (owner, 09:30): only once the log shows `ward quiet` for 15 minutes with no patient in progress. One job at a time,
 nice 10, test concurrency 2, no installs, at least 2 GB of memory available. Off limits: `~/night-ward-official`, `runs/2026-12-22/`, the `night`
 tmux session, node-casbin, its PRs and its SonarQube project. Every job goes through `.foreman/guard.py`, which stops it if the crew starts a
@@ -197,6 +203,10 @@ After the official run ends (15:14 IST):
 - 14:54:28 IST: finish build 10b3d-fixture-coverage, exit 0, 312 s
 - 14:54:28 IST: start tests for 10b3d-fixture-coverage (6046 MB available)
 - 14:55:34 IST: finish tests for 10b3d-fixture-coverage, exit 0, 66 s
+- 14:56:06 IST: start build 10b3e-record-pr-issues (6055 MB available)
+- 14:58:54 IST: finish build 10b3e-record-pr-issues, exit 0, 168 s
+- 14:58:54 IST: start tests for 10b3e-record-pr-issues (6053 MB available)
+- 15:00:01 IST: finish tests for 10b3e-record-pr-issues, exit 0, 66 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -206,6 +216,7 @@ Five services over IPv4 and IPv6 for one minute; a failure is no answer within 1
 - 11:54 second test: IPv4 failed 4 of 110 (4%), IPv6 7 of 104 (7%), all 11 of 214 (5%); 9 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 0%
 - 12:54 hourly test: IPv4 failed 4 of 109 (4%), IPv6 5 of 110 (5%), all 9 of 219 (4%); 12 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 - 13:55 hourly test: IPv4 failed 3 of 126 (2%), IPv6 0 of 140 (0%), all 3 of 266 (1%); 5 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
+- 14:55 hourly test: IPv4 failed 3 of 127 (2%), IPv6 7 of 109 (6%), all 10 of 236 (4%); 2 slower than 2 s, median connect 0.08 s; ping 8.8.8.8 loss 1.81818%
 
 ## Official run, Dec 22 (observations only; nobody touches the run)
 
@@ -587,6 +598,8 @@ foreman's recommended options.
 | 2026-12-22 14:48 | 10b3c-receipt-and-ward-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0352, all builds $2.9343 of $4.50 |
 | 2026-12-22 14:54 | 10b3d-fixture-coverage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0364, all builds $2.9707 of $4.50 |
 | 2026-12-22 14:55 | 10b3d-fixture-coverage | built, on build/crew | claude-haiku-5-5 | 10b3 to 10b3d together; 449 of 451 tests, the other 2 need demo/recording/. $0.24, of it $0.14 Sonnet. The recorded coverage night follows in 10b3e |
+| 2026-12-22 14:58 | 10b3e-record-pr-issues | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0228, all builds $2.9935 of $4.50 |
+| 2026-12-22 15:00 | 10b3e-record-pr-issues | built, on build/crew | claude-haiku-5-5 | 451 of 453 tests, the other 2 need demo/recording/. $0.023 |
 
 ## Gemini usage (builds)
 

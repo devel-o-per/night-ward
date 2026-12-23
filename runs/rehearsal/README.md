@@ -26,7 +26,7 @@ We then ran the old and the new code of the rewritten functions on generated inp
 The same comparison on the first run's fixes found more:
 
 - **PR 46**, merged by the crew in run 1, rewrote the same function and changed its answers too. The original casbin code allowed `/shelves/1/books:delete`; PR 46 is why `master` blocks it.
-- **PR 36** (`keyMatch4`, merged) and **PR 35** (`keyMatch3`, open) give different answers for a few malformed patterns such as `/{id}}`.
+- **PR 36** (`keyMatch4`, merged) and **PR 35** (`keyMatch3`, open then, merged by the owner on 23 December) give different answers for a few malformed patterns such as `/{id}}`.
 - PRs 45 and 49: none.
 
 So the crew no longer merges fixes for rules that rewrite logic. A person does.

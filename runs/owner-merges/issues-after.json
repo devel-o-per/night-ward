@@ -1,0 +1,119 @@
+{
+ "at": "2026-12-23T15:08:41+05:30",
+ "branch": "master",
+ "commit": "3048ada5e3775cf37b138bb606080236a0e089c1",
+ "analysedAt": "2026-12-23T09:36:49+0000",
+ "gate": "OK",
+ "open": 18,
+ "inSourceFiles": 4,
+ "issues": [
+  {
+   "key": "AaKYuxb--VPDTCjKO5y0",
+   "rule": "typescript:S9383",
+   "file": "src/internalEnforcer.ts",
+   "line": 279
+  },
+  {
+   "key": "AaKYuxb--VPDTCjKO5y3",
+   "rule": "typescript:S9383",
+   "file": "src/internalEnforcer.ts",
+   "line": 320
+  },
+  {
+   "key": "AaKiQe9wPz3OZibHHiLQ",
+   "rule": "typescript:S2310",
+   "file": "src/util/builtinOperators.ts",
+   "line": 332
+  },
+  {
+   "key": "AaKYuxfQ-VPDTCjKO5zA",
+   "rule": "typescript:S2201",
+   "file": "src/util/ip.ts",
+   "line": 42
+  },
+  {
+   "key": "AaKYuxg--VPDTCjKO5zd",
+   "rule": "typescript:S2187",
+   "file": "test/conformance.test.ts",
+   "line": null
+  },
+  {
+   "key": "AaKYuxgj-VPDTCjKO5zW",
+   "rule": "typescript:S2699",
+   "file": "test/enforcer.test.ts",
+   "line": 285
+  },
+  {
+   "key": "AaKYuxgj-VPDTCjKO5zX",
+   "rule": "typescript:S2699",
+   "file": "test/enforcer.test.ts",
+   "line": 420
+  },
+  {
+   "key": "AaKYuxgI-VPDTCjKO5zR",
+   "rule": "typescript:S2699",
+   "file": "test/managementAPI.test.ts",
+   "line": 35
+  },
+  {
+   "key": "AaKYuxgI-VPDTCjKO5zS",
+   "rule": "typescript:S2970",
+   "file": "test/managementAPI.test.ts",
+   "line": 37
+  },
+  {
+   "key": "AaKYuxgI-VPDTCjKO5zT",
+   "rule": "typescript:S2699",
+   "file": "test/managementAPI.test.ts",
+   "line": 40
+  },
+  {
+   "key": "AaKYuxgI-VPDTCjKO5zU",
+   "rule": "typescript:S2970",
+   "file": "test/managementAPI.test.ts",
+   "line": 42
+  },
+  {
+   "key": "AaKYuxgf-VPDTCjKO5zV",
+   "rule": "typescript:S2699",
+   "file": "test/model.test.ts",
+   "line": 396
+  },
+  {
+   "key": "AaKYuxgF-VPDTCjKO5zQ",
+   "rule": "typescript:S2699",
+   "file": "test/model/model.test.ts",
+   "line": 68
+  },
+  {
+   "key": "AaKYuxgm-VPDTCjKO5zY",
+   "rule": "typescript:S2699",
+   "file": "test/util.test.ts",
+   "line": 364
+  },
+  {
+   "key": "AaKYuxgm-VPDTCjKO5zZ",
+   "rule": "typescript:S2970",
+   "file": "test/util.test.ts",
+   "line": 365
+  },
+  {
+   "key": "AaKYuxgm-VPDTCjKO5za",
+   "rule": "typescript:S2970",
+   "file": "test/util.test.ts",
+   "line": 366
+  },
+  {
+   "key": "AaKYuxgm-VPDTCjKO5zb",
+   "rule": "typescript:S2970",
+   "file": "test/util.test.ts",
+   "line": 367
+  },
+  {
+   "key": "AaKYuxgm-VPDTCjKO5zc",
+   "rule": "typescript:S2970",
+   "file": "test/util.test.ts",
+   "line": 368
+  }
+ ]
+}

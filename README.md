@@ -82,6 +82,8 @@ Every number here is what we count after reading each fix, not what the crew say
 
 The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, 53 minutes of them work. It cost $0.38.
 
+**14 of these fixes are now on the fork's `master`, merged by the owner after review, not by the crew.** SonarQube's open issues there went from 34 to 18. [Each merge, and what was left out](runs/owner-merges/README.md)
+
 [The results in full](docs/results.md) · [what "healed" means, published before the run](runs/second-run-definition.md)
 
 ## What waits for you in the morning

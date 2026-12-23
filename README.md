@@ -66,6 +66,8 @@ PASS no step finished before the kill ran again: 4 finished steps each ran once
 PLUG DRILL PASSED
 ```
 
+`npm run plug-drill -- --all` kills the drill once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
+
 We also did it once with the real crew: [killed while Tirion was writing a fix](runs/live-plug-test/README.md). It resumed at the fix and repeated no finished step. But it lost that patient, because it did not clean up the half-finished edit. That bug is still open.
 
 Want to pull the plug yourself? [Exact steps](docs/pull-the-plug.md), for the drill and for a real run.
@@ -111,7 +113,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Point | Evidence | Check it |
 |---|---|---|
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
-| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [an Omega agent added after the nights](runs/second-opinion/README.md) |
+| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [an Omega agent added after the nights](runs/second-opinion/README.md) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](runs/night-2/2026-12-22/handover.md) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |

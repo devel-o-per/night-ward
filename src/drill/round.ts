@@ -1,4 +1,4 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -87,7 +87,7 @@ async function playRound(folder: string, children: ChildProcess[]): Promise<Roun
 }
 
 function startRound(folder: string): ChildProcess {
-    return spawn(process.execPath, [SCRIPT, folder], { stdio: "ignore" });
+    return spawn(process.execPath, [SCRIPT], { cwd: folder, stdio: "ignore" });
 }
 
 function hasExited(child: ChildProcess): boolean {
@@ -167,24 +167,24 @@ function succeededPerStep(records: JournalRecord[]): Record<string, number> {
     return counts;
 }
 
-function git(cwd: string, args: string[]): string {
-    return execFileSync("git", ["-C", cwd, ...GIT_USER, ...args], { encoding: "utf8" }).trim();
+async function git(cwd: string, args: string[]): Promise<string> {
+    return localCommand("git", ["-C", cwd, ...GIT_USER, ...args], cwd);
 }
 
 /** Makes a git repository with a bare origin and src/x.ts, pushed to main. */
-function makeTarget(folder: string): string {
+async function makeTarget(folder: string): Promise<string> {
     const origin = join(folder, "origin.git");
     const target = join(folder, "target");
     mkdirSync(folder, { recursive: true });
-    execFileSync("git", ["init", "-q", "--bare", "-b", "main", origin]);
-    execFileSync("git", ["init", "-q", "-b", "main", target]);
+    await localCommand("git", ["init", "-q", "--bare", "-b", "main", origin], folder);
+    await localCommand("git", ["init", "-q", "-b", "main", target], folder);
     mkdirSync(join(target, "src"));
     writeFileSync(join(target, "src", "x.ts"), BASE_FIX);
     writeFileSync(join(target, ".gitignore"), "node_modules/\n");
-    git(target, ["add", "."]);
-    git(target, ["commit", "-q", "-m", "init"]);
-    git(target, ["remote", "add", "origin", origin]);
-    git(target, ["push", "-q", "origin", "main"]);
+    await git(target, ["add", "."]);
+    await git(target, ["commit", "-q", "-m", "init"]);
+    await git(target, ["remote", "add", "origin", origin]);
+    await git(target, ["push", "-q", "origin", "main"]);
     return target;
 }
 
@@ -281,11 +281,9 @@ export async function runRound(folder: string): Promise<void> {
     mkdirSync(folder, { recursive: true });
     const target = join(folder, "target");
     const clock = { now: BASE };
-    await runNight({ target: existsSync(target) ? target : makeTarget(folder), hours: 1, cap: 5, date: DATE, runs: join(folder, "runs") }, depsFor(folder, clock));
+    await runNight({ target: existsSync(target) ? target : await makeTarget(folder), hours: 1, cap: 5, date: DATE, runs: join(folder, "runs") }, depsFor(folder, clock));
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === SCRIPT) {
-    const folder = process.argv[2];
-    if (folder === undefined) throw new Error("usage: round.ts <folder>");
-    await runRound(folder);
+    await runRound(process.cwd());
 }

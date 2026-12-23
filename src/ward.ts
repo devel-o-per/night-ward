@@ -2,7 +2,8 @@ import { execFile } from "node:child_process";
 import type { SkepticSonar } from "./agents/skeptic.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { branchName, linkNodeModules, operate, revise, startCommit, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, linkNodeModules, operate, patientSlug, revise, startCommit, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { readSavepoint, restoreWorktree, saveWork, type RestoreWorktree, type SavepointStep } from "./lib/savepoint.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
 import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
 import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
@@ -88,6 +89,8 @@ export interface OnePatientOptions {
     readonly compareBehaviour?: typeof compareBehaviour;
     /** How often the gate is polled while it is pending; the demo sets 1 so a replay waits no real time. */
     readonly gatePollMs?: number;
+    /** Puts a worktree back to a saved state; the real one by default, the demo passes the plain-folder version. */
+    readonly restoreWorktree?: RestoreWorktree;
 }
 
 export interface PatientState {
@@ -166,7 +169,9 @@ async function fixStage(
     state: PatientState,
     lessons: Lessons,
     attempts: Attempts,
+    restarted: boolean,
 ): Promise<StageResult> {
+    if (restarted) await putBack(options, patient, "fix", "pin", false);
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
         targetRepo: options.targetRepo,
@@ -191,10 +196,28 @@ async function fixStage(
         attempts: surgery.attempts ?? null,
         ...tirionFields(surgery.tirion),
     };
+    if (surgery.ok) saveAfterFix(options, patient, state, surgery);
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
     const reason = surgery.reason ?? "fix failed";
     await parkLesson(patient, lessons, state, "fix", reason);
     return { status: "parked", note: reason, receipt };
+}
+
+/** Puts the worktree back to the saved state, or throws when the night has no such savepoint. */
+async function putBack(options: OnePatientOptions, patient: Patient, step: "fix" | "verify", after: SavepointStep, keepCommits: boolean): Promise<void> {
+    const savepoint = readSavepoint(options.stateDir, patientSlug(patient.issueKey), after);
+    if (savepoint === undefined) throw new Error(`cannot start ${step} again: the saved state after ${after === "pin" ? "pin" : "fix"} is missing`);
+    const restore = options.restoreWorktree ?? restoreWorktree;
+    const undone = await restore(worktreePath(options.stateDir, patient), savepoint, { keepCommits });
+    const detail = undone.length === 0 ? "nothing was half-written" : `${undone.length} half-written file(s) undone: ${undone.join(", ")}`;
+    const state = after === "pin" ? "pin" : "the last finished work";
+    options.log.event("ward", `patient ${patient.issueKey} ${step} starts again after a stop: worktree put back to the state after ${state}; ${detail}`);
+}
+
+/** Saves the pin test and the fix's files as the state after fix, the savepoint a restarted verify returns to. */
+function saveAfterFix(options: OnePatientOptions, patient: Patient, state: PatientState, surgery: SurgeryReceipt): void {
+    const pinned = state.pin === undefined ? [] : [state.pin.testFile];
+    saveWork(options.stateDir, patientSlug(patient.issueKey), "work", worktreePath(options.stateDir, patient), surgery.base, [...pinned, ...surgery.changedFiles]);
 }
 
 /** Saves one lesson for a parked stage, so the next patient on this rule is told why. */
@@ -203,7 +226,17 @@ async function parkLesson(patient: Patient, lessons: Lessons, state: PatientStat
     await lessons.save({ rule: patient.rule, outcome: "parked", lesson: `${stage} parked: ${reason}`, issueKey: patient.issueKey });
 }
 
-async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons, attempts: Attempts): Promise<StageResult> {
+/** A restarted pin begins from a new worktree, since the old one may be half-made. The branch stays. */
+async function dropPinWorktree(options: OnePatientOptions, patient: Patient): Promise<void> {
+    const worktree = worktreePath(options.stateDir, patient);
+    await execFileAsync("git", ["-C", options.targetRepo, "worktree", "remove", "--force", worktree]).catch(() => undefined);
+    rmSync(worktree, { recursive: true, force: true });
+    await execFileAsync("git", ["-C", options.targetRepo, "worktree", "prune"]).catch(() => undefined);
+    options.log.event("ward", `patient ${patient.issueKey} pin starts again after a stop: its worktree was removed`);
+}
+
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons, attempts: Attempts, restarted: boolean): Promise<StageResult> {
+    if (restarted) await dropPinWorktree(options, patient);
     const rule = await options.sonar.rule(patient.rule);
     const receipt = await pin({
         targetRepo: options.targetRepo,
@@ -222,6 +255,7 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         retry: options.retry,
     });
     state.pin = receipt;
+    if (receipt.ok) saveWork(options.stateDir, patientSlug(patient.issueKey), "pin", worktreePath(options.stateDir, patient), receipt.base, [receipt.testFile]);
     const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, attempts: receipt.attempts, ...tirionFields(receipt.tirion) };
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}`, receipt: json };
     const reason = receipt.reason ?? "pin failed";
@@ -240,9 +274,9 @@ export function stageHandlers(
     const attempts = openAttempts({ file: join(options.stateDir, "attempts.jsonl"), issueKey: patient.issueKey, log: (line) => options.log.event("ward", line) });
     return {
         triage: async () => ({ status: "done", note: patient.reason, receipt: { path: patient.path, rule: patient.rule } }),
-        pin: async () => pinStage(options, patient, runner, state, lessons, attempts),
-        fix: async () => fixStage(options, patient, runner, state, lessons, attempts),
-        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous),
+        pin: async (_patient, context) => pinStage(options, patient, runner, state, lessons, attempts, context.restarted),
+        fix: async (_patient, context) => fixStage(options, patient, runner, state, lessons, attempts, context.restarted),
+        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous, context.restarted),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
 }
@@ -634,7 +668,9 @@ async function verifyStage(
     lessons: Lessons,
     attempts: Attempts,
     previous: Previous,
+    restarted: boolean,
 ): Promise<StageResult> {
+    if (restarted) await putBack(options, patient, "verify", "work", true);
     const worktree = worktreePath(options.stateDir, patient);
     const deps = skepticDeps(options);
     const sessions = sessionsOf(state, previous);

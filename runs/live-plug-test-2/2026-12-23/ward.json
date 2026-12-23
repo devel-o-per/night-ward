@@ -1,0 +1,125 @@
+{
+  "budgetMinutes": 55,
+  "cap": 15,
+  "patients": [],
+  "skipped": [
+    {
+      "issueKey": "AaKYuxg--VPDTCjKO5zd",
+      "rule": "typescript:S2187",
+      "path": "test/conformance.test.ts",
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgF-VPDTCjKO5zQ",
+      "rule": "typescript:S2699",
+      "path": "test/model/model.test.ts",
+      "line": 68,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgf-VPDTCjKO5zV",
+      "rule": "typescript:S2699",
+      "path": "test/model.test.ts",
+      "line": 396,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zZ",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 365,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5za",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 366,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zb",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 367,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zc",
+      "rule": "typescript:S2970",
+      "path": "test/util.test.ts",
+      "line": 368,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgm-VPDTCjKO5zY",
+      "rule": "typescript:S2699",
+      "path": "test/util.test.ts",
+      "line": 364,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zR",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "line": 35,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zT",
+      "rule": "typescript:S2699",
+      "path": "test/managementAPI.test.ts",
+      "line": 40,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zS",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "line": 37,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgI-VPDTCjKO5zU",
+      "rule": "typescript:S2970",
+      "path": "test/managementAPI.test.ts",
+      "line": 42,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgj-VPDTCjKO5zW",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "line": 285,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxgj-VPDTCjKO5zX",
+      "rule": "typescript:S2699",
+      "path": "test/enforcer.test.ts",
+      "line": 420,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y0",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 279,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-"
+    },
+    {
+      "issueKey": "AaKYuxb--VPDTCjKO5y3",
+      "rule": "typescript:S9383",
+      "path": "src/internalEnforcer.ts",
+      "line": 320,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c"
+    },
+    {
+      "issueKey": "AaKYuxfQ-VPDTCjKO5zA",
+      "rule": "typescript:S2201",
+      "path": "src/util/ip.ts",
+      "line": 42,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ"
+    }
+  ]
+}

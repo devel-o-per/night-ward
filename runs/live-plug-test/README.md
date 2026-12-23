@@ -20,7 +20,7 @@ We killed the real crew with `kill -9` while real Tirion was writing a fix, and 
 2. After the restart the crew did not clean that up. It took the half-finished state as its starting point, and every file that was already changed as the protected pin test.
 3. So it refused the next fix with `Surgeon changed the pin test: src/internalEnforcer.ts`. In attempts 2 and 3 the right fix was already in the file, so Tirion changed nothing, and the crew parked the patient.
 
-Nothing wrong was pushed or merged, and the patient went to a person with a reason. The reason, "Tirion changed no file", does not say what really happened. `npm run plug-drill` could not find this, because its made-up stages change no files. The bug is not fixed: no code was changed for this test or after it.
+Nothing wrong was pushed or merged, and the patient went to a person with a reason. The reason, "Tirion changed no file", does not say what really happened. `npm run plug-drill` could not find this, because its made-up stages change no files. The bug was not fixed when this test ran. **Later the same day it was fixed, and [a second test](../live-plug-test-2/README.md) healed the same patient.**
 
 **Pull request 65** was closed for the test and opened again after it. Its commit is the same as before: `2427780b1448044a184f0607336d7aa192548bb2`.
 

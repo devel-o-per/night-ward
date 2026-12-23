@@ -1,0 +1,7 @@
+PASS killed after pin had finished and before fix had finished: pin ['2026-12-23T16:53:29+05:30'], kill 2026-12-23T16:53:45+05:30, fix ['2026-12-23T16:54:33+05:30']
+PASS one RESUMED line, at fix, 2 finished steps skipped: ['2026-12-23T16:53:55+05:30 [ward] RESUMED at fix of patient 1/1; skipped 2 finished steps']
+PASS no finished step ran twice: triage started 1, finished 1, pin started 1, finished 1, fix started 2, finished 1, verify started 1, finished 1, discharge started 1, finished 1
+PASS the crew reached its night end: ['2026-12-23T16:57:09+05:30 [night] night end: 1 patients, 1 healed, 0 passed the gate but not confirmed, 0 parked, 0 failed, quiet rounds: 0']
+PASS at most one new pull request: [74]
+PASS the patient is treated normally after the restart: ['2026-12-23T16:53:55+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix starts again after a stop: worktree put back to the state after pin; 1 half-written file(s) undone: src/internalEnforcer.ts']
+PLUG TEST PASSED

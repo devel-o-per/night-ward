@@ -485,6 +485,26 @@ After the official run ends (15:14 IST):
 - 15:41:00 IST: finish build 18c-second-opinion-sort, exit 0, 46 s
 - 15:41:00 IST: start tests for 18c-second-opinion-sort (5564 MB available)
 - 15:43:43 IST: finish tests for 18c-second-opinion-sort, exit 0, 162 s
+- 16:19:52 IST: start build 20-clean-restart (5530 MB available)
+- 16:22:01 IST: finish build 20-clean-restart, exit 0, 130 s
+- 16:22:01 IST: start tests for 20-clean-restart (5525 MB available)
+- 16:24:29 IST: finish tests for 20-clean-restart, exit 0, 147 s
+- 16:24:30 IST: start build 20b-clean-restart-rest (5427 MB available)
+- 16:27:43 IST: finish build 20b-clean-restart-rest, exit 0, 193 s
+- 16:27:43 IST: start tests for 20b-clean-restart-rest (5481 MB available)
+- 16:30:10 IST: finish tests for 20b-clean-restart-rest, exit 0, 147 s
+- 16:30:18 IST: start build 20c-clean-restart-tests (5489 MB available)
+- 16:33:10 IST: finish build 20c-clean-restart-tests, exit 0, 173 s
+- 16:33:10 IST: start tests for 20c-clean-restart-tests (5506 MB available)
+- 16:35:48 IST: finish tests for 20c-clean-restart-tests, exit 0, 157 s
+- 16:36:14 IST: start build 20d-clean-restart-verify-tests (5493 MB available)
+- 16:39:26 IST: finish build 20d-clean-restart-verify-tests, exit 0, 192 s
+- 16:39:26 IST: start tests for 20d-clean-restart-verify-tests (5475 MB available)
+- 16:42:13 IST: finish tests for 20d-clean-restart-verify-tests, exit 0, 167 s
+- 16:42:33 IST: start build 21-steady-proof (5508 MB available)
+- 16:47:09 IST: finish build 21-steady-proof, exit 0, 276 s
+- 16:47:09 IST: start tests for 21-steady-proof (5491 MB available)
+- 16:50:12 IST: finish tests for 21-steady-proof, exit 0, 182 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1030,6 +1050,11 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 15:26 | 19-plug-every-stage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0255, all builds $4.7145 of $4.95 |
 | 2026-12-23 15:34 | 19b-plug-start-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0111, all builds $4.7256 of $4.95 |
 | 2026-12-23 15:40 | 18c-second-opinion-sort | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0040, all builds $4.7296 of $4.95 |
+| 2026-12-23 16:21 | 20-clean-restart | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0262, all builds $4.7557 of $4.95 |
+| 2026-12-23 16:27 | 20b-clean-restart-rest | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0249, all builds $4.7806 of $4.95 |
+| 2026-12-23 16:33 | 20c-clean-restart-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0331, all builds $4.8137 of $4.95 |
+| 2026-12-23 16:39 | 20d-clean-restart-verify-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0325, all builds $4.8463 of $4.95 |
+| 2026-12-23 16:47 | 21-steady-proof | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0274, all builds $4.8737 of $4.95 |
 
 ## Gemini usage (builds)
 

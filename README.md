@@ -68,7 +68,7 @@ PLUG DRILL PASSED
 
 `npm run plug-drill -- --all` kills the drill once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
 
-We also did it once with the real crew: [killed while Tirion was writing a fix](runs/live-plug-test/README.md). It resumed at the fix and repeated no finished step. But it lost that patient, because it did not clean up the half-finished edit. That bug is still open.
+We also killed the real crew while Tirion was writing a fix. The [first test](runs/live-plug-test/README.md) found a bug: the crew resumed, but tripped over the half-written fix and lost the patient. We fixed it. In the [second test](runs/live-plug-test-2/README.md) it cleaned up and healed the same patient.
 
 Want to pull the plug yourself? [Exact steps](docs/pull-the-plug.md), for the drill and for a real run.
 

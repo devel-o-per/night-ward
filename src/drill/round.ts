@@ -10,18 +10,20 @@ import type { GateResult, Issue, RuleInfo, SonarClient } from "../lib/sonar.ts";
 import { runNight, type NightDeps } from "../night.ts";
 import { localCommand } from "../ward.ts";
 
-const KEYS = ["PRACTICE-1", "PRACTICE-2", "PRACTICE-3"];
-const DATE = "2026-12-21";
+export const KEYS = ["PRACTICE-1", "PRACTICE-2", "PRACTICE-3"];
+export const DATE = "2026-12-21";
 const BASE = Date.parse("2026-12-21T01:00:00Z");
 const RULE_KEY = "typescript:S7773";
 const MESSAGE = "Remove this useless assignment";
 const BASE_FIX = "export const x = 1;\n";
 const HALF_FIX = "export const x = 3;\n";
-const RIGHT_FIX = "export const x = 2;\n";
-const PIN_TEST = "import { x } from \"../../src/x.ts\";\n\ntest(\"x is 1 today\", () => {\n    expect(x).toBe(1);\n});\n";
+export const RIGHT_FIX = "export const x = 2;\n";
+export const PIN_TEST = "import { x } from \"../../src/x.ts\";\n\ntest(\"x is 1 today\", () => {\n    expect(x).toBe(1);\n});\n";
 const HALF_WAIT_MS = 400;
 const WAIT_MS = 60000;
 const POLL_MS = 50;
+const FAKE_WAIT_MS = 40;
+const PIN_HALF_WAIT_MS = 100;
 const SCRIPT = fileURLToPath(import.meta.url);
 const GIT_USER = ["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"];
 const OK_GATE: GateResult = { status: "OK", conditions: [] };
@@ -38,7 +40,7 @@ export type RoundEvidence = {
 
 export type Check = { text: string; passed: boolean };
 
-type JournalRecord = { taskId: string; stepId: string; status: string };
+export type JournalRecord = { taskId: string; stepId: string; status: string };
 
 /** Pure judgement of one round drill; each check is printed as PASS or FAIL. */
 export function judgeRound(evidence: RoundEvidence): Check[] {
@@ -86,15 +88,19 @@ async function playRound(folder: string, children: ChildProcess[]): Promise<Roun
     return { total: KEYS.length, finishedAtKill, ended: endedCount(records), succeededPerStep: succeededPerStep(records), pullRequests: readLines(join(folder, "prs.txt")).length };
 }
 
-function startRound(folder: string): ChildProcess {
-    return spawn(process.execPath, [SCRIPT], { cwd: folder, stdio: "ignore" });
+export function startRound(folder: string, options: { detached?: boolean } = {}): ChildProcess {
+    return spawn(process.execPath, [SCRIPT], { cwd: folder, stdio: "ignore", detached: options.detached === true });
 }
 
-function hasExited(child: ChildProcess): boolean {
+export function journalFile(folder: string): string {
+    return join(folder, "runs", DATE, "state", "journal.jsonl");
+}
+
+export function hasExited(child: ChildProcess): boolean {
     return child.exitCode !== null || child.signalCode !== null;
 }
 
-function waitUntil(check: () => boolean, timeoutMs: number = WAIT_MS): Promise<void> {
+export function waitUntil(check: () => boolean, timeoutMs: number = WAIT_MS, pollMs: number = POLL_MS): Promise<void> {
     return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
             clearInterval(poll);
@@ -105,7 +111,7 @@ function waitUntil(check: () => boolean, timeoutMs: number = WAIT_MS): Promise<v
             clearInterval(poll);
             clearTimeout(timer);
             resolve();
-        }, POLL_MS);
+        }, pollMs);
     });
 }
 
@@ -131,12 +137,12 @@ function parseRecord(line: string): JournalRecord | undefined {
 }
 
 /** Journal lines that are unreadable, such as one mid-write, are skipped. */
-function readJournal(file: string): JournalRecord[] {
+export function readJournal(file: string): JournalRecord[] {
     if (!existsSync(file)) return [];
     return readFileSync(file, "utf8").split("\n").flatMap((line) => parseRecord(line) ?? []);
 }
 
-function readLines(file: string): string[] {
+export function readLines(file: string): string[] {
     return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((line) => line !== "") : [];
 }
 
@@ -149,7 +155,7 @@ function startedFixOrder(records: JournalRecord[]): string[] {
     return order;
 }
 
-function isEnded(record: JournalRecord): boolean {
+export function isEnded(record: JournalRecord): boolean {
     return record.stepId === "discharge" && record.status === "succeeded";
 }
 
@@ -157,7 +163,7 @@ export function endedCount(records: JournalRecord[]): number {
     return new Set(records.filter(isEnded).map((record) => record.taskId)).size;
 }
 
-function succeededPerStep(records: JournalRecord[]): Record<string, number> {
+export function succeededPerStep(records: JournalRecord[]): Record<string, number> {
     const counts: Record<string, number> = {};
     for (const record of records) {
         if (record.status !== "succeeded") continue;
@@ -196,9 +202,11 @@ function keyOf(text: string): string | undefined {
     return KEYS.find((key) => text.includes(patientSlug(key)));
 }
 
-function writePin(cwd: string, key: string): void {
+async function writePin(cwd: string, key: string): Promise<void> {
     const file = join(cwd, "test", "night-ward", `${patientSlug(key)}.test.ts`);
     mkdirSync(join(file, ".."), { recursive: true });
+    writeFileSync(file, PIN_TEST.slice(0, Math.floor(PIN_TEST.length / 2)));
+    await sleep(PIN_HALF_WAIT_MS);
     writeFileSync(file, PIN_TEST);
 }
 
@@ -214,7 +222,7 @@ function tirionFor(): TirionRunner {
     return async (call) => {
         const key = keyOf(call.cwd);
         if (key === undefined) return receipt();
-        if (call.stage === "pin") writePin(call.cwd, key);
+        if (call.stage === "pin") await writePin(call.cwd, key);
         if (call.stage === "fix") await writeFix(call.cwd);
         return receipt();
     };
@@ -236,10 +244,10 @@ function fakeSonar(): SonarClient {
 
 function skepticFor(folder: string): SkepticDeps {
     return {
-        git: { commit: async () => "", push: async () => {} },
+        git: { commit: async () => "", push: async () => { await sleep(FAKE_WAIT_MS); } },
         github: {
-            openPr: async (_worktree, branch) => openPr(folder, branch),
-            editBody: async () => {},
+            openPr: async (_worktree, branch) => { const pr = openPr(folder, branch); await sleep(FAKE_WAIT_MS); return pr; },
+            editBody: async () => { await sleep(FAKE_WAIT_MS); },
         },
         sonar: { gateStatus: async () => OK_GATE, prIssues: async () => [] },
     };
@@ -266,7 +274,7 @@ function depsFor(folder: string, clock: { now: number }): NightDeps {
         ward: {
             runTirion: tirionFor(),
             run: pullListOr(localCommand),
-            runTests: async () => ({ passed: true, output: "" }),
+            runTests: async () => { await sleep(FAKE_WAIT_MS); return { passed: true, output: "" }; },
             runLint: async () => ({ passed: true, output: "" }),
             runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 1, end: 1, hits: 1 }] }),
             skeptic: skepticFor(folder),

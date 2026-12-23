@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
 import { lessonLines, lessonSection } from "../lib/lessons.ts";
@@ -213,12 +213,33 @@ export async function linkNodeModules(targetRepo: string, worktree: string, run:
     await copyGenerated(targetRepo, worktree);
     const source = join(targetRepo, "node_modules");
     const destination = join(worktree, "node_modules");
-    if (!existsSync(source) || existsSync(destination)) return;
+    if (!existsSync(source)) return;
+    if (existsSync(destination)) {
+        if (existsSync(join(destination, COMPLETE_MARK))) return;
+        rmSync(destination, { recursive: true, force: true });
+    }
     await run("cp", ["-al", source, destination], targetRepo);
+    if (existsSync(destination)) writeFileSync(join(destination, COMPLETE_MARK), "");
+}
+
+const COMPLETE_MARK = ".night-ward-complete";
+
+/** Clears what a kill during `git worktree add` left behind, so the next try starts clean. */
+export function clearHalfMade(targetRepo: string, worktree: string, branch: string): void {
+    const gitWorktree = join(targetRepo, ".git", "worktrees", basename(worktree));
+    const locked = join(gitWorktree, "locked");
+    if (existsSync(locked) && readFileSync(locked, "utf8").startsWith("initializing")) {
+        rmSync(worktree, { recursive: true, force: true });
+        rmSync(gitWorktree, { recursive: true, force: true });
+    }
+    if (existsSync(worktree)) return;
+    rmSync(join(targetRepo, ".git", "refs", "heads", `${branch}.lock`), { force: true });
+    rmSync(join(targetRepo, ".git", "config.lock"), { force: true });
 }
 
 /** Creates the patient's worktree on its ward branch if it is missing, then links node_modules into it. */
 export async function prepareWorktree(targetRepo: string, worktree: string, branch: string, run: CommandRunner = defaultRun, retry: RetryOptions = {}): Promise<void> {
+    clearHalfMade(targetRepo, worktree, branch);
     if (!existsSync(worktree)) await addWorktree(targetRepo, worktree, branch, run, retry);
     await linkNodeModules(targetRepo, worktree, run);
 }

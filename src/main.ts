@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { randomInt } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,8 +17,10 @@ export interface DrillOptions {
     stepMs: number;
 }
 
+export type RandomArgs = { rounds: number; seed: number | undefined };
+
 export type CliOptions =
-    | { mode: "plug-drill"; all?: true }
+    | { mode: "plug-drill"; all?: true; random?: RandomArgs }
     | ({ mode: "drill" } & DrillOptions)
     | { mode: "one-patient"; targetRepo: string; stateDir: string }
     | ({ mode: "night" } & NightArgs)
@@ -25,7 +28,7 @@ export type CliOptions =
 
 export type ParseResult = { ok: true; options: CliOptions } | { ok: false; error: string };
 
-const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill [--all] | --one-patient --target <repo> --state <dir>)";
+const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill [--all | --random <1-500> [--seed <n>]] | --one-patient --target <repo> --state <dir>)";
 const DEFAULT_STATE_DIR = "state/drill";
 const DEFAULT_STEP_MS = 1500;
 const WHOLE_NUMBER = /^\d+$/;
@@ -89,6 +92,7 @@ export function parseArgs(args: string[]): ParseResult {
     if (mode === "--night") return parseNightCli(rest);
     if (mode === "--handover") return parseHandoverCli(rest);
     if (mode === "--plug-drill") {
+        if (rest[0] === "--random") return parseRandomFlags(rest.slice(1));
         if (rest.length === 0) return { ok: true, options: { mode: "plug-drill" } };
         if (rest.length === 1 && rest[0] === "--all") return { ok: true, options: { mode: "plug-drill", all: true } };
         return { ok: false, error: "--plug-drill takes no other arguments" };
@@ -97,6 +101,18 @@ export function parseArgs(args: string[]): ParseResult {
         return { ok: false, error: "Expected --drill or --plug-drill" };
     }
     return parseDrillFlags(rest);
+}
+
+const RANDOM_ERROR = "--random takes a round count from 1 to 500, then optionally --seed <0-999999999>";
+
+function parseRandomFlags(args: string[]): ParseResult {
+    const [count, flag, seedText, ...extra] = args;
+    const rounds = count !== undefined && WHOLE_NUMBER.test(count) ? Number(count) : 0;
+    if (rounds < 1 || rounds > 500) return { ok: false, error: RANDOM_ERROR };
+    if (flag === undefined) return { ok: true, options: { mode: "plug-drill", random: { rounds, seed: undefined } } };
+    const seedOk = seedText !== undefined && WHOLE_NUMBER.test(seedText) && Number(seedText) <= 999999999;
+    if (flag !== "--seed" || extra.length > 0 || !seedOk) return { ok: false, error: RANDOM_ERROR };
+    return { ok: true, options: { mode: "plug-drill", random: { rounds, seed: Number(seedText) } } };
 }
 
 function sleep(ms: number): Promise<void> {
@@ -381,6 +397,11 @@ async function main(argv: string[]): Promise<number> {
     }
     const { options } = parsed;
     if (options.mode === "plug-drill") {
+        if (options.random !== undefined) {
+            const { runRandomRounds } = await import("./drill/random.ts");
+            const seed = options.random.seed ?? randomInt(1000000000);
+            return (await runRandomRounds(options.random.rounds, seed)) ? 0 : 1;
+        }
         if (options.all === true) {
             const { runEveryStage } = await import("./drill/every-stage.ts");
             return (await runEveryStage({ startDrill, exitOf, waitUntil, succeededKeys, collectEvidence, evaluateResume })) ? 0 : 1;

@@ -30,6 +30,33 @@ function night(overrides: Partial<Night> = {}): Night {
     };
 }
 
+const REGISTRAR_LINE = "The Registrar is a model.";
+
+test("notes on each patient come after what went wrong, with the Registrar line last", () => {
+    const notes = [
+        { patient: "1", outcome: "healed", pullRequest: 76, by: "Registrar" as const, happened: "Fixed the test.", check: "Run the suite." },
+        { patient: "src/a.ts", outcome: "parked", by: "standard text" as const, happened: "Parked.", check: "Look at it." },
+    ];
+    const out = morningReport(night(), {}, notes);
+    const at = (text: string) => out.indexOf(text);
+    assert.ok(at("## What went wrong") < at("## A note on each patient"));
+    assert.ok(at("- **PR 76, healed.** Fixed the test. To do: Run the suite. (Registrar)") > at("## A note on each patient"));
+    assert.ok(at("- **src/a.ts, parked.** Parked. To do: Look at it. (standard text)") > at("(Registrar)"));
+    assert.ok(at(REGISTRAR_LINE) > at("(standard text)"));
+    assert.ok(at("Charge Nurse") > at(REGISTRAR_LINE));
+});
+
+test("standard texts only give the section without the Registrar line", () => {
+    const notes = [{ patient: "src/a.ts", outcome: "parked", by: "standard text" as const, happened: "Parked.", check: "Look at it." }];
+    const out = morningReport(night(), {}, notes);
+    assert.ok(out.includes("## A note on each patient"));
+    assert.ok(!out.includes(REGISTRAR_LINE));
+});
+
+test("without notes the report has no notes section", () => {
+    assert.ok(!morningReport(night(), {}).includes("## A note on each patient"));
+});
+
 for (let n = 1; n <= 8; n += 1) {
     test(`${n} healed PR${n === 1 ? "" : "s"} named in the merge line`, () => {
         const patients = Array.from({ length: n }, (_, i) => patient(`${i + 1}`, "healed", { prNumber: 50 + i }));

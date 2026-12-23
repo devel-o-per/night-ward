@@ -3,6 +3,7 @@ import { nurseLine } from "./nurse-line.ts";
 import { NOT_CONFIRMED } from "./review-time.ts";
 import { causeOf, timeWorkedOf, type Night } from "./render-md.ts";
 import { rewritesLogic } from "../lib/merge-rules.ts";
+import type { NoteEntry } from "../registrar/run.ts";
 
 export interface MorningLinks {
     readonly report?: string;
@@ -351,7 +352,26 @@ function linkLine(links: MorningLinks): string | undefined {
     return parts.length === 0 ? undefined : parts.join(" · ");
 }
 
-export function morningReport(night: Night, links: MorningLinks): string {
+const REGISTRAR_NOTE = "The Registrar is a model. Code checked every number, pull request and file it names, not every word.";
+
+function noteLine(note: NoteEntry): string {
+    const who = note.pullRequest === undefined ? note.patient : `PR ${note.pullRequest}`;
+    return `- **${plain(`${who}, ${note.outcome}`, 120)}.** ${plain(note.happened, 300)} To do: ${plain(note.check, 200)} (${note.by})`;
+}
+
+/** The section with a note on each patient; empty without notes, so the report stays as it was. */
+export function noteSection(notes: readonly NoteEntry[]): string[] {
+    if (notes.length === 0) return [];
+    const byRegistrar = notes.some((note) => note.by === "Registrar");
+    return [
+        "",
+        "## A note on each patient",
+        ...notes.map(noteLine),
+        ...(byRegistrar ? ["", REGISTRAR_NOTE] : []),
+    ];
+}
+
+export function morningReport(night: Night, links: MorningLinks, notes: readonly NoteEntry[] = []): string {
     const body = [
         `${isRehearsal(night) ? "REHEARSAL: " : ""}${sentenceOf(night)}`,
         "",
@@ -362,6 +382,7 @@ export function morningReport(night: Night, links: MorningLinks): string {
         "",
         "## What went wrong",
         ...wrongLines(night),
+        ...noteSection(notes),
         "",
         `Charge Nurse: *${nurseLine(night)}*`,
     ];

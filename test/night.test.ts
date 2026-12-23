@@ -205,6 +205,49 @@ describe("the night counts only confirmed fixes as healed", () => {
     });
 });
 
+function quietGithub() {
+    return { findIssue: async (): Promise<number | undefined> => undefined, createIssue: async () => {}, updateIssue: async () => {} };
+}
+
+describe("the Registrar at the end of a night", () => {
+    test("a registrar that cannot be made still leaves a registrar.json of standard text", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")]]);
+        const registrar = { make: (): undefined => { throw new Error("no key"); }, secrets: [] };
+        await runNight(args(runs), { ...f.deps, handoverGithub: quietGithub(), registrar });
+        const file = JSON.parse(readFileSync(join(nightFolder(args(runs)), "registrar.json"), "utf8")) as { notes: Array<{ by: string }> };
+        assert.ok(file.notes.every((note) => note.by === "standard text"));
+    });
+
+    test("without a registrar there is no registrar.json", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")]]);
+        await runNight(args(runs), { ...f.deps, handoverGithub: quietGithub() });
+        assert.equal(existsSync(join(nightFolder(args(runs)), "registrar.json")), false);
+    });
+
+    test("the Registrar writes after the first handover issue and before the second", async () => {
+        const runs = tempRuns();
+        const f = fixture([[issue("A")]]);
+        let writes = 0;
+        let writesAtWrite = -1;
+        const github = { findIssue: async (): Promise<number | undefined> => undefined, createIssue: async () => { writes++; }, updateIssue: async () => { writes++; } };
+        const registrar = {
+            make: () => ({
+                write: async () => {
+                    writesAtWrite = writes;
+                    return { note: { happened: "The crew changed the file.", check: "Read the change." }, inputTokens: 1, outputTokens: 1, usd: 0 };
+                },
+            }),
+            secrets: [],
+        };
+        await runNight(args(runs), { ...f.deps, handoverGithub: github, registrar });
+        assert.equal(writesAtWrite, 1);
+        assert.equal(writes, 2);
+        assert.ok(readFileSync(join(nightFolder(args(runs)), "handover.md"), "utf8").includes("The crew changed the file."));
+    });
+});
+
 function tempRuns(): string {
     const dir = mkdtempSync(join(tmpdir(), "night-test-"));
     cleanups.push(() => rmSync(dir, { recursive: true, force: true }));

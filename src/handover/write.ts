@@ -7,6 +7,7 @@ import { realHandoverGithub, upsertHandoverIssue, type HandoverGithub } from "./
 import { morningReport, type MorningLinks } from "./morning.ts";
 import { renderHtml } from "./render-html.ts";
 import { renderMarkdown, type Night } from "./render-md.ts";
+import type { NoteEntry } from "../registrar/run.ts";
 
 export type HandoverLog = (message: string) => void;
 
@@ -70,9 +71,27 @@ async function linksFor(nightDir: string): Promise<MorningLinks> {
     };
 }
 
+function isNoteEntry(value: unknown): value is NoteEntry {
+    if (typeof value !== "object" || value === null) return false;
+    const fields: Record<string, unknown> = { ...value };
+    const texts = [fields.patient, fields.outcome, fields.happened, fields.check];
+    return texts.every((text) => typeof text === "string") && (fields.by === "Registrar" || fields.by === "standard text");
+}
+
+/** The notes in registrar.json; none when it is missing or broken. */
+function notesOf(nightDir: string): NoteEntry[] {
+    try {
+        const parsed: unknown = JSON.parse(readFileSync(join(nightDir, "registrar.json"), "utf8"));
+        const notes: unknown = typeof parsed === "object" && parsed !== null && "notes" in parsed ? parsed.notes : undefined;
+        return Array.isArray(notes) ? notes.filter(isNoteEntry) : [];
+    } catch {
+        return [];
+    }
+}
+
 /** The morning report, with the push note under the links when there are any. */
-export function morningText(night: Night, links: MorningLinks): string {
-    const report = morningReport(night, links).trimEnd();
+export function morningText(night: Night, links: MorningLinks, notes: readonly NoteEntry[] = []): string {
+    const report = morningReport(night, links, notes).trimEnd();
     return links.report === undefined ? `${report}\n` : `${report}\n\n${PUSH_NOTE}\n`;
 }
 
@@ -88,7 +107,7 @@ export function issueBodyOf(morning: string): string {
 /** Writes night.json, handover.md and handover.html, then the GitHub issue; an issue failure is logged and keeps the files. */
 export async function writeHandover({ nightDir, date, github, log = console.error }: WriteHandoverOptions): Promise<void> {
     const night: Night = JSON.parse(readFileSync(await writeNightJson(nightDir), "utf8"));
-    const morning = morningText(night, await linksFor(nightDir));
+    const morning = morningText(night, await linksFor(nightDir), notesOf(nightDir));
     writeFileSync(join(nightDir, "handover.md"), renderMarkdown(night, morning));
     writeFileSync(join(nightDir, "handover.html"), renderHtml(night, morning));
     try {

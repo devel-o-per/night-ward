@@ -24,6 +24,9 @@ import { realHandoverGithub, type HandoverGithub } from "./handover/issue.ts";
 import type { RetryOptions } from "./lib/retry.ts";
 import { causeOf } from "./handover/render-md.ts";
 import { writeHandover } from "./handover/write.ts";
+import { createRegistrar, registrarProvider, type Registrar } from "./registrar/agent.ts";
+import { writeNotes } from "./registrar/run.ts";
+import { fileURLToPath } from "node:url";
 import {
     addSkipped,
     ORG,
@@ -72,6 +75,7 @@ export interface NightDeps {
     readonly ward?: WardOverrides;
     readonly openWardPrs?: OpenWardPrs;
     readonly handoverGithub?: HandoverGithub;
+    readonly registrar?: { readonly make: () => Registrar | undefined; readonly secrets: readonly string[] };
     readonly handlersFor?: (options: OnePatientOptions, patient: Patient, ledger: TrustLedger) => Record<Stage, StageHandler>;
     readonly roundPauseMs?: number;
     readonly pause?: (ms: number) => Promise<void>;
@@ -666,6 +670,30 @@ function tallyOf(outcome: Outcome, unconfirmed: boolean): Tally {
     return outcome === "discharged" && unconfirmed ? "unconfirmed" : outcome;
 }
 
+const REGISTRAR_PROMPT = fileURLToPath(new URL("../registrar/prompt.md", import.meta.url));
+
+/** The Registrar, or undefined when it cannot be made; a failure here never stops the night. */
+function registrarOf(deps: NightDeps): Registrar | undefined {
+    try {
+        return deps.registrar?.make();
+    } catch {
+        return undefined;
+    }
+}
+
+/** Writes the Registrar's notes, then the handover again so the report carries them. */
+async function writeRegistrarNotes(dir: string, deps: NightDeps, log: NightLog, handover: () => Promise<void>): Promise<void> {
+    if (deps.registrar === undefined) return;
+    await writeNotes({
+        nightDir: dir,
+        registrar: registrarOf(deps),
+        log: (line) => log.event("registrar", line),
+        budgetUsd: Number(deps.env.NIGHT_WARD_ANTHROPIC_BUDGET_USD ?? "1.50"),
+        secrets: deps.registrar.secrets,
+    });
+    await handover();
+}
+
 async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, state: string): Promise<NightSummary> {
     const log = createNightLog(join(dir, "night.log"));
     const confirm = confirmSetupFor(args, deps.env) ?? deps.ward?.confirm;
@@ -702,12 +730,14 @@ async function runLockedNight(args: NightArgs, deps: NightDeps, dir: string, sta
     };
     await runRounds(n);
     const summary = finish(n, start);
-    await writeHandover({
+    const handover = () => writeHandover({
         nightDir: dir,
         date: args.date,
         github: deps.handoverGithub ?? realHandoverGithub(first.repo, first.options.run, { ...first.options.retry, deadline: undefined }),
         log: (message) => log.event("handover", message),
     });
+    await handover();
+    await writeRegistrarNotes(dir, deps, log, handover);
     return summary;
 }
 
@@ -725,11 +755,18 @@ export async function runNight(args: NightArgs, deps: NightDeps): Promise<NightS
     }
 }
 
+/** The Registrar from ANTHROPIC_API_KEY and registrar/prompt.md; undefined without a key. */
+function registrarFrom(env: Env): Registrar | undefined {
+    const key = env.ANTHROPIC_API_KEY;
+    if (key === undefined || key.trim() === "") return undefined;
+    return createRegistrar(registrarProvider(key), readFileSync(REGISTRAR_PROMPT, "utf8"));
+}
+
 /** The `--night` command: reads the real SonarQube project from the environment and runs the night. */
 export async function runNightCommand(args: NightArgs, env: Env = process.env): Promise<number> {
     const token = env.SONAR_TOKEN;
     if (token === undefined || token.trim() === "") throw new Error("SONAR_TOKEN is not set");
     const sonarFor = (projectKey: string, retry?: RetryOptions): SonarClient => createSonarClient({ token, organization: ORG, projectKey, retry });
-    await runNight(args, { env, sonar: sonarFor(PROJECT), sonarFor, now: () => new Date() });
+    await runNight(args, { env, sonar: sonarFor(PROJECT), sonarFor, now: () => new Date(), registrar: { make: () => registrarFrom(env), secrets: secretsFromEnv(env) } });
     return 0;
 }

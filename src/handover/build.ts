@@ -219,6 +219,7 @@ export interface PatientRecord extends ReviewPatient {
     readonly ledgerChange?: string;
     readonly confirmation?: Confirmation;
     readonly error?: string;
+    readonly message?: string;
 }
 
 function numberField(value: unknown, field: string): number | undefined {
@@ -395,10 +396,12 @@ function patientOf(records: readonly JournalRecord[], events: readonly LogEvent[
     const triage = receiptOf(succeededStep(records, taskId, "triage"));
     const path = stringField(triage, "path") ?? recordedIssueFieldOf(calls, taskId, "path");
     const rule = stringField(triage, "rule") ?? recordedIssueFieldOf(calls, taskId, "rule");
+    const message = stringField(triage, "message");
     const prNumber = numberField(receiptOf(verify), "prNumber");
     return {
         ...(path === undefined ? {} : { path }),
         ...(rule === undefined ? {} : { rule }),
+        ...(message === undefined ? {} : { message }),
         ...(parked === undefined ? {} : parkedFields(parked, path, verify, calls, prNumber)),
         key: taskId,
         outcome,

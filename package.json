@@ -17,7 +17,8 @@
     "night": "node --env-file=.env src/main.ts --night",
     "gate-drill": "node --env-file-if-exists=.env src/drill/gate-drill.ts",
     "demo": "node src/demo.ts",
-    "proof": "node src/proof/main.ts"
+    "proof": "node src/proof/main.ts",
+    "second-opinion": "node --env-file-if-exists=.env src/second-opinion/main.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.2"

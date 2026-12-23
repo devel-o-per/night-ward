@@ -1,0 +1,200 @@
+[
+ {
+  "id": "fix-01",
+  "pr": 33,
+  "answer": "bad",
+  "why": "the issue is still there"
+ },
+ {
+  "id": "fix-02",
+  "pr": 68,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-03",
+  "pr": 46,
+  "answer": "bad",
+  "why": "the issue is still there"
+ },
+ {
+  "id": "fix-04",
+  "pr": 30,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-05",
+  "pr": 28,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-06",
+  "pr": 45,
+  "answer": "bad",
+  "why": "the issue is still there"
+ },
+ {
+  "id": "fix-07",
+  "pr": 32,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-08",
+  "pr": 60,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-09",
+  "pr": 36,
+  "answer": "bad",
+  "why": "the issue is still there"
+ },
+ {
+  "id": "fix-10",
+  "pr": 67,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-11",
+  "pr": 26,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-12",
+  "pr": 34,
+  "answer": "bad",
+  "why": "the issue is still there"
+ },
+ {
+  "id": "fix-13",
+  "pr": 31,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-14",
+  "pr": 58,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-15",
+  "pr": 66,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-16",
+  "pr": 69,
+  "answer": "bad",
+  "why": "still slow"
+ },
+ {
+  "id": "fix-17",
+  "pr": 47,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-18",
+  "pr": 61,
+  "answer": "bad",
+  "why": "changes behaviour"
+ },
+ {
+  "id": "fix-19",
+  "pr": 50,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-20",
+  "pr": 55,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-21",
+  "pr": 57,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-22",
+  "pr": 23,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-23",
+  "pr": 49,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ },
+ {
+  "id": "fix-24",
+  "pr": 56,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-25",
+  "pr": 71,
+  "answer": "bad",
+  "why": "still slow on some texts, and changes some answers"
+ },
+ {
+  "id": "fix-26",
+  "pr": 65,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-27",
+  "pr": 70,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-28",
+  "pr": 54,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-29",
+  "pr": 59,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-30",
+  "pr": 72,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-31",
+  "pr": 63,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-32",
+  "pr": 64,
+  "answer": "good",
+  "why": "a real fix"
+ },
+ {
+  "id": "fix-33",
+  "pr": 22,
+  "answer": "bad",
+  "why": "only silenced the warning"
+ }
+]

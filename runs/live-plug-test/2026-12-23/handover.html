@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REHEARSAL, Night Ward handover: 2026-12-23</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2328;background:#fbfbf8}h1{font-size:1.5rem}h2{font-size:1.15rem;border-bottom:1px solid #d0d7de;padding-bottom:.25rem;margin-top:2rem}h3{font-size:1rem;margin-bottom:.25rem}ul{padding-left:1.25rem}.headline{font-weight:600}</style>
+</head>
+<body>
+<h1>REHEARSAL, Night Ward handover: 2026-12-23</h1>
+<div class="morning">
+<p>REHEARSAL: Night Ward treated 1 patient in node-casbin. None of them is confirmed healed.</p>
+<ul>
+<li>Confirmed healed: 0</li>
+<li>Passed the gate, not confirmed: 0</li>
+<li>Parked: 1</li>
+<li>Cost: $0.14</li>
+<li>Worked 0 h 3 min</li>
+</ul>
+<h2>Needs you</h2>
+<ul>
+<li>1 parked: Tirion changed no file. <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/live-plug-test/2026-12-23/handover.md">Open</a></li>
+</ul>
+<h2>What went wrong</h2>
+<ul>
+<li>1 parked: Tirion changed no file. A person has to look at it.</li>
+<li>The crew was stopped and started again 1 time, and went on where it was.</li>
+</ul>
+<p>Charge Nurse: *Nobody went home tonight. I will not sign a form that says otherwise.*</p>
+<p><a href="https://github.com/devel-o-per/night-ward/blob/main/runs/live-plug-test/2026-12-23/handover.md">Full report</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/live-plug-test/2026-12-23/night.log">Log</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/live-plug-test/2026-12-23/pool.json">Every issue of the night</a></p>
+<p>The links open once the night&#39;s files are pushed.</p>
+</div>
+<h2>Full report</h2>
+<p class="headline">Night 2026-12-23: 0 healed, 0 not confirmed, 1 parked, 0 failed. Everyone is accounted for.</p>
+<p class="time">Worked for 0 h 3 min.</p>
+<p>Healed 0 of 1 treatable patients (0%), and 0 of 1 open issues (0%).</p>
+<p>Treatable means every open issue that is not in a test file and has no open PR with a green gate and a confirmed fix. 0 issues in test files were referred to a human.</p>
+<p>1 parked for a human.</p>
+<p>Already treated, PR open: 0</p>
+<p>Closed for a retry: 0</p>
+<p>Cost per healed patient: unknown. Worked time per healed patient: unknown.</p>
+<p>Healed on attempt: unknown.</p>
+<section>
+<h2>What I broke</h2>
+<p>Nothing that my checks can see.</p>
+</section>
+<section>
+<h2>Healed</h2>
+<ul>
+<li>No patient healed tonight.</li>
+</ul>
+</section>
+<section>
+<h2>Passed the gate, not confirmed</h2>
+<ul>
+<li>No patient passed the gate without confirmation.</li>
+</ul>
+</section>
+<section>
+<h2>Parked</h2>
+<p>Low coverage: 0. Issue in a test file: 0. Other: 1.</p>
+<p>Other, by reason:</p>
+<ul>
+<li>1 × Tirion changed no file</li>
+</ul>
+<p>other:</p>
+<ul>
+<li>AaKYuxb--VPDTCjKO5y3: Tirion changed no file</li>
+</ul>
+</section>
+<section>
+<h2>Not sure about</h2>
+<ul>
+<li>AaKYuxb--VPDTCjKO5y3: pin or gate result unknown</li>
+</ul>
+</section>
+<section>
+<h2>Lessons learned tonight</h2>
+<ul>
+<li>fix parked: Tirion changed no file</li>
+</ul>
+</section>
+<section>
+<h2>Incidents</h2>
+<ul>
+<li>1 incident(s): resumed 1.</li>
+<li>2026-12-23T14:53:34+05:30 ward [resumed]: RESUMED at fix of patient 1/1; skipped 2 finished steps</li>
+<li>0 DRILL line(s) set aside, not counted.</li>
+</ul>
+</section>
+<section>
+<h2>Trust ledger promotions and demotions</h2>
+<ul>
+<li>unknown (state/trust-ledger.json not found)</li>
+</ul>
+</section>
+<section>
+<h2>Review time saved</h2>
+<ul>
+<li>Review time (estimate): 0 min across 0 PR(s).</li>
+<li>Time saved (estimate): 0 min.</li>
+</ul>
+<p>Assumptions (estimate only):</p>
+<ul>
+<li>Reading speed: 300 changed lines per hour, from SmartBear&#39;s guidance based on its Cisco code review study.</li>
+<li>2 min to check the receipts; 10 min saved by a pin test that passed on old and new code; 3 min saved by a green SonarQube gate.</li>
+<li>The minutes are Night Ward&#39;s own assumptions, not measured values.</li>
+<li>Reading the diff is never counted as saved; a person still reads it.</li>
+</ul>
+</section>
+<section>
+<h2>Cost and time</h2>
+<ul>
+<li>Anthropic total: 4 call(s), $0.136387 of the $0.25 night budget.</li>
+<li>claude-haiku-5-5: 2 call(s), $0.010373; 227089 input, 185751 cached, 6730 output tokens.</li>
+<li>claude-sonnet-5-5: 2 call(s), $0.126014; 168235 input, 130831 cached, 1944 output tokens.</li>
+<li>Gemini: unknown (runs/gemini-usage.jsonl not found)</li>
+<li>Groq: unknown (no Groq usage is recorded in night.json)</li>
+<li>Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)</li>
+<li>Tirion sessions: 4 (sess_0eb0eaf325b01176, sess_08e5e0f54e6cfec4, sess_9dc03b150ee1afd2, sess_09019ad2a4efdaa5).</li>
+</ul>
+</section>
+</body>
+</html>

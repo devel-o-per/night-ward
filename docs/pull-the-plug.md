@@ -69,6 +69,7 @@ pkill -9 -x tirion      # this stops every Tirion on the machine
 - One line like `RESUMED at fix of patient 1/1; skipped 2 finished steps`.
 - No second `triage start` or `pin start` for that patient. The step that was cut off, the fix, starts again: a step that did not finish has to run again.
 - At most one new pull request for the patient.
+- If Tirion had already changed the file when you killed it, the patient ends as parked: a known bug, found in [our own live test](../runs/live-plug-test/README.md). The restart itself still works.
 - The end time does not move: the night still ends at the hour the first start set.
 
 If you start the crew twice at the same time, the second one stops with `Lock held by ...`.

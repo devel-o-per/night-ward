@@ -1,0 +1,84 @@
+2026-12-23T14:52:10+05:30 [triage] REHEARSAL pool on node-casbin: 1 open, 1 treatable, 0 in test files, 0 already treated, 0 PRs to close for a retry
+2026-12-23T14:52:21+05:30 [triage] patient AaKYuxb--VPDTCjKO5y3: old branch ward/typescript-S9383-AaKYuxb--9fae9c moved to parked/2026-12-23/ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo-6d2995
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T14:52:23+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-23T14:52:23+05:30 [triage] round 1 on node-casbin: 1 patients planned
+2026-12-23T14:52:24+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage start
+2026-12-23T14:52:24+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 triage finish
+2026-12-23T14:52:24+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 pin start
+2026-12-23T14:52:27+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y3 pin start
+2026-12-23T14:53:06+05:30 [tirion] patient AaKYuxb--VPDTCjKO5y3 attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T14:53:10+05:30 [pinner] patient AaKYuxb--VPDTCjKO5y3 pin finish: test/night-ward/AaKYuxb--9fae9c.test.ts passes on unchanged code
+2026-12-23T14:53:10+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 pin finish
+2026-12-23T14:53:10+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix start
+2026-12-23T14:53:10+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y3 fix start on ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo-6d2995
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-23T14:53:34+05:30 [triage] round 1 on node-casbin: 1 patients planned
+2026-12-23T14:53:34+05:30 [ward] RESUMED at fix of patient 1/1; skipped 2 finished steps
+2026-12-23T14:53:34+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix start
+2026-12-23T14:53:35+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y3 fix start on ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-23T14:54:15+05:30 [tirion] patient AaKYuxb--VPDTCjKO5y3 attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T14:54:15+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 attempt 1/3 failed at fix (claude-haiku-5-5): Surgeon changed the pin test: src/internalEnforcer.ts
+2026-12-23T14:54:40+05:30 [tirion] patient AaKYuxb--VPDTCjKO5y3 attempt 2/3 fix: claude-sonnet-5-5
+2026-12-23T14:54:40+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 attempt 2/3 failed at fix (claude-sonnet-5-5): Tirion changed no file
+2026-12-23T14:55:05+05:30 [tirion] patient AaKYuxb--VPDTCjKO5y3 attempt 3/3 fix: claude-sonnet-5-5
+2026-12-23T14:55:05+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 attempt 3/3 failed at fix (claude-sonnet-5-5): Tirion changed no file
+2026-12-23T14:55:05+05:30 [surgeon] patient AaKYuxb--VPDTCjKO5y3 fix finish: Tirion changed no file
+2026-12-23T14:55:05+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 fix finish
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo-6d2995
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T14:55:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-23T14:55:08+05:30 [triage] round 2 on node-casbin: 0 patients planned
+2026-12-23T14:55:08+05:30 [night] night end: 1 patients, 0 healed, 0 passed the gate but not confirmed, 1 parked, 0 failed, quiet rounds: 0
+2026-12-23T14:55:10+05:30 [handover] handover issue updated for 2026-12-23

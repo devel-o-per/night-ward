@@ -1,0 +1,6 @@
+PASS killed after pin had finished and before fix had finished: pin ['2026-12-23T14:53:10+05:30'], kill 2026-12-23T14:53:24+05:30, fix ['2026-12-23T14:55:05+05:30']
+PASS one RESUMED line, at fix, 2 finished steps skipped: ['2026-12-23T14:53:34+05:30 [ward] RESUMED at fix of patient 1/1; skipped 2 finished steps']
+PASS no finished step ran twice: triage started 1, finished 1, pin started 1, finished 1, fix started 2, finished 1, verify started 0, finished 0, discharge started 0, finished 0
+PASS the crew reached its night end: ['2026-12-23T14:55:08+05:30 [night] night end: 1 patients, 0 healed, 0 passed the gate but not confirmed, 1 parked, 0 failed, quiet rounds: 0']
+PASS at most one new pull request: []
+PLUG TEST PASSED

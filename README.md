@@ -64,6 +64,8 @@ PASS no step finished before the kill ran again: 4 finished steps each ran once
 PLUG DRILL PASSED
 ```
 
+We also did it once with the real crew: [killed while Tirion was writing a fix](runs/live-plug-test/README.md). It resumed at the fix and repeated no finished step. But it lost that patient, because it did not clean up the half-finished edit. That bug is still open.
+
 Want to pull the plug yourself? [Exact steps](docs/pull-the-plug.md), for the drill and for a real run.
 
 ## From 7 of 26 to 15 of 16 really healed

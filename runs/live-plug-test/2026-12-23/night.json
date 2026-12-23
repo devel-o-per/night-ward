@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-23",
+  "summary": {
+    "start": "2026-12-23T09:21:49.776Z",
+    "end": "2026-12-23T09:25:08.208Z",
+    "rounds": 2,
+    "patients": {
+      "discharged": 0,
+      "unconfirmed": 0,
+      "parked": 1,
+      "failed": 0
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/live-plug-test/2026-12-23/state/worktrees/1-AaKYuxb--9fae9c"
+    ],
+    "quietRounds": 0,
+    "quietMinutes": 0,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/node-casbin",
+        "patients": {
+          "discharged": 0,
+          "unconfirmed": 0,
+          "parked": 1,
+          "failed": 0
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "parkedGroup": "other",
+      "causeRecorded": true,
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "outcome": "parked",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "parkedReason": "Tirion changed no file",
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--9fae9c.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_0eb0eaf325b01176",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_08e5e0f54e6cfec4",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T14:53:34+05:30",
+      "actor": "ward",
+      "text": "RESUMED at fix of patient 1/1; skipped 2 finished steps"
+    }
+  ],
+  "drills": [],
+  "logLines": 83,
+  "sessions": [
+    "sess_0eb0eaf325b01176",
+    "sess_08e5e0f54e6cfec4",
+    "sess_9dc03b150ee1afd2",
+    "sess_09019ad2a4efdaa5"
+  ],
+  "ledger": {
+    "value": "unknown",
+    "why": "state/trust-ledger.json not found"
+  },
+  "lessonsSaved": [
+    "fix parked: Tirion changed no file"
+  ],
+  "spend": {
+    "calls": 4,
+    "usd": 0.136387,
+    "inputTokens": 395324,
+    "cachedTokens": 316582,
+    "outputTokens": 8674,
+    "budgetUsd": 0.25,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 2,
+        "usd": 0.010373,
+        "inputTokens": 227089,
+        "cachedTokens": 185751,
+        "outputTokens": 6730
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "calls": 2,
+        "usd": 0.126014,
+        "inputTokens": 168235,
+        "cachedTokens": 130831,
+        "outputTokens": 1944
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 0,
+    "savedMinutes": 0,
+    "countedPrs": 0
+  },
+  "watchedBetween": false,
+  "rates": {
+    "healed": 0,
+    "notConfirmed": 0,
+    "parked": 1,
+    "lostLastStep": 0,
+    "failed": 0,
+    "notReached": 0,
+    "rehearsal": true,
+    "treatable": 1,
+    "open": 1,
+    "treatablePercent": 0,
+    "openPercent": 0,
+    "inTestFiles": 0,
+    "alreadyTreated": [],
+    "closedForRetry": []
+  },
+  "attempts": []
+}

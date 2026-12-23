@@ -435,6 +435,14 @@ After the official run ends (15:14 IST):
 - 10:32:37 IST: finish build 16a-speed-check, exit 0, 192 s
 - 10:32:37 IST: start tests for 16a-speed-check (5562 MB available)
 - 10:34:21 IST: finish tests for 16a-speed-check, exit 0, 104 s
+- 10:35:22 IST: start build 16b-speed-in-the-ward (5534 MB available)
+- 10:39:16 IST: finish build 16b-speed-in-the-ward, exit 0, 234 s
+- 10:39:16 IST: start tests for 16b-speed-in-the-ward (5541 MB available)
+- 10:40:54 IST: finish tests for 16b-speed-in-the-ward, exit 0, 99 s
+- 10:41:25 IST: start build 16b2-speed-tests (5489 MB available)
+- 10:43:33 IST: finish build 16b2-speed-tests, exit 0, 129 s
+- 10:43:34 IST: start tests for 16b2-speed-tests (5561 MB available)
+- 10:45:17 IST: finish tests for 16b2-speed-tests, exit 0, 104 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -966,6 +974,8 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-22 23:00 | 15g-no-vm | built, on build/crew | claude-haiku-5-5 | 742 of 743, 1 skipped. Nine real PRs: every verdict as before. 90 attack tries: no file, program or connection |
 | 2026-12-23 10:32 | 16a-speed-check | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0285, all builds $4.4436 of $4.62 |
 | 2026-12-23 10:35 | 16a-speed-check | built, on build/crew | claude-haiku-5-5 | 749 of 750. Calibrated on real PRs, three rounds: 69 still slow; 37, 58, 61 fast |
+| 2026-12-23 10:39 | 16b-speed-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $4.4713 of $4.62 |
+| 2026-12-23 10:43 | 16b2-speed-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0213, all builds $4.4926 of $4.62 |
 
 ## Gemini usage (builds)
 

@@ -142,6 +142,11 @@ test("a parked reason with still there gives the unremoved-issue cause", () => {
     assert.ok(out.includes("parked: the fix did not remove the issue."));
 });
 
+test("a parked reason as slow as before gives the speed cause", () => {
+    const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "the code is as slow as before: old 12 ms, new 48 ms" })] }), {});
+    assert.ok(out.includes("parked: the fix is as slow as the old code."));
+});
+
 test("a parked reason that starts with tests failed gives the tests-failed cause", () => {
     const out = morningReport(night({ patients: [patient("1", "parked", { parkedReason: "tests failed: 3 cases" })] }), {});
     assert.ok(out.includes("parked: the tests failed with the fix."));

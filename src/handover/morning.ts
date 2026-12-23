@@ -24,6 +24,7 @@ const PARKED_CAUSES: ReadonlyArray<readonly [string, string]> = [
     ["does not import", "the test did not load the code it should test"],
     ["has not analysed", "SonarQube did not answer in time"],
     ["behaviour changed", "the fix changed what the code does"],
+    ["as slow as before", "the fix is as slow as the old code"],
     ["still there", "the fix did not remove the issue"],
 ];
 

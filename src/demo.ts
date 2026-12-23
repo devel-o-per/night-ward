@@ -8,6 +8,7 @@ import { nightFolder, runNight, type NightArgs, type NightDeps } from "./night.t
 import { realOpenWardPrs } from "./ward.ts";
 import { openPrsFromPool, POOL, replayBehaviour, seedPool } from "./lib/demo-night.ts";
 import { createReplay, loadRecording, markCheckpoint, RecordingError, type Recording } from "./lib/replay.ts";
+import type { Speed } from "./lib/speed.ts";
 
 const LABEL = "[RECORDED, OFFLINE]";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -105,6 +106,10 @@ function checkpointOnFinish(files: readonly string[]): () => void {
     };
 }
 
+async function notRecordedSpeed(): Promise<Speed> {
+    return { verdict: "fast", detail: "not part of the recorded night" };
+}
+
 async function runChild(tmp: string, dir: string): Promise<number> {
     const { meta, recording } = loadDemo(dir);
     const target = join(tmp, "target");
@@ -117,6 +122,8 @@ async function runChild(tmp: string, dir: string): Promise<number> {
     const answers = join(tmp, ANSWERS);
     const logFile = join(dir, LOG);
     const compare = existsSync(logFile) ? replayBehaviour(logFile, answers) : undefined;
+    const speedRecorded = existsSync(logFile) && /speed:/.test(readFileSync(logFile, "utf8"));
+    if (!speedRecorded) console.log("the recorded night had no speed check yet, so none is shown");
     const replay = createReplay(recording, { night: nightFolder(args), target }, { cursorFile });
     const confirm = recording.judges === undefined ? undefined : { table: recording.judges, pluginDir: "", run: replay.judge };
     const deps: NightDeps = {
@@ -126,7 +133,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         pause: clock.pause,
         openWardPrs: existsSync(join(dir, POOL)) ? async () => openPrsFromPool(join(dir, POOL)) : meta.only === undefined ? async () => [] : realOpenWardPrs(target, replay.run),
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
-        ward: { gatePollMs: 1, runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage, ...(confirm === undefined ? {} : { confirm }), ...(compare === undefined ? {} : { compareBehaviour: compare }) },
+        ward: { gatePollMs: 1, runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage, ...(confirm === undefined ? {} : { confirm }), ...(compare === undefined ? {} : { compareBehaviour: compare }), ...(speedRecorded ? {} : { compareSpeed: notRecordedSpeed }) },
     };
     const stopCheckpoints = checkpointOnFinish(compare === undefined ? [cursorFile] : [cursorFile, answers]);
     let summary;

@@ -183,6 +183,13 @@ describe("no safe fix", () => {
         assert.ok(text.includes("Fix the problem, not the warning."));
     });
 
+    test("the first chart of an S8786 patient says not to rewrite the pattern; an S9383 one does not", () => {
+        const slow = chartText({ ...PATIENT, rule: "typescript:S8786" }, { ...RULE, key: "typescript:S8786" });
+        const handled = chartText({ ...PATIENT, rule: "typescript:S9383" }, { ...RULE, key: "typescript:S9383" });
+        assert.ok(slow.includes("Do not rewrite the pattern in another form"));
+        assert.ok(!handled.includes("Do not rewrite the pattern in another form"));
+    });
+
     test("NO SAFE FIX with no changed file parks the patient after one call", async () => {
         let calls = 0;
         const runTirion: TirionRunner = async () => {

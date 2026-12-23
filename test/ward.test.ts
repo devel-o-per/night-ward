@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { branchName, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
 import type { TestRunner } from "../src/agents/pinner.ts";
 import type { SkepticDeps } from "../src/agents/skeptic.ts";
+import type { Speed, SpeedInput } from "../src/lib/speed.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { ChargeGithub } from "../src/agents/charge-nurse.ts";
 import { healthCheckFor, lineAtBase, localCommand, runOnePatient, skepticSonarFrom, skipOpenWardPrs, summaryLine, type ConfirmSetup, type OnePatientOptions } from "../src/ward.ts";
@@ -357,7 +358,7 @@ function editingWithOtherFile(): TirionRunner {
 /** An issue check whose eslint judge reports the issue only where finds(cwd) is true. */
 function judging(finds: (cwd: string) => boolean): ConfirmSetup {
     const judge = { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] };
-    const table: JudgeTable = { [ISSUE.rule]: judge, [LOGIC.rule]: judge };
+    const table: JudgeTable = { [ISSUE.rule]: judge, [LOGIC.rule]: judge, "typescript:S2310": judge, "typescript:S9383": judge };
     const run: RunCommand = async (_command, args, cwd) => {
         const found = finds(cwd);
         const messages = found ? [{ ruleId: "judge/dead-stores", line: ISSUE.line, message: "found" }] : [];
@@ -385,6 +386,39 @@ const LOGIC: Issue = { ...ISSUE, rule: "typescript:S8786" };
 const CHANGED_DETAIL = 'behaviour changed in f: for ("a") the old code gives true, the new code gives false';
 const SAME_DETAIL = "behaviour is the same on every sampled input";
 const NOT_COMPARED_DETAIL = "no function qualifies for comparison";
+
+const SLOW_TIMINGS = "still slow: old 12 ms, new 48 ms, new on twice the text 190 ms";
+const FAST_DETAIL = "twice the text no longer takes four times as long";
+
+/** Answers the speed comparisons in order, the last one repeats, and records each call. */
+function speeding(...answers: Speed[]): { compare: (input: SpeedInput) => Promise<Speed>; calls: SpeedInput[] } {
+    const queue = [...answers];
+    const calls: SpeedInput[] = [];
+    const compare = async (input: SpeedInput): Promise<Speed> => {
+        calls.push(input);
+        const next = queue.length > 1 ? queue.shift() : queue[0];
+        if (next === undefined) throw new Error("no speed answer left");
+        return next;
+    };
+    return { compare, calls };
+}
+
+/** Runs one patient of the given issue with a judge that finds the issue only in the base, and returns how many speed comparisons ran. */
+async function speedCallsFor(issue: Issue, behaviourAnswers: Behaviour[]): Promise<number> {
+    const state = tempDir("ward-state-");
+    const seeded = openLedger(join(state, "trust-ledger.json"));
+    for (let i = 0; i < 3; i++) seeded.record(issue.rule, "clean");
+    const behaviour = comparing(behaviourAnswers);
+    const speed = speeding({ verdict: "fast", detail: FAST_DETAIL });
+    const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+    await runOnePatient({ ...options(makeTarget(), state, editing(), [issue], fakeSkeptic().deps, { chargeGithub: fakeCharge().github }), confirm, compareBehaviour: behaviour.compare, compareSpeed: speed.compare });
+    return speed.calls.length;
+}
+
+/** A speed comparison that answers fast, so a gone S8786 fix is not held back by the real timing. */
+async function fastSpeed(): Promise<Speed> {
+    return { verdict: "fast", detail: "twice the text no longer takes four times as long" };
+}
 
 interface FakeBehaviour {
     readonly compare: (input: BehaviourInput) => Promise<Behaviour>;
@@ -630,7 +664,7 @@ describe("runOnePatient", () => {
         const behaviour = comparing([{ verdict: "not compared", detail: NOT_COMPARED_DETAIL }]);
         const charge = fakeCharge();
         const confirm = judging((cwd) => cwd.endsWith("-confirm"));
-        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare });
+        const result = await runOnePatient({ ...options(makeTarget(), state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare, compareSpeed: fastSpeed });
         const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; behaviour?: string } } };
         assert.equal(verify.receipt.confirmation.verdict, "gone");
         assert.equal(verify.receipt.confirmation.behaviour, NOT_COMPARED_DETAIL);
@@ -678,6 +712,66 @@ describe("runOnePatient", () => {
         const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; behaviour?: string } } };
         assert.equal(behaviour.calls.length, 1);
         assert.equal(verify.receipt.confirmation.behaviour, SAME_DETAIL);
+        assert.equal(again.outcome, "discharged");
+    });
+
+    test("a still slow fix is not healed; the next attempt that is fast is, and its chart has the timings", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const behaviour = comparing([{ verdict: "same", detail: SAME_DETAIL }, { verdict: "same", detail: SAME_DETAIL }]);
+        const speed = speeding({ verdict: "still slow", detail: SLOW_TIMINGS }, { verdict: "fast", detail: FAST_DETAIL });
+        const fixes = recordingFixes();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        const result = await runOnePatient({ ...options(makeTarget(), state, fixes.runner, [LOGIC], fakeSkeptic().deps, { chargeGithub: fakeCharge().github }), confirm, compareBehaviour: behaviour.compare, compareSpeed: speed.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; speed?: string } } };
+        assert.equal(speed.calls.length, 2);
+        assert.ok(fixes.charts[1]?.includes(SLOW_TIMINGS));
+        assert.equal(verify.receipt.confirmation.verdict, "gone");
+        assert.equal(verify.receipt.confirmation.speed, FAST_DETAIL);
+        assert.equal(result.outcome, "discharged");
+    });
+
+    test("a speed not measured leaves the confirmation unknown with the detail, and nothing merged", async () => {
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const behaviour = comparing([{ verdict: "same", detail: SAME_DETAIL }]);
+        const speed = speeding({ verdict: "not measured", detail: "not measured: the check failed" });
+        const charge = fakeCharge();
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        await runOnePatient({ ...options(makeTarget(), state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare, compareSpeed: speed.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { verdict: string; detail: string } } };
+        assert.equal(verify.receipt.confirmation.verdict, "unknown");
+        assert.equal(verify.receipt.confirmation.detail, "not measured: the check failed");
+        assert.deepEqual(charge.merges, []);
+    });
+
+    test("compareSpeed is never asked for S2310 or S9383, nor for S8786 while the behaviour changes", async () => {
+        const same: Behaviour = { verdict: "same", detail: SAME_DETAIL };
+        const changed: Behaviour = { verdict: "changed", detail: CHANGED_DETAIL };
+        assert.equal(await speedCallsFor({ ...ISSUE, rule: "typescript:S2310" }, [same]), 0);
+        assert.equal(await speedCallsFor({ ...ISSUE, rule: "typescript:S9383" }, []), 0);
+        assert.equal(await speedCallsFor(LOGIC, [changed, changed, changed]), 0);
+    });
+
+    test("after a restart the speed answer on the receipt is kept, and compareSpeed is not called again", async () => {
+        const repo = makeTarget();
+        const state = tempDir("ward-state-");
+        const seeded = openLedger(join(state, "trust-ledger.json"));
+        for (let i = 0; i < 3; i++) seeded.record(LOGIC.rule, "clean");
+        const charge = fakeCharge();
+        const failingCharge: ChargeGithub = { ...charge.github, label: async () => {
+            throw new Error("gh down");
+        } };
+        const behaviour = comparing([{ verdict: "same", detail: SAME_DETAIL }]);
+        const speed = speeding({ verdict: "fast", detail: FAST_DETAIL });
+        const confirm = judging((cwd) => cwd.endsWith("-confirm"));
+        await runOnePatient({ ...options(repo, state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: failingCharge }), confirm, compareBehaviour: behaviour.compare, compareSpeed: speed.compare });
+        const again = await runOnePatient({ ...options(repo, state, editing(), [LOGIC], fakeSkeptic().deps, { chargeGithub: charge.github }), confirm, compareBehaviour: behaviour.compare, compareSpeed: speed.compare });
+        const verify = succeededResults(state).verify as { receipt: { confirmation: { speed?: string } } };
+        assert.equal(speed.calls.length, 1);
+        assert.equal(verify.receipt.confirmation.speed, FAST_DETAIL);
         assert.equal(again.outcome, "discharged");
     });
 

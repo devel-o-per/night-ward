@@ -111,6 +111,7 @@ const GENERAL_RULES = [
 
 const RULE_NOTES = new Map<string, string>([
     ["typescript:S9383", "Handle the failure for real. Use await where the function is already async and waiting there is safe. Otherwise add a .catch that logs or passes on the error, the way this code already does it. Never use void, an empty handler or () => undefined. Do not change a public function from sync to async just to use await."],
+    ["typescript:S8786", "Do not rewrite the pattern in another form. Scan the text once, for example with indexOf or split, and keep every answer the same. The new code is timed on long texts: twice the text must not take four times as long."],
     ["typescript:S2310", "Do not change the loop counter inside a for loop in any form; i += end - i is the same as i = end. Use a while loop, or restructure the loop."],
 ]);
 

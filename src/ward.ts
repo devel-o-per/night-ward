@@ -7,8 +7,9 @@ import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type P
 import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
 import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
 import { proveTest } from "./agents/coverage-proof.ts";
-import { createConfirm, locate, parseHunks, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
+import { createConfirm, locate, parseHunks, type Confirm, type Confirmation, type Hunk, type Judge, type JudgeTable } from "./lib/confirm.ts";
 import { compareBehaviour, samplesFrom } from "./lib/behaviour.ts";
+import { compareSpeed, type Speed } from "./lib/speed.ts";
 import { rewritesLogic } from "./lib/merge-rules.ts";
 import { eslintJudge, type RunCommand } from "./lib/eslint-judge.ts";
 import {
@@ -86,6 +87,8 @@ export interface OnePatientOptions {
     readonly confirm?: ConfirmSetup;
     /** Compares the old and new behaviour of a fix to a rule that rewrites logic; the real comparison by default. */
     readonly compareBehaviour?: typeof compareBehaviour;
+    /** Times the old and new code of a fix to the slow-pattern rule; the real timing by default. */
+    readonly compareSpeed?: typeof compareSpeed;
     /** How often the gate is polled while it is pending; the demo sets 1 so a replay waits no real time. */
     readonly gatePollMs?: number;
 }
@@ -562,7 +565,14 @@ function confirmationFrom(value: unknown): Confirmation | undefined {
     if (typeof detail !== "string") return undefined;
     const judge = "judge" in value && typeof value.judge === "string" ? value.judge : undefined;
     const behaviour = "behaviour" in value && typeof value.behaviour === "string" ? value.behaviour : undefined;
-    return { verdict, detail, ...(judge === undefined ? {} : { judge }), ...(behaviour === undefined ? {} : { behaviour }) };
+    const speed = "speed" in value && typeof value.speed === "string" ? value.speed : undefined;
+    return {
+        verdict,
+        detail,
+        ...(judge === undefined ? {} : { judge }),
+        ...(behaviour === undefined ? {} : { behaviour }),
+        ...(speed === undefined ? {} : { speed }),
+    };
 }
 
 /** Checks the fix against the base in a throwaway worktree that is removed even when a judge throws. The diff names only the patient's own file. */
@@ -573,7 +583,8 @@ async function checkFix(options: OnePatientOptions, confirm: Confirm, patient: P
     if (typeof prepared !== "string") return prepared;
     try {
         const result = await confirm({ key: patient.issueKey, file: patient.path, rule: patient.rule, line: patient.line }, check, worktree, prepared);
-        return await behaviourCheck(options, patient, check, worktree, result);
+        const behaved = await behaviourCheck(options, patient, check, worktree, result);
+        return await speedCheck(options, patient, check, worktree, prepared, behaved);
     } finally {
         await removeCheck(options, check, run);
     }
@@ -587,6 +598,42 @@ async function behaviourCheck(options: OnePatientOptions, patient: Patient, chec
     options.log.event("confirm", `patient ${patient.issueKey} behaviour: ${behaviour.verdict}: ${behaviour.detail}`);
     if (behaviour.verdict === "changed") return { ...result, verdict: "still there", behaviour: behaviour.detail, detail: behaviour.detail };
     return { ...result, behaviour: behaviour.detail };
+}
+
+const SPEED_RULE = "typescript:S8786";
+type Span = [number, number];
+
+/** The changed lines of a diff, from the smallest start to the largest end, for the old and the new file. */
+function changedSpans(diff: string): { oldLines: Span; newLines: Span } | undefined {
+    const hunks = parseHunks(diff);
+    if (hunks.length === 0) return undefined;
+    const oldEnd = (h: Hunk) => h.oldStart + Math.max(h.oldCount - 1, 0);
+    const newEnd = (h: Hunk) => h.newStart + Math.max(h.newCount - 1, 0);
+    return {
+        oldLines: [Math.min(...hunks.map((h) => h.oldStart)), Math.max(...hunks.map(oldEnd))],
+        newLines: [Math.min(...hunks.map((h) => h.newStart)), Math.max(...hunks.map(newEnd))],
+    };
+}
+
+async function measureSpeed(options: OnePatientOptions, patient: Patient, check: string, worktree: string, diff: string): Promise<Speed> {
+    const spans = changedSpans(diff);
+    if (spans === undefined) return { verdict: "not measured", detail: "not measured: the diff has no changed lines" };
+    const compare = options.compareSpeed ?? compareSpeed;
+    return compare({ before: check, after: worktree, file: patient.path, ...spans });
+}
+
+function withSpeed(result: Confirmation, speed: Speed): Confirmation {
+    if (speed.verdict === "still slow") return { ...result, verdict: "still there", speed: speed.detail, detail: speed.detail };
+    if (speed.verdict === "not measured") return { ...result, verdict: "unknown", speed: speed.detail, detail: speed.detail };
+    return { ...result, speed: speed.detail };
+}
+
+/** A gone fix to the slow-pattern rule must not stay as slow: a still slow one costs an attempt, and one not measured is never healed. */
+async function speedCheck(options: OnePatientOptions, patient: Patient, check: string, worktree: string, diff: string, result: Confirmation): Promise<Confirmation> {
+    if (result.verdict !== "gone" || patient.rule !== SPEED_RULE) return result;
+    const speed = await measureSpeed(options, patient, check, worktree, diff);
+    options.log.event("confirm", `patient ${patient.issueKey} speed: ${speed.verdict}: ${speed.detail}`);
+    return withSpeed(result, speed);
 }
 
 /** The pin test's string literals as generator samples; none when the pin test is not in the worktree. */

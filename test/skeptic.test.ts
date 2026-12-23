@@ -171,6 +171,20 @@ describe("verify", () => {
         assert.match(base.bodies.at(-1) ?? "", /^Behaviour: same on 1000 inputs$/m);
     });
 
+    test("a still there confirmation that is still slow says as slow as before, with the detail", async () => {
+        const base = fakes();
+        const slow: Confirmation = { verdict: "still there", judge: "eslint", detail: "still slow: old 12 ms, new 48 ms, new on twice the text 190 ms" };
+        await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(slow).confirm }));
+        assert.match(base.revisions[0] ?? "", /as slow as before: still slow: old 12 ms, new 48 ms, new on twice the text 190 ms\./);
+    });
+
+    test("a gone confirmation with speed puts the Speed line in the PR body", async () => {
+        const base = fakes();
+        const fast: Confirmation = { ...GONE, speed: "twice the text no longer takes four times as long" };
+        await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(fast).confirm }));
+        assert.match(base.bodies.at(-1) ?? "", /^Speed: twice the text no longer takes four times as long$/m);
+    });
+
     test("gone names the judge and the commit in the PR body", async () => {
         const base = fakes();
         await verify(optionsFor(base, gatesOf(OK), passing, { confirm: confirmSeq(GONE).confirm }));

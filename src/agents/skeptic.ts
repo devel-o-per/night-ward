@@ -286,11 +286,13 @@ const NO_CHECK: Confirmation = { verdict: "unknown", detail: "no check configure
 const NO_SAFE_FIX = "no safe fix: ";
 const SILENCED_DETAIL = "the warning is gone, but";
 const BEHAVIOUR_DETAIL = "behaviour changed";
+const SLOW_DETAIL = "still slow";
 
 /** The reason for a still-there answer: the judge's finding, or the silencing detail. */
 function stillThereText(patient: Patient, result: Confirmation): string {
     if (result.detail.startsWith(SILENCED_DETAIL)) return result.detail;
     if (result.detail.startsWith(BEHAVIOUR_DETAIL)) return `The issue is gone, but your fix changes what the code does: ${result.detail}. Keep the old answer for this input and for all others.`;
+    if (result.detail.startsWith(SLOW_DETAIL)) return `The warning is gone, but the code is as slow as before: ${result.detail}. Twice the text must not take four times as long.`;
     return `The original issue is still there: ${patient.rule} at line ${patient.line}: ${patient.message}. Your fix did not remove it.`;
 }
 
@@ -305,7 +307,9 @@ async function confirmProblem(options: VerifyOptions, state: RunState): Promise<
 function confirmationLine(state: RunState): string {
     const line = checkLine(state);
     const behaviour = state.confirmation?.behaviour;
-    return behaviour === undefined ? line : `${line}\nBehaviour: ${behaviour}`;
+    const speed = state.confirmation?.speed;
+    const withBehaviour = behaviour === undefined ? line : `${line}\nBehaviour: ${behaviour}`;
+    return speed === undefined ? withBehaviour : `${withBehaviour}\nSpeed: ${speed}`;
 }
 
 function checkLine(state: RunState): string {

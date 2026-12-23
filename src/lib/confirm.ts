@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { silenced, type SilencedInput } from "./silenced.ts";
 
-export type Confirmation = { verdict: "gone" | "still there" | "unknown"; judge?: string; detail: string; behaviour?: string };
+export type Confirmation = { verdict: "gone" | "still there" | "unknown"; judge?: string; detail: string; behaviour?: string; speed?: string };
 export type Finding = { line: number; message: string };
 export type Judge = {
     name: string;

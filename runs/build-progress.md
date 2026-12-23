@@ -505,6 +505,19 @@ After the official run ends (15:14 IST):
 - 16:47:09 IST: finish build 21-steady-proof, exit 0, 276 s
 - 16:47:09 IST: start tests for 21-steady-proof (5491 MB available)
 - 16:50:12 IST: finish tests for 21-steady-proof, exit 0, 182 s
+- 17:26:24 IST: start build 22-unfinished-patient-with-pr (5308 MB available)
+- 17:29:39 IST: finish build 22-unfinished-patient-with-pr, exit 0, 194 s
+- 17:29:39 IST: start tests for 22-unfinished-patient-with-pr (5308 MB available)
+- 17:32:53 IST: finish tests for 22-unfinished-patient-with-pr, exit 0, 195 s
+- 17:34:22 IST: start build 23-proof-evening-shift (5305 MB available)
+- 17:38:39 IST: finish build 23-proof-evening-shift, exit 0, 257 s
+- 17:38:39 IST: start tests for 23-proof-evening-shift (5308 MB available)
+- 17:41:37 IST: finish tests for 23-proof-evening-shift, exit 0, 178 s
+- 18:08:17 IST: start build 24-registrar (5300 MB available)
+- 18:10:50 IST: finish build 24-registrar, exit 0, 153 s
+- 18:10:50 IST: start tests for 24-registrar (5292 MB available)
+- 18:13:43 IST: finish tests for 24-registrar, exit 0, 173 s
+- 18:13:57 IST: start build 24b-registrar-connected (5470 MB available)
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1055,6 +1068,9 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 16:33 | 20c-clean-restart-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0331, all builds $4.8137 of $4.95 |
 | 2026-12-23 16:39 | 20d-clean-restart-verify-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0325, all builds $4.8463 of $4.95 |
 | 2026-12-23 16:47 | 21-steady-proof | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0274, all builds $4.8737 of $4.95 |
+| 2026-12-23 17:29 | 22-unfinished-patient-with-pr | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0335, all builds $4.9072 of $5.05 |
+| 2026-12-23 17:38 | 23-proof-evening-shift | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0226, all builds $4.9297 of $5.05 |
+| 2026-12-23 18:10 | 24-registrar | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0261, all builds $4.9558 of $5.05 |
 
 ## Gemini usage (builds)
 

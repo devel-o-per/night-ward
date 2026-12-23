@@ -26,3 +26,17 @@ All of them. The five that matter most are in the [README](../README.md).
 - A model writes the pin tests, so a weak pin test could still pass. Code checks that it passes, not that it is a good test.
 - PR 70, counted as healed, is still slow when a text starts with a line break. PR 71 is not counted. [The measurements](../runs/follow-up/README.md).
 - The SonarQube organization is fixed in the code (`ORG` in `src/ward.ts`). To use the crew with another organization, change that line.
+
+## What `npm run proof` can and cannot show
+
+It builds the old and the new node-casbin from [files copied from git](../proof/README.md), and runs both on your machine.
+
+- **After a watcher error, the rule is saved to storage but not active in memory.** The fixes make sure that the caller hears about the error. They do not undo the save. The program that made the change does not use the new rule until it loads its rules again.
+- **node-casbin's comment says "error intentionally ignored", but the old code did not ignore it.** Nobody handled the rejected promise, and Node stops the program for that by default. A program that has its own handler for unhandled rejections, or an old Node version, would behave differently. A watcher that throws at once, without a promise, was not tested.
+- **The bug behind PR 57 only shows with a plain watcher** (`setWatcher`). With an extended one (`setWatcherEx`) the old code already passed the error on.
+- **Slow patterns are timed on seven kinds of repeated text** (two for PR 58), once with whole pieces and once cut in the middle of a piece in every possible place. A piece of one character cannot be cut. A slow text of another kind would be missed.
+- **The old code of PR 72 is slow in the whole series only,** on `{` repeated. In the cut series neither the old nor the new code is slow, so that series only shows that the fix added nothing slow.
+- **PR 70 is still slow when a text starts with a line break.** The proof prints this every time, and it does not change the verdict.
+- **For the rewrites (PRs 59, 60, 63, 68) nothing was visibly broken before.** SonarQube called the code confusing. So the proof checks that the confusing part is gone, and that old and new give the same answers on hundreds of thousands of made-up inputs or more. That is strong evidence, not a mathematical proof.
+- It checks the problem each fix was made for, not everything else in node-casbin.
+- Its first version cut the texts so that the end differed from size to size. It counted 14 of 16, because the times of PR 70's old code grew unevenly. The two separate series replaced that.

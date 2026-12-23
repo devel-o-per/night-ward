@@ -1,0 +1,20 @@
+{
+  "notes": [
+    {
+      "patient": "AaKb0yzxTtsnAsfzzGZt",
+      "outcome": "healed",
+      "pullRequest": 3,
+      "by": "Registrar",
+      "happened": "Rule typescript:S7727 in src/lexer/disambiguateTokens.ts flagged a function passed directly to .map. The first model stopped with exit 1, and a second model made a one-line fix. The crew's checks passed and the issue is reported gone. Outcome: healed.",
+      "check": "Review PR 3, the one-line change in src/lexer/disambiguateTokens.ts, which is still open and waiting for review, and decide whether to merge it."
+    },
+    {
+      "patient": "AaKb0yzxTtsnAsfzzGZu",
+      "outcome": "healed",
+      "pullRequest": 4,
+      "by": "Registrar",
+      "happened": "A lint issue (typescript:S7727) in src/lexer/disambiguateTokens.ts, which passes funcNameToIdent straight to .map, was healed in PR 4 with a one-line change. The fix was stopped once and restarted with nothing half-written. The crew's checks passed and eslint went from 6 to 5 findings.",
+      "check": "Review PR 4, which changes src/lexer/disambiguateTokens.ts and is still open and waiting for review, and the test test/night-ward/AaKb0yzx-a7ac04.test.ts, which passes on the unchanged code."
+    }
+  ]
+}

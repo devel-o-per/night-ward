@@ -17,7 +17,7 @@
 | Alone, nobody touched it | [7 h 0 min](runs/night-2/README.md) at night and [6 h 15 min](runs/2026-12-22/README.md) by day |
 | Really fixed | [15 of 16 patients](docs/results.md), rechecked by `npm run proof` |
 | Merged after review | [18 fixes](runs/owner-merges/README.md). Open SonarQube issues: 34 to 14, none left in source files |
-| The real crew, killed 9 times | [No finished step ran twice](docs/results.md#live-tests-with-a-kill-23-december). Three restart bugs found and fixed |
+| The real crew, killed 10 times | [No finished step ran twice](docs/results.md#live-tests-with-a-kill-23-december). Three restart bugs found and fixed |
 | A second project | [Did not finish in time](runs/second-project/README.md): 2 of 5 patients healed |
 | Omega | [Five roles](#the-crew) with saved progress, and the Registrar agent, which worked in [evening shift 2](runs/evening-shift-2/README.md#the-registrar) |
 | In the morning | [The morning report](https://devel-o-per.github.io/night-ward/morning.html) |
@@ -72,7 +72,7 @@ npm run plug-drill   # kills the crew halfway, twice; checks that nothing is los
 
 We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient to a half-written fix. After a fix, the [second test](runs/live-plug-test-2/README.md) healed it.
 
-Then came two evening shifts, each with three patients and three kills. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. In [shift 2](runs/evening-shift-2/README.md) that was fixed, but another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
+Then came two evening shifts, each with three patients and three kills. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. In [shift 2](runs/evening-shift-2/README.md) that was fixed, but another bug lost one patient. That is fixed too: in [a later live test](runs/fix-step-test/README.md) the crew survived such a kill.
 
 [Pull the plug yourself](docs/pull-the-plug.md)
 

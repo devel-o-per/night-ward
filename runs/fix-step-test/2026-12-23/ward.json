@@ -1,0 +1,62 @@
+{
+  "budgetMinutes": 15,
+  "cap": 9,
+  "patients": [],
+  "skipped": [
+    {
+      "issueKey": "AaKb0y2cTtsnAsfzzGZ1",
+      "rule": "typescript:S2187",
+      "path": "test/db2i.test.ts",
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ2",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1714,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ3",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1717,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ4",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1724,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0yzxTtsnAsfzzGZt",
+      "rule": "typescript:S7727",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "line": 25,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7727-AaKb0yzx-73d0d4"
+    },
+    {
+      "issueKey": "AaKb0y1mTtsnAsfzzGZy",
+      "rule": "typescript:S8786",
+      "path": "src/languages/clickhouse/clickhouse.formatter.ts",
+      "line": 268,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601"
+    },
+    {
+      "issueKey": "AaKb0yzxTtsnAsfzzGZu",
+      "rule": "typescript:S7727",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "line": 26,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S7727-AaKb0yzx-a7ac04"
+    },
+    {
+      "issueKey": "AaKb0y2KTtsnAsfzzGZz",
+      "rule": "typescript:S2310",
+      "path": "src/languages/bigquery/bigquery.formatter.ts",
+      "line": 235,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S2310-AaKb0y2K-20c98a"
+    }
+  ]
+}

@@ -203,3 +203,9 @@
 {"at":"2026-12-23T13:53:59+00:00","task":"26-round-drill","model":"anthropic:claude-haiku-5-5","usd":0.018521,"input":224519,"cached":184695,"cache_write":39798,"output":23416,"requests":7,"source":"tirion-result"}
 {"at":"2026-12-23T13:55:05+00:00","task":"26b-round-drill-lost","model":"anthropic:claude-haiku-5-5","usd":0.003106,"input":76881,"cached":65062,"cache_write":11805,"output":1968,"requests":4,"source":"tirion-result"}
 {"at":"2026-12-23T14:00:34+00:00","task":"26c-round-drill-gate","model":"anthropic:claude-haiku-5-5","usd":0.004799,"input":67621,"cached":50145,"cache_write":17464,"output":4238,"requests":3,"source":"tirion-result"}
+{"at":"2026-12-23T14:57:32+00:00","task":"27-random-kills","model":"anthropic:claude-haiku-5-5","usd":0.026909,"input":248368,"cached":187750,"cache_write":60598,"output":34922,"requests":6,"source":"tirion-result"}
+{"at":"2026-12-23T15:01:18+00:00","task":"27b-random-kills-runner","model":"anthropic:claude-haiku-5-5","usd":0.022554,"input":380463,"cached":333606,"cache_write":46823,"output":26754,"requests":9,"source":"tirion-result"}
+{"at":"2026-12-23T15:04:52+00:00","task":"28-second-target","model":"anthropic:claude-haiku-5-5","usd":0.022248,"input":427461,"cached":376471,"cache_write":50952,"output":24248,"requests":10,"source":"tirion-result"}
+{"at":"2026-12-23T15:10:45+00:00","task":"27c-half-made-folders","model":"anthropic:claude-haiku-5-5","usd":0.006212,"input":37169,"cached":27452,"cache_write":9709,"output":9454,"requests":2,"source":"tirion-result"}
+{"at":"2026-12-23T15:13:10+00:00","task":"27d-mark-only-a-real-copy","model":"anthropic:claude-haiku-5-5","usd":0.00213,"input":52823,"cached":43662,"cache_write":9149,"output":1111,"requests":3,"source":"tirion-result"}
+{"at":"2026-12-23T15:19:06+00:00","task":"29-demo-end","model":"anthropic:claude-haiku-5-5","usd":0.014223,"input":251489,"cached":217798,"cache_write":33661,"output":15699,"requests":8,"source":"tirion-result"}

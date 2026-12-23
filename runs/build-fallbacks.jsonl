@@ -54,3 +54,9 @@
 {"at":"2026-12-23T13:53:59+00:00","source":"build","event":"stall","task":"26-round-drill","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0185, at the $0.030 limit: stopped for the owner"}
 {"at":"2026-12-23T13:55:05+00:00","source":"build","event":"stall","task":"26b-round-drill-lost","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0031, at the $0.030 limit: stopped for the owner"}
 {"at":"2026-12-23T14:00:34+00:00","source":"build","event":"stall","task":"26c-round-drill-gate","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0048, at the $0.030 limit: stopped for the owner"}
+{"at":"2026-12-23T14:57:32+00:00","source":"build","event":"stall","task":"27-random-kills","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0269, at the $0.045 limit: stopped for the owner"}
+{"at":"2026-12-23T15:01:19+00:00","source":"build","event":"stall","task":"27b-random-kills-runner","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0226, at the $0.035 limit: stopped for the owner"}
+{"at":"2026-12-23T15:04:52+00:00","source":"build","event":"stall","task":"28-second-target","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0222, at the $0.050 limit: stopped for the owner"}
+{"at":"2026-12-23T15:10:45+00:00","source":"build","event":"stall","task":"27c-half-made-folders","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0062, at the $0.0105 limit: stopped for the owner"}
+{"at":"2026-12-23T15:13:10+00:00","source":"build","event":"stall","task":"27d-mark-only-a-real-copy","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0021, at the $0.0043 limit: stopped for the owner"}
+{"at":"2026-12-23T15:19:06+00:00","source":"build","event":"stall","task":"29-demo-end","model":"anthropic:claude-haiku-5-5","reason":"build cost $0.0142, at the $0.028 limit: stopped for the owner"}

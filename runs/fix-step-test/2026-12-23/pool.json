@@ -1,0 +1,22 @@
+{
+  "decidedAt": "2026-12-23T16:14:05.654Z",
+  "rehearsal": true,
+  "definition": "Treatable: every open issue that is not in a test file, unless it already has an open Night Ward PR whose gate is OK on the PR's latest commit and whose fix is confirmed when the run starts. An issue whose open PR has a red, pending or missing gate, or a fix that failed or was not confirmed, is treatable. (Full text: runs/second-run-definition.md.)",
+  "issues": [
+    {
+      "key": "AaKb0yzxTtsnAsfzzGZt",
+      "rule": "typescript:S7727",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "target": "sql-formatter",
+      "class": "treatable"
+    },
+    {
+      "key": "AaKb0yzxTtsnAsfzzGZu",
+      "rule": "typescript:S7727",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "target": "sql-formatter",
+      "class": "treatable"
+    }
+  ],
+  "openPrs": []
+}

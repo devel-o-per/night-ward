@@ -1,0 +1,6 @@
+PASS one kill during the fix step of the second patient: 21:56:15 fix of AaKb0yzxTtsnAsfzzGZu
+PASS no finished step ran again: 10 finished steps, each ran once to its end
+PASS no patient is lost: 2 planned, 2 came to an end (healed or parked)
+PASS no duplicate pull requests: {4: 'fix(typescript:S7727): Do not pass funct', 3: 'fix(typescript:S7727): Do not pass funct'}
+PASS the crew reached its own end by 22:15: ['2026-12-23T21:59:32+05:30 [night] night end: 1 patients, 1 healed, 0 passed the gate but not confirmed, 0 parked, 0 failed, quiet rounds: 0']
+FIX STEP TEST PASSED

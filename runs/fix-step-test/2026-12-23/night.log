@@ -1,0 +1,57 @@
+2026-12-23T21:44:09+05:30 [triage] REHEARSAL pool on sql-formatter: 2 open, 2 treatable, 0 in test files, 0 already treated, 0 PRs to close for a retry
+2026-12-23T21:44:11+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601
+2026-12-23T21:44:11+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKb0y2K-20c98a
+2026-12-23T21:44:11+05:30 [triage] round 1 on sql-formatter: 2 patients planned
+2026-12-23T21:44:12+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt triage start
+2026-12-23T21:44:12+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt triage finish
+2026-12-23T21:44:12+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt pin start
+2026-12-23T21:44:14+05:30 [pinner] patient AaKb0yzxTtsnAsfzzGZt pin start
+2026-12-23T21:45:45+05:30 [tirion] {"at":"2026-12-23T21:45:45+05:30","source":"crew","event":"switch","task":"AaKb0yzxTtsnAsfzzGZt","model":"claude-haiku-5-5","reason":"exit 1","to":"poolside/laguna-xs-2.1"}
+2026-12-23T21:52:25+05:30 [tirion] patient AaKb0yzxTtsnAsfzzGZt attempt 1/3 pin: poolside/laguna-xs-2.1
+2026-12-23T21:52:32+05:30 [pinner] patient AaKb0yzxTtsnAsfzzGZt pin finish: test/night-ward/AaKb0yzx-73d0d4.test.ts passes on unchanged code
+2026-12-23T21:52:32+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt pin finish
+2026-12-23T21:52:32+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt fix start
+2026-12-23T21:52:33+05:30 [surgeon] patient AaKb0yzxTtsnAsfzzGZt fix start on ward/typescript-S7727-AaKb0yzx-73d0d4
+2026-12-23T21:53:01+05:30 [tirion] patient AaKb0yzxTtsnAsfzzGZt attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T21:53:01+05:30 [surgeon] patient AaKb0yzxTtsnAsfzzGZt fix finish: changed src/lexer/disambiguateTokens.ts
+2026-12-23T21:53:01+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt fix finish
+2026-12-23T21:53:01+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt verify start
+2026-12-23T21:53:35+05:30 [confirm] patient AaKb0yzxTtsnAsfzzGZt issue check: gone, eslint: 5 finding(s) after the fix, 6 before
+2026-12-23T21:55:22+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt verify finish
+2026-12-23T21:55:22+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt discharge start
+2026-12-23T21:55:24+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt discharge finish
+2026-12-23T21:55:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu triage start
+2026-12-23T21:55:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu triage finish
+2026-12-23T21:55:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu pin start
+2026-12-23T21:55:27+05:30 [pinner] patient AaKb0yzxTtsnAsfzzGZu pin start
+2026-12-23T21:56:01+05:30 [tirion] patient AaKb0yzxTtsnAsfzzGZu attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T21:56:09+05:30 [pinner] patient AaKb0yzxTtsnAsfzzGZu pin finish: test/night-ward/AaKb0yzx-a7ac04.test.ts passes on unchanged code
+2026-12-23T21:56:09+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu pin finish
+2026-12-23T21:56:09+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu fix start
+2026-12-23T21:56:10+05:30 [surgeon] patient AaKb0yzxTtsnAsfzzGZu fix start on ward/typescript-S7727-AaKb0yzx-a7ac04
+2026-12-23T21:56:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt skipped: open Night Ward PR waiting for review: ward/typescript-S7727-AaKb0yzx-73d0d4
+2026-12-23T21:56:25+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601
+2026-12-23T21:56:25+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKb0y2K-20c98a
+2026-12-23T21:56:25+05:30 [triage] round 1 on sql-formatter: 1 patients planned
+2026-12-23T21:56:25+05:30 [ward] RESUMED at fix of patient 1/1; skipped 2 finished steps
+2026-12-23T21:56:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu fix start
+2026-12-23T21:56:25+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu fix starts again after a stop: worktree put back to the state after pin; nothing was half-written
+2026-12-23T21:56:26+05:30 [surgeon] patient AaKb0yzxTtsnAsfzzGZu fix start on ward/typescript-S7727-AaKb0yzx-a7ac04
+2026-12-23T21:57:00+05:30 [tirion] patient AaKb0yzxTtsnAsfzzGZu attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T21:57:00+05:30 [surgeon] patient AaKb0yzxTtsnAsfzzGZu fix finish: changed src/lexer/disambiguateTokens.ts
+2026-12-23T21:57:00+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu fix finish
+2026-12-23T21:57:00+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu verify start
+2026-12-23T21:57:39+05:30 [confirm] patient AaKb0yzxTtsnAsfzzGZu issue check: gone, eslint: 5 finding(s) after the fix, 6 before
+2026-12-23T21:59:26+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu verify finish
+2026-12-23T21:59:26+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu discharge start
+2026-12-23T21:59:31+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu discharge finish
+2026-12-23T21:59:32+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZt skipped: open Night Ward PR waiting for review: ward/typescript-S7727-AaKb0yzx-73d0d4
+2026-12-23T21:59:32+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601
+2026-12-23T21:59:32+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZu skipped: open Night Ward PR waiting for review: ward/typescript-S7727-AaKb0yzx-a7ac04
+2026-12-23T21:59:32+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKb0y2K-20c98a
+2026-12-23T21:59:32+05:30 [triage] round 2 on sql-formatter: 0 patients planned
+2026-12-23T21:59:32+05:30 [night] night end: 1 patients, 1 healed, 0 passed the gate but not confirmed, 0 parked, 0 failed, quiet rounds: 0
+2026-12-23T21:59:35+05:30 [handover] handover issue created for 2026-12-23
+2026-12-23T21:59:42+05:30 [registrar] patient AaKb0yzxTtsnAsfzzGZt note written
+2026-12-23T21:59:49+05:30 [registrar] patient AaKb0yzxTtsnAsfzzGZu note written
+2026-12-23T21:59:51+05:30 [handover] handover issue updated for 2026-12-23

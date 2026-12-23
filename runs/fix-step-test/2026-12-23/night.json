@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-23",
+  "summary": {
+    "start": "2026-12-23T16:14:04.534Z",
+    "end": "2026-12-23T16:29:32.694Z",
+    "rounds": 2,
+    "patients": {
+      "discharged": 1,
+      "unconfirmed": 0,
+      "parked": 0,
+      "failed": 0
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/fix-step-test/2026-12-23/state/worktrees/AaKb0yzx-a7ac04"
+    ],
+    "quietRounds": 0,
+    "quietMinutes": 0,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/sql-formatter",
+        "patients": {
+          "discharged": 1,
+          "unconfirmed": 0,
+          "parked": 0,
+          "failed": 0
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "path": "src/lexer/disambiguateTokens.ts",
+      "rule": "typescript:S7727",
+      "message": "Do not pass function `keywordAliasAfterAs` directly to `.map(…)`.",
+      "key": "AaKb0yzxTtsnAsfzzGZt",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_sql-formatter",
+      "pinTest": "test/night-ward/AaKb0yzx-73d0d4.test.ts",
+      "diffStat": "src/lexer/disambiguateTokens.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_dbc014b55c17792e",
+          "model": "poolside/laguna-xs-2.1"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_9d359c362faf826e",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 3,
+      "prUrl": "https://github.com/devel-o-per/sql-formatter/pull/3",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_sql-formatter&pullRequest=3",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "5 finding(s) after the fix, 6 before"
+      }
+    },
+    {
+      "path": "src/lexer/disambiguateTokens.ts",
+      "rule": "typescript:S7727",
+      "message": "Do not pass function `funcNameToIdent` directly to `.map(…)`.",
+      "key": "AaKb0yzxTtsnAsfzzGZu",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_sql-formatter",
+      "pinTest": "test/night-ward/AaKb0yzx-a7ac04.test.ts",
+      "diffStat": "src/lexer/disambiguateTokens.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_32b9edd862827d07",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_10677c380487b05c",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 4,
+      "prUrl": "https://github.com/devel-o-per/sql-formatter/pull/4",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_sql-formatter&pullRequest=4",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "5 finding(s) after the fix, 6 before"
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "model-switch",
+      "at": "2026-12-23T21:45:45+05:30",
+      "actor": "tirion",
+      "text": "{\"at\":\"2026-12-23T21:45:45+05:30\",\"source\":\"crew\",\"event\":\"switch\",\"task\":\"AaKb0yzxTtsnAsfzzGZt\",\"model\":\"claude-haiku-5-5\",\"reason\":\"exit 1\",\"to\":\"poolside/laguna-xs-2.1\"}"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T21:56:25+05:30",
+      "actor": "ward",
+      "text": "RESUMED at fix of patient 1/1; skipped 2 finished steps"
+    }
+  ],
+  "drills": [],
+  "logLines": 56,
+  "sessions": [
+    "sess_dbc014b55c17792e",
+    "sess_9d359c362faf826e",
+    "sess_32b9edd862827d07",
+    "sess_10677c380487b05c",
+    "sess_57f96387b19da42e",
+    "sess_d095189ab674ea7d"
+  ],
+  "ledger": {
+    "promoted": [],
+    "demoted": [],
+    "reverted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S7727 in src/lexer/disambiguateTokens.ts: PR 3 left open for review",
+    "typescript:S7727 in src/lexer/disambiguateTokens.ts: PR 4 left open for review"
+  ],
+  "spend": {
+    "calls": 7,
+    "usd": 0.034844,
+    "inputTokens": 935048,
+    "cachedTokens": 807486,
+    "outputTokens": 21768,
+    "budgetUsd": 0.22,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 7,
+        "usd": 0.034844,
+        "inputTokens": 935048,
+        "cachedTokens": 807486,
+        "outputTokens": 21768
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 4.8,
+    "savedMinutes": 22,
+    "countedPrs": 2
+  },
+  "watchedBetween": false,
+  "rates": {
+    "healed": 2,
+    "notConfirmed": 0,
+    "parked": 0,
+    "lostLastStep": 0,
+    "failed": 0,
+    "notReached": 0,
+    "rehearsal": true,
+    "treatable": 2,
+    "open": 2,
+    "treatablePercent": 100,
+    "openPercent": 100,
+    "inTestFiles": 0,
+    "alreadyTreated": [],
+    "closedForRetry": []
+  },
+  "attempts": [
+    {
+      "key": "AaKb0yzxTtsnAsfzzGZt",
+      "attempt": 1
+    },
+    {
+      "key": "AaKb0yzxTtsnAsfzzGZu",
+      "attempt": 1
+    }
+  ]
+}

@@ -63,8 +63,9 @@ We killed the real crew while it treated real issues. Each test had a published 
 | [Evening shift 1](../runs/evening-shift/README.md), 17:12 | 3 | **failed**: 2 of 3 patients lost |
 | [Evening shift 2](../runs/evening-shift-2/README.md), 18:47 | 3 | **failed**: that bug was gone, but another one lost 1 of 3 patients |
 | [Second project](../runs/second-project/README.md), sql-formatter, 20:53 | 1 | **did not pass**: 2 of 5 patients ran out of time. None was lost to the kill |
+| [Fix-step test](../runs/fix-step-test/README.md), sql-formatter, 21:44 | 1 | passed: killed as in shift 2, with an earlier patient finished, and nobody was lost |
 
-In all of them, 9 kills together, no finished step ran twice. Each bug was fixed the same day. The last one was fixed after shift 2 and tested, but not shown in a live run.
+In all six, 10 kills together, no finished step ran twice. Each bug was fixed the same day. The last one was fixed after shift 2, and the fix-step test showed it with the real crew.
 
 **The fixes on the fork.** The owner merged 18 fixes after review: 14 in the afternoon and 4 from these tests. SonarQube's open issues on `master` went from 34 to 14, all in test files. [Every merge](../runs/owner-merges/README.md)
 

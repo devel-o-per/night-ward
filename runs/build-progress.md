@@ -543,6 +543,18 @@ After the official run ends (15:14 IST):
 - 19:25:09 IST: finish build 26b-round-drill-lost, exit 4, 47 s
 - 19:29:51 IST: start build 26c-round-drill-gate (5387 MB available)
 - 19:30:37 IST: finish build 26c-round-drill-gate, exit 4, 47 s
+- 20:24:44 IST: start build 27-random-kills (5563 MB available)
+- 20:27:35 IST: finish build 27-random-kills, exit 4, 171 s
+- 20:28:31 IST: start build 27b-random-kills-runner (5564 MB available)
+- 20:31:22 IST: finish build 27b-random-kills-runner, exit 4, 171 s
+- 20:32:26 IST: start build 28-second-target (5478 MB available)
+- 20:34:55 IST: finish build 28-second-target, exit 4, 149 s
+- 20:39:40 IST: start build 27c-half-made-folders (4870 MB available)
+- 20:40:48 IST: finish build 27c-half-made-folders, exit 4, 68 s
+- 20:42:46 IST: start build 27d-mark-only-a-real-copy (5501 MB available)
+- 20:43:13 IST: finish build 27d-mark-only-a-real-copy, exit 4, 27 s
+- 20:45:33 IST: start build 29-demo-end (5119 MB available)
+- 20:49:08 IST: finish build 29-demo-end, exit 4, 215 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1107,6 +1119,12 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 19:23 | 26-round-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0185, all builds $5.1083 of $5.1198 |
 | 2026-12-23 19:25 | 26b-round-drill-lost | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0031, all builds $5.1114 of $5.1198 |
 | 2026-12-23 19:30 | 26c-round-drill-gate | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0048, all builds $5.1162 of $5.1198 |
+| 2026-12-23 20:27 | 27-random-kills | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0269, all builds $5.1431 of $5.1762 |
+| 2026-12-23 20:31 | 27b-random-kills-runner | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0226, all builds $5.1657 of $5.1762 |
+| 2026-12-23 20:34 | 28-second-target | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0222, all builds $5.1879 of $5.2256 |
+| 2026-12-23 20:40 | 27c-half-made-folders | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0062, all builds $5.1942 of $5.1985 |
+| 2026-12-23 20:43 | 27d-mark-only-a-real-copy | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0021, all builds $5.1963 of $5.1985 |
+| 2026-12-23 20:49 | 29-demo-end | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0142, all builds $5.2105 of $5.2263 |
 
 ## Gemini usage (builds)
 

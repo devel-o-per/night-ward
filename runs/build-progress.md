@@ -976,6 +976,7 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 10:35 | 16a-speed-check | built, on build/crew | claude-haiku-5-5 | 749 of 750. Calibrated on real PRs, three rounds: 69 still slow; 37, 58, 61 fast |
 | 2026-12-23 10:39 | 16b-speed-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $4.4713 of $4.62 |
 | 2026-12-23 10:43 | 16b2-speed-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0213, all builds $4.4926 of $4.62 |
+| 2026-12-23 10:46 | 16b2-speed-tests | built, on build/crew | claude-haiku-5-5 | 757 of 758. The demo recording no longer matches the S8786 prompt: do not merge to main yet |
 
 ## Gemini usage (builds)
 

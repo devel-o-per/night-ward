@@ -368,7 +368,7 @@ function judging(finds: (cwd: string) => boolean): ConfirmSetup {
 
 /** The -confirm folder the check makes for the patient's first run. */
 function checkPath(stateDir: string): string {
-    return join(stateDir, "worktrees", `1-${patientSlug(ISSUE.key)}-confirm`);
+    return join(stateDir, "worktrees", `${patientSlug(ISSUE.key)}-confirm`);
 }
 
 function succeededResults(stateDir: string): Record<string, unknown> {

@@ -110,7 +110,7 @@ describe("operate", () => {
         const result = await surgery(repo, state, editing("src/x.ts"));
         assert.equal(result.ok, true);
         assert.equal(result.branch, `ward/typescript-S1854-${patientSlug(PATIENT.issueKey)}`);
-        assert.equal(result.worktree, join(state, "worktrees", `1-${patientSlug(PATIENT.issueKey)}`));
+        assert.equal(result.worktree, join(state, "worktrees", patientSlug(PATIENT.issueKey)));
         assert.deepEqual(result.changedFiles, ["src/x.ts"]);
         assert.ok(result.diffStat.includes("src/x.ts"));
         assert.ok(git(repo, ["branch", "--list", result.branch]).includes(result.branch));
@@ -331,6 +331,10 @@ describe("patient names", () => {
     test("keys sharing their first 8 characters get different branches and worktrees", () => {
         assert.notEqual(branchName(RULE.key, FIRST), branchName(RULE.key, SECOND));
         assert.notEqual(worktreePath("/state", { ...PATIENT, issueKey: FIRST }), worktreePath("/state", { ...PATIENT, issueKey: SECOND }));
+    });
+
+    test("the same patient gets the same worktree whatever its round number", () => {
+        assert.equal(worktreePath("/state", { ...PATIENT, n: 1, issueKey: FIRST }), worktreePath("/state", { ...PATIENT, n: 2, issueKey: FIRST }));
     });
 
     test("the same key always gives the same slug", () => {

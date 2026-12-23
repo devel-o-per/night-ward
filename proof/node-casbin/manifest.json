@@ -89,6 +89,19 @@
         "src/util/ip.ts": "142e864fd7b5e7d26ddcffaeab405ab42157fbff",
         "src/util/util.ts": "156c6094086ef7167749f438cf94ed570e5549f9"
       }
+    },
+    "0ca9735a": {
+      "commit": "0ca9735ad4be628a1840eb3386cd828f78846fdd",
+      "files": {
+        "src/coreEnforcer.ts": "ac0d5c1a9da3413bc044fe814d4858e3f5cc8a4f",
+        "src/internalEnforcer.ts": "d25ac179cf422c1aa6d8e1b004ca1f3ebf1f565e",
+        "src/matcherIndex.ts": "a3baf208e16644ecb2756aa44d3687a11bb22c9f",
+        "src/model/model.ts": "de9575e05a541d7bd8ca66fa7a25b82392a74f82",
+        "src/syncedEnforcer.ts": "1693b2da0e1bc42de35c1df36633b4b3bd73222c",
+        "src/util/builtinOperators.ts": "538e8919c6de8d6cd607c727964e46ae749c8974",
+        "src/util/ip.ts": "142e864fd7b5e7d26ddcffaeab405ab42157fbff",
+        "src/util/util.ts": "50fe2a6cab64d7cacc229e893adf8ad3b0afb903"
+      }
     }
   },
   "fixes": {
@@ -230,6 +243,27 @@
       "commit": "118d647d7de90ba1b165a736ca5a15f1c800ff40",
       "files": {
         "src/util/builtinOperators.ts": "479ba3f39a179dc2fa772ea1beef3301bd6fa9b8"
+      }
+    },
+    "76": {
+      "base": "0ca9735a",
+      "commit": "f63f67deaaec64cc07b16ac8fc9005f51379f4fc",
+      "files": {
+        "src/util/builtinOperators.ts": "3311e2414192b4fbc13e442d94986d23fea821e9"
+      }
+    },
+    "77": {
+      "base": "0ca9735a",
+      "commit": "7d9ede1071dc06e0aa5dd8f551ed21b4c8648a4a",
+      "files": {
+        "src/internalEnforcer.ts": "f65459ddec8e17ae7629f0e7e512fefc8a57195f"
+      }
+    },
+    "78": {
+      "base": "0ca9735a",
+      "commit": "74b8b47916c07826b88eb76dff2aaffe08261f16",
+      "files": {
+        "src/util/ip.ts": "ff883d59c4193422350fddc344715570ede0269a"
       }
     }
   }

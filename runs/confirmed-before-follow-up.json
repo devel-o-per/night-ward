@@ -1,0 +1,98 @@
+[
+  {
+    "pr": 3,
+    "commit": "07c1f7970974edd868e0360d46a6c3145292da58",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 4,
+    "commit": "1dbb94cd8ddf1a034aa5d868a85b0a0aa6e2bfe6",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 8,
+    "commit": "6365ebea92165079da34c90728639389f644a150",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 10,
+    "commit": "e3df42aca9d1a21b165309019c2bef41e29b3d73",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 12,
+    "commit": "f19fc6d9a73dcf10372d6b7af73797bcaefd5836",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 19,
+    "commit": "23f6c59ec81416d9a8a6c3664fb6e93732f9dceb",
+    "verdict": "gone",
+    "judge": "eslint, SonarQube scratch project"
+  },
+  {
+    "pr": 35,
+    "commit": "1ed62aab118071f973cfbf332781b51433f295c5",
+    "verdict": "gone",
+    "judge": "eslint, SonarQube scratch project"
+  },
+  {
+    "pr": 38,
+    "commit": "6a295d9a7969b98d78bc090ce01433803e9d4ffa",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 40,
+    "commit": "a390e5da7f2c1a044eb593aaccf9e0d73fe1f997",
+    "verdict": "gone",
+    "judge": "eslint, SonarQube scratch project"
+  },
+  {
+    "pr": 42,
+    "commit": "34485549e43508a025138a70204febdd2f77dd7d",
+    "verdict": "gone",
+    "judge": "eslint, SonarQube scratch project"
+  },
+  {
+    "pr": 54,
+    "commit": "4cc3776ca0528a2fd7c784aac478b4d49ea758cc",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 55,
+    "commit": "add290070785039babf7a7fde4a28895e6888f38",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 56,
+    "commit": "09cddd8980bfc7717ef119cabbc625a99f136555",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 58,
+    "commit": "9cb5ccf23ee8441604f440d179dc32149d889ac6",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 59,
+    "commit": "2439c21588f17b7240a6b52af05415be2ffedb9d",
+    "verdict": "gone",
+    "judge": "eslint"
+  },
+  {
+    "pr": 60,
+    "commit": "223dd9f90a8e427276cdd60a989cda161eb8edd6",
+    "verdict": "gone",
+    "judge": "eslint"
+  }
+]

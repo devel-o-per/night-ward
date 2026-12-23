@@ -1,0 +1,27 @@
+{
+  "notes": [
+    {
+      "patient": "AaKiQe9wPz3OZibHHiLQ",
+      "outcome": "healed",
+      "pullRequest": 80,
+      "by": "Registrar",
+      "happened": "Sonar rule S2310 flagged an assignment of i in src/util/builtinOperators.ts. The crew added a passing test, changed the file, and its checks passed: the issue is gone, with 0 findings after the fix versus 1 before. The crew was stopped during verify and went on.",
+      "check": "Review PR 80 for src/util/builtinOperators.ts yourself, since the crew did not compare behaviour (no function qualified), and decide whether to merge it."
+    },
+    {
+      "patient": "AaKYuxb--VPDTCjKO5y0",
+      "outcome": "failed",
+      "by": "Registrar",
+      "happened": "Rule typescript:S9383 (promises must be awaited, caught, or marked void) was flagged in src/internalEnforcer.ts. The pin test passed and the crew changed 1 line, but verification failed twice because the worktree folder was missing, so the crew stopped. Outcome: failed.",
+      "check": "Confirm the worktree folder for AaKYuxb--66118e exists, then decide whether to rerun verification on the fix to src/internalEnforcer.ts on branch ward/typescript-S9383-AaKYuxb--66118e."
+    },
+    {
+      "patient": "AaKYuxfQ-VPDTCjKO5zA",
+      "outcome": "healed",
+      "pullRequest": 81,
+      "by": "Registrar",
+      "happened": "A SonarQube issue (typescript:S2201) in src/util/ip.ts said a map call's return value was not used. The crew changed one line, and its checks passed: the issue count went from 1 to 0, so the outcome is healed. The crew was stopped during verify, then restarted and finished.",
+      "check": "Review PR 81 and the one-line change in src/util/ip.ts. The crew's checks passed, but no person has read the fix yet, and the PR is still waiting for review."
+    }
+  ]
+}

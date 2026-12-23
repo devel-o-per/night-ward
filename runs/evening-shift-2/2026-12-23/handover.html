@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Ward handover: 2026-12-23</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2328;background:#fbfbf8}h1{font-size:1.5rem}h2{font-size:1.15rem;border-bottom:1px solid #d0d7de;padding-bottom:.25rem;margin-top:2rem}h3{font-size:1rem;margin-bottom:.25rem}ul{padding-left:1.25rem}.headline{font-weight:600}</style>
+</head>
+<body>
+<h1>Night Ward handover: 2026-12-23</h1>
+<div class="morning">
+<p>Night Ward treated 3 patients in node-casbin. 2 passed every check, and their issues are gone.</p>
+<ul>
+<li>Confirmed healed: 2</li>
+<li>Passed the gate, not confirmed: 0</li>
+<li>Parked: 0</li>
+<li>Lost to an error: 1</li>
+<li>Cost: $0.03</li>
+<li>Worked 0 h 12 min, kept watch 0 h 49 min</li>
+</ul>
+<h2>Needs you</h2>
+<ul>
+<li>A healed fix: old and new code were not compared. <a href="https://github.com/devel-o-per/node-casbin/pull/80">Open</a></li>
+<li>1 healed PR waits for a person to merge. <a href="https://github.com/devel-o-per/node-casbin/pull/81">Open</a></li>
+</ul>
+<h2>What went wrong</h2>
+<ul>
+<li>1 patient was lost to an error: a git command failed.</li>
+<li>The crew was stopped and started again 4 times, and went on where it was.</li>
+</ul>
+<h2>A note on each patient</h2>
+<ul>
+<li>**PR 80, healed.** Sonar rule S2310 flagged an assignment of i in src/util/builtinOperators.ts. The crew added a passing test, changed the file, and its checks passed: the issue is gone, with 0 findings after the fix versus 1 before. The crew was stopped during verify and went on. To do: Review PR 80 for src/util/builtinOperators.ts yourself, since the crew did not compare behaviour (no function qualified), and decide whether to merge it. (Registrar)</li>
+<li>**AaKYuxb--VPDTCjKO5y0, failed.** Rule typescript:S9383 (promises must be awaited, caught, or marked void) was flagged in src/internalEnforcer.ts. The pin test passed and the crew changed 1 line, but verification failed twice because the worktree folder was missing, so the crew stopped. Outcome: failed. To do: Confirm the worktree folder for AaKYuxb--66118e exists, then decide whether to rerun verification on the fix to src/internalEnforcer.ts on branch ward/typescript-S9383-AaKYuxb--66118e. (Registrar)</li>
+<li>**PR 81, healed.** A SonarQube issue (typescript:S2201) in src/util/ip.ts said a map call&#39;s return value was not used. The crew changed one line, and its checks passed: the issue count went from 1 to 0, so the outcome is healed. The crew was stopped during verify, then restarted and finished. To do: Review PR 81 and the one-line change in src/util/ip.ts. The crew&#39;s checks passed, but no person has read the fix yet, and the PR is still waiting for review. (Registrar)</li>
+</ul>
+<p>The Registrar is a model. Code checked every number, pull request and file it names, not every word.</p>
+<p>Charge Nurse: *0 h 49 min of watching nothing happen. Best part of the shift.*</p>
+<p><a href="https://github.com/devel-o-per/night-ward/blob/main/runs/evening-shift-2/2026-12-23/handover.md">Full report</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/evening-shift-2/2026-12-23/night.log">Log</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/evening-shift-2/2026-12-23/pool.json">Every issue of the night</a></p>
+<p>The links open once the night&#39;s files are pushed.</p>
+</div>
+<h2>Full report</h2>
+<p class="headline">Night 2026-12-23: 2 healed, 0 not confirmed, 0 parked, 1 failed. Everyone is accounted for.</p>
+<p class="time">Worked for 0 h 12 min, then kept watch with nothing to treat for 0 h 49 min.</p>
+<p>Healed 2 of 3 treatable patients (66%), and 2 of 17 open issues (11%).</p>
+<p>Treatable means every open issue that is not in a test file and has no open PR with a green gate and a confirmed fix. 14 issues in test files were referred to a human.</p>
+<p>1 failed.</p>
+<p>Already treated, PR open: 6</p>
+<p>  PR #71: https://github.com/devel-o-per/node-casbin/pull/71</p>
+<p>  PR #42: https://github.com/devel-o-per/node-casbin/pull/42</p>
+<p>  PR #40: https://github.com/devel-o-per/node-casbin/pull/40</p>
+<p>  PR #12: https://github.com/devel-o-per/node-casbin/pull/12</p>
+<p>  PR #8: https://github.com/devel-o-per/node-casbin/pull/8</p>
+<p>  PR #3: https://github.com/devel-o-per/node-casbin/pull/3</p>
+<p>Closed for a retry: 1</p>
+<p>  PR #38: https://github.com/devel-o-per/node-casbin/pull/38</p>
+<p>Cost per healed patient: $0.015. Worked time per healed patient: 6 min.</p>
+<p>Healed on attempt 1: 2.</p>
+<section>
+<h2>What I broke</h2>
+<ul>
+<li>1 × Command failed: git -C &lt;path&gt; rev-parse --git-path index.lock: AaKYuxb--VPDTCjKO5y0</li>
+</ul>
+</section>
+<section>
+<h2>Healed</h2>
+<h3>AaKiQe9wPz3OZibHHiLQ</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 8</li>
+<li>Pin test file: test/night-ward/AaKiQe9w-b6f288.test.ts</li>
+<li>Diff stat: 1 file changed, 6 insertions(+), 2 deletions(-)</li>
+<li>Tirion sessions: pin sess_ef8103750c01f185 (claude-haiku-5-5); fix sess_2c4007e9512ef7fe (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=80</li>
+<li>PR: #80 https://github.com/devel-o-per/node-casbin/pull/80</li>
+<li>Issue gone: checked by eslint</li>
+<li>Behaviour: no function qualifies for comparison</li>
+<li>Review time: about 4 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxfQ-VPDTCjKO5zA</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 2</li>
+<li>Pin test file: test/night-ward/AaKYuxfQ-5f5fd3.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_121b78b763cd11f9 (claude-haiku-5-5); fix sess_fa1a0d8648ce29e1 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=81</li>
+<li>PR: #81 https://github.com/devel-o-per/node-casbin/pull/81</li>
+<li>Issue gone: checked by eslint</li>
+<li>Review time: about 2 min to review, saves about 11 min (estimate)</li>
+</ul>
+</section>
+<section>
+<h2>Passed the gate, not confirmed</h2>
+<ul>
+<li>No patient passed the gate without confirmation.</li>
+</ul>
+</section>
+<section>
+<h2>Parked</h2>
+<p>Low coverage: 0. Issue in a test file: 0. Other: 0.</p>
+</section>
+<section>
+<h2>Not sure about</h2>
+<ul>
+<li>AaKYuxb--VPDTCjKO5y0: pin or gate result unknown</li>
+</ul>
+</section>
+<section>
+<h2>Lessons learned tonight</h2>
+<ul>
+<li>typescript:S2310 in src/util/builtinOperators.ts: PR 80 left open for review</li>
+<li>typescript:S2201 in src/util/ip.ts: PR 81 left open for review</li>
+</ul>
+</section>
+<section>
+<h2>Incidents</h2>
+<ul>
+<li>8 incident(s): resumed 4, model-skip 4.</li>
+<li>2026-12-23T18:50:44+05:30 ward [resumed]: RESUMED at verify of patient 1/1; skipped 3 finished steps</li>
+<li>2026-12-23T18:54:01+05:30 ward [resumed]: RESUMED at verify of patient 1/1; skipped 3 finished steps</li>
+<li>2026-12-23T18:56:25+05:30 ward [resumed]: RESUMED at verify of patient 1/1; skipped 3 finished steps</li>
+<li>2026-12-23T18:56:26+05:30 ward [resumed]: RESUMED at verify of patient 1/1; skipped 3 finished steps</li>
+<li>2026-12-23T18:57:16+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight</li>
+<li>2026-12-23T19:07:38+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight</li>
+<li>2026-12-23T19:18:02+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight</li>
+<li>2026-12-23T19:28:25+05:30 ward [model-skip]: patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight</li>
+<li>0 DRILL line(s) set aside, not counted.</li>
+</ul>
+</section>
+<section>
+<h2>Trust ledger promotions and demotions</h2>
+<ul>
+<li>Promoted: none</li>
+<li>Demoted: none</li>
+<li>current ledger state; history is not split by night</li>
+</ul>
+</section>
+<section>
+<h2>Review time saved</h2>
+<ul>
+<li>Review time (estimate): 6 min across 2 PR(s).</li>
+<li>Time saved (estimate): 22 min.</li>
+</ul>
+<p>Assumptions (estimate only):</p>
+<ul>
+<li>Reading speed: 300 changed lines per hour, from SmartBear&#39;s guidance based on its Cisco code review study.</li>
+<li>2 min to check the receipts; 10 min saved by a pin test that passed on old and new code; 3 min saved by a green SonarQube gate.</li>
+<li>The minutes are Night Ward&#39;s own assumptions, not measured values.</li>
+<li>Reading the diff is never counted as saved; a person still reads it.</li>
+</ul>
+</section>
+<section>
+<h2>Cost and time</h2>
+<ul>
+<li>Anthropic total: 9 call(s), $0.029762 of the $0.12 night budget.</li>
+<li>claude-haiku-5-5: 9 call(s), $0.029762; 606924 input, 484166 cached, 19245 output tokens.</li>
+<li>Gemini: unknown (runs/gemini-usage.jsonl not found)</li>
+<li>Groq: unknown (no Groq usage is recorded in night.json)</li>
+<li>Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)</li>
+<li>Tirion sessions: 6 (sess_ef8103750c01f185, sess_2c4007e9512ef7fe, sess_8edba27162ea3843, sess_5b1c070c61beba6f, sess_121b78b763cd11f9, sess_fa1a0d8648ce29e1).</li>
+</ul>
+</section>
+</body>
+</html>

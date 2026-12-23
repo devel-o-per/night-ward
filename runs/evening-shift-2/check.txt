@@ -1,0 +1,6 @@
+PASS three kills while a step was running: 18:50:34 verify of AaKiQe9wPz3OZibHHiLQ, 18:53:51 verify of AaKYuxb--VPDTCjKO5y0, 18:56:13 verify of AaKYuxfQ-VPDTCjKO5zA
+PASS no finished step ran again: 13 finished steps, each ran once to its end
+FAIL no patient is lost: 3 treatable, 2 came to an end (healed or parked); lost: ['AaKYuxb--VPDTCjKO5y0']
+PASS no duplicate pull requests: {81: 'fix(typescript:S2201): Consider using "f', 80: 'fix(typescript:S2310): Remove this assig'}
+PASS the crew reached its own end: ['2026-12-23T19:47:53+05:30 [night] night end: 2 patients, 1 healed, 0 passed the gate but not confirmed, 0 parked, 1 failed, quiet rounds: 5']
+EVENING SHIFT FAILED

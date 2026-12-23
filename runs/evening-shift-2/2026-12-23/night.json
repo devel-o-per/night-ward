@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-23",
+  "summary": {
+    "start": "2026-12-23T13:17:36.403Z",
+    "end": "2026-12-23T14:17:53.974Z",
+    "rounds": 6,
+    "patients": {
+      "discharged": 1,
+      "unconfirmed": 0,
+      "parked": 0,
+      "failed": 1
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/evening-shift-2/2026-12-23/state/worktrees/1-AaKYuxb--66118e",
+      "/home/suraj/night-ward/runs/evening-shift-2/2026-12-23/state/worktrees/2-AaKYuxfQ-5f5fd3"
+    ],
+    "quietRounds": 5,
+    "quietMinutes": 48.74581666666667,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/node-casbin",
+        "patients": {
+          "discharged": 1,
+          "unconfirmed": 0,
+          "parked": 0,
+          "failed": 1
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S2310",
+      "message": "Remove this assignment of \"i\".",
+      "key": "AaKiQe9wPz3OZibHHiLQ",
+      "outcome": "healed",
+      "changedLines": 8,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKiQe9w-b6f288.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 8 ++++++--\n 1 file changed, 6 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_ef8103750c01f185",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_2c4007e9512ef7fe",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 80,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/80",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=80",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "0 finding(s) after the fix, 1 before",
+        "behaviour": "no function qualifies for comparison"
+      }
+    },
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+      "key": "AaKYuxb--VPDTCjKO5y0",
+      "outcome": "failed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": "unknown",
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--66118e.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_8edba27162ea3843",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_5b1c070c61beba6f",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "error": "Command failed: git -C /home/suraj/night-ward/runs/evening-shift-2/2026-12-23/state/worktrees/1-AaKYuxb--66118e rev-parse --git-path index.lock"
+    },
+    {
+      "path": "src/util/ip.ts",
+      "rule": "typescript:S2201",
+      "message": "Consider using \"forEach\" instead of \"map\" as its return value is not being used here.",
+      "key": "AaKYuxfQ-VPDTCjKO5zA",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfQ-5f5fd3.test.ts",
+      "diffStat": "src/util/ip.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_121b78b763cd11f9",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_fa1a0d8648ce29e1",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 81,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/81",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=81",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "0 finding(s) after the fix, 1 before"
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T18:50:44+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T18:54:01+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T18:56:25+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "resumed",
+      "at": "2026-12-23T18:56:26+05:30",
+      "actor": "ward",
+      "text": "RESUMED at verify of patient 1/1; skipped 3 finished steps"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-23T18:57:16+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-23T19:07:38+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-23T19:18:02+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight"
+    },
+    {
+      "kind": "model-skip",
+      "at": "2026-12-23T19:28:25+05:30",
+      "actor": "ward",
+      "text": "patient AaKYuxb--VPDTCjKO5y0 skipped: failed twice tonight"
+    }
+  ],
+  "drills": [],
+  "logLines": 100,
+  "sessions": [
+    "sess_ef8103750c01f185",
+    "sess_2c4007e9512ef7fe",
+    "sess_8edba27162ea3843",
+    "sess_5b1c070c61beba6f",
+    "sess_121b78b763cd11f9",
+    "sess_fa1a0d8648ce29e1"
+  ],
+  "ledger": {
+    "promoted": [],
+    "demoted": [],
+    "reverted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S2310 in src/util/builtinOperators.ts: PR 80 left open for review",
+    "typescript:S2201 in src/util/ip.ts: PR 81 left open for review"
+  ],
+  "spend": {
+    "calls": 9,
+    "usd": 0.029762,
+    "inputTokens": 606924,
+    "cachedTokens": 484166,
+    "outputTokens": 19245,
+    "budgetUsd": 0.12,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 9,
+        "usd": 0.029762,
+        "inputTokens": 606924,
+        "cachedTokens": 484166,
+        "outputTokens": 19245
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 6,
+    "savedMinutes": 22,
+    "countedPrs": 2
+  },
+  "watchedBetween": false,
+  "rates": {
+    "healed": 2,
+    "notConfirmed": 0,
+    "parked": 0,
+    "lostLastStep": 0,
+    "failed": 1,
+    "notReached": 0,
+    "rehearsal": false,
+    "treatable": 3,
+    "open": 17,
+    "treatablePercent": 66,
+    "openPercent": 11,
+    "inTestFiles": 14,
+    "alreadyTreated": [
+      {
+        "pr": 71,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/71"
+      },
+      {
+        "pr": 42,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/42"
+      },
+      {
+        "pr": 40,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/40"
+      },
+      {
+        "pr": 12,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/12"
+      },
+      {
+        "pr": 8,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/8"
+      },
+      {
+        "pr": 3,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/3"
+      }
+    ],
+    "closedForRetry": [
+      {
+        "pr": 38,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/38"
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "key": "AaKiQe9wPz3OZibHHiLQ",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxfQ-VPDTCjKO5zA",
+      "attempt": 1
+    }
+  ]
+}

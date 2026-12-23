@@ -1,0 +1,29 @@
+[
+ {
+  "kill": 1,
+  "rightAfterPr": 80,
+  "made": true,
+  "at": "2026-12-23T18:50:34+05:30",
+  "patient": "AaKiQe9wPz3OZibHHiLQ",
+  "step": "verify",
+  "processes": 4
+ },
+ {
+  "kill": 2,
+  "seconds": 187,
+  "made": true,
+  "at": "2026-12-23T18:53:51+05:30",
+  "patient": "AaKYuxb--VPDTCjKO5y0",
+  "step": "verify",
+  "processes": 6
+ },
+ {
+  "kill": 3,
+  "seconds": 131,
+  "made": true,
+  "at": "2026-12-23T18:56:13+05:30",
+  "patient": "AaKYuxfQ-VPDTCjKO5zA",
+  "step": "verify",
+  "processes": 3
+ }
+]

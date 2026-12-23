@@ -52,6 +52,21 @@ Of the 6 h 15 min, the crew spent about 2 h 9 min treating patients, 47 min repe
 
 **Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed (they are in the 16 above), by [a definition published before it ran](../runs/second-run-definition.md). But PR 61 passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which the original code blocks. The crew did not find it. Claude, the AI assistant the owner plans with, found it while reviewing the pull requests. Before the full night, Tirion added a comparison of old and new code on generated inputs. Given PR 61's fix again in a trial without models, the crew refused it, and in the full night it stopped two fixes of this kind. It can compare only functions it can call by themselves. [Every patient, with cost and attempts](../runs/rehearsal/README.md).
 
+## Four live tests with a kill, 23 December
+
+We killed the real crew while it treated real issues. Each test had a published plan and one attempt. They are not overnight runs, and their patients are not in the numbers above.
+
+| Test | Kills | Result |
+|---|---|---|
+| [Live plug test 1](../runs/live-plug-test/README.md), 14:53 | 1 | resumed at the right step, but **lost the patient**: it tripped over a half-written fix |
+| [Live plug test 2](../runs/live-plug-test-2/README.md), 16:53 | 1 | passed: the same patient healed |
+| [Evening shift 1](../runs/evening-shift/README.md), 17:12 | 3 | **failed**: 2 of 3 patients lost |
+| [Evening shift 2](../runs/evening-shift-2/README.md), 18:47 | 3 | **failed**: that bug was gone, but another one lost 1 of 3 patients |
+
+In all four, no finished step ran twice. Each bug was fixed the same day. The last one was fixed after shift 2 and tested, but not shown in a live run.
+
+**The fixes on the fork.** The owner merged 18 fixes after review: 14 in the afternoon and 4 from these tests. SonarQube's open issues on `master` went from 34 to 14, all in test files. [Every merge](../runs/owner-merges/README.md)
+
 ## The main lesson of the first run: a green gate is not a fixed problem
 Sixteen patients passed every check the crew had: a pin test, three full test runs, lint, and SonarQube's gate on the exact commit. Then we checked each fix, by reading it and with a check built for the next run. Two did not fix the issue at all, and seven only made the warning go away:
 

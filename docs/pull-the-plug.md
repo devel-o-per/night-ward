@@ -2,7 +2,7 @@
 
 Kill the crew in the middle of its work, start it again, and check that it repeats nothing it had finished.
 
-## 1. The drill: no keys, about 15 seconds
+## 1. The drill: no keys, about 20 seconds
 
 You need Linux and Node 22.18 or newer.
 
@@ -13,7 +13,7 @@ npm ci
 npm run plug-drill
 ```
 
-The drill touches no repository: three made-up patients go through fake stages that only log their work. The command starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, and checks the result. You should see:
+The first part touches no repository: three made-up patients go through fake stages that only log their work. The command starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, and checks the result. You should see:
 
 ```text
 Finished in journal at kill (4): DRILL-1:triage, DRILL-1:pin, DRILL-1:fix, DRILL-1:verify
@@ -24,7 +24,15 @@ PASS no step finished before the kill ran again: 4 finished steps each ran once
 PASS all 15 steps finished: 15 finished
 PASS at most the single in-flight step ran twice: no step ran twice
 PLUG DRILL PASSED
+
+PASS three practice patients, killed during fix of patient 2: 1 was finished
+PASS no patient is lost: 3 of 3 came to an end
+PASS no finished step ran twice
+PASS no patient got two pull requests: 3 opened
+ROUND DRILL PASSED
 ```
+
+The second part covers the case that lost a patient in [evening shift 2](../runs/evening-shift-2/README.md). It uses the crew's real round planning, real stages and real git worktrees, on a small practice repository in a temporary folder. The answers of Tirion, SonarQube and GitHub are placeholders. On the code of that shift it fails: 2 of 3 patients came to an end.
 
 **With your own hands.** Use two terminals in the same folder.
 

@@ -531,6 +531,18 @@ After the official run ends (15:14 IST):
 - 18:31:45 IST: finish tests for 24d-registrar-handover, exit 0, 183 s
 - 18:31:47 IST: start build 24e-registrar-night-tests (5398 MB available)
 - 18:33:58 IST: finish build 24e-registrar-night-tests, exit 1, 131 s
+- 19:10:50 IST: start build 25a-names-without-number (5336 MB available)
+- 19:12:59 IST: finish build 25a-names-without-number, exit 4, 129 s
+- 19:13:24 IST: start build 25b-killed-round-test (5318 MB available)
+- 19:16:15 IST: finish build 25b-killed-round-test, exit 4, 171 s
+- 19:19:13 IST: start build 25c-report-unfinished (5381 MB available)
+- 19:19:59 IST: finish build 25c-report-unfinished, exit 4, 46 s
+- 19:21:52 IST: start build 26-round-drill (5381 MB available)
+- 19:24:02 IST: finish build 26-round-drill, exit 4, 130 s
+- 19:24:22 IST: start build 26b-round-drill-lost (5379 MB available)
+- 19:25:09 IST: finish build 26b-round-drill-lost, exit 4, 47 s
+- 19:29:51 IST: start build 26c-round-drill-gate (5387 MB available)
+- 19:30:37 IST: finish build 26c-round-drill-gate, exit 4, 47 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1089,6 +1101,12 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 18:28 | 24d-registrar-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0196, all builds $5.0325 of $5.06 |
 | 2026-12-23 18:32 | 24e-registrar-night-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0056, all builds $5.0381 of $5.0465 |
 | 2026-12-23 18:33 | 24e-registrar-night-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0130, all builds $5.0455 of $5.0465 |
+| 2026-12-23 19:12 | 25a-names-without-number | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0152, all builds $5.0607 of $5.1055 |
+| 2026-12-23 19:16 | 25b-killed-round-test | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0220, all builds $5.0827 of $5.1055 |
+| 2026-12-23 19:19 | 25c-report-unfinished | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0071, all builds $5.0898 of $5.1055 |
+| 2026-12-23 19:23 | 26-round-drill | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0185, all builds $5.1083 of $5.1198 |
+| 2026-12-23 19:25 | 26b-round-drill-lost | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0031, all builds $5.1114 of $5.1198 |
+| 2026-12-23 19:30 | 26c-round-drill-gate | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0048, all builds $5.1162 of $5.1198 |
 
 ## Gemini usage (builds)
 

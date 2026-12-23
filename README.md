@@ -16,30 +16,29 @@ You have a SonarQube backlog that nobody has time for.
 An AI can turn that dashboard green overnight. But green does not mean fixed.
 In our first run, 16 fixes passed every check: tests, lint and a green gate. Only 7 were real.
 
-Night Ward is an unattended crew that treats each SonarQube issue as a patient. Tirion writes the fix. The fix counts only when the tests pass, the gate is green **and** a check shows that the problem itself is gone. The rest is left for a person, with the reason.
+Night Ward is an unattended crew that treats each SonarQube issue as a patient. Tirion writes the fix. The fix counts only when the tests pass, the gate is green **and** a check shows that the problem itself is gone. The rest is left for a person.
 
 ## Don't trust us, check every fix: `npm run proof`
 
-It runs the real old and new code of all 16 patients, and four bad fixes that it must catch. No keys, no network, about a minute.
+It runs the real old and new code of all 16 patients, of three later fixes, and of four bad fixes that it must catch. No keys, no network, about a minute.
 
 ```sh
 git clone https://github.com/devel-o-per/night-ward.git && cd night-ward && npm ci
 npm run proof
 ```
 
-Some lines of a real run, on 23 December:
+From a real run on 23 December:
 
 ```text
 PR 65  PROVEN      Before: the call returned true, then Node crashed on the lost error. Now: the caller catches the error and the program keeps running.
-PR 68  PROVEN      Before: the loop changes its own counter while it runs. Now: the loop leaves its counter alone. Same answers on 2,026,448 inputs.
 PR 61  NOT PROVEN  Different answer for "/shelves/:id/books:read" and "/shelves/1/books:delete": before false, now true.
 15 of 16 patients PROVEN. Not proven: PR 71.
 4 of 4 bad fixes caught.
 ```
 
-It measures real time. After a change to the measuring, [10 of 10 runs on GitHub](runs/proof-ten-times/README.md) gave the same answer.
+[10 of 10 runs on GitHub](runs/proof-ten-times/README.md) gave the same answer.
 
-Eight of the fixes are about a watcher, the part that tells other servers about a changed rule. One limit: when it fails, the caller now sees the error, but the rule is already saved to storage and not yet active in memory. [What the proof can and cannot show](docs/limits.md#what-npm-run-proof-can-and-cannot-show)
+Eight of the fixes are about a watcher, the part that tells other servers about a changed rule. One limit: when it fails, the caller now sees the error, but the rule is saved and not yet active. [What the proof can and cannot show](docs/limits.md#what-npm-run-proof-can-and-cannot-show)
 
 ## Try it in a minute, no keys
 
@@ -47,7 +46,7 @@ You need Linux and Node 22.18 or newer. In the same folder:
 
 ```sh
 npm run demo         # three patients of the full night, replayed from its recording
-npm run plug-drill   # kills the crew halfway, restarts it, checks that nothing is repeated
+npm run plug-drill   # kills the crew halfway, twice; checks that nothing is lost or repeated
 ```
 
 From `npm run demo`, shortened. The crew refuses its own fix:
@@ -66,17 +65,17 @@ PASS no step finished before the kill ran again: 4 finished steps each ran once
 PLUG DRILL PASSED
 ```
 
-`npm run plug-drill -- --all` kills the drill once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
+`npm run plug-drill -- --all` kills it once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
 
-We also killed the real crew while Tirion was writing a fix. The [first test](runs/live-plug-test/README.md) found a bug: the crew resumed, but tripped over the half-written fix and lost the patient. We fixed it. In the [second test](runs/live-plug-test-2/README.md) it cleaned up and healed the same patient.
+We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient: the crew tripped over a half-written fix. We fixed that, and the [second test](runs/live-plug-test-2/README.md) healed it.
 
-Want to pull the plug yourself? [Exact steps](docs/pull-the-plug.md), for the drill and for a real run.
+Then came two short evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. We fixed that, and in [shift 2](runs/evening-shift-2/README.md) the same kill did no harm. But another restart lost one patient, by another bug. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
+
+[Pull the plug yourself: exact steps](docs/pull-the-plug.md)
 
 ## From 7 of 26 to 15 of 16 really healed
 
-The first run healed 7 of 26 patients (27%). Then we made the crew prove that each problem was gone. Of the next 16 patients, 15 now have a real fix (94%), after a rehearsal, the full night and one follow-up run. In the full night alone it was 6 of 8, and the crew itself counted 7.
-
-Every number here is what we count after reading each fix, not what the crew says about itself:
+The first run healed 7 of 26 patients. Then we made the crew prove that each problem was gone. Of the next 16 patients, 15 now have a real fix. We count this after reading each fix, not from what the crew says about itself:
 
 | | Really healed |
 |---|---|
@@ -86,7 +85,7 @@ Every number here is what we count after reading each fix, not what the crew say
 
 The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, 53 minutes of them work. It cost $0.38.
 
-**14 of these fixes are now on the fork's `master`, merged by the owner after review, not by the crew.** SonarQube's open issues there went from 34 to 18. [Each merge, and what was left out](runs/owner-merges/README.md)
+**15 of these fixes and 3 from the evening shifts are now on the fork's `master`, merged by the owner after review, not by the crew.** SonarQube's open issues there went from 34 to 14, all in test files. [The merges, and what was left out](runs/owner-merges/README.md)
 
 [The results in full](docs/results.md) · [what "healed" means, published before the run](runs/second-run-definition.md)
 
@@ -113,7 +112,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Point | Evidence | Check it |
 |---|---|---|
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
-| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [an Omega agent added after the nights](runs/second-opinion/README.md) |
+| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](https://devel-o-per.github.io/night-ward/morning.html) ([the crew's original](runs/night-2/2026-12-22/handover.md)) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
@@ -137,7 +136,10 @@ flowchart LR
 
 Five coded roles on Omega's durable tasks and supervisor. They are ordinary code, not LLM agents; the model work inside them is Tirion's.
 
-After the nights we added one real Omega agent, a [second opinion](runs/second-opinion/README.md) that can only object. No night used it. It caught 17 of 18 bad fixes but also objected to 12 of 15 good ones, so it decides nothing.
+After the two long nights we added two real Omega agents. Neither worked in those nights.
+
+- **The Registrar** reads each patient's saved record and writes a short note for the morning report. It can only read, and code checks every number, pull request and file it names. [Its first shift](runs/evening-shift-2/README.md#the-registrar)
+- **The [second opinion](runs/second-opinion/README.md)** can only object. It caught 17 of 18 bad fixes but also objected to 12 of 15 good ones, so it decides nothing.
 
 | Role | Does | Hands on |
 |---|---|---|
@@ -168,7 +170,7 @@ One of the seven fixes from the first run that only hid the warning:
 + void this.watcher.update();   // SonarQube is satisfied; an error is still handled by nobody
 ```
 
-The tests passed three times and the gate was green. A gate judges what a pull request adds, not whether the old problem is gone. So the number that matters was not 16 of 26. It was 7 of 26. [More examples](docs/results.md#the-main-lesson-of-the-first-run-a-green-gate-is-not-a-fixed-problem)
+The tests passed three times and the gate was green. A gate judges what a pull request adds, not whether the old problem is gone. [More examples](docs/results.md#the-main-lesson-of-the-first-run-a-green-gate-is-not-a-fixed-problem)
 
 ## Safety and limits
 
@@ -198,11 +200,11 @@ It opens pull requests and costs money. [What to set first](docs/pull-the-plug.m
 
 - **Tirion** wrote the source code. Each of those commits names its session, model and spec.
 - **Claude Code** was the foreman: specs, reviews, checks, documents and small configuration edits.
-- **Claude**, the assistant the owner plans with, reviewed results and found the behaviour change in PR 61. The replay page and its drawing were made with Claude.
+- **Claude**, the owner's planning assistant, reviewed results and found the behaviour change in PR 61. The replay page was made with Claude.
 - **The video** uses an AI voice (Gemini 3.8 Flash Lite TTS, voice Sulafat) and AI artwork.
 
 All code was written during the hackathon. [Details, the one exception in the commits, and why this project exists](docs/about.md) · stories from the build: [the first run in full](docs/first-night.md), [15 patients planned twice](docs/repeated-patients.md), [when "completed" did not mean finished](docs/completed-is-not-finished.md)
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)

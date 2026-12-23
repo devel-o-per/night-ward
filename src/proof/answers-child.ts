@@ -21,7 +21,13 @@ type ModelCtor = new () => ModelLike;
 interface Family {
   label: string;
   lineBreak: boolean;
-  make: (n: number) => string;
+  start: string;
+  piece: string;
+}
+
+interface Row {
+  series: "whole" | "cut";
+  end: string;
 }
 
 interface Suite {
@@ -51,26 +57,31 @@ const SPEED_PATH = "/a/b";
 const NAMES = ["a", "b", "c", "d", "::"];
 const THIRD_NAMES = ["d1", "d2"];
 
-// The text of n characters: the start, then the piece repeated, cut to n.
-function sized(start: string, piece: string, n: number): string {
-  let text = start;
-  while (text.length < n) text += piece;
-  return text.slice(0, n);
+// The start, then the piece repeated as often as fits in n characters.
+function wholeText(family: Family, n: number): string {
+  let text = family.start;
+  while (text.length + family.piece.length <= n) text += family.piece;
+  return text;
+}
+
+// The whole text, then the end (empty for the whole series).
+function makeText(family: Family, end: string, n: number): string {
+  return wholeText(family, n) + end;
 }
 
 const DEF_FAMILIES: Family[] = [
-  { label: "(", lineBreak: false, make: (n) => sized("", "(", n) },
-  { label: "(a", lineBreak: false, make: (n) => sized("", "(a", n) },
+  { label: "(", lineBreak: false, start: "", piece: "(" },
+  { label: "(a", lineBreak: false, start: "", piece: "(a" },
 ];
 
 const PATH_FAMILIES: Family[] = [
-  { label: "{", lineBreak: false, make: (n) => sized("", "{", n) },
-  { label: "/{a}", lineBreak: false, make: (n) => sized("", "/{a}", n) },
-  { label: "/:a", lineBreak: false, make: (n) => sized("", "/:a", n) },
-  { label: ":a/", lineBreak: false, make: (n) => sized("", ":a/", n) },
-  { label: "/{ then {}", lineBreak: false, make: (n) => sized("/{", "{}", n) },
-  { label: "/{/ then }", lineBreak: false, make: (n) => sized("/{/", "}", n) },
-  { label: "newline then /:a", lineBreak: true, make: (n) => sized("\n", "/:a", n) },
+  { label: "{", lineBreak: false, start: "", piece: "{" },
+  { label: "/{a}", lineBreak: false, start: "", piece: "/{a}" },
+  { label: "/:a", lineBreak: false, start: "", piece: "/:a" },
+  { label: ":a/", lineBreak: false, start: "", piece: ":a/" },
+  { label: "/{ then {}", lineBreak: false, start: "/{", piece: "{}" },
+  { label: "/{/ then }", lineBreak: false, start: "/{/", piece: "}" },
+  { label: "newline then /:a", lineBreak: true, start: "\n", piece: "/:a" },
 ];
 
 const PATH_PIECES_A = ["/", ":", "a", "*", "\n", "[", "."];
@@ -338,16 +349,26 @@ function inputFor(kind: Suite["kind"], text: string): unknown {
   return kind === "path" ? { path: SPEED_PATH, text } : text;
 }
 
+// The whole series, then one cut series for each k that leaves a piece character out.
+function rowsOf(family: Family): Row[] {
+  const cuts = Array.from({ length: family.piece.length - 1 }, (_, i): Row => ({ series: "cut", end: family.piece.slice(0, i + 1) }));
+  return [{ series: "whole", end: "" }, ...cuts];
+}
+
+function speedRow(suite: Suite, family: Family, row: Row, before: Call, now: Call) {
+  const make = (n: number): unknown => inputFor(suite.kind, makeText(family, row.end, n));
+  return {
+    text: family.label,
+    lineBreak: family.lineBreak,
+    series: row.series,
+    end: row.end,
+    before: timingOf(before, make),
+    now: timingOf(now, make),
+  };
+}
+
 function speedRows(suite: Suite, before: Call, now: Call) {
-  return suite.families.map((family) => {
-    const make = (n: number): unknown => inputFor(suite.kind, family.make(n));
-    return {
-      text: family.label,
-      lineBreak: family.lineBreak,
-      before: timingOf(before, make),
-      now: timingOf(now, make),
-    };
-  });
+  return suite.families.flatMap((family) => rowsOf(family).map((row) => speedRow(suite, family, row, before, now)));
 }
 
 function main(args: string[]): void {

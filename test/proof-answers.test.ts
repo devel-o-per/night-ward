@@ -50,6 +50,9 @@ describe("proof answers", () => {
     assert.equal(answers.different.length, 0);
     assert.ok(answers.speed.some((row) => row.before.slow));
     assert.ok(!answers.speed.some((row) => row.now.slow));
+    assert.ok(answers.speed.some((row) => row.series === "whole"));
+    assert.ok(answers.speed.some((row) => row.series === "cut"));
+    assert.ok(!answers.speed.some((row) => row.text === "{" && row.series === "cut"));
   });
 
   test("PR 71 new code is slow on a text without a line break", async () => {
@@ -65,6 +68,15 @@ describe("proof answers", () => {
     assert.ok(row);
     assert.equal(row.before, "true");
     assert.equal(row.now, "false");
+  });
+
+  test("PR 70 at 200 ms: old code is slow in whole rows and in cut rows of /:a, with ends / and /:", async () => {
+    const answers = await answersFor(70);
+    assert.ok(answers.speed.some((row) => row.series === "whole" && row.before.slow));
+    const cuts = answers.speed.filter((row) => row.text === "/:a" && row.series === "cut");
+    assert.ok(cuts.some((row) => row.end === "/"));
+    assert.ok(cuts.some((row) => row.end === "/:"));
+    assert.ok(cuts.some((row) => row.before.slow));
   });
 
   test("PR 63 has no different answer", async () => {

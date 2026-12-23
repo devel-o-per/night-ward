@@ -105,20 +105,42 @@ function slowestRow(rows: Speed[], side: "before" | "now"): Speed | undefined {
   return best;
 }
 
-function beforeSentence(speed: Speed[]): string {
-  const row = slowestRow(plainRows(speed), "before");
-  if (!row || !row.before.slow) return "Before: no text without a line break is slow.";
+type Series = Speed["series"];
+
+const SERIES: Series[] = ["whole", "cut"];
+
+function seriesRows(speed: Speed[], series: Series): Speed[] {
+  return plainRows(speed).filter((row) => row.series === series);
+}
+
+function seriesName(series: Series): string {
+  return series === "whole" ? "whole" : "cut in the middle";
+}
+
+function oldPart(speed: Speed[], series: Series): string {
+  const row = slowestRow(seriesRows(speed, series), "before");
+  if (!row || !row.before.slow) return `${seriesName(series)}, no text was slow`;
   const [first = 0, twice = 0] = row.before.ms;
   const times = first > 0 ? Math.round(twice / first) : 0;
-  return `Before: "${showText(row.text)}", ${count(row.before.size)} characters took ${first.toFixed(1)} ms, and twice the text took ${times} times as long.`;
+  const head = series === "whole" ? `"${showText(row.text)}" repeated` : seriesName(series);
+  return `${head}, ${count(row.before.size)} characters took ${first.toFixed(1)} ms, and twice the text took ${times} times as long`;
+}
+
+function beforeSentence(speed: Speed[]): string {
+  return `Before: ${SERIES.map((series) => oldPart(speed, series)).join("; ")}.`;
+}
+
+function nowPart(speed: Speed[], series: Series): string | undefined {
+  const row = slowestRow(seriesRows(speed, series).filter((item) => item.now.slow), "now");
+  if (!row) return undefined;
+  const times = row.now.ms.map((ms) => ms.toFixed(1)).join(", ");
+  const head = series === "whole" ? `"${showText(row.text)}" repeated` : `"${showText(row.text)}" cut in the middle`;
+  return `${head} is still slow: ${times} ms`;
 }
 
 function nowSentence(speed: Speed[]): string {
-  const slowNow = plainRows(speed).filter((row) => row.now.slow);
-  const row = slowestRow(slowNow, "now");
-  if (!row) return "Now: no such text is slow.";
-  const times = row.now.ms.map((ms) => ms.toFixed(1)).join(", ");
-  return `Now: "${showText(row.text)}" is still slow: ${times} ms.`;
+  const parts = SERIES.map((series) => nowPart(speed, series)).filter((part): part is string => part !== undefined);
+  return parts.length === 0 ? "Now: no such text is slow, whole or cut." : `Now: ${parts.join("; ")}.`;
 }
 
 function differenceSentence(difference: Different): string {
@@ -151,8 +173,8 @@ export function judgeSlow(answers: Answers): Outcome {
 }
 
 function causeText(shape: Shape, present: boolean): string {
-  if (shape === "loop") return present ? "a loop changes its counter" : "no loop changes its counter";
-  return present ? "every return gives the same name" : "the returns differ";
+  if (shape === "loop") return present ? "the loop changes its own counter while it runs" : "the loop leaves its counter alone";
+  return present ? "every return gives back the same thing" : "the returns differ";
 }
 
 export function judgeRewrite(answers: Answers, shape: Shape, before: boolean, now: boolean): Outcome {

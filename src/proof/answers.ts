@@ -16,6 +16,8 @@ export interface Different {
 export interface Speed {
   text: string;
   lineBreak: boolean;
+  series: "whole" | "cut";
+  end: string;
   before: Timing;
   now: Timing;
 }
@@ -57,6 +59,8 @@ function isSpeed(value: unknown): value is Speed {
     isRecord(value) &&
     typeof value.text === "string" &&
     typeof value.lineBreak === "boolean" &&
+    (value.series === "whole" || value.series === "cut") &&
+    typeof value.end === "string" &&
     isTiming(value.before) &&
     isTiming(value.now)
   );

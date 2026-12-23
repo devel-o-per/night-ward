@@ -17,6 +17,6 @@ What you see:
 1. The crew is killed with `SIGKILL` in the middle of its first fix, then started again. It goes on without repeating a finished step. **This kill belongs to the demo. The real night was not killed.**
 2. That patient is healed.
 3. The next one is refused three times. Two fixes removed the issue but changed what the code does, and one did not remove it. It is parked for a person.
-4. The last one is healed.
+4. The last one is healed **by the crew's count**. A review the next morning found that this fix ([PR 69](https://github.com/devel-o-per/node-casbin/pull/69)) only silences the warning: [the measurement](../../runs/night-2/README.md). The recording is unchanged.
 
 What is not real time: the waits are shortened, and the times in the replayed log are those of your computer. The models, SonarQube, GitHub, the tests and the comparison are not run again; their answers come from the files above.

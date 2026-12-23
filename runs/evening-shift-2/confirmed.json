@@ -1,0 +1,50 @@
+[
+ {
+  "pr": 3,
+  "commit": "07c1f7970974edd868e0360d46a6c3145292da58",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 8,
+  "commit": "6365ebea92165079da34c90728639389f644a150",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 12,
+  "commit": "f19fc6d9a73dcf10372d6b7af73797bcaefd5836",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 19,
+  "commit": "23f6c59ec81416d9a8a6c3664fb6e93732f9dceb",
+  "verdict": "gone",
+  "judge": "eslint, SonarQube scratch project"
+ },
+ {
+  "pr": 35,
+  "commit": "1ed62aab118071f973cfbf332781b51433f295c5",
+  "verdict": "gone",
+  "judge": "eslint, SonarQube scratch project"
+ },
+ {
+  "pr": 38,
+  "commit": "6a295d9a7969b98d78bc090ce01433803e9d4ffa",
+  "verdict": "gone",
+  "judge": "eslint"
+ },
+ {
+  "pr": 40,
+  "commit": "a390e5da7f2c1a044eb593aaccf9e0d73fe1f997",
+  "verdict": "gone",
+  "judge": "eslint, SonarQube scratch project"
+ },
+ {
+  "pr": 42,
+  "commit": "34485549e43508a025138a70204febdd2f77dd7d",
+  "verdict": "gone",
+  "judge": "eslint, SonarQube scratch project"
+ }
+]

@@ -518,6 +518,19 @@ After the official run ends (15:14 IST):
 - 18:10:50 IST: start tests for 24-registrar (5292 MB available)
 - 18:13:43 IST: finish tests for 24-registrar, exit 0, 173 s
 - 18:13:57 IST: start build 24b-registrar-connected (5470 MB available)
+- 18:16:30 IST: finish build 24b-registrar-connected, exit 0, 153 s
+- 18:16:30 IST: start tests for 24b-registrar-connected (5456 MB available)
+- 18:19:28 IST: finish tests for 24b-registrar-connected, exit 0, 178 s
+- 18:19:54 IST: start build 24c-registrar-run (5472 MB available)
+- 18:23:07 IST: finish build 24c-registrar-run, exit 0, 193 s
+- 18:23:07 IST: start tests for 24c-registrar-run (5444 MB available)
+- 18:26:11 IST: finish tests for 24c-registrar-run, exit 0, 183 s
+- 18:26:12 IST: start build 24d-registrar-handover (5388 MB available)
+- 18:28:42 IST: finish build 24d-registrar-handover, exit 0, 150 s
+- 18:28:42 IST: start tests for 24d-registrar-handover (5362 MB available)
+- 18:31:45 IST: finish tests for 24d-registrar-handover, exit 0, 183 s
+- 18:31:47 IST: start build 24e-registrar-night-tests (5398 MB available)
+- 18:33:58 IST: finish build 24e-registrar-night-tests, exit 1, 131 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1071,6 +1084,11 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 17:29 | 22-unfinished-patient-with-pr | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0335, all builds $4.9072 of $5.05 |
 | 2026-12-23 17:38 | 23-proof-evening-shift | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0226, all builds $4.9297 of $5.05 |
 | 2026-12-23 18:10 | 24-registrar | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0261, all builds $4.9558 of $5.05 |
+| 2026-12-23 18:16 | 24b-registrar-connected | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0259, all builds $4.9817 of $5.06 |
+| 2026-12-23 18:23 | 24c-registrar-run | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0312, all builds $5.0129 of $5.06 |
+| 2026-12-23 18:28 | 24d-registrar-handover | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0196, all builds $5.0325 of $5.06 |
+| 2026-12-23 18:32 | 24e-registrar-night-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0056, all builds $5.0381 of $5.0465 |
+| 2026-12-23 18:33 | 24e-registrar-night-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0130, all builds $5.0455 of $5.0465 |
 
 ## Gemini usage (builds)
 

@@ -2,9 +2,11 @@
 
 Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and counts a fix as healed only when the tests pass, SonarQube's quality gate is green **and** a check shows that the problem itself is gone. What it cannot solve, it leaves for a person and says why.
 
-## The full night: 6 of 8 really healed. The crew itself counted 7.
+## From 7 of 26 to 15 of 16 really healed
 
-22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, on [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). 53 minutes of work, the rest keeping watch. It cost $0.38.
+The first run healed 7 of 26 patients (27%). Then we made the crew prove that each problem was gone. Of the next 16 patients, 15 now have a real fix (94%), after a rehearsal, the full night and one follow-up run. In the full night alone it was 6 of 8, and the crew itself counted 7.
+
+The full night: 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, on [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). 53 minutes of work, the rest keeping watch. It cost $0.38.
 
 Every number here is what we count after reading each fix, not what the crew says about itself:
 

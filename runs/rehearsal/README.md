@@ -1,6 +1,6 @@
 # Rehearsal, 22 December 2026, 17:44:58 to 18:22:56 IST
 
-Not a night: a 38-minute test of the new checks on 8 patients, [chosen and published at 15:56](../rehearsal-plan.md), before it ran. It ran the code of commit `b6cac8b` on the branch `build/crew`.
+Not a night: a 38-minute test of the new checks on 8 patients, [chosen and published at 15:56](../rehearsal-plan.md), before it ran. It ran the code of commit `b6cac8b` on the branch `build/crew`, which was merged into `main` on 23 December.
 
 **By [the definition published before the run](../second-run-definition.md): 8 of 8 healed. But one of the eight, PR 61, passed every check and changes behaviour.** The definition is not changed afterwards, so the count stays 8, and this sentence stays beside it.
 

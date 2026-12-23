@@ -225,7 +225,5 @@ export async function runProof(options: RunOptions = {}): Promise<number> {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  runProof().then((code) => {
-    process.exitCode = code;
-  });
+  process.exitCode = await runProof();
 }

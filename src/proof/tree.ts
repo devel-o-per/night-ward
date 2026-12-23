@@ -63,9 +63,14 @@ function readManifest(snapshot: string): Manifest {
   return raw;
 }
 
-// Git names a blob by sha1 over its header and bytes. This is git's own id format, not a password hash.
-function blobId(bytes: Buffer): string {
-  return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+function readHashes(snapshot: string): Record<string, string> {
+  const raw: unknown = JSON.parse(readFileSync(join(snapshot, "sha256.json"), "utf8"));
+  if (!isStringMap(raw)) throw new Error("sha256.json does not have the expected shape");
+  return raw;
+}
+
+function sha256(bytes: Buffer): string {
+  return createHash("sha256").update(bytes).digest("hex");
 }
 
 function sourcesFor(manifest: Manifest, pr: number, side: Side): Source[] {
@@ -84,9 +89,12 @@ function sourcesFor(manifest: Manifest, pr: number, side: Side): Source[] {
 }
 
 function verifySources(snapshot: string, sources: Source[]): Array<Source & { bytes: Buffer }> {
+  const hashes = readHashes(snapshot);
   return sources.map((source) => {
     const bytes = readFileSync(join(snapshot, source.dir, source.rel));
-    if (blobId(bytes) !== source.id) throw new Error(`${source.rel} is not the file from git`);
+    if (hashes[`${source.dir}/${source.rel}`] !== sha256(bytes)) {
+      throw new Error(`${source.rel} is not the file from git`);
+    }
     return { ...source, bytes };
   });
 }

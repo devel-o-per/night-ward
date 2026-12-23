@@ -1,6 +1,6 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { appendFileSync, cpSync, mkdtempSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +75,18 @@ describe("proof watcher", () => {
     appendFileSync(join(copy, "common", "src", "index.ts"), "\n");
     assert.throws(
       () => buildTree(56, "old", join(tmp, "changed"), copy),
+      /is not the file from git/,
+    );
+  });
+
+  test("a snapshot whose sha256.json misses one entry is refused", () => {
+    const copy = join(tmp, "missing-hash");
+    cpSync(SNAPSHOT, copy, { recursive: true });
+    const hashes: Record<string, string> = JSON.parse(readFileSync(join(copy, "sha256.json"), "utf8"));
+    delete hashes["common/src/index.ts"];
+    writeFileSync(join(copy, "sha256.json"), JSON.stringify(hashes));
+    assert.throws(
+      () => buildTree(56, "old", join(tmp, "missing"), copy),
       /is not the file from git/,
     );
   });

@@ -465,6 +465,26 @@ After the official run ends (15:14 IST):
 - 14:39:05 IST: finish build 17f-proof-tests-on-a-busy-machine, exit 0, 68 s
 - 14:39:05 IST: start tests for 17f-proof-tests-on-a-busy-machine (5563 MB available)
 - 14:41:04 IST: finish tests for 17f-proof-tests-on-a-busy-machine, exit 0, 119 s
+- 15:12:21 IST: start build 18-second-opinion (5653 MB available)
+- 15:15:13 IST: finish build 18-second-opinion, exit 0, 172 s
+- 15:15:13 IST: start tests for 18-second-opinion (5565 MB available)
+- 15:17:14 IST: finish tests for 18-second-opinion, exit 0, 121 s
+- 15:17:37 IST: start build 18b-second-opinion-review (5606 MB available)
+- 15:18:45 IST: finish build 18b-second-opinion-review, exit 0, 68 s
+- 15:18:45 IST: start tests for 18b-second-opinion-review (5582 MB available)
+- 15:20:44 IST: finish tests for 18b-second-opinion-review, exit 0, 119 s
+- 15:21:31 IST: start build 19-plug-every-stage (5577 MB available)
+- 15:26:09 IST: finish build 19-plug-every-stage, exit 0, 277 s
+- 15:26:09 IST: start tests for 19-plug-every-stage (5611 MB available)
+- 15:28:39 IST: finish tests for 19-plug-every-stage, exit 0, 151 s
+- 15:30:29 IST: start build 19b-plug-start-line (5602 MB available)
+- 15:34:04 IST: finish build 19b-plug-start-line, exit 0, 215 s
+- 15:34:04 IST: start tests for 19b-plug-start-line (5472 MB available)
+- 15:36:34 IST: finish tests for 19b-plug-start-line, exit 0, 151 s
+- 15:40:14 IST: start build 18c-second-opinion-sort (5592 MB available)
+- 15:41:00 IST: finish build 18c-second-opinion-sort, exit 0, 46 s
+- 15:41:00 IST: start tests for 18c-second-opinion-sort (5564 MB available)
+- 15:43:43 IST: finish tests for 18c-second-opinion-sort, exit 0, 162 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -1005,6 +1025,11 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 14:23 | 17d-proof-two-series | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0215, all builds $4.6352 of $4.9926 |
 | 2026-12-23 14:32 | 17e-proof-gate-findings | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0069, all builds $4.6421 of $4.9926 |
 | 2026-12-23 14:39 | 17f-proof-tests-on-a-busy-machine | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0052, all builds $4.6473 of $4.9926 |
+| 2026-12-23 15:15 | 18-second-opinion | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0333, all builds $4.6806 of $4.95 |
+| 2026-12-23 15:18 | 18b-second-opinion-review | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0084, all builds $4.6889 of $4.95 |
+| 2026-12-23 15:26 | 19-plug-every-stage | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0255, all builds $4.7145 of $4.95 |
+| 2026-12-23 15:34 | 19b-plug-start-line | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0111, all builds $4.7256 of $4.95 |
+| 2026-12-23 15:40 | 18c-second-opinion-sort | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0040, all builds $4.7296 of $4.95 |
 
 ## Gemini usage (builds)
 

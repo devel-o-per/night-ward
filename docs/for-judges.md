@@ -10,7 +10,7 @@ Everything here is true today.
 | Tirion and SonarQube (25) | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec for each code commit. `src/lib/tirion.ts` runs Tirion at night; `src/lib/sonar.ts` reads issues and gates. |
 | Omega (25) | See [below](#omega-roles-saved-progress-a-long-run) |
 | Tools together (20) | See [below](#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
-| Would a real team leave it running? (20) | [Safety](#safety-code-decides-never-the-model) below, [all limits](limits.md), and [the full night's morning report](../runs/night-2/2026-12-22/handover.md) (it says 7 healed; [the review](../runs/night-2/README.md) says 6) |
+| Would a real team leave it running? (20) | [Safety](#safety-code-decides-never-the-model) below, [all limits](limits.md), and [the full night's morning report](https://devel-o-per.github.io/night-ward/morning.html), [the crew's original](../runs/night-2/2026-12-22/handover.md) (it says 7 healed; [the review](../runs/night-2/README.md) says 6) |
 | Demo (10) | `npm run demo` replays three patients of the full night in under a minute, and `npm run plug-drill` kills and resumes the crew. Neither needs keys. The video is part of the submission. |
 
 ## Omega: roles, saved progress, a long run

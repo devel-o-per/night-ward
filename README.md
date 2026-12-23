@@ -8,7 +8,7 @@
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=devel-o-per_night-ward&metric=alert_status)](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=devel-o-per_night-ward&metric=coverage)](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward)
 
-**Video:** coming today · **[Live replay](https://devel-o-per.github.io/night-ward/)** · **[Morning report](runs/night-2/2026-12-22/handover.md)** · **[7-hour log](runs/night-2/2026-12-22/night.log)**
+**Video:** coming today · **[Live replay](https://devel-o-per.github.io/night-ward/)** · **[Morning report](https://devel-o-per.github.io/night-ward/morning.html)** ([the crew's original](runs/night-2/2026-12-22/handover.md)) · **[7-hour log](runs/night-2/2026-12-22/night.log)**
 
 ## The problem
 
@@ -115,7 +115,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
 | Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [an Omega agent added after the nights](runs/second-opinion/README.md) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
-| Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](runs/night-2/2026-12-22/handover.md) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
+| Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](https://devel-o-per.github.io/night-ward/morning.html) ([the crew's original](runs/night-2/2026-12-22/handover.md)) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
 
 [More evidence for each point](docs/for-judges.md)

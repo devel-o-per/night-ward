@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { parseArgs } from "../src/main.ts";
-import { judgeStage, runEveryStage, type StageRun } from "../src/drill/every-stage.ts";
+import { collectEvidence, evaluateResume, exitOf, parseArgs, startDrill, succeededKeys, waitUntil } from "../src/main.ts";
+import { judgeStage, runEveryStage, type DrillTools, type StageRun } from "../src/drill/every-stage.ts";
 import { stepKey } from "../src/lib/journal.ts";
 import { STAGES, type Stage } from "../src/workflow.ts";
 
@@ -36,7 +36,7 @@ function goodRun(overrides: Partial<StageRun> = {}): StageRun {
 }
 
 function firstFailure(run: StageRun): string | undefined {
-    return judgeStage(run).find((check) => !check.ok)?.name;
+    return judgeStage(run, evaluateResume).find((check) => !check.ok)?.name;
 }
 
 describe("plug-every-stage - parseArgs", () => {
@@ -69,7 +69,7 @@ describe("plug-every-stage - judge on hand-made evidence", () => {
     test("a kill that came too late fails", () => {
         const run = goodRun();
         const succeededAtKill = [...run.evidence.succeededAtKill, stepKey("DRILL-2", "fix")];
-        const judged = judgeStage(goodRun({ evidence: { ...run.evidence, succeededAtKill } }));
+        const judged = judgeStage(goodRun({ evidence: { ...run.evidence, succeededAtKill } }), evaluateResume);
         const failed = judged.find((check) => !check.ok);
         assert.equal(failed?.name, "kill came while the step was running");
         assert.match(failed?.detail ?? "", /the kill came too late/);
@@ -83,7 +83,8 @@ describe("plug-every-stage - judge on hand-made evidence", () => {
 describe("plug-every-stage - runEveryStage for real", () => {
     test("five PASS lines in stage order and 5 of 5 stages passed", { timeout: 600_000 }, async () => {
         const lines: string[] = [];
-        const passed = await runEveryStage((line) => lines.push(line));
+        const tools: DrillTools = { startDrill, exitOf, waitUntil, succeededKeys, collectEvidence, evaluateResume };
+        const passed = await runEveryStage(tools, (line) => lines.push(line));
         const stageLines = STAGES.map((stage: Stage) => `PASS killed during ${stage}:`);
         assert.equal(passed, true);
         assert.equal(lines.length, STAGES.length + 1);

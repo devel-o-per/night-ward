@@ -383,7 +383,7 @@ async function main(argv: string[]): Promise<number> {
     if (options.mode === "plug-drill") {
         if (options.all === true) {
             const { runEveryStage } = await import("./drill/every-stage.ts");
-            return (await runEveryStage()) ? 0 : 1;
+            return (await runEveryStage({ startDrill, exitOf, waitUntil, succeededKeys, collectEvidence, evaluateResume })) ? 0 : 1;
         }
         const result = await runPlugDrill();
         return result.passed ? 0 : 1;
@@ -404,8 +404,5 @@ async function main(argv: string[]): Promise<number> {
 }
 
 if (isEntryPoint()) {
-    // Not awaited at top level: every-stage.ts imports this file, and a dynamic import would wait on this module.
-    void main(process.argv.slice(2)).then((code) => {
-        process.exitCode = code;
-    });
+    process.exitCode = await main(process.argv.slice(2));
 }

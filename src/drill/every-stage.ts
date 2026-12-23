@@ -2,13 +2,23 @@ import type { ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collectEvidence, evaluateResume, exitOf, startDrill, succeededKeys, waitUntil, type Check, type ResumeEvidence } from "../main.ts";
+import type { Check, ResumeEvidence } from "../main.ts";
 import { stepKey } from "../lib/journal.ts";
 import { STAGES, type Stage } from "../workflow.ts";
 
 const DRILL_PATIENT = "DRILL-2";
 const STEP_MS = 400;
 const RESUMED = /RESUMED at (\w+)/;
+
+// The functions from main.ts, passed in so this module never loads main.ts at run time.
+export type DrillTools = {
+    readonly startDrill: typeof import("../main.ts").startDrill;
+    readonly exitOf: typeof import("../main.ts").exitOf;
+    readonly waitUntil: typeof import("../main.ts").waitUntil;
+    readonly succeededKeys: typeof import("../main.ts").succeededKeys;
+    readonly collectEvidence: typeof import("../main.ts").collectEvidence;
+    readonly evaluateResume: typeof import("../main.ts").evaluateResume;
+};
 
 export interface StageRun {
     readonly stage: Stage;
@@ -34,7 +44,7 @@ function killDetail(startedAtKill: boolean, finished: boolean): string {
 
 // The checks for one stage: the kill landed on a running step, the second start exited 0, and it resumed at
 // the killed stage, then the resume checks from main.ts.
-export function judgeStage(run: StageRun): Check[] {
+export function judgeStage(run: StageRun, evaluateResume: DrillTools["evaluateResume"]): Check[] {
     const finished = run.evidence.succeededAtKill.includes(stepKey(DRILL_PATIENT, run.stage));
     return [
         {
@@ -87,22 +97,22 @@ function resumedStageOf(stateDir: string): string | undefined {
     return RESUMED.exec(readFileSync(logPath, "utf8"))?.[1];
 }
 
-async function killAtStage(stage: Stage, stateDir: string, children: ChildProcess[]): Promise<{ startedAtKill: boolean; succeededAtKill: string[] }> {
-    const child = startDrill(stateDir, STEP_MS);
+async function killAtStage(stage: Stage, stateDir: string, children: ChildProcess[], tools: DrillTools): Promise<{ startedAtKill: boolean; succeededAtKill: string[] }> {
+    const child = tools.startDrill(stateDir, STEP_MS);
     children.push(child);
-    const exited = exitOf(child);
+    const exited = tools.exitOf(child);
     const key = stepKey(DRILL_PATIENT, stage);
     const journalPath = join(stateDir, "journal.jsonl");
-    await waitUntil(() => startedKeys(journalPath).has(key));
+    await tools.waitUntil(() => startedKeys(journalPath).has(key));
     child.kill("SIGKILL");
     await exited;
-    return { startedAtKill: startedKeys(journalPath).has(key), succeededAtKill: succeededKeys(journalPath) };
+    return { startedAtKill: startedKeys(journalPath).has(key), succeededAtKill: tools.succeededKeys(journalPath) };
 }
 
-async function runToEnd(stateDir: string, children: ChildProcess[]): Promise<number | null> {
-    const child = startDrill(stateDir, STEP_MS);
+async function runToEnd(stateDir: string, children: ChildProcess[], tools: DrillTools): Promise<number | null> {
+    const child = tools.startDrill(stateDir, STEP_MS);
     children.push(child);
-    return exitOf(child);
+    return tools.exitOf(child);
 }
 
 function killChildren(children: ChildProcess[]): void {
@@ -111,17 +121,17 @@ function killChildren(children: ChildProcess[]): void {
     }
 }
 
-async function runStage(stage: Stage): Promise<StageRun> {
+async function runStage(stage: Stage, tools: DrillTools): Promise<StageRun> {
     const stateDir = mkdtempSync(join(tmpdir(), `night-ward-every-${stage}-`));
     const children: ChildProcess[] = [];
     try {
-        const kill = await killAtStage(stage, stateDir, children);
-        const exitCode = await runToEnd(stateDir, children);
+        const kill = await killAtStage(stage, stateDir, children, tools);
+        const exitCode = await runToEnd(stateDir, children, tools);
         return {
             stage,
             startedAtKill: kill.startedAtKill,
             exitCode,
-            evidence: collectEvidence(stateDir, kill.succeededAtKill),
+            evidence: tools.collectEvidence(stateDir, kill.succeededAtKill),
             resumedStage: resumedStageOf(stateDir),
         };
     } finally {
@@ -130,9 +140,9 @@ async function runStage(stage: Stage): Promise<StageRun> {
     }
 }
 
-function reportOf(run: StageRun): StageReport {
+function reportOf(run: StageRun, tools: DrillTools): StageReport {
     const title = `killed during ${run.stage}`;
-    const failed = judgeStage(run).find((check) => !check.ok);
+    const failed = judgeStage(run, tools.evaluateResume).find((check) => !check.ok);
     if (failed === undefined) {
         return {
             passed: true,
@@ -142,18 +152,18 @@ function reportOf(run: StageRun): StageReport {
     return { passed: false, line: `FAIL ${title}: ${failed.name} (${failed.detail})` };
 }
 
-async function reportStage(stage: Stage): Promise<StageReport> {
+async function reportStage(stage: Stage, tools: DrillTools): Promise<StageReport> {
     try {
-        return reportOf(await runStage(stage));
+        return reportOf(await runStage(stage, tools), tools);
     } catch (err) {
         return { passed: false, line: `FAIL killed during ${stage}: run error (${errorMessage(err)})` };
     }
 }
 
-export async function runEveryStage(out: (line: string) => void = (line) => console.log(line)): Promise<boolean> {
+export async function runEveryStage(tools: DrillTools, out: (line: string) => void = (line) => console.log(line)): Promise<boolean> {
     let passed = 0;
     for (const stage of STAGES) {
-        const report = await reportStage(stage);
+        const report = await reportStage(stage, tools);
         out(report.line);
         if (report.passed) passed++;
     }

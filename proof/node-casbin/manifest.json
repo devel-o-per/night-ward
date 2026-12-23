@@ -1,0 +1,236 @@
+{
+  "repository": "https://github.com/devel-o-per/node-casbin",
+  "common": {
+    "src/cachedEnforcer.ts": "c79ea50acd0fc7a5d06e9adfeee1faefe424a09e",
+    "src/config.ts": "5454a576dc9c69582e2cead213c5d40bfcb9c110",
+    "src/constants.ts": "c78bddc8cf4c5df77166ca7d5fc2fbd41cadcc11",
+    "src/effect/defaultEffector.ts": "60f9d54e0062d08143122899b3ff258b87e97d16",
+    "src/effect/defaultEffectorStream.ts": "4c82fd569f44dc0a82fd35778bcc87251b9340dc",
+    "src/effect/effector.ts": "2065034772c10b8d290dba8bb197ab129d07e040",
+    "src/effect/effectorStream.ts": "8a54de78d072c91183c9c9c3f4d88b2b3cfb4754",
+    "src/effect/index.ts": "4b8b64bb224ca3fdd83d8ee7a3c743aa07ae7c9c",
+    "src/enforceContext.ts": "e6a65b309b90f54f6bb17aee5a929c165280284e",
+    "src/enforcer.ts": "5435467330f2ba7ad4b788be5130c638b96237c7",
+    "src/frontend.ts": "160d86a173702a4379133d8aa198b452190bed72",
+    "src/global.d.ts": "736102fdd32cbb11fa59ef6d6f44a5e604816819",
+    "src/index.ts": "8e97d7c0b5256a237e5adaabf2d2adf529965ecf",
+    "src/log/defaultLogger.ts": "5171e217edec77936ca995d1b3afe23964e1b374",
+    "src/log/index.ts": "1c29542124e80b3c7e9fd05b01bedeb299e45923",
+    "src/log/logUtil.ts": "5d204ed896fb2da928781e3dc2f55ad646de5bc3",
+    "src/log/logger.ts": "37c073bdfb537c45735155cfaa9bba8261c934d2",
+    "src/managementEnforcer.ts": "3d39995607213527e2d85af40b578399ea046269",
+    "src/matcherIndex.ts": "ea4175f1136bcc4c752a4afcb9affea54b3e38c3",
+    "src/model/assertion.ts": "9fa6d88d058092aad782c2dcb068047f1415b45f",
+    "src/model/functionMap.ts": "0cd5067a0c92edc571f9634a983312cea4530dad",
+    "src/model/index.ts": "d105dc06d5fadc85d1bf154ba3d09b78de8c87fe",
+    "src/persist/adapter.ts": "d524337d3debf3a3e0a8e488e20b0d3c7e14c24a",
+    "src/persist/batchAdapter.ts": "ad436dc22644dd850afc0a6b366f8645ee993d31",
+    "src/persist/batchFileAdapter.ts": "b7fd596a43bf376821f09f1bd5f188b9d740b3f3",
+    "src/persist/defaultFilteredAdapter.ts": "2d927383e7cb76e72752a4eed7ee441e348b612b",
+    "src/persist/fileAdapter.ts": "7547c92fe25598360d86ec9e6d633076ca933ef6",
+    "src/persist/fileSystem.ts": "3caf373f2db8b63884ff35c7b076234282475fc6",
+    "src/persist/filteredAdapter.ts": "3ae97abd23c6aad1bc8dcf5547c122283ca7b4ce",
+    "src/persist/helper.ts": "3c4f85ea2b8fc8f835b756f77015033cb25284c1",
+    "src/persist/index.ts": "2f0d6333d5d2da387f211044170f167eafcffc86",
+    "src/persist/stringAdapter.ts": "bb7a3bf97d5045449df079563f96f3806e69d5a6",
+    "src/persist/updatableAdapter.ts": "93e61c5259f01beb1a801086eeb53b5d74a4f1fe",
+    "src/persist/watcher.ts": "2eb4f55f244ae51a3ff87d9b00e99f87bcb55a4f",
+    "src/persist/watcherEx.ts": "0b2cf0ea64ab5bdee1529fb86abbfc1309f9c139",
+    "src/rbac/defaultRoleManager.ts": "af905e8b7776c31423b672cc985f5173e0c3764c",
+    "src/rbac/index.ts": "0d1d0af419f0a5a98d999dc3be45d50a2a03cd68",
+    "src/rbac/roleManager.ts": "d571b6cb3704d92909bb3b20c3deeb8e37145cdb",
+    "src/util/index.ts": "61d23268fea8feaabc26ba4500c16aeeea6385d2"
+  },
+  "bases": {
+    "706e5457": {
+      "commit": "706e5457a2037481a62625189c8e081ee785d10f",
+      "files": {
+        "src/coreEnforcer.ts": "ac0d5c1a9da3413bc044fe814d4858e3f5cc8a4f",
+        "src/internalEnforcer.ts": "5ff6b6e72d1060af6ada990cac984e33a126b06d",
+        "src/model/model.ts": "cb9c15bb1b1406c9af1c501bb8d192ff9a8b8873",
+        "src/syncedEnforcer.ts": "1693b2da0e1bc42de35c1df36633b4b3bd73222c",
+        "src/util/builtinOperators.ts": "12c51c1b5278e244f5ab5f8b0422c20cd5bcccea",
+        "src/util/ip.ts": "142e864fd7b5e7d26ddcffaeab405ab42157fbff",
+        "src/util/util.ts": "156c6094086ef7167749f438cf94ed570e5549f9"
+      }
+    },
+    "83fbcb63": {
+      "commit": "83fbcb6301a8f650b1d88101f832a9ab3af7b352",
+      "files": {
+        "src/coreEnforcer.ts": "ac0d5c1a9da3413bc044fe814d4858e3f5cc8a4f",
+        "src/internalEnforcer.ts": "d5bedad19e6c375ebe50ca1b683cab2aead0a30d",
+        "src/model/model.ts": "cb9c15bb1b1406c9af1c501bb8d192ff9a8b8873",
+        "src/syncedEnforcer.ts": "1693b2da0e1bc42de35c1df36633b4b3bd73222c",
+        "src/util/builtinOperators.ts": "12c51c1b5278e244f5ab5f8b0422c20cd5bcccea",
+        "src/util/ip.ts": "142e864fd7b5e7d26ddcffaeab405ab42157fbff",
+        "src/util/util.ts": "156c6094086ef7167749f438cf94ed570e5549f9"
+      }
+    },
+    "a354312f": {
+      "commit": "a354312f587d25a84e0009e318ea159e182dbf34",
+      "files": {
+        "src/coreEnforcer.ts": "bbe7d4717e0a2131768766bd9d975aea57895356",
+        "src/internalEnforcer.ts": "cabcb4267f38e0fcb8fc3d253df2e2a8a009b7b1",
+        "src/model/model.ts": "28f01659f03b4146b3911f34f6d0ae563a485d66",
+        "src/syncedEnforcer.ts": "e55959e02181f68d7de82a59ef805c2feec38671",
+        "src/util/builtinOperators.ts": "83b97b62bdc2578545dddb5cb8728733e67ad29e",
+        "src/util/ip.ts": "fa349121fd3b03516da8bd20aac98da5e81cc75d",
+        "src/util/util.ts": "a12e0b041c9da1db84c87364ba376e92f865013d"
+      }
+    },
+    "f0acb3d9": {
+      "commit": "f0acb3d94abd2167767b2e0f9639750ad0de03d4",
+      "files": {
+        "src/coreEnforcer.ts": "ac0d5c1a9da3413bc044fe814d4858e3f5cc8a4f",
+        "src/internalEnforcer.ts": "1a6ad4984efb197130e4a0eb5d1a4d2941aaaff5",
+        "src/model/model.ts": "cb9c15bb1b1406c9af1c501bb8d192ff9a8b8873",
+        "src/syncedEnforcer.ts": "1693b2da0e1bc42de35c1df36633b4b3bd73222c",
+        "src/util/builtinOperators.ts": "12c51c1b5278e244f5ab5f8b0422c20cd5bcccea",
+        "src/util/ip.ts": "142e864fd7b5e7d26ddcffaeab405ab42157fbff",
+        "src/util/util.ts": "156c6094086ef7167749f438cf94ed570e5549f9"
+      }
+    }
+  },
+  "fixes": {
+    "22": {
+      "base": "a354312f",
+      "commit": "2c84fda34d4ca62e4f2ccaf55cb4dd914b5790b6",
+      "files": {
+        "src/internalEnforcer.ts": "8c3091a4cbba819bb5ca44df03b3010c09d1d329"
+      }
+    },
+    "28": {
+      "base": "a354312f",
+      "commit": "e097ee8578336c3a4d4d7ed8e29097c14b85b2c4",
+      "files": {
+        "src/internalEnforcer.ts": "26692b2424fa36780df7bf90237914aaed3b3bd7"
+      }
+    },
+    "54": {
+      "base": "f0acb3d9",
+      "commit": "4cc3776ca0528a2fd7c784aac478b4d49ea758cc",
+      "files": {
+        "src/internalEnforcer.ts": "02e09d4c33dc941524238100930d3eded3e2447c"
+      }
+    },
+    "55": {
+      "base": "f0acb3d9",
+      "commit": "add290070785039babf7a7fde4a28895e6888f38",
+      "files": {
+        "src/internalEnforcer.ts": "44386db341bc04675db2511dc4f45cd9da4bde75"
+      }
+    },
+    "56": {
+      "base": "f0acb3d9",
+      "commit": "09cddd8980bfc7717ef119cabbc625a99f136555",
+      "files": {
+        "src/internalEnforcer.ts": "cbb9d5d80229dc4e4cf123c80d6e734a8c0b8b34"
+      }
+    },
+    "57": {
+      "base": "f0acb3d9",
+      "commit": "85b1e4cd71ad8dba8af9ab4facd043c8b0010952",
+      "files": {
+        "src/internalEnforcer.ts": "d5bedad19e6c375ebe50ca1b683cab2aead0a30d"
+      }
+    },
+    "58": {
+      "base": "83fbcb63",
+      "commit": "9cb5ccf23ee8441604f440d179dc32149d889ac6",
+      "files": {
+        "src/model/model.ts": "ee9d3d927827c020b8f0dfb56803e99090230f95"
+      }
+    },
+    "59": {
+      "base": "83fbcb63",
+      "commit": "2439c21588f17b7240a6b52af05415be2ffedb9d",
+      "files": {
+        "src/matcherIndex.ts": "02fe1f7bf72ef7db423076091dea83eb04246c64"
+      }
+    },
+    "60": {
+      "base": "83fbcb63",
+      "commit": "223dd9f90a8e427276cdd60a989cda161eb8edd6",
+      "files": {
+        "src/util/util.ts": "8bacc00878a9fde7ba4c9062ecd44fd5a88ca844"
+      }
+    },
+    "61": {
+      "base": "83fbcb63",
+      "commit": "59e35c08b30c5542026e3d3ce6b8df404ebc340f",
+      "files": {
+        "src/util/builtinOperators.ts": "11f71f1a096cee37915156446542e50307237965"
+      }
+    },
+    "63": {
+      "base": "83fbcb63",
+      "commit": "99cf1a23468bca768a113a6ff02a9539d4a5c1b7",
+      "files": {
+        "src/model/model.ts": "9ec2d0a375b8acdb299ed78d649cc6384a5c69e9"
+      }
+    },
+    "64": {
+      "base": "83fbcb63",
+      "commit": "c6d74d31a9cb80631b8fcb2eb674ae55dc45abfe",
+      "files": {
+        "src/internalEnforcer.ts": "8e05f3434efb4c7a359aa226bcd4b9390d39cf02"
+      }
+    },
+    "65": {
+      "base": "83fbcb63",
+      "commit": "2427780b1448044a184f0607336d7aa192548bb2",
+      "files": {
+        "src/internalEnforcer.ts": "cf22ab4c4a9fc3ce5702d4246b780ddcf9638b57"
+      }
+    },
+    "66": {
+      "base": "83fbcb63",
+      "commit": "5f0f020e2b27b7e3b6f9e2c249ae7056fab7b835",
+      "files": {
+        "src/internalEnforcer.ts": "41399255aa11527c442867bcabb9e38a0edd88ff"
+      }
+    },
+    "67": {
+      "base": "83fbcb63",
+      "commit": "9a3a897afbbda2656f60a7e99a592940bc36b24c",
+      "files": {
+        "src/internalEnforcer.ts": "5ff6b6e72d1060af6ada990cac984e33a126b06d"
+      }
+    },
+    "68": {
+      "base": "706e5457",
+      "commit": "10edc070d4ed6443e6e1d24d111bed5407767c1a",
+      "files": {
+        "src/matcherIndex.ts": "08366223c79b6b7dd4ccf83215e107c9c60befc4"
+      }
+    },
+    "69": {
+      "base": "706e5457",
+      "commit": "a55ee0130e410bc3997c5c949a179632f31e7b8b",
+      "files": {
+        "src/util/builtinOperators.ts": "3de5060f5da878cbdf829d41dee4c3855ce15c08"
+      }
+    },
+    "70": {
+      "base": "706e5457",
+      "commit": "2453ec9a21edbbc997cc3d2ef7fbf2e71dd15b65",
+      "files": {
+        "src/util/builtinOperators.ts": "802e393f31628fc66dbd5b1a6a4897e99ebb0d13"
+      }
+    },
+    "71": {
+      "base": "706e5457",
+      "commit": "ea7a6bc0f441a097d593d1b18e0543594026cd74",
+      "files": {
+        "src/util/builtinOperators.ts": "a002214cac44b4d6ba60d870e607b09b187c3156"
+      }
+    },
+    "72": {
+      "base": "706e5457",
+      "commit": "118d647d7de90ba1b165a736ca5a15f1c800ff40",
+      "files": {
+        "src/util/builtinOperators.ts": "479ba3f39a179dc2fa772ea1beef3301bd6fa9b8"
+      }
+    }
+  }
+}

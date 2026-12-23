@@ -275,6 +275,20 @@ async function networkDownFromJournal(journal: FsyncJournalStore): Promise<Set<s
     return down;
 }
 
+/** The patients whose last journaled record in this night is `started`: a kill cut them off mid-run. */
+async function cutOffFromJournal(journal: FsyncJournalStore): Promise<Set<string>> {
+    const startedLast = new Map<string, boolean>();
+    for (const record of await journal.list({ epochId: "night" })) {
+        if (record.taskId !== undefined) startedLast.set(record.taskId, record.status === "started");
+    }
+    return new Set([...startedLast].flatMap(([taskId, started]) => (started ? [taskId] : [])));
+}
+
+/** Patients kept despite an open pull request: a network outage or a kill cut them off. */
+async function keptPatients(n: Night): Promise<Set<string>> {
+    return new Set([...n.networkDown, ...(await cutOffFromJournal(n.journal))]);
+}
+
 function journaledError(record: object): string {
     return "error" in record && typeof record.error === "string" ? record.error : "";
 }
@@ -317,7 +331,7 @@ async function planTarget(n: Night, target: TargetRun): Promise<WardPlan> {
     const done = await finishedKeys(n.journal);
     checkOnly(n, target, issues, done);
     await decideTargetPool(n, target, issues);
-    const open = await skipOpenWardPrs(target.options, issues, n.networkDown);
+    const open = await skipOpenWardPrs(target.options, issues, await keptPatients(n));
     const plan = onlyPatients(n, addSkipped(triage({
         issues: withoutExhausted(n, open.kept.filter((issue) => !done.has(issue.key))),
         memory: n.ledger,

@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { nightFolder, parseNightFlags, runNight, type NightArgs, type NightDeps } from "../src/night.ts";
@@ -12,6 +12,7 @@ import type { CoverageRunner } from "../src/agents/test-quality.ts";
 import type { Stage, StageHandler } from "../src/workflow.ts";
 import { branchName, legacyBranchName } from "../src/agents/surgeon.ts";
 import { NetworkDownError } from "../src/lib/retry.ts";
+import { FsyncJournalStore, stepKey } from "../src/lib/journal.ts";
 
 const cleanups: Array<() => void> = [];
 const BASE = Date.parse("2026-12-21T20:00:00Z");
@@ -778,6 +779,107 @@ describe("the network never uses a turn", () => {
         await runNight(args(runs), { ...f2.deps, handlersFor: scriptedHandlers(calls2, ["bad"]) });
         assert.equal(triageCalls(calls1, "A") + triageCalls(calls2, "A"), 3);
         assert.equal(calls2.includes("A:discharge"), false);
+    });
+});
+
+/** Writes step records to the night's journal on disk, as a kill would have left them. */
+async function seedJournal(runs: string, records: Array<{ taskId: string; stepId: string; status: "started" | "succeeded" | "failed"; error?: string }>): Promise<void> {
+    const state = join(nightFolder(args(runs)), "state");
+    mkdirSync(state, { recursive: true });
+    const journal = new FsyncJournalStore(join(state, "journal.jsonl"));
+    for (const r of records) {
+        const plain = { status: "done", note: r.stepId };
+        const merged = { status: "done", note: r.stepId, receipt: { action: "merged" } };
+        const result = r.stepId === "discharge" ? merged : plain;
+        const input: Parameters<FsyncJournalStore["save"]>[0] = { taskId: r.taskId, epochId: "night", stepId: r.stepId, idempotencyKey: stepKey(r.taskId, r.stepId), stepKind: "activity", status: r.status, ...(r.status === "succeeded" ? { result } : {}), ...(r.error === undefined ? {} : { error: r.error }) };
+        await journal.save(input);
+    }
+}
+
+function nightLogOf(runs: string): string {
+    return readFileSync(join(runs, "2026-12-21", "night.log"), "utf8");
+}
+
+describe("a patient cut off by a kill", () => {
+    test("triage, pin and fix succeeded and verify started, with an open PR: continues at verify, not skipped", async () => {
+        const runs = tempRuns();
+        await seedJournal(runs, [
+            { taskId: "A", stepId: "triage", status: "succeeded" },
+            { taskId: "A", stepId: "pin", status: "succeeded" },
+            { taskId: "A", stepId: "fix", status: "succeeded" },
+            { taskId: "A", stepId: "verify", status: "started" },
+        ]);
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => (calls.includes("A:discharge") ? [] : [{ branch: branchName(RULE.key, "A") }]) };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(calls.includes("A:triage"), false);
+        assert.equal(calls.includes("A:pin"), false);
+        assert.equal(calls.includes("A:fix"), false);
+        assert.ok(calls.includes("A:verify"));
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.equal(nightLogOf(runs).includes("patient A skipped"), false);
+    });
+
+    test("the same with discharge started: continues at discharge", async () => {
+        const runs = tempRuns();
+        await seedJournal(runs, [
+            { taskId: "A", stepId: "triage", status: "succeeded" },
+            { taskId: "A", stepId: "pin", status: "succeeded" },
+            { taskId: "A", stepId: "fix", status: "succeeded" },
+            { taskId: "A", stepId: "verify", status: "succeeded" },
+            { taskId: "A", stepId: "discharge", status: "started" },
+        ]);
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => (calls.includes("A:discharge") ? [] : [{ branch: branchName(RULE.key, "A") }]) };
+        const summary = await runNight(args(runs), deps);
+        assert.equal(calls.includes("A:triage"), false);
+        assert.equal(calls.includes("A:verify"), false);
+        assert.ok(calls.includes("A:discharge"));
+        assert.equal(summary.patients.discharged, 1);
+        assert.equal(nightLogOf(runs).includes("patient A skipped"), false);
+    });
+
+    test("last record failed with an ordinary error, with an open PR: still skipped", async () => {
+        const runs = tempRuns();
+        await seedJournal(runs, [
+            { taskId: "A", stepId: "triage", status: "succeeded" },
+            { taskId: "A", stepId: "verify", status: "failed", error: "tests red" },
+        ]);
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => (calls.includes("A:discharge") ? [] : [{ branch: branchName(RULE.key, "A") }]) };
+        await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
+        assert.ok(nightLogOf(runs).includes(`patient A skipped: open Night Ward PR waiting for review: ${branchName(RULE.key, "A")}`));
+    });
+
+    test("no journal record, with an open PR: still skipped", async () => {
+        const runs = tempRuns();
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => (calls.includes("A:discharge") ? [] : [{ branch: branchName(RULE.key, "A") }]) };
+        await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
+        assert.ok(nightLogOf(runs).includes("patient A skipped: open Night Ward PR waiting for review"));
+    });
+
+    test("finished in the journal with an open PR: not treated again", async () => {
+        const runs = tempRuns();
+        await seedJournal(runs, [
+            { taskId: "A", stepId: "triage", status: "succeeded" },
+            { taskId: "A", stepId: "pin", status: "succeeded" },
+            { taskId: "A", stepId: "fix", status: "succeeded" },
+            { taskId: "A", stepId: "verify", status: "succeeded" },
+            { taskId: "A", stepId: "discharge", status: "succeeded" },
+        ]);
+        const calls: string[] = [];
+        const f = fixture([[issue("A")]], { now: BASE }, calls);
+        const deps: NightDeps = { ...f.deps, openWardPrs: async () => (calls.includes("A:discharge") ? [] : [{ branch: branchName(RULE.key, "A") }]) };
+        await runNight(args(runs), deps);
+        assert.equal(calls.filter((call) => call.startsWith("A:")).length, 0);
     });
 });
 

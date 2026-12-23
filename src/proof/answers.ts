@@ -88,24 +88,36 @@ function parseAnswers(error: ExecFileException | null, stdout: string, stderr: s
   return raw;
 }
 
-export function runAnswers(
+export interface ChildRun {
+  error: ExecFileException | null;
+  stdout: string;
+  stderr: string;
+}
+
+function startChild(pr: number, oldSrc: string, newSrc: string, ms: number): Promise<ChildRun> {
+  return new Promise((resolve) => {
+    execFile(
+      process.execPath,
+      [CHILD, String(pr), oldSrc, newSrc, String(ms)],
+      { timeout: TIME_LIMIT_MS },
+      (error, stdout, stderr) => resolve({ error, stdout, stderr }),
+    );
+  });
+}
+
+// A child that hits the time limit is started once more; any other failure is final.
+export async function retryOnTimeout(start: () => Promise<ChildRun>): Promise<ChildRun> {
+  const first = await start();
+  if (first.error?.killed !== true) return first;
+  return start();
+}
+
+export async function runAnswers(
   pr: number,
   oldSrc: string,
   newSrc: string,
   ms: number,
 ): Promise<Answers> {
-  return new Promise((resolve, reject) => {
-    execFile(
-      process.execPath,
-      [CHILD, String(pr), oldSrc, newSrc, String(ms)],
-      { timeout: TIME_LIMIT_MS },
-      (error, stdout, stderr) => {
-        try {
-          resolve(parseAnswers(error, stdout, stderr));
-        } catch (failure) {
-          reject(failure);
-        }
-      },
-    );
-  });
+  const run = await retryOnTimeout(() => startChild(pr, oldSrc, newSrc, ms));
+  return parseAnswers(run.error, run.stdout, run.stderr);
 }

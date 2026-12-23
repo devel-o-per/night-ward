@@ -5,6 +5,8 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const KEPT = ["node_modules", ".tirion"];
+/** Stands for a folder (git names a nested repository as `folder/`); base64 has no colon, so no file's content is this. */
+const FOLDER = ":folder";
 
 /** Every file that differs from `base`, with its content in base64; `null` marks a deleted file. */
 export interface Savepoint {
@@ -25,7 +27,8 @@ function isKept(file: string): boolean {
 }
 
 function contentOf(path: string): string | null {
-    return existsSync(path) ? readFileSync(path).toString("base64") : null;
+    if (!existsSync(path)) return null;
+    return statSync(path).isFile() ? readFileSync(path).toString("base64") : FOLDER;
 }
 
 function writeAtomic(path: string, text: string): void {
@@ -91,7 +94,7 @@ async function changedNames(worktree: string, base: string): Promise<string[]> {
 /** Files whose content differs from the savepoint: changed, extra or missing. */
 function differingFrom(worktree: string, savepoint: Savepoint, names: readonly string[]): string[] {
     const all = new Set([...names, ...Object.keys(savepoint.files)]);
-    return [...all].filter((file) => contentOf(join(worktree, file)) !== (savepoint.files[file] ?? null));
+    return [...all].filter((file) => !(file in savepoint.files) || contentOf(join(worktree, file)) !== savepoint.files[file]);
 }
 
 async function removeIndexLock(worktree: string): Promise<void> {
@@ -108,6 +111,7 @@ async function restoreFromBase(worktree: string, base: string, file: string): Pr
 function writeSavepointFiles(worktree: string, files: Record<string, string | null>): void {
     for (const [file, content] of Object.entries(files)) {
         const path = join(worktree, file);
+        if (content === FOLDER) continue;
         if (content === null) {
             rmSync(path, { force: true });
             continue;

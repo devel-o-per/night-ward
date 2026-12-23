@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { restoreFilesOnly } from "./lib/savepoint.ts";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -126,7 +127,7 @@ async function runChild(tmp: string, dir: string): Promise<number> {
         pause: clock.pause,
         openWardPrs: existsSync(join(dir, POOL)) ? async () => openPrsFromPool(join(dir, POOL)) : meta.only === undefined ? async () => [] : realOpenWardPrs(target, replay.run),
         handoverGithub: { findIssue: async () => undefined, createIssue: async () => {}, updateIssue: async () => {} },
-        ward: { gatePollMs: 1, runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage, ...(confirm === undefined ? {} : { confirm }), ...(compare === undefined ? {} : { compareBehaviour: compare }) },
+        ward: { gatePollMs: 1, restoreWorktree: restoreFilesOnly, runTirion: replay.runTirion, run: replay.run, runTests: replay.runTests, runLint: replay.runLint, runCoverage: replay.runCoverage, ...(confirm === undefined ? {} : { confirm }), ...(compare === undefined ? {} : { compareBehaviour: compare }) },
     };
     const stopCheckpoints = checkpointOnFinish(compare === undefined ? [cursorFile] : [cursorFile, answers]);
     let summary;

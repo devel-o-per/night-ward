@@ -196,7 +196,7 @@ async function fixStage(
         attempts: surgery.attempts ?? null,
         ...tirionFields(surgery.tirion),
     };
-    if (surgery.ok) saveAfterFix(options, patient, state, surgery);
+    if (surgery.ok) saveAfterFix(options, patient, surgery);
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
     const reason = surgery.reason ?? "fix failed";
     await parkLesson(patient, lessons, state, "fix", reason);
@@ -215,9 +215,17 @@ async function putBack(options: OnePatientOptions, patient: Patient, step: "fix"
 }
 
 /** Saves the pin test and the fix's files as the state after fix, the savepoint a restarted verify returns to. */
-function saveAfterFix(options: OnePatientOptions, patient: Patient, state: PatientState, surgery: SurgeryReceipt): void {
-    const pinned = state.pin === undefined ? [] : [state.pin.testFile];
+function saveAfterFix(options: OnePatientOptions, patient: Patient, surgery: SurgeryReceipt): void {
+    const pinned = [pinTestFile(patient)];
     saveWork(options.stateDir, patientSlug(patient.issueKey), "work", worktreePath(options.stateDir, patient), surgery.base, [...pinned, ...surgery.changedFiles]);
+}
+
+/** Saves the last work savepoint's files plus the ones a revision or coverage test touched: the state a restarted verify returns to. Saves nothing without a savepoint. */
+function saveWorkAfter(options: OnePatientOptions, patient: Patient, touched: readonly string[]): void {
+    const slug = patientSlug(patient.issueKey);
+    const last = readSavepoint(options.stateDir, slug, "work");
+    if (last === undefined) return;
+    saveWork(options.stateDir, slug, "work", worktreePath(options.stateDir, patient), last.base, [...Object.keys(last.files), ...touched]);
 }
 
 /** Saves one lesson for a parked stage, so the next patient on this rule is told why. */
@@ -529,6 +537,7 @@ function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: P
     return {
         revise: async (chart, attempt) => {
             const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, attempt, runTirion: runner, log: options.log, run: options.run });
+            if (receipt.ok) saveWorkAfter(options, patient, receipt.changedFiles);
             return { ok: receipt.ok, reason: receipt.reason, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
@@ -556,8 +565,8 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
 /** The coverage step for a red gate: the same tools as the rest of the ward, so the recorder and replay see every call. */
 function coverageFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string, attempts: Attempts): () => Promise<CoverageReceipt> {
     const runTests = options.runTests ?? runJest;
-    return () =>
-        addCoverageTest({
+    return async () => {
+        const receipt = await addCoverageTest({
             targetRepo: options.targetRepo,
             patient,
             worktree,
@@ -572,6 +581,9 @@ function coverageFor(options: OnePatientOptions, runner: TirionRunner, patient: 
             attempts,
             prove: (testFile) => proveTest({ targetRepo: options.targetRepo, worktree, base, testFile, runTests, run: options.run ?? localCommand }),
         });
+        if (receipt.ok) saveWorkAfter(options, patient, [receipt.testFile]);
+        return receipt;
+    };
 }
 
 export interface ConfirmSetup {

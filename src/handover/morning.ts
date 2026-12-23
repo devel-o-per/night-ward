@@ -334,7 +334,8 @@ export function wrongLines(night: Night): string[] {
     const head = isUnknown(night.patients) ? ["- Tonight's patients could not be read, so I cannot list the failures."] : [];
     const patientTroubles = [...failedTroubles(patients), ...parkedTroubles(patients)].sort(byCount);
     const troubles = [...patientTroubles, ...incidentTroubles(night).sort(byCount)].map((t) => `- ${t.line}`);
-    const lines = [...head, ...troubles].slice(0, WRONG_MAX);
+    const unfinished = (night.unfinished ?? []).map((u) => `- Not finished: ${u.key}${u.path === undefined ? "" : ` (${u.path})`}. The crew started this patient and did not come to an end. A person has to look at it.`);
+    const lines = [...unfinished, ...[...head, ...troubles].slice(0, WRONG_MAX)];
     return lines.length === 0 ? ["Nothing that we know of."] : lines;
 }
 

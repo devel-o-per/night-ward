@@ -4,6 +4,7 @@ import type { PatientRecord } from "../src/handover/build.ts";
 import { renderHtml } from "../src/handover/render-html.ts";
 import { renderMarkdown, type Night } from "../src/handover/render-md.ts";
 import { totalsFor } from "../src/handover/review-time.ts";
+import { issueBodyOf, morningText } from "../src/handover/write.ts";
 
 const patients: PatientRecord[] = [
     { key: "task-a", outcome: "healed", changedLines: 60, pinPassedOnOld: true, gateGreen: true, redGateRetry: false },
@@ -25,7 +26,13 @@ const night: Night = {
     sessions: ["sess-1", "sess-2"],
     ledger: { promoted: ["lint-fix"], demoted: [], note: "current ledger state" },
     lessonsSaved: ["pin tests first"],
-    spend: { model: "claude-haiku", calls: 4, usd: 0.42, budgetUsd: 1.5, inputTokens: 1000, cachedTokens: 200, outputTokens: 300 },
+    spend: {
+        calls: 5, usd: 0.5, budgetUsd: 1.5, inputTokens: 1000, cachedTokens: 200, outputTokens: 300,
+        models: [
+            { model: "claude-haiku-5-5", calls: 4, usd: 0.42, inputTokens: 1000, cachedTokens: 200, outputTokens: 300 },
+            { model: "claude-sonnet-5-5", calls: 1, usd: 0.08, inputTokens: 0, cachedTokens: 0, outputTokens: 0 },
+        ],
+    },
     gemini: { requests: 7, inputTokens: 900, outputTokens: 100 },
     reviewTime: totalsFor(patients),
 };
@@ -33,6 +40,7 @@ const night: Night = {
 const SECTIONS = [
     "## What I broke",
     "## Healed",
+    "## Passed the gate, not confirmed",
     "## Parked",
     "## Not sure about",
     "## Lessons learned tonight",
@@ -41,6 +49,39 @@ const SECTIONS = [
     "## Review time saved",
     "## Cost and time",
 ];
+
+describe("morning report at the top", () => {
+    const sixty: PatientRecord[] = Array.from({ length: 60 }, (_, i) => ({
+        key: `task-${i}`,
+        outcome: "healed",
+        changedLines: 12,
+        pinPassedOnOld: true,
+        gateGreen: true,
+        redGateRetry: false,
+    }));
+    const big: Night = { ...night, patients: sixty, reviewTime: totalsFor(sixty) };
+
+    test("a night of 60 patients: the issue body is under 5,000 characters and handover.md has every one", () => {
+        const morning = morningText(big, {});
+        assert.ok(issueBodyOf(morning).length < 5000);
+        const md = renderMarkdown(big, morning);
+        for (let i = 0; i < 60; i++) assert.ok(md.includes(`task-${i}`), `task-${i} missing`);
+    });
+
+    test("the text below the morning report is the same as before", () => {
+        const morning = morningText(night, {});
+        const before = renderMarkdown(night);
+        const after = renderMarkdown(night, morning);
+        const tail = after.slice(after.indexOf("## Full report\n\n") + "## Full report\n\n".length);
+        assert.equal(tail, before.slice(before.indexOf("\n\n") + 2));
+    });
+
+    test("the html escapes the morning report and turns links into anchors", () => {
+        const html = renderHtml(night, "Sentence <b>x</b>.\n\n## Needs you\n\n[Full report](https://github.com/o/r/blob/main/n/handover.md)\n");
+        assert.ok(html.includes("Sentence &lt;b&gt;x&lt;/b&gt;."));
+        assert.ok(html.includes('<a href="https://github.com/o/r/blob/main/n/handover.md">Full report</a>'));
+    });
+});
 
 describe("renderMarkdown", () => {
     test("every section appears in the spec order", () => {
@@ -54,7 +95,7 @@ describe("renderMarkdown", () => {
     });
 
     test("the headline carries the counts", () => {
-        assert.match(renderMarkdown(night), /2 healed, 1 parked, 1 failed/);
+        assert.match(renderMarkdown(night), /2 healed, 0 not confirmed, 1 parked, 1 failed/);
     });
 
     test("the retried patient shows both gate results", () => {
@@ -154,6 +195,33 @@ describe("receipts and failures", () => {
         const md = renderMarkdown({ ...night, patients: [healed] });
         assert.match(md, /- Diff stat: 2 files changed, 3 insertions\(\+\)\n/);
         assert.doesNotMatch(md, /a\.ts/);
+    });
+});
+
+describe("confirmation", () => {
+    const confirmed: PatientRecord[] = [
+        { key: "g-1", outcome: "healed", changedLines: 20, pinPassedOnOld: true, gateGreen: true, redGateRetry: false, confirmation: { verdict: "gone", judge: "charge nurse", detail: "issue closed" }, prNumber: 7, prUrl: "https://github.com/x/y/pull/7" },
+        { key: "u-1", outcome: "gate passed, not confirmed", changedLines: 20, pinPassedOnOld: true, gateGreen: true, redGateRetry: false, confirmation: { verdict: "unknown", detail: "the issue is still listed" }, prNumber: 8, prUrl: "https://github.com/x/y/pull/8" },
+        { key: "p-1", outcome: "parked", changedLines: "unknown", pinPassedOnOld: "unknown", gateGreen: "unknown", redGateRetry: false, parkedReason: "flaky gate" },
+    ];
+    const mixed: Night = { ...night, patients: confirmed, reviewTime: totalsFor(confirmed) };
+
+    test("one gone, one unknown and one parked count 1 healed, 1 not confirmed, 1 parked", () => {
+        assert.match(renderMarkdown(mixed), /1 healed, 1 not confirmed, 1 parked, 0 failed/);
+        assert.match(renderHtml(mixed), /1 healed, 1 not confirmed, 1 parked, 0 failed/);
+    });
+
+    test("the not-confirmed patient is listed with its PR and the check note", () => {
+        assert.match(renderMarkdown(mixed), /## Passed the gate, not confirmed[\s\S]*### u-1[\s\S]*#8 https:\/\/github\.com\/x\/y\/pull\/8[\s\S]*Not confirmed: the issue is still listed\. A person should check that the issue is gone\./);
+    });
+
+    test("an old patient with no confirmation says why it is not confirmed", () => {
+        const old: Night = { ...night, patients: [{ key: "o-1", outcome: "gate passed, not confirmed", changedLines: 5, pinPassedOnOld: true, gateGreen: true, redGateRetry: false }] };
+        assert.match(renderMarkdown(old), /Not confirmed: the verify stage recorded no confirmation\. A person should check that the issue is gone\./);
+    });
+
+    test("a healed patient names the judge who saw the issue gone", () => {
+        assert.match(renderMarkdown(mixed), /Issue gone: checked by charge nurse/);
     });
 });
 

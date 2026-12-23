@@ -86,16 +86,17 @@ function writing(files: Record<string, string>): TirionRunner {
 const passing: TestRunner = async () => ({ passed: true, output: "" });
 const failing: TestRunner = async () => ({ passed: false, output: "expected 2" });
 const passingLint: LintRunner = async () => ({ passed: true, output: "" });
+	const passingCoverage = async () => ({ passed: true, output: "", statements: [{ start: 1, end: 1, hits: 1 }] });
 const failingLint: LintRunner = async () => ({ passed: false, output: `${TEST_FILE}\n  1:1 error Forbidden non-null assertion` });
 
 function run(runTirion: TirionRunner, runTests: TestRunner = passing, runLint: LintRunner = passingLint) {
     const repo = makeTarget();
     const state = tempDir("pinner-state-");
     const worktree = join(state, "worktrees", "1-AXQ7kz2a");
-    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, log: SILENT });
+    return pin({ targetRepo: repo, worktree, stateDir: state, patient: PATIENT, rule: RULE, runTirion, runTests, runLint, runCoverage: passingCoverage, log: SILENT });
 }
 
-async function chartFor(path: string): Promise<string> {
+async function chartFor(path: string, rule: string = PATIENT.rule): Promise<string> {
     const repo = makeTarget();
     const state = tempDir("pinner-state-");
     let chart = "";
@@ -103,7 +104,7 @@ async function chartFor(path: string): Promise<string> {
         targetRepo: repo,
         worktree: join(state, "worktrees", "1-AXQ7kz2a"),
         stateDir: state,
-        patient: { ...PATIENT, path },
+        patient: { ...PATIENT, path, rule },
         rule: RULE,
         runTirion: async (call) => {
             chart = readFileSync(call.promptFile, "utf8");
@@ -111,12 +112,32 @@ async function chartFor(path: string): Promise<string> {
         },
         runTests: passing,
         runLint: passingLint,
+        runCoverage: passingCoverage,
         log: SILENT,
     });
     return chart;
 }
 
 describe("pin", () => {
+    test("a coverage run with no entry for the patient's file is refused as not measurable", async () => {
+        const repo = makeTarget();
+        const state = tempDir("pinner-state-");
+        const result = await pin({
+            targetRepo: repo,
+            worktree: join(state, "worktrees", "1-AXQ7kz2a"),
+            stateDir: state,
+            patient: PATIENT,
+            rule: RULE,
+            runTirion: writing({ [TEST_FILE]: 'import { x } from "../../src/x.ts";\ntest("x", () => { expect(x(2)).toBe(4); });\n' }),
+            runTests: passing,
+            runLint: passingLint,
+            runCoverage: async () => ({ passed: true, output: "" }),
+            log: SILENT,
+        });
+        assert.equal(result.ok, false);
+        assert.equal(result.reason, `coverage of ${PATIENT.path} could not be measured`);
+    });
+
     test("issue keys sharing their first 8 characters get different pin test files", () => {
         assert.notEqual(pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y_" }), pinTestFile({ ...PATIENT, issueKey: "AaKYuxfO-VPDTCjKO5y-" }));
     });
@@ -156,6 +177,7 @@ describe("pin", () => {
             runTirion: writing({}),
             runTests: passing,
             runLint: passingLint,
+            runCoverage: passingCoverage,
             log: SILENT,
             run: fake,
         });
@@ -205,8 +227,47 @@ describe("pin", () => {
         assert.ok(chart.includes("'../../src/model/model'"));
     });
 
+    test("the pin chart warns about rewritten logic only for a rule that rewrites it", async () => {
+        assert.ok((await chartFor("src/x.ts", "typescript:S2310")).includes("This fix will rewrite logic"));
+        assert.ok(!(await chartFor("src/x.ts", "typescript:S9383")).includes("This fix will rewrite logic"));
+    });
+
     test("the pin chart names the direct import path of a root-level file", async () => {
         const chart = await chartFor("index.ts");
         assert.ok(chart.includes("'../../index'"));
+    });
+});
+
+describe("pin retries", () => {
+    test("a pin refused once is healed on attempt 2, and that chart carries the first failure", async () => {
+        const charts: string[] = [];
+        const attemptsSeen: number[] = [];
+        const runTirion: TirionRunner = async (call) => {
+            attemptsSeen.push(call.attempt ?? 0);
+            charts.push(readFileSync(call.promptFile, "utf8"));
+            if (charts.length === 1) return receipt(true);
+            return writing({ [TEST_FILE]: PINNING_TEST })(call);
+        };
+        const result = await run(runTirion);
+        assert.equal(result.ok, true);
+        assert.deepEqual(attemptsSeen, [1, 2]);
+        assert.equal(result.attempts.failures.length, 1);
+        assert.equal(result.attempts.failures[0]?.stage, "pin");
+        assert.equal(result.attempts.model, "claude-haiku-5-5");
+        assert.ok(!charts[0]?.includes("What went wrong last time"));
+        assert.ok(charts[1]?.includes("What went wrong last time"));
+    });
+
+    test("three refused pins park the patient and no fourth call is made", async () => {
+        let calls = 0;
+        const runTirion: TirionRunner = async (call) => {
+            calls += 1;
+            assert.equal(call.attempt, calls);
+            return receipt(true);
+        };
+        const result = await run(runTirion);
+        assert.equal(calls, 3);
+        assert.equal(result.ok, false);
+        assert.equal(result.attempts.failures.length, 3);
     });
 });

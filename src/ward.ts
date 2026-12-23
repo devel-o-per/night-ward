@@ -1,9 +1,16 @@
 import { execFile } from "node:child_process";
 import type { SkepticSonar } from "./agents/skeptic.ts";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { branchName, operate, revise, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
+import { branchName, linkNodeModules, operate, revise, startCommit, worktreePath, type SurgeryReceipt, type TirionRunner } from "./agents/surgeon.ts";
 import { pin, pinTestFile, runJest, runLint as realLint, type LintRunner, type PinReceipt, type TestRunner } from "./agents/pinner.ts";
+import { runCoverage as realCoverage, type CoverageRunner } from "./agents/test-quality.ts";
+import { addCoverageTest, type CoverageReceipt } from "./agents/coverage.ts";
+import { proveTest } from "./agents/coverage-proof.ts";
+import { createConfirm, locate, parseHunks, type Confirm, type Confirmation, type Judge, type JudgeTable } from "./lib/confirm.ts";
+import { compareBehaviour, samplesFrom } from "./lib/behaviour.ts";
+import { rewritesLogic } from "./lib/merge-rules.ts";
+import { eslintJudge, type RunCommand } from "./lib/eslint-judge.ts";
 import {
     createPrIssues,
     createRealGit,
@@ -21,7 +28,10 @@ import { openLedger, type RevertSource, type TrustLedger } from "./lib/ledger.ts
 import { FsyncJournalStore } from "./lib/journal.ts";
 import { acquireLock } from "./lib/lock.ts";
 import { createLessons, type Lessons } from "./lib/lessons.ts";
+import { openAttempts, type Attempts } from "./lib/attempts.ts";
 import { createNightLog, type NightLog } from "./lib/log.ts";
+import { errorText, NetworkDownError, remoteLimit, withNetworkRetry, type RetryOptions } from "./lib/retry.ts";
+import type { Outage } from "./lib/online.ts";
 import {
     anthropicSpent,
     runTirion,
@@ -51,6 +61,8 @@ const BUDGET_MINUTES = 60;
 
 export interface OnePatientOptions {
     readonly targetRepo: string;
+    /** The commit of the target the round was planned against; a patient whose base differs has its line moved by the diff between them. */
+    readonly plannedAt?: string;
     readonly projectKey?: string;
     readonly stateDir: string;
     readonly env: Env;
@@ -59,6 +71,7 @@ export interface OnePatientOptions {
     readonly runTirion?: TirionRunner;
     readonly runTests?: TestRunner;
     readonly runLint?: LintRunner;
+    readonly runCoverage?: CoverageRunner;
     readonly ping?: PingFn;
     readonly skeptic?: SkepticDeps;
     readonly chargeGithub?: ChargeGithub;
@@ -66,6 +79,15 @@ export interface OnePatientOptions {
     readonly openWardPrs?: OpenWardPrs;
     /** Runs every gh and git call; defaults to running the program directly. */
     readonly run?: CommandRunner;
+    /** The clock and pause the network retries use; defaults to the real ones. */
+    readonly retry?: RetryOptions;
+    readonly outage?: Outage;
+    /** The issue check's judge table and plugin folder; without it the check is unknown and nothing is confirmed. */
+    readonly confirm?: ConfirmSetup;
+    /** Compares the old and new behaviour of a fix to a rule that rewrites logic; the real comparison by default. */
+    readonly compareBehaviour?: typeof compareBehaviour;
+    /** How often the gate is polled while it is pending; the demo sets 1 so a replay waits no real time. */
+    readonly gatePollMs?: number;
 }
 
 export interface PatientState {
@@ -96,6 +118,7 @@ export interface HealthOptions {
     readonly log: NightLog;
     readonly task: string;
     readonly ping: PingFn;
+    readonly outage?: Outage;
 }
 
 /** The router's health check for Tirion, with the night's Anthropic spend read from the state directory. */
@@ -112,6 +135,7 @@ export function healthCheckFor(options: HealthOptions): HealthCheck {
             keyFor: (route) => keyFromEnv(route, options.env),
             anthropicSpent: () => anthropicSpent(spendFile),
             budgetUsd: budgetUsd(options.env),
+            outage: options.outage,
         });
 }
 
@@ -122,6 +146,7 @@ export function realTirion(options: OnePatientOptions): TirionRunner {
         log: options.log,
         task: "tirion",
         ping: options.ping ?? defaultPing,
+        outage: options.outage,
     });
     return (call) =>
         runTirion({
@@ -140,6 +165,7 @@ async function fixStage(
     runner: TirionRunner,
     state: PatientState,
     lessons: Lessons,
+    attempts: Attempts,
 ): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const surgery = await operate({
@@ -151,6 +177,8 @@ async function fixStage(
         log: options.log,
         lessons,
         run: options.run,
+        attempts,
+        retry: options.retry,
     });
     state.surgery = surgery;
     const receipt: Receipt = {
@@ -160,6 +188,7 @@ async function fixStage(
         targetRepo: options.targetRepo,
         diffStat: surgery.diffStat,
         changedFiles: [...surgery.changedFiles],
+        attempts: surgery.attempts ?? null,
         ...tirionFields(surgery.tirion),
     };
     if (surgery.ok) return { status: "done", note: `branch ${surgery.branch}, ${surgery.changedFiles.length} files changed`, receipt };
@@ -174,7 +203,7 @@ async function parkLesson(patient: Patient, lessons: Lessons, state: PatientStat
     await lessons.save({ rule: patient.rule, outcome: "parked", lesson: `${stage} parked: ${reason}`, issueKey: patient.issueKey });
 }
 
-async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons): Promise<StageResult> {
+async function pinStage(options: OnePatientOptions, patient: Patient, runner: TirionRunner, state: PatientState, lessons: Lessons, attempts: Attempts): Promise<StageResult> {
     const rule = await options.sonar.rule(patient.rule);
     const receipt = await pin({
         targetRepo: options.targetRepo,
@@ -185,12 +214,15 @@ async function pinStage(options: OnePatientOptions, patient: Patient, runner: Ti
         runTirion: runner,
         runTests: options.runTests,
         runLint: options.runLint,
+        runCoverage: options.runCoverage,
         log: options.log,
         lessons,
         run: options.run,
+        attempts,
+        retry: options.retry,
     });
     state.pin = receipt;
-    const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, ...tirionFields(receipt.tirion) };
+    const json: Receipt = { testFile: receipt.testFile, passedOnOldCode: receipt.passedOnOldCode, attempts: receipt.attempts, ...tirionFields(receipt.tirion) };
     if (receipt.ok) return { status: "done", note: `pin ${receipt.testFile}`, receipt: json };
     const reason = receipt.reason ?? "pin failed";
     await parkLesson(patient, lessons, state, "pin", reason);
@@ -205,13 +237,39 @@ export function stageHandlers(
 ): Record<Stage, StageHandler> {
     const runner = options.runTirion ?? realTirion(options);
     const lessons = createLessons({ dir: join(options.stateDir, "memory") });
+    const attempts = openAttempts({ file: join(options.stateDir, "attempts.jsonl"), issueKey: patient.issueKey, log: (line) => options.log.event("ward", line) });
     return {
-        triage: async () => ({ status: "done", note: patient.reason }),
-        pin: async () => pinStage(options, patient, runner, state, lessons),
-        fix: async () => fixStage(options, patient, runner, state, lessons),
-        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, context.previous),
+        triage: async () => ({ status: "done", note: patient.reason, receipt: { path: patient.path, rule: patient.rule } }),
+        pin: async () => pinStage(options, patient, runner, state, lessons, attempts),
+        fix: async () => fixStage(options, patient, runner, state, lessons, attempts),
+        verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous),
         discharge: async (_patient, context) => dischargeStage(options, patient, state, context.previous, ledger, lessons),
     };
+}
+
+export type LineSource = Pick<OnePatientOptions, "plannedAt" | "targetRepo" | "run" | "retry" | "log">;
+
+/** The patient with its line as it is at the base it starts from: merges since the round was planned may have moved it. The old line stays when the diff changed it, or when git cannot say. */
+export async function lineAtBase(source: LineSource, patient: Patient): Promise<Patient> {
+    const planned = source.plannedAt;
+    if (planned === undefined) return patient;
+    const run = source.run ?? localCommand;
+    try {
+        const base = await startCommit(source.targetRepo, branchName(patient.rule, patient.issueKey), run, source.retry);
+        if (base === planned) return patient;
+        const diff = await run("git", ["diff", "-U0", planned, base, "--", patient.path], source.targetRepo);
+        const spot = locate(patient.line, parseHunks(diff));
+        if (spot.kind === "changed") {
+            source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} was changed by a merge; kept`);
+            return patient;
+        }
+        if (spot.line === patient.line) return patient;
+        source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} is now line ${spot.line}`);
+        return { ...patient, line: spot.line };
+    } catch (error) {
+        source.log.event("ward", `patient ${patient.issueKey} line ${patient.line} kept: ${errorText(error).split("\n")[0]}`);
+        return patient;
+    }
 }
 
 async function runPatient(options: OnePatientOptions, patient: Patient, ledger: TrustLedger): Promise<OnePatientResult> {
@@ -233,7 +291,7 @@ function rethrowRecordingError(error: unknown): void {
 /** A failed revert check is logged and the night goes on; the ledger simply keeps its unchecked state. */
 export async function checkRevertsSafely(options: OnePatientOptions, ledger: TrustLedger): Promise<void> {
     try {
-        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run) });
+        await ledger.checkReverts({ github: options.revertSource ?? realRevertSource(options.targetRepo, options.run, options.retry) });
     } catch (error) {
         rethrowRecordingError(error);
         const message = error instanceof Error ? error.message : String(error);
@@ -250,7 +308,7 @@ const execFileAsync = promisify(execFile);
 const WARD_LABEL = "night-ward";
 
 /** Runs one command in cwd and returns its stdout; the default for every gh and git call. */
-export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd })).stdout.trim();
+export const localCommand: CommandRunner = async (program, args, cwd) => (await execFileAsync(program, [...args], { cwd, ...remoteLimit(program, args) })).stdout.trim();
 
 interface PullRecord {
     readonly head: { readonly ref: string };
@@ -270,9 +328,11 @@ function openPrOf(pull: PullRecord): OpenPr {
 }
 
 /** The open PRs labelled night-ward in the target repo, with the issue key each names. */
-export function realOpenWardPrs(targetRepo: string, run: CommandRunner = localCommand): OpenWardPrs {
+export function realOpenWardPrs(targetRepo: string, run: CommandRunner = localCommand, options: RetryOptions = {}): OpenWardPrs {
     return async () => {
-        const stdout = await run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo);
+        const stdout = await withNetworkRetry({ ...options, name: "open PR list" }, () =>
+            run("gh", ["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"], targetRepo),
+        );
         const pulls: PullRecord[] = JSON.parse(stdout);
         return pulls.filter((pull) => pull.labels.some((label) => label.name === WARD_LABEL)).map(openPrOf);
     };
@@ -284,22 +344,29 @@ function openPrFor(issue: Issue, prs: readonly OpenPr[]): OpenPr | undefined {
     return prs.find((pr) => pr.issueKey === issue.key || pr.branch === branch);
 }
 
-/** Splits out the issues whose Night Ward PR is still open; a failed listing is logged and nothing is skipped. */
-export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[]): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
+/** A target that cannot be planned right now: the night logs why, plans nobody there and asks again next round. */
+export class PlanBlockedError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "PlanBlockedError";
+    }
+}
+
+/** Splits out the issues whose Night Ward PR is still open. A failed listing is thrown, never read as no PRs, so issues with a PR are not planned again. */
+export async function skipOpenWardPrs(options: OnePatientOptions, issues: readonly Issue[], keep: ReadonlySet<string> = new Set()): Promise<{ kept: Issue[]; skipped: Skipped[] }> {
     let prs: OpenPr[];
     try {
-        prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run))();
+        prs = await (options.openWardPrs ?? realOpenWardPrs(options.targetRepo, options.run, options.retry))();
     } catch (error) {
         rethrowRecordingError(error);
-        const message = error instanceof Error ? error.message : String(error);
-        options.log.event("ward", `open PR check failed: ${message}`);
-        return { kept: [...issues], skipped: [] };
+        if (error instanceof NetworkDownError) throw error;
+        throw new PlanBlockedError(errorText(error));
     }
     const kept: Issue[] = [];
     const skipped: Skipped[] = [];
     for (const issue of issues) {
         const pr = openPrFor(issue, prs);
-        if (pr === undefined) {
+        if (pr === undefined || keep.has(issue.key)) {
             kept.push(issue);
             continue;
         }
@@ -394,7 +461,13 @@ function baseOf(state: PatientState, previous: Previous): string {
     return state.surgery?.base ?? textField(previous.fix?.receipt, "base") ?? "HEAD";
 }
 
-function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[], where: { projectKey: string; targetRepo: string }): Receipt {
+/** Metric keys of the last gate's conditions that are not OK. */
+function gateFailuresOf(receipt: VerifyReceipt): string[] {
+    const last = receipt.gates.at(-1);
+    return last === undefined ? [] : last.conditions.filter((condition) => condition.status !== "OK").map((condition) => condition.metricKey);
+}
+
+function verifyReceiptJson(receipt: VerifyReceipt, where: { projectKey: string; targetRepo: string }): Receipt {
     const statuses = receipt.gates.map((gate) => gate.status);
     return {
         projectKey: where.projectKey,
@@ -403,30 +476,35 @@ function verifyReceiptJson(receipt: VerifyReceipt, sessions: readonly Session[],
         prUrl: receipt.prUrl ?? null,
         gateGreen: statuses.at(-1) === "OK",
         gates: statuses,
-        sessionIds: sessions.map((session) => session.id),
+        sessionIds: (receipt.sessions ?? []).map((session) => session.id),
+        gateFailures: gateFailuresOf(receipt),
+        attempts: (receipt.attempts ?? []).map((attempt) => ({ stage: attempt.stage, model: attempt.model, reason: attempt.reason })),
+        provenByRemoval: receipt.provenByRemoval ?? null,
+        confirmation: receipt.confirmation ?? null,
     };
 }
 
 /** The verify receipt a restarted run rebuilds for discharge. Discharge only runs after a passing verify. */
 function verifyFromReceipt(receipt: Receipt | undefined): VerifyReceipt | undefined {
     if (receipt === undefined) return undefined;
-    return { ok: true, prNumber: numberField(receipt, "prNumber"), prUrl: textField(receipt, "prUrl"), gates: [], testRuns: [] };
+    const confirmation = confirmationFrom(receipt["confirmation"]);
+    return { ok: true, prNumber: numberField(receipt, "prNumber"), prUrl: textField(receipt, "prUrl"), gates: [], testRuns: [], ...(confirmation === undefined ? {} : { confirmation }) };
 }
 
 function surgeonFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string): SkepticSurgeon {
     return {
-        revise: async (chart) => {
-            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, runTirion: runner, log: options.log, run: options.run });
-            return { ok: receipt.ok, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
+        revise: async (chart, attempt) => {
+            const receipt = await revise({ worktree, stateDir: options.stateDir, patient, base, chart, attempt, runTirion: runner, log: options.log, run: options.run });
+            return { ok: receipt.ok, reason: receipt.reason, session: { id: receipt.tirion.sessionId ?? "none", model: receipt.tirion.model ?? "none" } };
         },
     };
 }
 
 /** The Skeptic's sonar view of a client: gate, PR issues and, when the client has it, the analysed commit. */
-export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT): SkepticSonar {
+export function skepticSonarFrom(client: SonarClient, token: string, projectKey: string = PROJECT, retry?: RetryOptions): SkepticSonar {
     return {
         gateStatus: (target) => client.gateStatus(target),
-        prIssues: createPrIssues(token, projectKey),
+        prIssues: client.prIssues?.bind(client) ?? createPrIssues(token, projectKey, fetch, retry),
         ...(client.analysedCommit === undefined ? {} : { analysedCommit: client.analysedCommit.bind(client) }),
     };
 }
@@ -435,10 +513,117 @@ function skepticDeps(options: OnePatientOptions): SkepticDeps {
     if (options.skeptic !== undefined) return options.skeptic;
     const run = options.run;
     return {
-        git: createRealGit(run, { log: options.log }),
-        github: createRealGithub(run, { log: options.log }),
-        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? "", options.projectKey ?? PROJECT),
+        git: createRealGit(run, { ...options.retry, log: options.log }),
+        github: createRealGithub(run, { ...options.retry, log: options.log }),
+        sonar: skepticSonarFrom(options.sonar, options.env.SONAR_TOKEN ?? "", options.projectKey ?? PROJECT, options.retry),
     };
+}
+
+/** The coverage step for a red gate: the same tools as the rest of the ward, so the recorder and replay see every call. */
+function coverageFor(options: OnePatientOptions, runner: TirionRunner, patient: Patient, worktree: string, base: string, attempts: Attempts): () => Promise<CoverageReceipt> {
+    const runTests = options.runTests ?? runJest;
+    return () =>
+        addCoverageTest({
+            targetRepo: options.targetRepo,
+            patient,
+            worktree,
+            stateDir: options.stateDir,
+            base,
+            runTirion: runner,
+            runCoverage: options.runCoverage ?? realCoverage,
+            runTests,
+            runLint: options.runLint ?? realLint,
+            run: options.run,
+            log: options.log,
+            attempts,
+            prove: (testFile) => proveTest({ targetRepo: options.targetRepo, worktree, base, testFile, runTests, run: options.run ?? localCommand }),
+        });
+}
+
+export interface ConfirmSetup {
+    /** The judge table the night reads; without it every issue check is unknown. */
+    readonly table: JudgeTable | undefined;
+    /** The folder of the eslint plugin the judge runs from. */
+    readonly pluginDir: string;
+    /** Runs the judge's eslint command. */
+    readonly run: RunCommand;
+}
+
+function judgesFor(setup: ConfirmSetup): ReadonlyMap<string, Judge> {
+    if (setup.table === undefined) return new Map();
+    return new Map([["eslint", eslintJudge({ pluginDir: setup.pluginDir, table: setup.table, run: setup.run })]]);
+}
+
+/** A confirmation read back from a journaled receipt; anything unreadable is undefined, which discharge counts as unknown. */
+function confirmationFrom(value: unknown): Confirmation | undefined {
+    if (typeof value !== "object" || value === null || !("verdict" in value) || !("detail" in value)) return undefined;
+    const { verdict, detail } = value;
+    if (verdict !== "gone" && verdict !== "still there" && verdict !== "unknown") return undefined;
+    if (typeof detail !== "string") return undefined;
+    const judge = "judge" in value && typeof value.judge === "string" ? value.judge : undefined;
+    const behaviour = "behaviour" in value && typeof value.behaviour === "string" ? value.behaviour : undefined;
+    return { verdict, detail, ...(judge === undefined ? {} : { judge }), ...(behaviour === undefined ? {} : { behaviour }) };
+}
+
+/** Checks the fix against the base in a throwaway worktree that is removed even when a judge throws. The diff names only the patient's own file. */
+async function checkFix(options: OnePatientOptions, confirm: Confirm, patient: Patient, worktree: string, base: string): Promise<Confirmation> {
+    const run = options.run ?? localCommand;
+    const check = `${worktree}-confirm`;
+    const prepared = await prepareCheck(options, patient, worktree, base, check, run);
+    if (typeof prepared !== "string") return prepared;
+    try {
+        const result = await confirm({ key: patient.issueKey, file: patient.path, rule: patient.rule, line: patient.line }, check, worktree, prepared);
+        return await behaviourCheck(options, patient, check, worktree, result);
+    } finally {
+        await removeCheck(options, check, run);
+    }
+}
+
+/** A gone fix that rewrites logic must also keep the old answers on unusual inputs; a changed answer is still there, so it costs an attempt. */
+async function behaviourCheck(options: OnePatientOptions, patient: Patient, check: string, worktree: string, result: Confirmation): Promise<Confirmation> {
+    if (result.verdict !== "gone" || !rewritesLogic(patient.rule)) return result;
+    const compare = options.compareBehaviour ?? compareBehaviour;
+    const behaviour = await compare({ before: check, after: worktree, file: patient.path, samples: pinSamples(patient, worktree) });
+    options.log.event("confirm", `patient ${patient.issueKey} behaviour: ${behaviour.verdict}: ${behaviour.detail}`);
+    if (behaviour.verdict === "changed") return { ...result, verdict: "still there", behaviour: behaviour.detail, detail: behaviour.detail };
+    return { ...result, behaviour: behaviour.detail };
+}
+
+/** The pin test's string literals as generator samples; none when the pin test is not in the worktree. */
+function pinSamples(patient: Patient, worktree: string): readonly string[] {
+    const file = join(worktree, pinTestFile(patient));
+    return existsSync(file) ? samplesFrom(readFileSync(file, "utf8")) : [];
+}
+
+/** The fix's diff for the patient's file, once the throwaway worktree is made; a verdict instead when there is nothing to check or git fails. */
+async function prepareCheck(options: OnePatientOptions, patient: Patient, worktree: string, base: string, check: string, run: CommandRunner): Promise<string | Confirmation> {
+    try {
+        const diff = await run("git", ["diff", "-U0", base, "--", patient.path], worktree);
+        if (diff.trim() === "") return { verdict: "unknown", detail: `the fix did not change ${patient.path}` };
+        await removeCheck(options, check, run);
+        await run("git", ["worktree", "add", "--detach", check, base], options.targetRepo);
+        await linkNodeModules(options.targetRepo, check, run);
+        return diff;
+    } catch (error) {
+        if (error instanceof NetworkDownError) throw error;
+        await removeCheck(options, check, run);
+        return { verdict: "unknown", detail: `the check could not run: ${errorText(error).split("\n")[0]}` };
+    }
+}
+
+/** Removes the -confirm worktree, if a killed run or this check left it, and forgets it in git. */
+async function removeCheck(options: OnePatientOptions, check: string, run: CommandRunner): Promise<void> {
+    await run("git", ["worktree", "remove", "--force", check], options.targetRepo).catch(() => "");
+    rmSync(check, { recursive: true, force: true });
+    await run("git", ["worktree", "prune"], options.targetRepo).catch(() => "");
+}
+
+/** The issue check for the verify stage; absent when the night gives no confirm setup, so the verdict stays unknown. */
+function confirmOption(options: OnePatientOptions, patient: Patient, worktree: string, base: string): { readonly confirm?: () => Promise<Confirmation> } {
+    const setup = options.confirm;
+    if (setup === undefined) return {};
+    const confirm = createConfirm({ judges: judgesFor(setup), table: setup.table, log: options.log });
+    return { confirm: () => checkFix(options, confirm, patient, worktree, base) };
 }
 
 async function verifyStage(
@@ -447,6 +632,7 @@ async function verifyStage(
     runner: TirionRunner,
     state: PatientState,
     lessons: Lessons,
+    attempts: Attempts,
     previous: Previous,
 ): Promise<StageResult> {
     const worktree = worktreePath(options.stateDir, patient);
@@ -465,9 +651,13 @@ async function verifyStage(
         runLint: options.runLint ?? realLint,
         surgeon: surgeonFor(options, runner, patient, worktree, baseOf(state, previous)),
         log: options.log,
+        attempts,
+        coverage: coverageFor(options, runner, patient, worktree, baseOf(state, previous), attempts),
+        ...confirmOption(options, patient, worktree, baseOf(state, previous)),
+        ...(options.gatePollMs === undefined ? {} : { pollMs: options.gatePollMs }),
     });
     state.verify = receipt;
-    const json = verifyReceiptJson(receipt, sessions, { projectKey, targetRepo: options.targetRepo });
+    const json = verifyReceiptJson(receipt, { projectKey, targetRepo: options.targetRepo });
     if (receipt.ok) return { status: "done", note: `PR ${receipt.prUrl}, gate OK`, receipt: json };
     const reason = receipt.reason ?? "verify failed";
     await parkLesson(patient, lessons, state, "verify", reason);
@@ -484,7 +674,7 @@ async function dischargeStage(
 ): Promise<StageResult> {
     const verifyReceipt = state.verify ?? verifyFromReceipt(previous.verify?.receipt);
     if (verifyReceipt === undefined) return { status: "parked", note: "no verify receipt in this run" };
-    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo, options.run);
+    const github = options.chargeGithub ?? realChargeGithub(options.targetRepo, options.run, options.retry);
     const result = await discharge({ patient, verifyReceipt, ledger, github, log: options.log, lessons });
     return {
         status: result.status,

@@ -3,11 +3,14 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
-import type { CommandRunner } from "../agents/skeptic.ts";
+import type { CommandRunner, PrIssue } from "../agents/skeptic.ts";
 import type { TirionRunner } from "../agents/surgeon.ts";
+import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
 import { targetNames, targetPlaceholder, type CallEntry, type CallKind, type RecordedFile } from "./record.ts";
 import type { GateResult, GateTarget, Issue, OpenIssuesOptions, RuleInfo, SonarClient } from "./sonar.ts";
 import type { TirionReceipt } from "./tirion.ts";
+import { readJudgeTable, type JudgeTable } from "./confirm.ts";
+import type { RunCommand, RunResult } from "./eslint-judge.ts";
 
 const KINDS: readonly string[] = ["sonar", "tirion", "command", "test", "lint"];
 
@@ -33,6 +36,8 @@ export interface Recording {
     readonly entries: readonly RecordedEntry[];
     readonly sha256: string;
     readonly targets: number;
+    /** The issue check's judge table; absent when the recording had no check. */
+    readonly judges?: JudgeTable;
 }
 
 export interface ReplayPaths {
@@ -47,6 +52,8 @@ export interface Replay {
     readonly run: CommandRunner;
     readonly runTests: TestRunner;
     readonly runLint: LintRunner;
+    readonly runCoverage: CoverageRunner;
+    readonly judge: RunCommand;
     unused(): number[];
 }
 
@@ -89,6 +96,17 @@ function readTargetCount(dir: string): number {
     throw new RecordingError(`${file} does not name a target count`, file);
 }
 
+/** The judge table copied beside the recording; a recording without judges.json has no check. */
+function readJudges(dir: string): JudgeTable | undefined {
+    const file = join(dir, "judges.json");
+    if (!existsSync(file)) return undefined;
+    try {
+        return readJudgeTable(file);
+    } catch (error) {
+        throw new RecordingError(`${file} is not a judge table: ${errorText(error)}`, file);
+    }
+}
+
 /** Reads a recording folder's calls.jsonl; a missing, empty or malformed file throws RecordingError. */
 export function loadRecording(dir: string): Recording {
     const file = join(dir, "calls.jsonl");
@@ -103,7 +121,8 @@ export function loadRecording(dir: string): Recording {
         if (line.trim() !== "") entries.push(parseLine(line, file, index + 1));
     });
     if (entries.length === 0) throw new RecordingError(`${file} holds no calls`, file);
-    return { entries, sha256: createHash("sha256").update(text).digest("hex"), targets: readTargetCount(dir) };
+    const judges = readJudges(dir);
+    return { entries, sha256: createHash("sha256").update(text).digest("hex"), targets: readTargetCount(dir), ...(judges === undefined ? {} : { judges }) };
 }
 
 function mapStrings(value: unknown, change: (text: string) => string): unknown {
@@ -228,11 +247,14 @@ export function createReplay(recording: Recording, paths: ReplayPaths, options: 
     const used = options.cursorFile === undefined ? new Set<number>() : readCursor(options.cursorFile);
     const matcher = createMatcher(recording.entries, paths, used, cursorRecorder(options.cursorFile));
     const answersAnalysed = recording.entries.some((entry) => entry.kind === "sonar" && entry.name === "analysedCommit");
+    const answersMain = recording.entries.some((entry) => entry.kind === "sonar" && entry.name === "analysedMain");
     const sonar: SonarClient = {
         openIssues: async (options?: OpenIssuesOptions) => settle<Issue[]>(matcher.find("sonar", "openIssues", { options }), paths),
         rule: async (key: string) => settle<RuleInfo>(matcher.find("sonar", "rule", { key }), paths),
         gateStatus: async (target: GateTarget) => settle<GateResult>(matcher.find("sonar", "gateStatus", { target }), paths),
+        prIssues: async (pullRequest: number) => settle<PrIssue[]>(matcher.find("sonar", "prIssues", { pullRequest }), paths),
         ...(answersAnalysed ? { analysedCommit: async (pullRequest: string) => settle<string | undefined>(matcher.find("sonar", "analysedCommit", { pullRequest }), paths) } : {}),
+        ...(answersMain ? { analysedMain: async () => settle<string | undefined>(matcher.find("sonar", "analysedMain", {}), paths) } : {}),
     };
     const runTirion: TirionRunner = async (call) => {
         const input = { cwd: call.cwd, promptFile: call.promptFile, prompt: promptText(call.promptFile), task: call.task, stage: call.stage };
@@ -252,6 +274,8 @@ export function createReplay(recording: Recording, paths: ReplayPaths, options: 
         run,
         runTests: async (worktree, files) => settle<TestRun>(matcher.find("test", "jest", { worktree, files }), paths),
         runLint: async (worktree, files) => settle<TestRun>(matcher.find("lint", "eslint", { worktree, files }), paths),
+        runCoverage: async (worktree, testFile, sourceFile) => settle<CoverageRun>(matcher.find("test", "coverage", { worktree, testFile, sourceFile }), paths),
+        judge: async (_command, args, cwd) => settle<RunResult>(matcher.find("lint", "judge", { cwd, file: args.at(-1) ?? "" }), paths),
         unused: () => matcher.unused(),
     };
 }

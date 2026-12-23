@@ -7,6 +7,7 @@ import {
     type ModelRequest,
 } from "@future-agi/omega-core";
 import type { UsageKind, UsageLedger } from "./usage.ts";
+import type { Outage } from "./online.ts";
 
 export type CrewSize = "small" | "large";
 export type ProviderName = "anthropic" | "nvidia" | "google" | "groq";
@@ -71,6 +72,53 @@ export const MODEL_CHAIN: readonly ModelRoute[] = [
     { id: "gemini-3.5-flash-lite", provider: "google", model: "gemini-3.5-flash-lite", pingLimitMs: DEFAULT_PING_MS, use: "all" },
     { id: "openai/gpt-oss-120b", provider: "groq", model: "openai/gpt-oss-120b", pingLimitMs: DEFAULT_PING_MS, use: "small" },
 ];
+
+export const SONNET_ROUTE: ModelRoute = { id: "claude-sonnet-5-5", provider: "anthropic", model: "claude-sonnet-5-5", pingLimitMs: DEFAULT_PING_MS, use: "large" };
+const SONNET_CAP_USD = 0.3;
+
+/** Dollars per million tokens. */
+export interface Price {
+    readonly input: number;
+    readonly cacheRead: number;
+    readonly cacheWrite: number;
+    readonly output: number;
+}
+
+const SONNET_PRICE: Price = { input: 2, cacheRead: 0.1, cacheWrite: 2.5, output: 10 };
+const PRICES: Readonly<Record<string, Price>> = {
+    "claude-haiku-5-5": { input: 0.1, cacheRead: 0.01, cacheWrite: 0.125, output: 0.5 },
+    "claude-sonnet-5-5": SONNET_PRICE,
+    "claude-sonnet-5-6": SONNET_PRICE,
+};
+
+/** An unknown Anthropic model is priced as Sonnet, so spend is never undercounted. */
+export function priceOf(model: string): Price {
+    return PRICES[model] ?? SONNET_PRICE;
+}
+
+export interface TokenCounts {
+    readonly inputTokens: number;
+    readonly cachedInputTokens: number;
+    readonly outputTokens: number;
+}
+
+/** `inputTokens` includes the cached ones: the uncached part is priced at the cache-write rate. */
+export function usdOf(price: Price, tokens: TokenCounts): number {
+    const uncached = Math.max(0, tokens.inputTokens - tokens.cachedInputTokens);
+    const micros = uncached * price.cacheWrite + tokens.cachedInputTokens * price.cacheRead + tokens.outputTokens * price.output;
+    return micros / 1_000_000;
+}
+
+/** Sonnet runs under the smaller of the budget left and $0.30; other routes get the whole budget left. */
+export function sessionCapUsd(route: ModelRoute, budgetLeft: number): number {
+    const left = Math.max(0, budgetLeft);
+    return route.id === SONNET_ROUTE.id ? Math.min(left, SONNET_CAP_USD) : left;
+}
+
+/** Attempts 2 and 3 try Sonnet first; attempt 1 gives the chain (Haiku first) only. */
+export function routesForAttempt(attempt: number, chain: readonly ModelRoute[]): ModelRoute[] {
+    return attempt >= 2 ? [SONNET_ROUTE, ...chain] : [...chain];
+}
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -229,6 +277,7 @@ export interface HealthOptions {
     readonly anthropicSpent: () => Promise<number>;
     readonly budgetUsd: number;
     readonly gemini?: UsageLedger;
+    readonly outage?: Outage;
 }
 
 function replyReason(reply: string): string | undefined {
@@ -261,12 +310,35 @@ async function skipReason(route: ModelRoute, apiKey: string | undefined, opts: H
     return budgetSkip(route, await opts.anthropicSpent(), opts.budgetUsd);
 }
 
+async function pingRoute(route: ModelRoute, apiKey: string, opts: HealthOptions): Promise<string | undefined> {
+    if (opts.outage === undefined || route.provider !== "anthropic") return pingWithLimit(route, apiKey, opts);
+    return opts.outage.ask(route.id, () => pingWithLimit(route, apiKey, opts));
+}
+
+const lastChoice = new WeakMap<Outage, string>();
+
+/** Logs a switch between models while the night's outage tracker is in use, in either direction. */
+function logSwitch(opts: HealthOptions, routes: readonly ModelRoute[], route: ModelRoute, skips: readonly Skip[]): void {
+    const outage = opts.outage;
+    if (outage === undefined) return;
+    const planned = routes[0]?.id;
+    const from = lastChoice.get(outage) ?? planned;
+    if (route.id === planned) lastChoice.delete(outage);
+    else lastChoice.set(outage, route.id);
+    if (from === undefined || from === route.id) return;
+    const reason = skips.find((skip) => skip.id === from)?.reason ?? "available again";
+    opts.log(`model switch: ${from} -> ${route.id}, ${reason}, unavailable ${Math.round(outage.unavailableMinutes)} min with the internet up`);
+}
+
 export async function healthCheck(routes: readonly ModelRoute[], opts: HealthOptions): Promise<HealthResult> {
     const skips: Skip[] = [];
     for (const route of routes) {
         const apiKey = opts.keyFor(route);
-        const reason = (await skipReason(route, apiKey, opts)) ?? (apiKey === undefined ? undefined : await pingWithLimit(route, apiKey, opts));
-        if (reason === undefined) return { route, skips };
+        const reason = (await skipReason(route, apiKey, opts)) ?? (apiKey === undefined ? undefined : await pingRoute(route, apiKey, opts));
+        if (reason === undefined) {
+            logSwitch(opts, routes, route, skips);
+            return { route, skips };
+        }
         skips.push({ id: route.id, reason });
         logEvent(opts.log, opts.task, "skip", route.id, reason);
     }

@@ -1,3 +1,6 @@
+import { withNetworkRetry, type RetryOptions } from "./retry.ts";
+import type { PrIssue } from "../agents/skeptic.ts";
+
 export type Severity = "BLOCKER" | "CRITICAL" | "MAJOR" | "MINOR" | "INFO";
 export type GateStatus = "OK" | "ERROR" | "NONE" | "PENDING";
 
@@ -44,6 +47,7 @@ export type GateTarget = { readonly pullRequest: string } | { readonly branch: s
 
 export interface SonarRequestInit {
     readonly headers: Record<string, string>;
+    readonly signal?: AbortSignal;
 }
 
 export type FetchLike = (url: string, init: SonarRequestInit) => Promise<Response>;
@@ -53,6 +57,7 @@ export interface SonarClientOptions {
     readonly organization: string;
     readonly projectKey: string;
     readonly fetch?: FetchLike;
+    readonly retry?: RetryOptions;
 }
 
 export interface OpenIssuesOptions {
@@ -65,6 +70,8 @@ export interface SonarClient {
     rule(key: string): Promise<RuleInfo>;
     gateStatus(target: GateTarget): Promise<GateResult>;
     analysedCommit?(pullRequest: string): Promise<string | undefined>;
+    analysedMain?(): Promise<string | undefined>;
+    prIssues?(pullRequest: number): Promise<PrIssue[]>;
 }
 
 const API_BASE = "https://sonarcloud.io/api";
@@ -108,11 +115,16 @@ interface ProjectPullRequestsResponse {
     readonly pullRequests: readonly { readonly key: string; readonly commit?: { readonly sha: string } }[];
 }
 
+interface ProjectBranchesResponse {
+    readonly branches: readonly { readonly name: string; readonly isMain: boolean; readonly commit?: { readonly sha: string } }[];
+}
+
 interface Context {
     readonly token: string;
     readonly organization: string;
     readonly projectKey: string;
     readonly fetch: FetchLike;
+    readonly retry: RetryOptions;
 }
 
 // Component keys look like "<projectKey>:<path>", and the path may itself contain ":".
@@ -145,17 +157,29 @@ function httpError(status: number, apiPath: string): Error {
     return new Error(`SonarQube API ${status} on ${apiPath}`);
 }
 
-function send(ctx: Context, apiPath: string, params: Record<string, string>): Promise<Response> {
+const REQUEST_TIMEOUT_MS = 120_000;
+
+function retryableStatus(status: number): boolean {
+    return status === 408 || status === 429 || status >= 500;
+}
+
+function send<T>(ctx: Context, apiPath: string, params: Record<string, string>, read: (res: Response) => Promise<T>): Promise<T> {
     const query = new URLSearchParams(params).toString();
-    return ctx.fetch(`${API_BASE}${apiPath}?${query}`, {
-        headers: { Authorization: `Bearer ${ctx.token}`, Accept: "application/json" },
+    return withNetworkRetry({ ...ctx.retry, name: `SonarQube ${apiPath}` }, async () => {
+        const res = await ctx.fetch(`${API_BASE}${apiPath}?${query}`, {
+            headers: { Authorization: `Bearer ${ctx.token}`, Accept: "application/json" },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+        if (retryableStatus(res.status)) throw httpError(res.status, apiPath);
+        return read(res);
     });
 }
 
-async function getJson<T>(ctx: Context, apiPath: string, params: Record<string, string>): Promise<T> {
-    const res = await send(ctx, apiPath, params);
-    if (!res.ok) throw httpError(res.status, apiPath);
-    return (await res.json()) as T;
+function getJson<T>(ctx: Context, apiPath: string, params: Record<string, string>): Promise<T> {
+    return send(ctx, apiPath, params, async (res) => {
+        if (!res.ok) throw httpError(res.status, apiPath);
+        return (await res.json()) as T;
+    });
 }
 
 async function fetchIssues(ctx: Context, pageSize: number, maxPages: number): Promise<Issue[]> {
@@ -186,19 +210,25 @@ function gateParams(ctx: Context, target: GateTarget): Record<string, string> {
     return params;
 }
 
-async function fetchGate(ctx: Context, target: GateTarget): Promise<GateResult> {
+function fetchGate(ctx: Context, target: GateTarget): Promise<GateResult> {
     const apiPath = "/qualitygates/project_status";
-    const res = await send(ctx, apiPath, gateParams(ctx, target));
-    // The analysis for a new PR or branch is not ready until SonarQube has processed it.
-    if (res.status === 404) return { status: "PENDING", conditions: [] };
-    if (!res.ok) throw httpError(res.status, apiPath);
-    const body = (await res.json()) as GateResponse;
-    return { status: body.projectStatus.status, conditions: body.projectStatus.conditions ?? [] };
+    return send(ctx, apiPath, gateParams(ctx, target), async (res): Promise<GateResult> => {
+        // The analysis for a new PR or branch is not ready until SonarQube has processed it.
+        if (res.status === 404) return { status: "PENDING", conditions: [] };
+        if (!res.ok) throw httpError(res.status, apiPath);
+        const body = (await res.json()) as GateResponse;
+        return { status: body.projectStatus.status, conditions: body.projectStatus.conditions ?? [] };
+    });
 }
 
 async function fetchAnalysedCommit(ctx: Context, pullRequest: string): Promise<string | undefined> {
     const body = await getJson<ProjectPullRequestsResponse>(ctx, "/project_pull_requests/list", { project: ctx.projectKey });
     return body.pullRequests.find((entry) => entry.key === pullRequest)?.commit?.sha;
+}
+
+async function fetchAnalysedMain(ctx: Context): Promise<string | undefined> {
+    const body = await getJson<ProjectBranchesResponse>(ctx, "/project_branches/list", { project: ctx.projectKey });
+    return body.branches.find((branch) => branch.isMain)?.commit?.sha;
 }
 
 export function createSonarClient(options: SonarClientOptions): SonarClient {
@@ -207,11 +237,13 @@ export function createSonarClient(options: SonarClientOptions): SonarClient {
         organization: options.organization,
         projectKey: options.projectKey,
         fetch: options.fetch ?? globalThis.fetch,
+        retry: options.retry ?? {},
     };
     return {
         openIssues: ({ pageSize = 100, maxPages = 5 } = {}) => fetchIssues(ctx, pageSize, maxPages),
         rule: (key) => fetchRule(ctx, key),
         gateStatus: (target) => fetchGate(ctx, target),
         analysedCommit: (pullRequest) => fetchAnalysedCommit(ctx, pullRequest),
+        analysedMain: () => fetchAnalysedMain(ctx),
     };
 }

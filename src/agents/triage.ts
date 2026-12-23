@@ -51,10 +51,11 @@ interface Candidate {
     readonly score: number;
     readonly blast: number;
     readonly success: number;
+    readonly gaveUp: boolean;
 }
 
 const SEVERITY_WEIGHT: Record<Severity, number> = { BLOCKER: 5, CRITICAL: 4, MAJOR: 3, MINOR: 2, INFO: 1 };
-const NON_PRODUCTION_PATH = /(^|\/)(test|examples|benchmark)\//;
+const TEST_FILE = /(?:(?:^|\/)(?:test|tests|__tests__)\/)|(?:\.(?:test|spec)\.(?:ts|tsx|js|jsx)$)/;
 const DEFAULT_CAP = 15;
 
 export function blastRadius(issue: Issue): number {
@@ -66,10 +67,12 @@ export function blastRadius(issue: Issue): number {
     return 0.5;
 }
 
-function skipReason(issue: Issue, stats: RuleStats): string | undefined {
-    if (stats.gaveUpTwice) return `rule ${issue.rule} gave up twice`;
-    if (NON_PRODUCTION_PATH.test(issue.path)) return "file under test/, examples/ or benchmark/";
-    return undefined;
+export function isTestFile(path: string): boolean {
+    return TEST_FILE.test(path);
+}
+
+function skipReason(issue: Issue): string | undefined {
+    return isTestFile(issue.path) ? "issue in a test file: referred to a human" : undefined;
 }
 
 function roundScore(value: number): number {
@@ -80,7 +83,7 @@ function candidateFor(issue: Issue, line: number, stats: RuleStats): Candidate {
     const blast = blastRadius(issue);
     const success = stats.promoted ? 1.2 : 1;
     const score = roundScore(SEVERITY_WEIGHT[issue.severity] * blast * success);
-    return { issue, line, score, blast, success };
+    return { issue, line, score, blast, success, gaveUp: stats.gaveUpTwice };
 }
 
 function describe(candidate: Candidate): string {
@@ -91,7 +94,7 @@ function describe(candidate: Candidate): string {
 }
 
 function byScoreThenKey(a: Candidate, b: Candidate): number {
-    return b.score - a.score || a.issue.key.localeCompare(b.issue.key);
+    return Number(a.gaveUp) - Number(b.gaveUp) || b.score - a.score || a.issue.key.localeCompare(b.issue.key);
 }
 
 function toPatient(candidate: Candidate, n: number): Patient {
@@ -117,14 +120,12 @@ export function triage({ issues, memory, cap = DEFAULT_CAP, budgetMinutes }: Tri
     const skipped: Skipped[] = [];
     const candidates: Candidate[] = [];
     for (const issue of issues) {
-        const stats = memory.ruleStats(issue.rule);
-        const reason = skipReason(issue, stats);
-        const line = issue.line;
-        if (reason !== undefined || line === undefined) {
-            skipped.push(toSkipped(issue, reason ?? "no line"));
+        const reason = skipReason(issue);
+        if (reason !== undefined) {
+            skipped.push(toSkipped(issue, reason));
             continue;
         }
-        candidates.push(candidateFor(issue, line, stats));
+        candidates.push(candidateFor(issue, issue.line ?? 1, memory.ruleStats(issue.rule)));
     }
     candidates.sort(byScoreThenKey);
     const patients = candidates.slice(0, cap).map((candidate, index) => toPatient(candidate, index + 1));

@@ -104,6 +104,13 @@ describe("replay", () => {
         assert.equal(createReplay(without, pathsOf()).sonar.analysedCommit, undefined);
     });
 
+    test("analysedMain is offered only when the recording has that sonar entry", async () => {
+        const withMain = recordingOf([{ seq: 1, at: "t", kind: "sonar", name: "analysedMain", input: {}, output: "f0acb3d9" }]);
+        assert.equal(await createReplay(withMain, pathsOf()).sonar.analysedMain?.(), "f0acb3d9");
+        const without = recordingOf([{ seq: 1, at: "t", kind: "sonar", name: "analysedCommit", input: { pullRequest: "16" }, output: "e15a1216" }]);
+        assert.equal(createReplay(without, pathsOf()).sonar.analysedMain, undefined);
+    });
+
     test("unused lists the seq numbers never matched", async () => {
         const calls = [
             { seq: 1, at: "t", kind: "sonar", name: "rule", input: { key: "a" }, output: 1 },

@@ -3,11 +3,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { runNight, type NightArgs, type NightDeps, type NightSummary } from "../../src/night.ts";
-import type { Issue, RuleInfo, SonarClient } from "../../src/lib/sonar.ts";
+import type { GateResult, Issue, RuleInfo, SonarClient } from "../../src/lib/sonar.ts";
 import type { CommandRunner } from "../../src/agents/skeptic.ts";
 import type { TirionRunner } from "../../src/agents/surgeon.ts";
 import { patientSlug } from "../../src/agents/surgeon.ts";
 import type { HandoverGithub } from "../../src/handover/issue.ts";
+import type { CoverageRunner } from "../../src/agents/test-quality.ts";
+import type { RunCommand } from "../../src/lib/eslint-judge.ts";
+import type { JudgeTable } from "../../src/lib/confirm.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -56,7 +59,10 @@ export async function makeFixtureTarget(dir: string): Promise<string> {
     return target;
 }
 
-function fakeSonar(): SonarClient {
+const COVERAGE_GATE: GateResult = { status: "ERROR", conditions: [{ metricKey: "new_coverage", status: "ERROR" }] };
+const OK_GATE: GateResult = { status: "OK", conditions: [] };
+
+function fakeSonar(gateStatus: () => Promise<GateResult>, withPrIssues: boolean): SonarClient {
     const issue: Issue = {
         key: FIXTURE_KEY,
         rule: RULE,
@@ -72,7 +78,17 @@ function fakeSonar(): SonarClient {
     return {
         openIssues: async () => [issue],
         rule: async () => rule,
-        gateStatus: async () => ({ status: "OK", conditions: [] }),
+        gateStatus,
+        ...(withPrIssues ? { prIssues: async () => [] } : {}),
+    };
+}
+
+/** The first gate is red on new coverage alone; every later gate is green. */
+function gateSequence(): () => Promise<GateResult> {
+    let calls = 0;
+    return async () => {
+        calls += 1;
+        return calls === 1 ? COVERAGE_GATE : OK_GATE;
     };
 }
 
@@ -82,6 +98,10 @@ function fakeTirion(): TirionRunner {
             const testDir = join(call.cwd, "test", "night-ward");
             mkdirSync(testDir, { recursive: true });
             writeFileSync(join(testDir, `${patientSlug(call.task)}.test.ts`), PIN_TEST);
+        } else if (call.stage === "coverage") {
+            const testDir = join(call.cwd, "test", "night-ward");
+            mkdirSync(testDir, { recursive: true });
+            writeFileSync(join(testDir, `${patientSlug(call.task)}.coverage.test.ts`), PIN_TEST);
         } else if (call.stage === "fix") {
             writeFileSync(join(call.cwd, "src", "util.ts"), FIXED_UTIL);
         } else {
@@ -131,8 +151,11 @@ function fakeGh(args: readonly string[], prs: FakePr[]): string {
         return JSON.stringify(prs.map((pr) => ({ head: { ref: pr.head }, labels: [{ name: "night-ward" }], body: pr.body })));
     }
     if (route.startsWith("api --method PATCH repos/{owner}/{repo}/pulls/")) return patchPr(args, prs);
+    if (route.startsWith("api --method PUT repos/{owner}/{repo}/pulls/") && route.endsWith("/merge")) return "";
+    if (/^api repos\/\{owner\}\/\{repo\}\/pulls\/\d+$/.test(route)) return JSON.stringify({ merged: false });
+    if (route.endsWith("/comments") && route.includes("/issues/") && !route.includes("--method")) return "";
     if (route.startsWith("api --method POST repos/{owner}/{repo}/issues/")) return "";
-    if (route.startsWith("api repos/{owner}/{repo}/commits?sha=")) return "[]";
+    if (route.startsWith("api repos/{owner}/{repo}/commits?per_page=")) return "[]";
     throw new Error(`fixture gh has no answer for: ${route}`);
 }
 
@@ -156,21 +179,58 @@ function fakeHandover(): HandoverGithub {
 /** The seams a night reaches outside the code: what replay answers from a recording. */
 export interface Boundary {
     readonly sonar: SonarClient;
+    readonly fetchJson?: typeof fetch;
     readonly runTirion: TirionRunner;
     readonly run: CommandRunner;
     readonly runTests: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
     readonly runLint: (worktree: string, files: readonly string[]) => Promise<{ passed: boolean; output: string }>;
+    readonly runCoverage: CoverageRunner;
+    readonly judge: RunCommand;
 }
 
-export function fakeBoundary(): Boundary {
+export interface BoundaryOptions {
+    /** The first gate is red on new coverage alone, so the night writes a coverage test. */
+    readonly coverageGate?: boolean;
+    /** The client has no prIssues, so the night must supply the real one through fetchJson. */
+    readonly withoutPrIssues?: boolean;
+    /** The night has no check: confirm is left out of ward, so no judges.json is written. */
+    readonly withoutCheck?: boolean;
+}
+
+/** The coverage test passes on the old code and fails once the fix's lines are gone. */
+function coverageTests(): Boundary["runTests"] {
+    let checks = 0;
+    return async (worktree) => {
+        if (!worktree.endsWith("-check")) return { passed: true, output: "" };
+        checks += 1;
+        return checks === 1 ? { passed: true, output: "" } : { passed: false, output: "coverage test fails without the fix" };
+    };
+}
+
+const FIXTURE_JUDGE: JudgeTable = { [RULE]: { judge: "eslint", plugin: "sonar", rule: "dead-stores", options: [] } };
+
+/** A fake eslint that finds the issue only in the -confirm folder, so the patient's own worktree is judged clean. */
+function fakeJudge(): RunCommand {
+    return async (_command, args, cwd) => {
+        const found = cwd.endsWith("-confirm");
+        const messages = found ? [{ ruleId: "judge/dead-stores", line: 2, message: "found" }] : [];
+        return { code: found ? 1 : 0, stdout: JSON.stringify([{ filePath: join(cwd, args.at(-1) ?? ""), messages }]) };
+    };
+}
+
+export function fakeBoundary(options: BoundaryOptions = {}): Boundary {
     const prs: FakePr[] = [];
     const pass = async () => ({ passed: true, output: "" });
+    const gateStatus = options.coverageGate === true ? gateSequence() : async () => OK_GATE;
     return {
-        sonar: fakeSonar(),
+        sonar: fakeSonar(gateStatus, options.withoutPrIssues !== true),
+        fetchJson: async () => new Response(JSON.stringify({ issues: [] }), { status: 200 }),
         runTirion: fakeTirion(),
         run: fakeRun(prs),
-        runTests: pass,
+        runTests: options.coverageGate === true ? coverageTests() : pass,
         runLint: pass,
+        runCoverage: async () => ({ passed: true, output: "", statements: [{ start: 2, end: 2, hits: 1 }] }),
+        judge: fakeJudge(),
     };
 }
 
@@ -194,6 +254,7 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
     return {
         env: {},
         sonar: boundary.sonar,
+        fetchJson: boundary.fetchJson,
         now: clock.now,
         pause: clock.pause,
         roundPauseMs: 60_000,
@@ -205,13 +266,17 @@ export function fixtureDeps(boundary: Boundary, clock: FakeClock): NightDeps {
             run: boundary.run,
             runTests: boundary.runTests,
             runLint: boundary.runLint,
+            runCoverage: boundary.runCoverage,
+            confirm: { table: FIXTURE_JUDGE, pluginDir: "", run: boundary.judge },
         },
     };
 }
 
 /** Runs one recorded night against the target; returns its folder and summary. */
-export async function recordFixtureNight(dir: string, target: string): Promise<{ folder: string; summary: NightSummary }> {
+export async function recordFixtureNight(dir: string, target: string, options: BoundaryOptions = {}): Promise<{ folder: string; summary: NightSummary }> {
     const args: NightArgs = { target, hours: 1, cap: 1, date: "night", runs: join(dir, "runs"), record: true };
-    const summary = await runNight(args, fixtureDeps(fakeBoundary(), fakeClock(START_MS)));
+    const deps = fixtureDeps(fakeBoundary({ coverageGate: true, ...options }), fakeClock(START_MS));
+    const ward = options.withoutCheck === true ? { ...deps.ward, confirm: undefined } : deps.ward;
+    const summary = await runNight(args, { ...deps, ward });
     return { folder: join(dir, "runs", "night"), summary };
 }

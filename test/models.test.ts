@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { echoModel, type ModelProvider, type ModelRequest } from "@future-agi/omega-core";
 import { createUsageLedger } from "../src/lib/usage.ts";
+import { createOutage, type Outage } from "../src/lib/online.ts";
 import {
     MODEL_CHAIN,
     createCrewModel,
@@ -157,6 +158,99 @@ describe("healthCheck", () => {
         assert.equal(result.route, undefined);
         assert.ok(!recorded.lines.join("\n").includes(secret));
         assert.ok(!result.skips.map((skip) => skip.reason).join("\n").includes(secret));
+    });
+});
+
+const MIN_MS = 60_000;
+const HAIKU: ModelRoute = { id: "claude-haiku-5-5", provider: "anthropic", model: "claude-haiku-5-5", pingLimitMs: 50, use: "all" };
+
+function fakeClock(): { now: () => number; sleep: (ms: number) => Promise<void> } {
+    let at = 0;
+    return { now: () => at, sleep: async (ms: number) => {
+        at += ms;
+    } };
+}
+
+/** Haiku fails with a network error until `downUntilMs` on the fake clock. */
+function checkWithHaiku(clock: { now: () => number }, outage: Outage, recorded: ReturnType<typeof recorder>, downUntilMs: number, keyFor: (route: ModelRoute) => string | undefined = () => "key", spent = 0) {
+    return healthCheck([HAIKU, route("free")], {
+        size: "large",
+        task: "test",
+        ping: async (r) => {
+            if (r.provider === "anthropic" && clock.now() < downUntilMs) throw new Error("fetch failed");
+            return "ok";
+        },
+        guard: instantGuard(),
+        log: recorded.log,
+        keyFor,
+        anthropicSpent: async () => spent,
+        budgetUsd: 1.5,
+        outage,
+    });
+}
+
+function switchLines(recorded: ReturnType<typeof recorder>): string[] {
+    return recorded.lines.filter((line) => line.startsWith("model switch"));
+}
+
+describe("healthCheck with an outage", () => {
+    function setup() {
+        const clock = fakeClock();
+        const outage = createOutage({ now: clock.now, sleep: clock.sleep, internetUp: async () => true });
+        return { clock, outage, recorded: recorder() };
+    }
+
+    test("Haiku out for 9 minutes is waited out with no switch line", async () => {
+        const { clock, outage, recorded } = setup();
+        const result = await checkWithHaiku(clock, outage, recorded, 9 * MIN_MS);
+        assert.equal(result.route?.id, HAIKU.id);
+        assert.deepEqual(switchLines(recorded), []);
+    });
+
+    test("Haiku out for 10 minutes switches once, then back when Haiku answers", async () => {
+        const { clock, outage, recorded } = setup();
+        const first = await checkWithHaiku(clock, outage, recorded, 11 * MIN_MS);
+        assert.equal(first.route?.id, "free");
+        assert.equal(switchLines(recorded).length, 1);
+        assert.match(switchLines(recorded)[0] ?? "", /^model switch: claude-haiku-5-5 -> free, .*, unavailable 10 min with the internet up$/);
+        const second = await checkWithHaiku(clock, outage, recorded, 0);
+        assert.equal(second.route?.id, HAIKU.id);
+        assert.equal(switchLines(recorded)[1], "model switch: free -> claude-haiku-5-5, available again, unavailable 0 min with the internet up");
+    });
+
+    test("Haiku, then Sonnet first on attempt 3, then Haiku again: no switch line", async () => {
+        const { outage, recorded } = setup();
+        const SONNET: ModelRoute = { id: "claude-sonnet-5", provider: "anthropic", model: "claude-sonnet-5", pingLimitMs: 50, use: "all" };
+        const check = (routes: readonly ModelRoute[]) => healthCheck(routes, {
+            size: "large",
+            task: "test",
+            ping: async () => "ok",
+            guard: instantGuard(),
+            log: recorded.log,
+            keyFor: () => "key",
+            anthropicSpent: async () => 0,
+            budgetUsd: 1.5,
+            outage,
+        });
+        assert.equal((await check([HAIKU, route("free")])).route?.id, HAIKU.id);
+        assert.equal((await check([SONNET, HAIKU, route("free")])).route?.id, SONNET.id);
+        assert.equal((await check([HAIKU, route("free")])).route?.id, HAIKU.id);
+        assert.deepEqual(switchLines(recorded), []);
+    });
+
+    test("a missing key switches at once", async () => {
+        const { clock, outage, recorded } = setup();
+        const result = await checkWithHaiku(clock, outage, recorded, 0, (r) => (r.provider === "anthropic" ? undefined : "key"));
+        assert.equal(result.route?.id, "free");
+        assert.deepEqual(switchLines(recorded), ["model switch: claude-haiku-5-5 -> free, no API key in environment, unavailable 0 min with the internet up"]);
+    });
+
+    test("a used-up budget switches at once", async () => {
+        const { clock, outage, recorded } = setup();
+        const result = await checkWithHaiku(clock, outage, recorded, 0, () => "key", 1.5);
+        assert.equal(result.route?.id, "free");
+        assert.equal(switchLines(recorded).length, 1);
+        assert.ok(switchLines(recorded)[0]?.includes("night Anthropic budget used: $1.50 of $1.50"));
     });
 });
 

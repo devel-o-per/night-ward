@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner } from "../agents/skeptic.ts";
+import type { CoverageRun, CoverageRunner } from "../agents/test-quality.ts";
+import type { RunCommand, RunResult } from "./eslint-judge.ts";
 import type { TirionCall, TirionRunner } from "../agents/surgeon.ts";
 import type { SonarClient } from "./sonar.ts";
 
@@ -179,16 +181,19 @@ async function changesOf(cwd: string): Promise<Extra> {
 }
 
 export function recordSonar(client: SonarClient, recorder: Recorder): SonarClient {
+    const issues = client.prIssues;
     const recorded: SonarClient = {
         openIssues: (options) => tracked(recorder, { kind: "sonar", name: "openIssues", input: { options } }, () => client.openIssues(options)),
         rule: (key) => tracked(recorder, { kind: "sonar", name: "rule", input: { key } }, () => client.rule(key)),
         gateStatus: (target) => tracked(recorder, { kind: "sonar", name: "gateStatus", input: { target } }, () => client.gateStatus(target)),
+        ...(issues === undefined ? {} : { prIssues: (pullRequest: number) => tracked(recorder, { kind: "sonar", name: "prIssues", input: { pullRequest } }, () => issues(pullRequest)) }),
     };
     const analysed = client.analysedCommit;
-    if (analysed === undefined) return recorded;
+    const main = client.analysedMain;
     return {
         ...recorded,
-        analysedCommit: (pullRequest) => tracked(recorder, { kind: "sonar", name: "analysedCommit", input: { pullRequest } }, () => analysed(pullRequest)),
+        ...(analysed === undefined ? {} : { analysedCommit: (pullRequest: string) => tracked(recorder, { kind: "sonar", name: "analysedCommit", input: { pullRequest } }, () => analysed(pullRequest)) }),
+        ...(main === undefined ? {} : { analysedMain: () => tracked(recorder, { kind: "sonar", name: "analysedMain", input: {} }, () => main()) }),
     };
 }
 
@@ -217,8 +222,20 @@ export function recordTests(runner: TestRunner, recorder: Recorder): TestRunner 
     return (worktree, files) => recordRun("test", "jest", recorder, worktree, files, () => runner(worktree, files));
 }
 
+export function recordCoverage(runner: CoverageRunner, recorder: Recorder): CoverageRunner {
+    return (worktree, testFile, sourceFile) => {
+        const base = { kind: "test" as const, name: "coverage", input: { worktree, testFile, sourceFile } };
+        return tracked<CoverageRun>(recorder, base, () => runner(worktree, testFile, sourceFile));
+    };
+}
+
 export function recordLint(runner: LintRunner, recorder: Recorder): LintRunner {
     return (worktree, files) => recordRun("lint", "eslint", recorder, worktree, files, () => runner(worktree, files));
+}
+
+/** The judge's eslint run, keyed by its folder and the judged file; the config file and plugin path differ per run, so they are left out. */
+export function recordJudge(run: RunCommand, recorder: Recorder): RunCommand {
+    return (command, args, cwd) => tracked<RunResult>(recorder, { kind: "lint", name: "judge", input: { cwd, file: args.at(-1) ?? "" } }, () => run(command, args, cwd));
 }
 
 /** The non-empty secret values in the environment, so none of them reaches a recording. */

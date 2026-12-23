@@ -1,6 +1,6 @@
 # A second project: the choice
 
-Written before any run, 23 December 2026, 20:28 IST. The plan follows before the run starts.
+Written before any run, 23 December 2026, 20:28 IST. The [plan](PLAN.md) followed before the run started.
 
 **We chose [sql-formatter](https://github.com/sql-formatter-org/sql-formatter), in [our fork](https://github.com/devel-o-per/sql-formatter).** It turns SQL text into readable SQL. MIT licence, TypeScript, jest and eslint.
 

@@ -1,0 +1,9 @@
+Seed 200: 5 rounds with practice patients and placeholder answers, not the real crew
+PASS round 1 (seed 200): killed during verify of patient 1 after 123 ms
+FAIL round 2 (seed 201): killed during fix of patient 2 after 94 ms; no second pull request: 2 lines in prs.txt
+PASS round 3 (seed 202): killed during discharge of patient 1 after 54 ms
+PASS round 4 (seed 203): killed during pin of patient 3 after 89 ms; kill not made, discharge of patient 3 was already finished
+FAIL round 5 (seed 204): killed during fix of patient 2 after 74 ms; killed during pin of patient 3 after 94 ms; no second pull request: 2 lines in prs.txt
+3 of 5 rounds passed, 6 kills
+RANDOM KILLS FAILED
+exit 1

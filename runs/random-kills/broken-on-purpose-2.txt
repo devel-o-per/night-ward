@@ -1,0 +1,9 @@
+Seed 200: 5 rounds with practice patients and placeholder answers, not the real crew
+PASS round 1 (seed 200): killed during verify of patient 1 after 123 ms
+FAIL round 2 (seed 201): killed during fix of patient 2 after 94 ms; no patient lost: PRACTICE-2 not discharged; no second pull request: 2 lines in prs.txt; nothing half-written left: 2-PRACTICE-d6a7a7: src/x.ts is not the right fix
+PASS round 3 (seed 202): killed during discharge of patient 1 after 54 ms
+FAIL round 4 (seed 203): killed during pin of patient 3 after 89 ms; kill not made, discharge of patient 3 was already finished; no patient lost: PRACTICE-3 not discharged; no second pull request: 2 lines in prs.txt; nothing half-written left: 3-PRACTICE-df8b4b: src/x.ts is not the right fix
+FAIL round 5 (seed 204): killed during fix of patient 2 after 74 ms; kill not made, verify of patient 2 was already finished; no patient lost: PRACTICE-2 not discharged; no second pull request: 2 lines in prs.txt; nothing half-written left: 2-PRACTICE-d6a7a7: src/x.ts is not the right fix
+2 of 5 rounds passed, 5 kills
+RANDOM KILLS FAILED
+exit 1

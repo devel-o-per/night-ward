@@ -1,0 +1,28 @@
+SIGKILL at a random moment (0 to 9 ms) of "git worktree add", then the crew's own prepareWorktree. Each line: how often, what the kill left => what the crew made of it.
+
+BEFORE THE FIX (commit 81adba4), 955 kills
+685 no folder, branch made => OK
+162 nothing => OK
+31 folder without files, locked by git => ERROR bad object HEAD
+21 folder without files, locked by git => accepted as finished, but without its files
+17 no folder, git's entry for it left => OK
+13 folder with some files, locked by git => accepted as finished, but without all its files
+12 no folder, a lock file left => ERROR remove the file manually to continue
+3 no folder, git's entry left and locked => OK
+2 all files, locked by git => OK
+2 all files => OK
+2 folder without .git, locked by git => ERROR not a git repository
+1 empty src folder, locked by git => accepted as finished, but without its files
+1 all files, locked by git => accepted as finished, but git sees 41 changes
+1 no folder, git's entry left => OK
+1 folder without files, locked by git => ERROR not a git repository
+1 folder without files, locked by git => ERROR invalid gitfile format
+
+AFTER THE FIX (task 27c), 424 kills
+209 nothing => OK
+192 no folder, branch made => OK
+18 folder without files, locked by git => OK
+2 no folder, git's entry left => OK
+1 all files, locked by git => OK
+1 folder with some files, locked by git => OK
+1 folder without .git, locked by git => OK

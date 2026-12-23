@@ -1,0 +1,54 @@
+Seed 833849850: 50 rounds with practice patients and placeholder answers, not the real crew
+PASS round 1 (seed 833849850): killed during fix of patient 3 after 238 ms
+PASS round 2 (seed 833849851): killed during pin of patient 2 after 116 ms
+PASS round 3 (seed 833849852): killed during fix of patient 2 after 158 ms
+PASS round 4 (seed 833849853): killed during fix of patient 1 after 206 ms; killed during pin of patient 3 after 221 ms
+PASS round 5 (seed 833849854): killed during verify of patient 1 after 110 ms; killed during pin of patient 3 after 201 ms
+PASS round 6 (seed 833849855): killed during fix of patient 3 after 48 ms
+PASS round 7 (seed 833849856): killed during verify of patient 2 after 59 ms
+PASS round 8 (seed 833849857): killed during pin of patient 3 after 210 ms
+PASS round 9 (seed 833849858): killed during discharge of patient 1 after 100 ms
+PASS round 10 (seed 833849859): killed during fix of patient 2 after 236 ms; killed during fix of patient 2 after 138 ms
+PASS round 11 (seed 833849860): killed during verify of patient 3 after 124 ms
+PASS round 12 (seed 833849861): killed during fix of patient 1 after 78 ms; killed during fix of patient 3 after 57 ms
+PASS round 13 (seed 833849862): killed during fix of patient 2 after 106 ms; killed during verify of patient 2 after 190 ms
+PASS round 14 (seed 833849863): killed during verify of patient 3 after 93 ms
+PASS round 15 (seed 833849864): killed during pin of patient 2 after 167 ms
+PASS round 16 (seed 833849865): killed during pin of patient 3 after 51 ms
+PASS round 17 (seed 833849866): killed during between steps after 60 ms
+PASS round 18 (seed 833849867): killed during pin of patient 1 after 30 ms
+PASS round 19 (seed 833849868): killed during pin of patient 3 after 69 ms; kill not made, triage of patient 3 was already finished
+PASS round 20 (seed 833849869): killed during fix of patient 3 after 197 ms; kill not made, triage of patient 3 was already finished
+PASS round 21 (seed 833849870): killed during verify of patient 3 after 110 ms
+PASS round 22 (seed 833849871): killed during pin of patient 3 after 143 ms
+PASS round 23 (seed 833849872): killed during pin of patient 3 after 150 ms
+PASS round 24 (seed 833849873): killed during discharge of patient 1 after 15 ms
+PASS round 25 (seed 833849874): killed during fix of patient 1 after 47 ms
+PASS round 26 (seed 833849875): killed during between steps after 3 ms
+PASS round 27 (seed 833849876): killed during verify of patient 3 after 174 ms; kill not made, pin of patient 3 was already finished
+PASS round 28 (seed 833849877): killed during pin of patient 1 after 68 ms; killed during verify of patient 1 after 62 ms
+PASS round 29 (seed 833849878): killed during pin of patient 3 after 247 ms
+PASS round 30 (seed 833849879): killed during pin of patient 3 after 131 ms; killed during fix of patient 3 after 244 ms
+PASS round 31 (seed 833849880): killed during pin of patient 3 after 99 ms
+PASS round 32 (seed 833849881): killed during pin of patient 2 after 207 ms; killed during pin of patient 2 after 101 ms
+PASS round 33 (seed 833849882): killed during pin of patient 2 after 15 ms
+PASS round 34 (seed 833849883): killed during fix of patient 2 after 229 ms
+PASS round 35 (seed 833849884): killed during pin of patient 3 after 218 ms; killed during fix of patient 3 after 50 ms
+PASS round 36 (seed 833849885): killed during fix of patient 3 after 76 ms
+PASS round 37 (seed 833849886): killed during verify of patient 1 after 25 ms
+PASS round 38 (seed 833849887): killed during between steps after 176 ms
+PASS round 39 (seed 833849888): killed during verify of patient 1 after 161 ms
+PASS round 40 (seed 833849889): killed during fix of patient 1 after 95 ms
+PASS round 41 (seed 833849890): killed during pin of patient 2 after 138 ms
+PASS round 42 (seed 833849891): killed during pin of patient 2 after 54 ms
+PASS round 43 (seed 833849892): killed during pin of patient 3 after 94 ms; killed during verify of patient 3 after 170 ms
+PASS round 44 (seed 833849893): killed during triage of patient 2 after 2 ms; killed during discharge of patient 2 after 6 ms
+PASS round 45 (seed 833849894): killed during fix of patient 1 after 167 ms; kill not made, pin of patient 1 was already finished
+PASS round 46 (seed 833849895): killed during fix of patient 1 after 237 ms
+PASS round 47 (seed 833849896): killed during pin of patient 3 after 244 ms
+PASS round 48 (seed 833849897): killed during pin of patient 2 after 117 ms
+PASS round 49 (seed 833849898): kill not made, discharge of patient 3 was already finished; kill not made, pin of patient 3 was already finished
+PASS round 50 (seed 833849899): killed during pin of patient 2 after 12 ms
+50 of 50 rounds passed, 60 kills
+RANDOM KILLS PASSED
+exit 0

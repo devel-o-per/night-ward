@@ -14,7 +14,7 @@ Each round is a new practice repository with three patients. The crew is killed 
 | | Rounds passed | Kills | |
 |---|---|---|---|
 | Set 1, before the fix | **99 of 100** | 117 | [rounds 1-50](set-1-part-1.txt), [51-100](set-1-part-2.txt) |
-| Set 2, after the fix, new random numbers | still running when this was published | | |
+| Set 2, after the fix, new random numbers | **100 of 100** | 118 | [rounds 1-50](set-2-part-1.txt), [51-100](set-2-part-2.txt) |
 
 ## The bug it found
 
@@ -42,6 +42,7 @@ The seed is printed. The same seed gives the same patients, steps and delays. Th
 ## Limits
 
 - The placeholder answers take milliseconds. A real fix takes a minute, so real kills mostly land in other places than these.
-- Triage is over so quickly that no kill landed in it.
-- In 16 rounds of set 1 a planned kill was not made, because the work was already done. The lines say so.
+- Triage is over so quickly that only 1 of the 235 kills landed in it.
+- In 16 rounds of set 1 and 14 of set 2 a planned kill was not made, because the work was already done. In 6 of these rounds there was no kill at all. The lines say so.
+- 100 rounds do not prove that no bug is left. The bug of set 1 showed in 1 round of 100, so a set without it could also be luck. That is why we tested the fix on the git command itself.
 - We ran each set as two halves at the same time, each with its own printed seed.

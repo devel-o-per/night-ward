@@ -17,7 +17,8 @@
 | Alone, nobody touched it | [7 h 0 min](runs/night-2/README.md) at night and [6 h 15 min](runs/2026-12-22/README.md) by day |
 | Really fixed | [15 of 16 patients](docs/results.md), rechecked by `npm run proof` |
 | Merged after review | [18 fixes](runs/owner-merges/README.md). Open SonarQube issues: 34 to 14, none left in source files |
-| The real crew, killed 8 times | [No finished step ran twice](docs/results.md#four-live-tests-with-a-kill-23-december). Three restart bugs found and fixed |
+| The real crew, killed 9 times | [No finished step ran twice](docs/results.md#live-tests-with-a-kill-23-december). Three restart bugs found and fixed |
+| A second project | [Did not finish in time](runs/second-project/README.md): 2 of 5 patients healed |
 | Omega | [Five roles](#the-crew) with saved progress, and the Registrar agent, which worked in [evening shift 2](runs/evening-shift-2/README.md#the-registrar) |
 | In the morning | [The morning report](https://devel-o-per.github.io/night-ward/morning.html) |
 
@@ -59,7 +60,7 @@ npm run demo         # three patients of the full night, replayed from its recor
 npm run plug-drill   # kills the crew halfway, twice; checks that nothing is lost or repeated
 ```
 
-From `npm run demo`: the crew refuses its own fix.
+`npm run demo`: the crew refuses its own fix.
 
 ```text
 [confirm] patient AaKYuxfS-VPDTCjKO5zI issue check: gone, eslint: 3 finding(s) after the fix, 5 before
@@ -71,13 +72,13 @@ From `npm run demo`: the crew refuses its own fix.
 
 We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient to a half-written fix. After a fix, the [second test](runs/live-plug-test-2/README.md) healed it.
 
-Then came two evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. In [shift 2](runs/evening-shift-2/README.md) that was fixed, but another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
+Then came two evening shifts, each with three patients and three kills. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. In [shift 2](runs/evening-shift-2/README.md) that was fixed, but another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
 
 [Pull the plug yourself](docs/pull-the-plug.md)
 
 ## From 7 of 26 to 15 of 16 really healed
 
-After the first run we made the crew prove that each problem was gone. We count after reading each fix ourselves:
+We count after reading each fix ourselves:
 
 | | Really healed |
 |---|---|
@@ -85,7 +86,7 @@ After the first run we made the crew prove that each problem was gone. We count 
 | [The full night](runs/night-2/README.md), with that check | **6 of 8** (the crew counted 7) |
 | The night's 8 patients and the 8 of [the rehearsal](runs/rehearsal/README.md) before it, after [one follow-up run](runs/follow-up/README.md) | **15 of 16** |
 
-The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35. 53 minutes of it were work.
+The 26 and the 16 are different patients, and 16 is a small number. All are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35. 53 minutes of it were work.
 
 **15 of these fixes and 3 from the evening shifts are now merged, by the owner after review, not by the crew.** [What was left out](runs/owner-merges/README.md)
 
@@ -93,7 +94,7 @@ The 26 and the 16 are different patients, and 16 is a small number. All of them 
 
 ## What waits for you in the morning
 
-The crew's own report of the full night. [Our review](runs/night-2/README.md) says 6, not 7.
+From the crew's own report of the full night. [We](runs/night-2/README.md) say 6.
 
 > Night Ward treated 8 patients in node-casbin. 7 passed every check, and their issues are gone.
 >
@@ -106,8 +107,6 @@ The crew's own report of the full night. [Our review](runs/night-2/README.md) sa
 > **What went wrong**
 > - 1 parked: the fix changed what the code does. A person has to look at it.
 > - The connection dropped 1 time; the crew waited and went on.
->
-> Charge Nurse: *The network left the building 1 time. The patients did not.*
 
 ## For judges
 
@@ -182,7 +181,7 @@ Main limits:
 
 1. **The crew can still be fooled.** [PR 69](https://github.com/devel-o-per/node-casbin/pull/69) hid a slow pattern from the checker, and the crew counted it as healed. A later speed check passed [PR 71](https://github.com/devel-o-per/node-casbin/pull/71), which is still slow on some texts and changes some answers. We count neither. [PR 70](https://github.com/devel-o-per/node-casbin/pull/70), which we do count, is still slow when a text starts with a line break. A person should read every fix.
 2. **The speed check is not on `main`,** but on the branch `build/crew`.
-3. **Small and narrow.** The crew needs TypeScript, jest and eslint, and it does not touch test files. Every run treated one repository.
+3. **Small and narrow.** The crew needs TypeScript, jest and eslint, and it does not touch test files. Both long nights were on node-casbin. On [sql-formatter](runs/second-project/README.md), 2 of 5 patients were really healed, 1 was parked, and 2 ran out of time. None was lost to the kill.
 4. **It missed its cost goal.** The night cost $0.054 for each healed patient by the crew's count and $0.063 by ours. The goal was $0.05.
 5. **The first run merged fixes that were not real.** PRs 28, 30, 47, 49 and 50 only hid the warning, PRs 36, 45 and 46 left the issue listed, and PR 46 also changed behaviour. They are still merged, and we say so.
 

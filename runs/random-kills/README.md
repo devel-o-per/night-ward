@@ -24,7 +24,7 @@ We then killed only that git command, [955 times at random moments](git-folder-k
 
 Now the crew clears such leftovers and makes the folder again. After the fix it could go on after all 424 kills of the same kind. [The spec](../../specs/27c-half-made-folders.md), [the tests](../../test/half-made-folders.test.ts)
 
-This is the fourth restart bug we found. The first three came from [killing the real crew](../../docs/results.md#four-live-tests-with-a-kill-23-december).
+This is the fourth restart bug we found. The first three came from [killing the real crew](../../docs/results.md#live-tests-with-a-kill-23-december).
 
 ## Can the drill fail?
 

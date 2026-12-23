@@ -1,6 +1,6 @@
 # A second project: sql-formatter. The run did not pass
 
-23 December 2026, 20:53 to 21:43 IST. **Not all patients were treated by 21:40, so the run did not pass.** Of 5 planned patients, 3 came to an end, 1 was still in work and 1 was never started.
+23 December 2026, 20:53 to 21:43 IST. **Not all patients were treated by 21:40, so the run did not pass.** Of 5 planned patients, 3 came to an end, 1 was still in work and 1 was never started. These 2 ran out of time. They were not lost to the kill: the crew started the fourth patient 24 minutes after it.
 
 **What worked:** 2 patients were really healed, checked by us with the old and the new code. The whole crew was killed at 21:00:16 while it treated the second patient. It came back at the right step, and that patient was healed. No finished step ran again.
 
@@ -56,4 +56,4 @@ What we knew when we chose: 7 of the 9 issues are of one rule, S7727 (a function
 
 The SonarQube project uses the default gate, "Sonar way". Nothing in it was changed.
 
-Changes to the fork before the run: the scan workflow (22 December), and the generated parser file is now kept in the repository, because the crew's fresh worktrees do not run the generator. No hand-written source file was changed.
+The only change to the fork before the run is the scan workflow (22 December). *Corrected after the run:* this paragraph first said that the generated parser file is now kept in the fork's repository. We had tried that, but SonarQube's gate failed on that commit, so we took it back before the run. The crew now copies the file from the local clone into each patient's folder ([the spec](../../specs/28-second-target.md)). No hand-written source file was changed.

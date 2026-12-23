@@ -12,7 +12,11 @@ All of them. The five that matter most are in the [README](../README.md).
 - Issues inside test files are referred to a human, because the crew may not change tests. The handover counts them.
 - Lessons and trust start empty each night: they live in that night's folder and are not carried to the next one.
 - The crew has a model router with fallbacks for its own model calls, but no night uses it yet.
-- Every run treated one repository. Running several in one night is built, but no real night has used it.
+- Every run treated one repository at a time. Running several in one night is built, but no real night has used it.
+- **All long nights were on node-casbin. On a second project the crew did not finish in time.** In [the sql-formatter run](../runs/second-project/README.md), 47 minutes on 23 December, 2 of 5 patients were healed, 1 was parked and 2 were not finished.
+- The model runs its own checks with `npx`. In a project that accepts only another package manager, such as `pnpm`, these checks fail although the fix is good, and the crew loses attempts and time.
+- The issue check for S7727 also sees calls that SonarQube does not report. If one is on the patient's line, a good fix is refused.
+- When the time is over, the crew starts no new patient, but it does not stop the one it is working on.
 - The crew needs a target that uses jest; it lints with the target's eslint.
 - A stalled model request in the crew's model client is dropped, not cancelled: Omega accepts an
   abort signal and our code does not pass one yet. Stalled Tirion runs are aborted.

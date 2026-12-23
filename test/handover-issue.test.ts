@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { upsertHandoverIssue, handoverTitle, type HandoverGithub } from "../src/handover/issue.ts";
@@ -88,6 +88,14 @@ describe("handover issue", () => {
         const md = readFileSync(join(nightDir, "handover.md"), "utf8");
         assert.ok(existsSync(join(nightDir, "handover.html")));
         assert.ok(!/\]\(https?:/.test(md));
+    });
+
+    test("a broken registrar.json still writes the handover without notes", async () => {
+        const nightDir = nightFolder();
+        writeFileSync(join(nightDir, "registrar.json"), "{broken");
+        await writeHandover({ nightDir, date: DATE, github: fakeGithub(), log: () => undefined });
+        assert.ok(existsSync(join(nightDir, "handover.md")));
+        assert.ok(!readFileSync(join(nightDir, "handover.md"), "utf8").includes("A note on each patient"));
     });
 
     test("a body of 100,000 characters is cut under 60,000 and ends with the note", () => {

@@ -1,6 +1,28 @@
 # Night Ward
 
-Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and merges only when the tests and SonarQube's quality gate pass. A third check, that the problem is really gone, is built and passed its rehearsal on 22 December 2026. Its first full night is still to come.
+Night Ward is an unattended night crew. It takes a repository's open SonarQube issues, has Tirion fix them one by one, and counts a fix as healed only when the tests pass, SonarQube's quality gate is green **and** a check shows that the problem itself is gone. What it cannot solve, it leaves for a person and says why.
+
+## The full night: 6 of 8 really healed. The crew itself counted 7.
+
+22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, on [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). 53 minutes of work, the rest keeping watch. It cost $0.38.
+
+| | Really healed | |
+|---|---|---|
+| First night, before the crew checked that a problem was gone | **7 of 26** (27%) | [Run 1](#run-1-6-h-15-min-untouched) |
+| Rehearsal and full night, with the check | **14 of 16** (87%) | rehearsal 8 of 8, night 6 of 8 |
+
+These are different patients, and 16 is a small number. One of the 14, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), removed its problem but changed behaviour, so **the strictest count is 13 of 16 (81%)**. The crew's own count is 15 of 16.
+
+**Why 6 and not 7:** [PR 69](https://github.com/devel-o-per/node-casbin/pull/69) passed every check, and SonarQube no longer reports the issue. Then we read it. The complaint was that a text pattern gets very slow on long input. The fix writes the same pattern in a form the checker does not recognise, and it is as slow as before: twice the text still takes four times as long.
+
+```diff
+- key2 = key2.replace(/\{[^/}]+\}/g, (token) => {
++ key2 = key2.replace(/\{(?=([^/}]+))\1\}/g, (token) => {   // the same work, hidden from the checker
+```
+
+The eighth patient was parked. The crew refused its fix three times: two versions changed what the code accepts, and one did not remove the issue.
+
+**See for yourself:** [every patient and every measurement](runs/night-2/README.md) · [the morning report](runs/night-2/2026-12-22/handover.md) · [the log](runs/night-2/2026-12-22/night.log) · [what "healed" means, published before the run](runs/second-run-definition.md) · [the rehearsal](runs/rehearsal/README.md) · `npm run demo` replays three of the night's patients, without keys
 
 ## Run 1: 6 h 15 min, untouched
 
@@ -21,9 +43,7 @@ The models for these 26 cost $0.25, or about $0.035 for each patient really heal
 
 Of the 6 h 15 min, the crew spent 2 h 9 min treating patients, 47 min repeating work it had already done, and 3 h 15 min keeping watch with nothing to treat. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) defines the 6-hour rule as not touching the agents for at least 6 hours in a row, with timestamps in the log.
 
-**Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But one of the eight, [PR 61](https://github.com/devel-o-per/node-casbin/pull/61), passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which today's code blocks. The crew did not find it. Claude, the AI assistant the owner plans with, found it while reviewing the pull requests. Since that evening `build/crew` also runs old and new code on the same generated inputs; given PR 61's fix again in a trial without models, it refused it. It can compare only functions it can call by themselves. [Every patient, with cost and attempts](runs/rehearsal/README.md).
-
-**Not proven yet:** the check is on the branch [`build/crew`](https://github.com/devel-o-per/night-ward/tree/build/crew), not on `main`, and it has not run for a whole night.
+**Rehearsal of the new check, 22 December, 38 minutes:** 8 of 8 patients healed, by [a definition published before it ran](runs/second-run-definition.md). But PR 61 passed every check and changes behaviour: with the pattern `/shelves/:id/books:read` it also allows `/shelves/1/books:delete`, which the original code blocks. The crew did not find it. Claude, the AI assistant the owner plans with, found it while reviewing the pull requests. Before the full night, Tirion added a comparison of old and new code on generated inputs. Given PR 61's fix again in a trial without models, the crew refused it, and in the full night it stopped two fixes of this kind. It can compare only functions it can call by themselves. [Every patient, with cost and attempts](runs/rehearsal/README.md).
 
 ## The main lesson of the first run: a green gate is not a fixed problem
 Sixteen patients passed every check the crew had: a pin test, three full test runs, lint, and SonarQube's gate on the exact commit. Then we checked each fix, by reading it and with a check built for the next run. Two did not fix the issue at all, and seven only made the warning go away:
@@ -40,7 +60,7 @@ And three PRs that the crew merged later that day (36, 45, 46) had a green gate 
 
 So the number that matters is not 16 of 26. It is 7 of 26. We also asked SonarQube, for the open PRs in a [separate scratch project](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward-scratch-judge). It agrees on every fix we call gone or still there. It no longer lists the seven silenced ones, although their problem is still in the code ([every answer](runs/2026-12-22/issue-check.json)). Before the second run we wrote down [a stricter meaning of "healed"](runs/second-run-definition.md): the gate is green, a check proves the issue is gone, and the fix does more than silence it.
 
-Merged fixes we did not revert, "warning silenced, error still not handled": PRs 28, 30, 47 and 50. PR 49 is the loop counter written another way. PR 46 has a bigger problem, found after the rehearsal: it changed which paths `keyMatch2` accepts, and the crew merged it. On `build/crew` the crew no longer merges fixes that can rewrite logic; a person does.
+Merged fixes we did not revert, "warning silenced, error still not handled": PRs 28, 30, 47 and 50. PR 49 is the loop counter written another way. PR 46 has a bigger problem, found after the rehearsal: it changed which paths `keyMatch2` accepts, and the crew merged it. Since then the crew does not merge fixes that can rewrite logic; a person does.
 
 ## When the gate said no
 **A real case from run 1:** [PR 20](https://github.com/devel-o-per/node-casbin/pull/20), 22 December.
@@ -64,8 +84,8 @@ Everything here is true today.
 | Tirion and SonarQube (25) | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec for each code commit. `src/lib/tirion.ts` runs Tirion at night; `src/lib/sonar.ts` reads issues and gates. |
 | Omega (25) | See "Omega: roles, saved progress, a long run" |
 | Tools together (20) | See "Every code change goes to Tirion, and nothing is merged until SonarQube passes it" |
-| Would a real team leave it running? (20) | "Safety" and "Honest limits" below, and [run 1's handover](runs/2026-12-22/handover.md) (read [this](runs/2026-12-22/README.md) first: it counts too many as healed) |
-| Demo (10) | The video comes with the submission. `npm run plug-drill` works now. |
+| Would a real team leave it running? (20) | "Safety" and "Honest limits" below, and [the full night's morning report](runs/night-2/2026-12-22/handover.md) (it says 7 healed; [the review](runs/night-2/README.md) says 6) |
+| Demo (10) | `npm run demo` replays three patients of the full night in under a minute, and `npm run plug-drill` kills and resumes the crew. Neither needs keys. The video is part of the submission. |
 
 ### Omega: roles, saved progress, a long run
 **Clear roles that hand work to each other.** Five coded roles; the model work inside them is Tirion's. Each stage's result is saved in Omega's task journal, and the next stage works from it.
@@ -81,7 +101,7 @@ Everything here is true today.
 **Saved progress, no finished work repeated after a restart.** Each step is written to disk with `fsync` before the next one starts. `npm run plug-drill` kills the process with `SIGKILL` in the middle of a patient, starts it again and checks that no finished step ran twice. It runs the ward's own workflow with placeholder steps, so it needs no keys and no network and touches no repository. The same is tested in `test/plug.test.ts`.
 A step that was cut off halfway runs again. Run 1 did repeat 12 patients, but not after a restart: [a failed request](docs/repeated-patients.md) made it plan them again.
 
-**A long unattended run with a readable log.** Run 1: 22 December 2026, from 08:59:37 to 15:14:43 IST, 6 h 15 min without anyone touching it. [`night.log`](runs/2026-12-22/night.log) has a timestamp on every line. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) asks for this: "Start your agents and don't touch them for at least 6 hours in a row during the hackathon. Your log should show the timestamps."
+**Two long unattended runs with readable logs.** The full night: 22 December 2026, 21:29:20, to 23 December, 04:29:35 IST, 7 h 0 min ([log](runs/night-2/2026-12-22/night.log)). Run 1: 22 December, 08:59:37 to 15:14:43 IST, 6 h 15 min ([log](runs/2026-12-22/night.log)). Nobody touched the agents in either, and every line has a timestamp. The [organisers' FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) asks for this: "Start your agents and don't touch them for at least 6 hours in a row during the hackathon. Your log should show the timestamps."
 
 ### Every code change goes to Tirion, and nothing is merged until SonarQube passes it
 That is how the night crew treats a repository. The crew has no code of its own that edits the target's source: pin tests and fixes are all written by Tirion. (The one exception is `src/drill/gate-drill.ts`, which plants its own bad file to test the gate, is labelled DRILL everywhere and is never merged.) It merges only when the quality gate is `OK` on the exact commit it pushed. `test/skeptic.test.ts` proves that an older commit's verdict is not accepted.
@@ -94,7 +114,7 @@ That is how the night crew treats a repository. The crew has no code of its own 
 
 For a red gate, where nothing was merged, see "When the gate said no".
 
-What this does not cover: a green gate alone did not prove that a problem was solved, which is the main lesson above. *Tonight* the crew also checks that the issue is gone before it counts or merges a fix. In this repository, Tirion writes the source code, while specs, documents and small configuration edits come from the foreman and go straight to `main`.
+What this does not cover: a green gate alone did not prove that a problem was solved, which is the main lesson above. Since the rehearsal the crew also checks that the issue is gone before it counts or merges a fix. PR 69 shows that this check can be fooled too. In this repository, Tirion writes the source code, while specs, documents and small configuration edits come from the foreman and go straight to `main`.
 
 ## Remove it and this breaks
 ### Tirion
@@ -132,14 +152,16 @@ What this does not cover: a green gate alone did not prove that a problem was so
 
 ## Honest limits
 
+- **The check that a problem is gone can be fooled.** PR 69 rewrote a slow pattern so that neither SonarQube nor its ESLint plugin recognises it, and the crew counted it as healed. We found it by reading the fix and measuring it. A person should still read every fix.
+- In the full night the crew treated 8 patients in 53 minutes and then had nothing left to do. 14 open issues were in test files, and 13 already had a pull request. By the crew's own count it cost $0.054 for each healed patient, above the goal of $0.05; by the reviewed count $0.063.
 - In run 1 "healed" meant: tests passed and the PR's gate was green. The crew did not check that the original issue was gone. PRs 36, 45 and 46 were merged with a green gate, and SonarQube still lists their issues. None of the three is in the 16.
-- In run 1 the check for reverted fixes failed every time with a 404: it asked for the branch `main`, and node-casbin uses `master`. A revert would not have been noticed. It is fixed on `build/crew`, not yet on `main`.
+- In run 1 the check for reverted fixes failed every time with a 404: it asked for the branch `main`, and node-casbin uses `master`. A revert would not have been noticed. It is fixed since the full night's version.
 - `npm run demo` replays three patients of the real night of 22 December offline, in under a minute and without keys. The kill in it belongs to the demo, and nothing is run again: [what is recorded and what is not](demo/recording/README.md).
 - The laptop was on a phone hotspot. In one-minute tests that morning, 10 of 78 IPv4 and 7 of 96 IPv6 connections failed. Three patients lost their last step to it.
 - Issues inside test files are referred to a human, because the crew may not change tests. The handover counts them.
 - Lessons and trust start empty each night: they live in that night's folder and are not carried to the next one.
 - The crew has a model router with fallbacks for its own model calls, but no night uses it yet.
-- One repository was treated in run 1. Running several in one night is on `main`, but was not used in it.
+- Both runs treated one repository. Running several in one night is built, but no real night has used it.
 - The crew needs a target that uses jest; it lints with the target's eslint.
 - A stalled model request in the crew's model client is dropped, not cancelled: Omega accepts an
   abort signal and our code does not pass one yet. Stalled Tirion runs are aborted.
@@ -188,12 +210,13 @@ Needs Node 22.18 or newer, on Linux.
 git clone https://github.com/devel-o-per/night-ward.git
 cd night-ward
 npm ci
+npm run demo         # three patients of the full night, replayed, under a minute
 npm run plug-drill   # kill and resume, about 15 seconds
 npm run drill        # the same workflow without the kill
 npm test             # the whole test suite, one to two minutes
 ```
 
-All five were run in a fresh clone on 22 December 2026. 280 of 281 tests passed there. The other one, "eight children racing with waitMs 0" in `test/lock.test.ts`, starts eight processes at once with a lease of 0.6 seconds, which can run out on a busy machine. A real night uses 5 seconds.
+All of these were run in a fresh clone of `main` on 23 December 2026. 742 of 743 tests passed there and one is skipped, because it needs files that are not published. Two tests in `test/lock.test.ts` use very short time limits and can fail on a busy machine: one failed once on GitHub that morning and passed on the second try. A real night uses 5 seconds.
 
 None of these needs a key. A real night (`npm run night`) needs a SonarQube Cloud project, a GitHub fork, Tirion and model keys; the names of the keys are in `.env.example`.
 

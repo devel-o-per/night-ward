@@ -106,7 +106,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
 }
 
 function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[], history: readonly FailedAttempt[]): string {
-    const chart = join(stateDir, "charts", `${patient.n}-pin.md`);
+    const chart = join(stateDir, "charts", `${patientSlug(patient.issueKey)}-pin.md`);
     mkdirSync(dirname(chart), { recursive: true });
     writeFileSync(chart, pinChartText(patient, rule, testFile, lessons) + failureText(history));
     return chart;

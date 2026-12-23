@@ -53,6 +53,7 @@ export interface Night {
     readonly watchedBetween?: boolean;
     readonly rates?: HealRates | Unknown;
     readonly attempts?: HealedAttempt[] | Unknown;
+    readonly unfinished?: readonly { readonly key: string; readonly path?: string }[];
 }
 
 export interface Section {
@@ -78,10 +79,15 @@ function keysWith(patients: readonly PatientRecord[], outcome: string): PatientR
     return patients.filter((p) => p.outcome === outcome);
 }
 
+function unfinishedLine(night: Night): string {
+    const open = night.unfinished ?? [];
+    return open.length === 0 ? "Every patient that was started came to an end." : `${open.length} not finished: ${open.map((u) => u.key).join(", ")}.`;
+}
+
 export function headlineOf(night: Night): string {
     if (isUnknown(night.patients)) return `The handover for ${night.date} is thin: ${na(night.patients)}.`;
     const count = (outcome: string): number => keysWith(listOf(night.patients), outcome).length;
-    return `Night ${night.date}: ${count("healed")} healed, ${count(NOT_CONFIRMED)} not confirmed, ${count("parked")} parked, ${count("failed")} failed. Everyone is accounted for.`;
+    return `Night ${night.date}: ${count("healed")} healed, ${count(NOT_CONFIRMED)} not confirmed, ${count("parked")} parked, ${count("failed")} failed. ${unfinishedLine(night)}`;
 }
 
 export interface TimeWorked {

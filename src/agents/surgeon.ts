@@ -92,7 +92,7 @@ export function patientSlug(issueKey: string): string {
 
 /** The worktree a patient's Tirion runs use, shared by the Pinner and the Surgeon. */
 export function worktreePath(stateDir: string, patient: Patient): string {
-    return join(stateDir, "worktrees", `${patient.n}-${patientSlug(patient.issueKey)}`);
+    return join(stateDir, "worktrees", patientSlug(patient.issueKey));
 }
 
 export function branchName(rule: string, issueKey: string): string {
@@ -222,7 +222,7 @@ export async function prepareWorktree(targetRepo: string, worktree: string, bran
 }
 
 function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, lessons: readonly string[], history: readonly FailedAttempt[]): string {
-    const chart = join(stateDir, "charts", `${patient.n}-fix.md`);
+    const chart = join(stateDir, "charts", `${patientSlug(patient.issueKey)}-fix.md`);
     mkdirSync(dirname(chart), { recursive: true });
     writeFileSync(chart, chartText(patient, rule, lessons) + failureText(history));
     return chart;
@@ -379,7 +379,7 @@ export interface ReviseOptions {
 }
 
 function writeRevisionChart(stateDir: string, patient: Patient, text: string): string {
-    const chart = join(stateDir, "charts", `${patient.n}-revise.md`);
+    const chart = join(stateDir, "charts", `${patientSlug(patient.issueKey)}-revise.md`);
     mkdirSync(dirname(chart), { recursive: true });
     writeFileSync(chart, text);
     return chart;

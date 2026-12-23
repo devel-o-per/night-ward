@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { LintRunner, TestRun, TestRunner } from "../agents/pinner.ts";
 import type { CommandRunner, PrIssue } from "../agents/skeptic.ts";
@@ -107,6 +107,20 @@ function readJudges(dir: string): JudgeTable | undefined {
     }
 }
 
+/**
+ * Maps a recording made before patients were named by their key onto the current names: worktree folders and
+ * Tirion prompt files lose their round number. An entry already using the new names comes back unchanged.
+ */
+function withKeyNames(entry: RecordedEntry): RecordedEntry {
+    const renamed = mapStrings(entry, (text) => text.replace(/worktrees\/\d{1,3}-/g, "worktrees/")) as RecordedEntry;
+    if (renamed.kind !== "tirion" || typeof renamed.input !== "object" || renamed.input === null) return renamed;
+    const input: Record<string, unknown> = { ...renamed.input };
+    if (typeof input.cwd !== "string" || typeof input.promptFile !== "string") return renamed;
+    const folder = basename(input.cwd);
+    input.promptFile = input.promptFile.replace(/charts\/\d+-([a-z]+)\.md$/, (_match, stage: string) => `charts/${folder}-${stage}.md`);
+    return { ...renamed, input };
+}
+
 /** Reads a recording folder's calls.jsonl; a missing, empty or malformed file throws RecordingError. */
 export function loadRecording(dir: string): Recording {
     const file = join(dir, "calls.jsonl");
@@ -118,7 +132,7 @@ export function loadRecording(dir: string): Recording {
     }
     const entries: RecordedEntry[] = [];
     text.split("\n").forEach((line, index) => {
-        if (line.trim() !== "") entries.push(parseLine(line, file, index + 1));
+        if (line.trim() !== "") entries.push(withKeyNames(parseLine(line, file, index + 1)));
     });
     if (entries.length === 0) throw new RecordingError(`${file} holds no calls`, file);
     const judges = readJudges(dir);

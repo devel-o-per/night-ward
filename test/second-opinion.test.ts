@@ -11,7 +11,7 @@ import { readAnswers, score } from "../src/second-opinion/score.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PROMPT = "You give a second opinion.";
-const KEY = "sk-ant-test-secret";
+const KEY = "made-up-key-for-the-test";
 
 function fixFor(id: string, file: string): Fix {
     return {
@@ -143,7 +143,7 @@ describe("second opinion scored run", () => {
             ]));
             await runSecondOpinion(opts);
             const rows = readFileSync(join(opts.outDir, "opinions.jsonl"), "utf8");
-            assert.doesNotMatch(rows, /sk-ant-test-secret/);
+            assert.doesNotMatch(rows, /made-up-key-for-the-test/);
             const [first, second] = rows.trim().split("\n").map((line) => JSON.parse(line));
             assert.equal(first.id, "pr-1");
             assert.ok(typeof first.error === "string");

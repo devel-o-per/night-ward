@@ -56,7 +56,9 @@ describe("npm run demo", () => {
         const run = await runDemo(await fixtureDemo(root));
         assert.equal(run.code, 0, run.output);
         assert.ok(run.ms < 60_000, `took ${run.ms} ms`);
-        for (const line of run.output.split("\n").filter((text) => text.trim() !== "")) {
+        const end = run.output.search(/\n\n\d+ patients: /);
+        assert.notEqual(end, -1, "the end lines are missing");
+        for (const line of run.output.slice(0, end).split("\n").filter((text) => text.trim() !== "")) {
             assert.ok(line.startsWith(LABEL), `unlabelled line: ${line}`);
         }
     });

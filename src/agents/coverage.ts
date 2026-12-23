@@ -5,7 +5,7 @@ import type { NightLog } from "../lib/log.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
 import { importPath, pinTestFile, textProblem, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { CommandRunner, GateRecord } from "./skeptic.ts";
-import { changedFiles, failureText, git, NOT_RUN, restoreFile, type TirionRunner } from "./surgeon.ts";
+import { changedFiles, failureText, git, NOT_RUN, patientSlug, restoreFile, type TirionRunner } from "./surgeon.ts";
 import type { Patient } from "./triage.ts";
 import { assertionProblem, lineRun, type CoverageRun, type CoverageRunner } from "./test-quality.ts";
 
@@ -163,7 +163,7 @@ function coverageChartText(options: CoverageOptions, testFile: string, sources: 
 }
 
 function writeChart(options: CoverageOptions, testFile: string, sources: readonly AddedSource[]): string {
-    const chart = join(options.stateDir, "charts", `${options.patient.n}-coverage.md`);
+    const chart = join(options.stateDir, "charts", `${patientSlug(options.patient.issueKey)}-coverage.md`);
     mkdirSync(dirname(chart), { recursive: true });
     writeFileSync(chart, coverageChartText(options, testFile, sources) + failureText(options.attempts.history()));
     return chart;

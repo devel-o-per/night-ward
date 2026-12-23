@@ -72,6 +72,32 @@ describe("replay", () => {
         assert.equal(existsSync(join(cwd, "gone.txt")), false);
     });
 
+    test("a recording with the old round-number names answers a Tirion call with the new names", async () => {
+        const paths = pathsOf();
+        const cwd = join(paths.target, "worktrees", "abc");
+        const calls = [{
+            seq: 1, at: "t", kind: "tirion", name: "surgeon",
+            input: { cwd: "<target>/worktrees/1-abc", promptFile: "<night>/charts/1-fix.md", prompt: "", task: "fix", stage: "surgeon" },
+            output: { ok: true, exitCode: 0, stalled: false, attempts: [] },
+        }];
+        const replay = createReplay(recordingOf(calls), paths);
+        const receipt = await replay.runTirion({ cwd, promptFile: join(paths.night, "charts", "abc-fix.md"), task: "fix", stage: "surgeon" });
+        assert.equal(receipt.ok, true);
+    });
+
+    test("a recording with the new names answers a Tirion call with the new names", async () => {
+        const paths = pathsOf();
+        const cwd = join(paths.target, "worktrees", "abc");
+        const calls = [{
+            seq: 1, at: "t", kind: "tirion", name: "surgeon",
+            input: { cwd: "<target>/worktrees/abc", promptFile: "<night>/charts/abc-fix.md", prompt: "", task: "fix", stage: "surgeon" },
+            output: { ok: true, exitCode: 0, stalled: false, attempts: [] },
+        }];
+        const replay = createReplay(recordingOf(calls), paths);
+        const receipt = await replay.runTirion({ cwd, promptFile: join(paths.night, "charts", "abc-fix.md"), task: "fix", stage: "surgeon" });
+        assert.equal(receipt.ok, true);
+    });
+
     test("a replayed worktree add and cp -al create their target folder", async () => {
         const paths = pathsOf();
         const wt = join(paths.target, "wt");

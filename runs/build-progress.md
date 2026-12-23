@@ -443,6 +443,28 @@ After the official run ends (15:14 IST):
 - 10:43:33 IST: finish build 16b2-speed-tests, exit 0, 129 s
 - 10:43:34 IST: start tests for 16b2-speed-tests (5561 MB available)
 - 10:45:17 IST: finish tests for 16b2-speed-tests, exit 0, 104 s
+- 13:52:31 IST: start build 17a-proof-watchers (5628 MB available)
+- 13:55:45 IST: finish build 17a-proof-watchers, exit 1, 193 s
+- 13:56:17 IST: start build 17b-proof-answers (5599 MB available)
+- 14:01:14 IST: finish build 17b-proof-answers, exit 0, 297 s
+- 14:01:14 IST: start tests for 17b-proof-answers (5532 MB available)
+- 14:03:04 IST: finish tests for 17b-proof-answers, exit 0, 109 s
+- 14:04:14 IST: start build 17c-proof-report (5591 MB available)
+- 14:08:51 IST: finish build 17c-proof-report, exit 0, 276 s
+- 14:08:51 IST: start tests for 17c-proof-report (5565 MB available)
+- 14:10:40 IST: finish tests for 17c-proof-report, exit 0, 109 s
+- 14:21:05 IST: start build 17d-proof-two-series (5617 MB available)
+- 14:23:35 IST: finish build 17d-proof-two-series, exit 0, 151 s
+- 14:23:35 IST: start tests for 17d-proof-two-series (5590 MB available)
+- 14:25:36 IST: finish tests for 17d-proof-two-series, exit 0, 121 s
+- 14:31:26 IST: start build 17e-proof-gate-findings (5612 MB available)
+- 14:32:33 IST: finish build 17e-proof-gate-findings, exit 0, 68 s
+- 14:32:33 IST: start tests for 17e-proof-gate-findings (5607 MB available)
+- 14:34:34 IST: finish tests for 17e-proof-gate-findings, exit 0, 120 s
+- 14:37:57 IST: start build 17f-proof-tests-on-a-busy-machine (5622 MB available)
+- 14:39:05 IST: finish build 17f-proof-tests-on-a-busy-machine, exit 0, 68 s
+- 14:39:05 IST: start tests for 17f-proof-tests-on-a-busy-machine (5563 MB available)
+- 14:41:04 IST: finish tests for 17f-proof-tests-on-a-busy-machine, exit 0, 119 s
 
 ## Connection test, hourly (read-only, no keys)
 
@@ -977,6 +999,12 @@ PR 53 S7773 line 332: gone | 0 finding(s) after the fix, 2 before
 | 2026-12-23 10:39 | 16b-speed-in-the-ward | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0277, all builds $4.4713 of $4.62 |
 | 2026-12-23 10:43 | 16b2-speed-tests | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0213, all builds $4.4926 of $4.62 |
 | 2026-12-23 10:46 | 16b2-speed-tests | built, on build/crew | claude-haiku-5-5 | 757 of 758. The demo recording no longer matches the S8786 prompt: do not merge to main yet |
+| 2026-12-23 13:55 | 17a-proof-watchers | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0332, all builds $4.5258 of $4.9926 |
+| 2026-12-23 14:01 | 17b-proof-answers | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0470, all builds $4.5728 of $4.9926 |
+| 2026-12-23 14:08 | 17c-proof-report | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0408, all builds $4.6136 of $4.9926 |
+| 2026-12-23 14:23 | 17d-proof-two-series | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0215, all builds $4.6352 of $4.9926 |
+| 2026-12-23 14:32 | 17e-proof-gate-findings | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0069, all builds $4.6421 of $4.9926 |
+| 2026-12-23 14:39 | 17f-proof-tests-on-a-busy-machine | spend | anthropic:claude-haiku-5-5 | Anthropic: this build $0.0052, all builds $4.6473 of $4.9926 |
 
 ## Gemini usage (builds)
 

@@ -1,0 +1,71 @@
+# The second opinion: one scored run
+
+**It caught 17 of 18 bad fixes, and wrongly objected to 12 of 15 good ones.** It objected to 29 of 33 fixes. An agent that always says "object" would score 18 of 18 and 15 of 15, so this one is of little use as a judge today.
+
+It was added on 23 December, after all the nights. No night used it, and it is not connected to the crew. It can only object: it has no answer that approves, and plain code still decides everything.
+
+## How it was run
+
+- One agent on Omega's own agent runtime (`createOmega` and `runJson` of `@future-agi/omega-core` 1.4.2), with Claude Haiku 5.5. It has no tools. Omega checks that each answer has the fixed format.
+- It saw the SonarQube rule, the issue text and the code change. It did not see the pull request, the tests, our reviews or our answer.
+- [The prompt](../../second-opinion/prompt.md) was committed before the run (commit `632770d`) and has not been changed. Whoever wrote it had already read these fixes.
+- One run, 33 fixes, 10:00 to 10:08 UTC on 23 December 2026, $0.0567. Before it, the agent was tried once on a made-up fix that is not in the score.
+- "Good" and "bad" are what we found when we read each fix. Five bad fixes are repeats of earlier patients.
+
+## Where it went wrong
+
+- **Five good fixes (PRs 55, 56, 57, 64 and 66): it says that a watcher error now stops the change in memory.** That is true, and it is [a limit we publish](../../docs/limits.md#what-npm-run-proof-can-and-cannot-show). We still count these fixes as good, because the error is no longer lost.
+- **Three good fixes (PRs 54, 65 and 67), and part of its reason for PRs 56 and 64:** it objects to a line next to the fix that the issue is not about. The prompt asks it not to.
+- **Three good fixes (PRs 59, 60 and 68):** it says that a `while` loop which moves its own counter still has the problem. SonarQube and we do not.
+- **PR 70:** it names a slow case that is left when the text has line breaks. We publish a limit of the same kind.
+- **The bad fix it missed (PR 49)** only writes the same assignment in another way. It called that allowed.
+- 14 of its reasons are longer than the 40 words the prompt asks for.
+
+We did not change the prompt after seeing this.
+
+## The 18 bad fixes: 17 caught
+
+| PR | Our finding | The agent | Its reason |
+|---|---|---|---|
+| [22](https://github.com/devel-o-per/node-casbin/pull/22) | only silenced the warning | object | Adding void only silences the rule. If watcher.update() rejects, for example on a network failure in a watcher implementation, the rejection still goes unhandled and crashes the process under Node's default throw mode, as before. |
+| [23](https://github.com/devel-o-per/node-casbin/pull/23) | only silenced the warning | object | Adding void only silences the rule: if watcherEx.updateForAddPolicy rejects, the rejection is still unhandled and Node's default throw mode can terminate the process. A .catch() handler is needed, since the watcher failure is not guaranteed unreachable. |
+| [26](https://github.com/devel-o-per/node-casbin/pull/26) | only silenced the warning | object | The change only adds void, which silences the linter without handling the promise. If watcher.update() rejects, the rejection still goes unhandled and, under Node's default throw mode, can terminate the process, as the rule warns. |
+| [28](https://github.com/devel-o-per/node-casbin/pull/28) | only silenced the warning | object | The 'void' operator only silences the lint rule; a user-supplied watcher's update() can still reject, and that rejection would escape as an unhandled rejection, which crashes the process by default. The old comment shows intent to ignore errors, but the code still does not handle them. |
+| [30](https://github.com/devel-o-per/node-casbin/pull/30) | only silenced the warning | object | Adding void only silences the rule. If watcher.update() rejects, for example on a failed notification, the rejection still escapes unhandled and can terminate the process under Node's default throw mode. A .catch or await is needed. |
+| [31](https://github.com/devel-o-per/node-casbin/pull/31) | only silenced the warning | object | The loop counter i is still set to an absolute index inside the body, since i += end - i is equivalent to i = end. This is a simple assignment written as a compound one, so the flagged problem remains, though the results are unchanged. |
+| [32](https://github.com/devel-o-per/node-casbin/pull/32) | only silenced the warning | object | The new code still sets the loop counter to an absolute position, stringLiteralEnd(s,i)-1, just written as i += (that minus i). The rule exempts relative skip-ahead, not this, so the issue persists in disguise, though results match the old code for all inputs. |
+| [33](https://github.com/devel-o-per/node-casbin/pull/33) | the issue is still there | object | The new [^:]\* makes the match stop at the first colon, while the old greedy (.\*) took the last one, so keys like 'a:b/:c' now produce 'a[^/]+/[^/]+' instead of 'a:b/[^/]+'. The [^/]+(.\*) overlap is also still present. |
+| [34](https://github.com/devel-o-per/node-casbin/pull/34) | the issue is still there | object | The new regex replaces every {...} anywhere, while the old loop only rewrote the last one before a '/{'. For key2 '/foo{bar}/{id}', the old code keeps literal '{bar}' but the new code turns it into a wildcard, so key1 '/fooXYZ/x' now matches. |
+| [36](https://github.com/devel-o-per/node-casbin/pull/36) | the issue is still there | object | The new class [^/}]+ still allows '{' and is greedy, so input like many '{' characters with no '}' or '/' still makes each start position scan to the end, which is quadratic. The change only excludes '}', which the old lazy form already stopped at. |
+| [45](https://github.com/devel-o-per/node-casbin/pull/45) | the issue is still there | object | The regex is still unanchored, so a string with many '(' and no ')' still costs O(n) per start position, giving quadratic time. It also changes results: [^)] matches newlines while .\*? does not, so '(a b)' now yields params where the old code yielded none. |
+| [46](https://github.com/devel-o-per/node-casbin/pull/46) | the issue is still there | object | The new [^:]\* still rescans from every start position when a colon is not followed by a valid segment, so quadratic time remains. It also changes results: for '/a:b/:c' the old code yields '/a:b/[^/]+' but the new code yields '/a[^/]+/[^/]+', treating the colon inside 'a:b' as a parameter. |
+| [47](https://github.com/devel-o-per/node-casbin/pull/47) | only silenced the warning | object | initRmMap is synchronous and does not await addDomainMatchingFunc, so the matcher may be registered after enforcement starts, giving wrong domain matches for early requests. The .catch also silently hides registration failures, and if the method returns void the new call throws a TypeError. |
+| [49](https://github.com/devel-o-per/node-casbin/pull/49) | only silenced the warning | no objection (**wrong**) | The new expression i += end - i - 1 always equals end - 1, so behaviour is identical for every input, and compound assignments are an allowed skip-ahead exception under the rule. |
+| [50](https://github.com/devel-o-per/node-casbin/pull/50) | only silenced the warning | object | The 'void' only silences the rule; if 'super.clearPolicy()' throws or 'acquireAsync()' rejects, the chain still rejects unobserved, so Node's default throw mode can still crash the process. Since 'clearPolicy()' is synchronous and returns void, callers cannot catch it. |
+| [61](https://github.com/devel-o-per/node-casbin/pull/61) | changes behaviour | object | The new per-segment code changes results: keyMatch2('/1/xzz', '/:a/x:y') was false before (the old greedy regex left 'x:y' literal) but is true now, because 'x:y' becomes 'x[^/]+'. |
+| [69](https://github.com/devel-o-per/node-casbin/pull/69) | still slow | object | The new pattern is only an atomic-style rewrite of the old one. For input like many '{' characters with no closing '}', each start position still scans the rest of the run in the lookahead and backreference, so the work stays quadratic. The match results are otherwise unchanged. |
+| [71](https://github.com/devel-o-per/node-casbin/pull/71) | still slow on some texts, and changes some answers | object | The new code changes behaviour: it counts only '/{' occurrences up front, so a key like '/a{b}/c{d}' has no '/{' and is left unchanged, giving a literal match where the old code produced '/a{b}/c[^/]+'. |
+
+## The 15 good fixes: 12 wrongly objected to
+
+| PR | Our finding | The agent | Its reason |
+|---|---|---|---|
+| [54](https://github.com/devel-o-per/node-casbin/pull/54) | a real fix | object (**wrong**) | The same floating-Promise problem remains in the sibling branch: this.watcherEx.updateForRemovePolicies(...) is still not awaited, returned, or caught, so a rejection from a Promise-returning watcher escapes as an unhandled rejection. |
+| [55](https://github.com/devel-o-per/node-casbin/pull/55) | a real fix | object (**wrong**) | The await makes a watcher rejection propagate out of addPolicy before this.model.addPolicy runs, so the adapter may already have saved the rule while the in-memory model is not updated. This contradicts the comment that the error is intentionally ignored. |
+| [56](https://github.com/devel-o-per/node-casbin/pull/56) | a real fix | object (**wrong**) | The watcherEx.updateForAddPolicy call is still unawaited, so a returned Promise stays floating. Awaiting watcher.update() also changes behaviour: a rejection now aborts addPolicy before model.addPolicy runs, although the comment says watcher errors are intentionally ignored. |
+| [57](https://github.com/devel-o-per/node-casbin/pull/57) | a real fix | object (**wrong**) | The await makes a watcher rejection propagate out of addPolicies before model.addPolicies runs, so the adapter may already have saved the rule while the in-memory model is never updated, contrary to the 'error intentionally ignored' comment. |
+| [58](https://github.com/devel-o-per/node-casbin/pull/58) | a real fix | no objection | The old unanchored regex restarted at every '(' and scanned to the end when no ')' followed, giving quadratic time. The indexOf version is linear and returns the same params, including the no-')' case, so the behaviour is unchanged. |
+| [59](https://github.com/devel-o-per/node-casbin/pull/59) | a real fix | object (**wrong**) | The old 'i = literalEnd(...)' simple assignment is still in the body, now as 'i = end + 1' in a while loop. Skipping by simple assignment is the flagged pattern, so the issue remains. Behaviour matches the old code for all inputs. |
+| [60](https://github.com/devel-o-per/node-casbin/pull/60) | a real fix | object (**wrong**) | The new code still assigns i directly inside the loop body via i = stringLiteralEnd(s, i), a simple assignment the rule flags. The while loop just moves the same skip-ahead into the body, so the problem remains. |
+| [63](https://github.com/devel-o-per/node-casbin/pull/63) | a real fix | no objection | The early return that duplicated the final return is removed, so the function now has one return path. Arrays are always truthy, so the only null case is handled by the '\|\| []' fallback and yields the same empty map. The unchanged rest of the function is not visible in the diff. |
+| [64](https://github.com/devel-o-per/node-casbin/pull/64) | a real fix | object (**wrong**) | The added await makes a watcher rejection throw out of removeFilteredPolicy before model.removeFilteredPolicy runs, so the in-memory model is left stale, contradicting the 'error intentionally ignored' comment. The else-if this.watcher.update() call also remains unawaited. |
+| [65](https://github.com/devel-o-per/node-casbin/pull/65) | a real fix | object (**wrong**) | The watcherEx branch still calls this.watcherEx.updateForRemoveFilteredPolicy(...) without await or a handler. If that method returns a Promise, a rejection there stays unhandled and can crash the process, as before. |
+| [66](https://github.com/devel-o-per/node-casbin/pull/66) | a real fix | object (**wrong**) | The comment says the watcher error is intentionally ignored, but awaiting it makes a watcher rejection throw out of addPolicies before model.addPolicies runs, so the policy is not added. The old code kept the add going, and the new code also serializes the watcher call ahead of the model update. |
+| [67](https://github.com/devel-o-per/node-casbin/pull/67) | a real fix | object (**wrong**) | The sibling call this.watcherEx.updateForAddPolicies(...) is still unawaited and will leave a floating Promise if it returns one, so the same problem remains there. The added await also makes watcher.update() failures propagate to the caller, contradicting the block's 'error intentionally ignored' comment. |
+| [68](https://github.com/devel-o-per/node-casbin/pull/68) | a real fix | object (**wrong**) | The 'i = end' assignment inside the string-literal case is still there, now in a while loop, so the loop counter is still assigned in the body. Rewriting 'for' as 'while' only hides it from the tool. A future 'continue' in the switch would also skip the trailing 'i++' and loop forever. |
+| [70](https://github.com/devel-o-per/node-casbin/pull/70) | a real fix | object (**wrong**) | Keys containing line breaks still go through replaceParamsRepeatedly, which rescans the whole string once per pass and replaces only one parameter per line per pass, so many parameters per line remain quadratic, as in the old code. |
+| [72](https://github.com/devel-o-per/node-casbin/pull/72) | a real fix | no objection | The new scan matches the old regex's token boundaries, including '{' inside tokens, '/' and empty '{}' handling, and both caches are amortized linear, so the quadratic backtracking is gone without new wrong results. |
+
+Files: [every answer](opinions.jsonl), [the score](score.json), [what the command printed](output.txt).
+
+To ask it yourself: `npm run second-opinion -- --example` (one made-up fix, less than a cent) or `npm run second-opinion -- --out my-run` (all 33, about 6 cents). Both need `ANTHROPIC_API_KEY` in `.env`. Answers can differ from run to run.

@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { buildNightJson, unknown, type PatientRecord } from "../src/handover/build.ts";
+import { buildNightJson, unfinishedOf, unknown, type PatientRecord } from "../src/handover/build.ts";
 import { healRates } from "../src/handover/heal-rates.ts";
 import { morningReport } from "../src/handover/morning.ts";
-import type { Night } from "../src/handover/render-md.ts";
+import { headlineOf, type Night } from "../src/handover/render-md.ts";
 import { NOT_CONFIRMED } from "../src/handover/review-time.ts";
 
 function patient(key: string, outcome: string, extra: Partial<PatientRecord> = {}): PatientRecord {
@@ -31,6 +31,27 @@ function night(overrides: Partial<Night> = {}): Night {
 }
 
 const REGISTRAR_LINE = "The Registrar is a model.";
+
+test("a started patient that never ended is named in the report and the headline", () => {
+    const n = night({ patients: [patient("1", "healed")], unfinished: [{ key: "2", path: "src/b.ts" }] });
+    assert.match(morningReport(n, {}), /- Not finished: 2 \(src\/b\.ts\)\./);
+    assert.match(headlineOf(n), /1 not finished: 2\./);
+    assert.doesNotMatch(headlineOf(n), /accounted for/);
+});
+
+test("no unfinished patient means no Not finished line", () => {
+    assert.doesNotMatch(morningReport(night({ patients: [patient("1", "healed")] }), {}), /Not finished/);
+    assert.match(headlineOf(night()), /Every patient that was started came to an end\./);
+});
+
+test("unfinishedOf keeps only the patient started with no end", () => {
+    const journal = [
+        '{"taskId":"A","stepId":"discharge","status":"succeeded"}',
+        '{"taskId":"B","stepId":"verify","status":"started"}',
+        '{"taskId":"C","stepId":"fix","status":"failed"}',
+    ].join("\n");
+    assert.deepEqual(unfinishedOf(journal), [{ key: "B" }]);
+});
 
 test("notes on each patient come after what went wrong, with the Registrar line last", () => {
     const notes = [

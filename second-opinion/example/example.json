@@ -1,0 +1,9 @@
+{
+ "id": "example",
+ "rule": "typescript:S1854",
+ "ruleName": "Unused assignments should be removed",
+ "ruleText": "Dead stores refer to assignments made to local variables that are subsequently never used or immediately overwritten. Such assignments are unnecessary and don't contribute to the functionality or clarity of the code. They may even negatively impact performance.",
+ "issue": "Remove this useless assignment to variable \"total\".",
+ "file": "src/sum.ts",
+ "change": "--- a/src/sum.ts\n+++ b/src/sum.ts\n@@ -1,6 +1,6 @@\n export function sum(values: number[]): number {\n-  let total = values.length;\n-  total = 0;\n+  let total = 0;\n   for (const value of values) total += value;\n   return total;\n }"
+}

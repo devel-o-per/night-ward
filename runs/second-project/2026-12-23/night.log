@@ -1,0 +1,89 @@
+2026-12-23T20:53:10+05:30 [triage] REHEARSAL pool on sql-formatter: 5 open, 5 treatable, 0 in test files, 0 already treated, 0 PRs to close for a retry
+2026-12-23T20:53:13+05:30 [triage] round 1 on sql-formatter: 5 patients planned
+2026-12-23T20:53:14+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy triage start
+2026-12-23T20:53:14+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy triage finish
+2026-12-23T20:53:14+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy pin start
+2026-12-23T20:53:17+05:30 [pinner] patient AaKb0y1mTtsnAsfzzGZy pin start
+2026-12-23T20:54:09+05:30 [tirion] patient AaKb0y1mTtsnAsfzzGZy attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T20:54:09+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy attempt 1/3 failed at pin (claude-haiku-5-5): pin test does not import src/languages/clickhouse/clickhouse.formatter.ts
+2026-12-23T20:54:55+05:30 [tirion] {"at":"2026-12-23T20:54:55+05:30","source":"crew","event":"switch","task":"AaKb0y1mTtsnAsfzzGZy","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T20:56:02+05:30 [tirion] patient AaKb0y1mTtsnAsfzzGZy attempt 2/3 pin: claude-haiku-5-5
+2026-12-23T20:56:10+05:30 [pinner] patient AaKb0y1mTtsnAsfzzGZy pin finish: test/night-ward/AaKb0y1m-985601.test.ts passes on unchanged code
+2026-12-23T20:56:10+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy pin finish
+2026-12-23T20:56:10+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy fix start
+2026-12-23T20:56:11+05:30 [surgeon] patient AaKb0y1mTtsnAsfzzGZy fix start on ward/typescript-S8786-AaKb0y1m-985601
+2026-12-23T20:56:16+05:30 [tirion] {"at":"2026-12-23T20:56:16+05:30","source":"crew","event":"switch","task":"AaKb0y1mTtsnAsfzzGZy","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T20:56:47+05:30 [tirion] patient AaKb0y1mTtsnAsfzzGZy attempt 2/3 fix: claude-haiku-5-5
+2026-12-23T20:56:47+05:30 [surgeon] patient AaKb0y1mTtsnAsfzzGZy fix finish: changed src/languages/clickhouse/clickhouse.formatter.ts
+2026-12-23T20:56:47+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy fix finish
+2026-12-23T20:56:47+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy verify start
+2026-12-23T20:57:20+05:30 [confirm] patient AaKb0y1mTtsnAsfzzGZy issue check: gone, eslint: 0 finding(s) after the fix, 1 before
+2026-12-23T20:57:20+05:30 [confirm] patient AaKb0y1mTtsnAsfzzGZy behaviour: not compared: no function qualifies for comparison
+2026-12-23T20:59:06+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy verify finish
+2026-12-23T20:59:06+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy discharge start
+2026-12-23T20:59:10+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy discharge finish
+2026-12-23T20:59:11+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz triage start
+2026-12-23T20:59:11+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz triage finish
+2026-12-23T20:59:11+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz pin start
+2026-12-23T20:59:13+05:30 [pinner] patient AaKb0y2KTtsnAsfzzGZz pin start
+2026-12-23T21:00:15+05:30 [tirion] patient AaKb0y2KTtsnAsfzzGZz attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T21:00:33+05:30 [ward] patient AaKb0y1mTtsnAsfzzGZy skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601
+2026-12-23T21:00:33+05:30 [triage] round 1 on sql-formatter: 4 patients planned
+2026-12-23T21:00:35+05:30 [ward] RESUMED at pin of patient 1/1; skipped 1 finished steps
+2026-12-23T21:00:35+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz pin start
+2026-12-23T21:00:35+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz pin starts again after a stop: its worktree was removed
+2026-12-23T21:00:36+05:30 [pinner] patient AaKb0y2KTtsnAsfzzGZz pin start
+2026-12-23T21:01:27+05:30 [tirion] patient AaKb0y2KTtsnAsfzzGZz attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T21:01:27+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz attempt 1/3 failed at pin (claude-haiku-5-5): pin test does not import src/languages/bigquery/bigquery.formatter.ts
+2026-12-23T21:01:35+05:30 [tirion] {"at":"2026-12-23T21:01:35+05:30","source":"crew","event":"switch","task":"AaKb0y2KTtsnAsfzzGZz","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T21:01:59+05:30 [tirion] patient AaKb0y2KTtsnAsfzzGZz attempt 2/3 pin: claude-haiku-5-5
+2026-12-23T21:02:09+05:30 [pinner] patient AaKb0y2KTtsnAsfzzGZz pin finish: test/night-ward/AaKb0y2K-20c98a.test.ts passes on unchanged code
+2026-12-23T21:02:09+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz pin finish
+2026-12-23T21:02:09+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz fix start
+2026-12-23T21:02:10+05:30 [surgeon] patient AaKb0y2KTtsnAsfzzGZz fix start on ward/typescript-S2310-AaKb0y2K-20c98a
+2026-12-23T21:02:16+05:30 [tirion] {"at":"2026-12-23T21:02:16+05:30","source":"crew","event":"switch","task":"AaKb0y2KTtsnAsfzzGZz","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T21:03:43+05:30 [tirion] {"at":"2026-12-23T21:03:43+05:30","source":"crew","event":"switch","task":"AaKb0y2KTtsnAsfzzGZz","model":"claude-haiku-5-5","reason":"exit 1","to":"poolside/laguna-xs-2.1"}
+2026-12-23T21:19:19+05:30 [tirion] patient AaKb0y2KTtsnAsfzzGZz attempt 2/3 fix: poolside/laguna-xs-2.1
+2026-12-23T21:19:19+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz attempt 2/3 failed at fix (poolside/laguna-xs-2.1): Tirion stopped with exit 143
+2026-12-23T21:19:25+05:30 [tirion] {"at":"2026-12-23T21:19:25+05:30","source":"crew","event":"switch","task":"AaKb0y2KTtsnAsfzzGZz","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T21:19:51+05:30 [tirion] patient AaKb0y2KTtsnAsfzzGZz attempt 3/3 fix: claude-haiku-5-5
+2026-12-23T21:19:51+05:30 [surgeon] patient AaKb0y2KTtsnAsfzzGZz fix finish: changed src/languages/bigquery/bigquery.formatter.ts
+2026-12-23T21:19:51+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz fix finish
+2026-12-23T21:19:51+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz verify start
+2026-12-23T21:20:22+05:30 [confirm] patient AaKb0y2KTtsnAsfzzGZz issue check: gone, eslint: 0 finding(s) after the fix, 1 before
+2026-12-23T21:20:22+05:30 [confirm] patient AaKb0y2KTtsnAsfzzGZz behaviour: not compared: no function qualifies for comparison
+2026-12-23T21:22:08+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz verify finish
+2026-12-23T21:22:08+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz discharge start
+2026-12-23T21:22:12+05:30 [ward] patient AaKb0y2KTtsnAsfzzGZz discharge finish
+2026-12-23T21:22:13+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 triage start
+2026-12-23T21:22:13+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 triage finish
+2026-12-23T21:22:13+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 pin start
+2026-12-23T21:22:15+05:30 [pinner] patient AaKb0y2OTtsnAsfzzGZ0 pin start
+2026-12-23T21:22:54+05:30 [tirion] patient AaKb0y2OTtsnAsfzzGZ0 attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T21:23:00+05:30 [pinner] patient AaKb0y2OTtsnAsfzzGZ0 pin finish: test/night-ward/AaKb0y2O-1f8da3.test.ts passes on unchanged code
+2026-12-23T21:23:00+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 pin finish
+2026-12-23T21:23:00+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 fix start
+2026-12-23T21:23:00+05:30 [surgeon] patient AaKb0y2OTtsnAsfzzGZ0 fix start on ward/typescript-S7727-AaKb0y2O-1f8da3
+2026-12-23T21:23:30+05:30 [tirion] patient AaKb0y2OTtsnAsfzzGZ0 attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T21:23:30+05:30 [surgeon] patient AaKb0y2OTtsnAsfzzGZ0 fix finish: changed src/expandPhrases.ts
+2026-12-23T21:23:30+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 fix finish
+2026-12-23T21:23:30+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 verify start
+2026-12-23T21:24:06+05:30 [confirm] patient AaKb0y2OTtsnAsfzzGZ0 issue check: still there, eslint: line 118: Do not pass function `buildCombinations` directly to `.map(…)`.
+2026-12-23T21:24:06+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 attempt 1/3 failed at confirm (claude-haiku-5-5): The original issue is still there: typescript:S7727 at line 118: Do not pass function `stringCombinations` directly to `.reduce(…)`.. Your fix did not remove it.
+2026-12-23T21:24:06+05:30 [surgeon] patient AaKb0y2OTtsnAsfzzGZ0 revise start on ward/typescript-S7727-AaKb0y2O-1f8da3
+2026-12-23T21:24:12+05:30 [tirion] {"at":"2026-12-23T21:24:12+05:30","source":"crew","event":"switch","task":"AaKb0y2OTtsnAsfzzGZ0","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T21:24:26+05:30 [tirion] patient AaKb0y2OTtsnAsfzzGZ0 attempt 2/3 revise: claude-haiku-5-5
+2026-12-23T21:24:26+05:30 [surgeon] patient AaKb0y2OTtsnAsfzzGZ0 revise finish: no safe fix: line 118 already wraps `stringCombinations` in an arrow function, so the reported pattern is not present. The remaining S7727 hit needs a human to confirm whether the rule is flagging a different call on that line, such as `.map(buildCombinations)`, or whether the analysis is stale.
+2026-12-23T21:24:26+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 given up: no safe fix: line 118 already wraps `stringCombinations` in an arrow function, so the reported pattern is not present. The remaining S7727 hit needs a human to confirm whether the rule is flagging a different call on that line, such as `.map(buildCombinations)`, or whether the analysis is stale.
+2026-12-23T21:24:26+05:30 [skeptic] patient AaKb0y2OTtsnAsfzzGZ0 verify park: no safe fix: line 118 already wraps `stringCombinations` in an arrow function, so the reported pattern is not present. The remaining S7727 hit needs a human to confirm whether the rule is flagging a different call on that line, such as `.map(buildCombinations)`, or whether the analysis is stale.
+2026-12-23T21:24:26+05:30 [ward] patient AaKb0y2OTtsnAsfzzGZ0 verify finish
+2026-12-23T21:24:27+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZs triage start
+2026-12-23T21:24:27+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZs triage finish
+2026-12-23T21:24:27+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZs pin start
+2026-12-23T21:24:29+05:30 [pinner] patient AaKb0yzxTtsnAsfzzGZs pin start
+2026-12-23T21:25:36+05:30 [tirion] {"at":"2026-12-23T21:25:36+05:30","source":"crew","event":"switch","task":"AaKb0yzxTtsnAsfzzGZs","model":"claude-haiku-5-5","reason":"exit 1","to":"poolside/laguna-xs-2.1"}
+2026-12-23T21:41:19+05:30 [tirion] patient AaKb0yzxTtsnAsfzzGZs attempt 1/3 pin: poolside/laguna-xs-2.1
+2026-12-23T21:41:19+05:30 [ward] patient AaKb0yzxTtsnAsfzzGZs attempt 1/3 failed at pin (poolside/laguna-xs-2.1): Tirion stopped with exit 143
+2026-12-23T21:41:19+05:30 [router] {"at":"2026-12-23T21:41:19+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-sonnet-5-5","reason":"night Anthropic budget used: $0.21 of $0.20"}
+2026-12-23T21:41:19+05:30 [router] {"at":"2026-12-23T21:41:19+05:30","source":"crew","event":"skip","task":"tirion","model":"claude-haiku-5-5","reason":"night Anthropic budget used: $0.21 of $0.20"}
+2026-12-23T21:41:20+05:30 [router] model switch: claude-sonnet-5-5 -> poolside/laguna-xs-2.1, night Anthropic budget used: $0.21 of $0.20, unavailable 0 min with the internet up

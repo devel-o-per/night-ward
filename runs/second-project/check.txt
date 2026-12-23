@@ -1,0 +1,6 @@
+PASS one kill while a step of the second patient was running: 21:00:16 pin of AaKb0y2KTtsnAsfzzGZz
+PASS no finished step ran again: 15 finished steps, each ran once to its end
+FAIL no patient is lost: 5 planned, 3 came to an end (healed or parked); lost: ['AaKb0yzxTtsnAsfzzGZs', 'AaKb0yzxTtsnAsfzzGZt']
+PASS no duplicate pull requests: {2: 'fix(typescript:S2310): Remove this assig', 1: 'fix(typescript:S8786): Simplify this reg'}
+FAIL the crew reached its own end by 21:40: []
+SECOND PROJECT FAILED

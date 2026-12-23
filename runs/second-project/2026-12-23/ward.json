@@ -1,0 +1,86 @@
+{
+  "budgetMinutes": 39,
+  "cap": 12,
+  "patients": [
+    {
+      "n": 1,
+      "issueKey": "AaKb0y2KTtsnAsfzzGZz",
+      "rule": "typescript:S2310",
+      "severity": "MAJOR",
+      "path": "src/languages/bigquery/bigquery.formatter.ts",
+      "line": 235,
+      "message": "Remove this assignment of \"i\".",
+      "score": 3,
+      "reason": "severity MAJOR (3) x blast 1 x no past success (1) = 3"
+    },
+    {
+      "n": 2,
+      "issueKey": "AaKb0y2OTtsnAsfzzGZ0",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "path": "src/expandPhrases.ts",
+      "line": 118,
+      "message": "Do not pass function `stringCombinations` directly to `.reduce(…)`.",
+      "score": 3,
+      "reason": "severity MAJOR (3) x blast 1 x no past success (1) = 3"
+    },
+    {
+      "n": 3,
+      "issueKey": "AaKb0yzxTtsnAsfzzGZs",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "line": 24,
+      "message": "Do not pass function `propertyNameKeywordToIdent` directly to `.map(…)`.",
+      "score": 3,
+      "reason": "severity MAJOR (3) x blast 1 x no past success (1) = 3"
+    },
+    {
+      "n": 4,
+      "issueKey": "AaKb0yzxTtsnAsfzzGZt",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "path": "src/lexer/disambiguateTokens.ts",
+      "line": 25,
+      "message": "Do not pass function `keywordAliasAfterAs` directly to `.map(…)`.",
+      "score": 3,
+      "reason": "severity MAJOR (3) x blast 1 x no past success (1) = 3"
+    }
+  ],
+  "skipped": [
+    {
+      "issueKey": "AaKb0y2cTtsnAsfzzGZ1",
+      "rule": "typescript:S2187",
+      "path": "test/db2i.test.ts",
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ2",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1714,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ3",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1717,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y2kTtsnAsfzzGZ4",
+      "rule": "typescript:S8784",
+      "path": "test/clickhouse.test.ts",
+      "line": 1724,
+      "reason": "issue in a test file: referred to a human"
+    },
+    {
+      "issueKey": "AaKb0y1mTtsnAsfzzGZy",
+      "rule": "typescript:S8786",
+      "path": "src/languages/clickhouse/clickhouse.formatter.ts",
+      "line": 268,
+      "reason": "open Night Ward PR waiting for review: ward/typescript-S8786-AaKb0y1m-985601"
+    }
+  ]
+}

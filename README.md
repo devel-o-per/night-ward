@@ -8,7 +8,7 @@
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=devel-o-per_night-ward&metric=alert_status)](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=devel-o-per_night-ward&metric=coverage)](https://sonarcloud.io/project/overview?id=devel-o-per_night-ward)
 
-**Video:** coming today · **[Live replay](https://devel-o-per.github.io/night-ward/)** · **[Morning report](https://devel-o-per.github.io/night-ward/morning.html)** ([the crew's original](runs/night-2/2026-12-22/handover.md)) · **[7-hour log](runs/night-2/2026-12-22/night.log)**
+**[Video](https://youtu.be/kmGqPHQhyqs)** · **[Live replay](https://devel-o-per.github.io/night-ward/)** · **[Morning report](https://devel-o-per.github.io/night-ward/morning.html)** ([the crew's original](runs/night-2/2026-12-22/handover.md)) · **[7-hour log](runs/night-2/2026-12-22/night.log)**
 
 ## At a glance
 
@@ -116,7 +116,7 @@ From the crew's own report of the full night. [We](runs/night-2/README.md) say 6
 | Omega (25) | Five roles, saved progress, two long runs | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](https://devel-o-per.github.io/night-ward/morning.html) ([the crew's original](runs/night-2/2026-12-22/handover.md)) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
-| Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
+| Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · [video](https://youtu.be/kmGqPHQhyqs) |
 
 [More evidence for each point](docs/for-judges.md)
 

@@ -8,6 +8,7 @@ export interface NoteRecord {
     readonly pullRequest?: number;
     readonly pinTest?: string;
     readonly diffStat?: string;
+    readonly problem?: string;
     readonly gates?: unknown;
     readonly issueCheck?: Confirmation;
     readonly parkedReason?: string;
@@ -64,6 +65,7 @@ export function noteRecordOf(patient: PatientRecord, logText: string): NoteRecor
     const parkedReason = known(patient.parkedReason);
     const error = known(patient.error);
     const pullRequest = known(patient.prNumber);
+    const problem = known(patient.message);
     return {
         patient: patient.key,
         outcome: patient.outcome,
@@ -72,6 +74,7 @@ export function noteRecordOf(patient: PatientRecord, logText: string): NoteRecor
         ...(pullRequest === undefined ? {} : { pullRequest }),
         ...(pinTest === undefined ? {} : { pinTest }),
         ...(diffStat === undefined ? {} : { diffStat }),
+        ...(problem === undefined ? {} : { problem }),
         ...(gates === undefined ? {} : { gates }),
         ...(issueCheck === undefined ? {} : { issueCheck }),
         ...(parkedReason === undefined ? {} : { parkedReason }),

@@ -281,7 +281,7 @@ export function stageHandlers(
     const lessons = createLessons({ dir: join(options.stateDir, "memory") });
     const attempts = openAttempts({ file: join(options.stateDir, "attempts.jsonl"), issueKey: patient.issueKey, log: (line) => options.log.event("ward", line) });
     return {
-        triage: async () => ({ status: "done", note: patient.reason, receipt: { path: patient.path, rule: patient.rule } }),
+        triage: async () => ({ status: "done", note: patient.reason, receipt: { path: patient.path, rule: patient.rule, message: patient.message } }),
         pin: async (_patient, context) => pinStage(options, patient, runner, state, lessons, attempts, context.restarted),
         fix: async (_patient, context) => fixStage(options, patient, runner, state, lessons, attempts, context.restarted),
         verify: async (_patient, context) => verifyStage(options, patient, runner, state, lessons, attempts, context.previous, context.restarted),

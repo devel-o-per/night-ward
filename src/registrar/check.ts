@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import type { Note, NoteRecord } from "./record.ts";
 
 const FORBIDDEN = /[`<>|[\]@]/;
@@ -6,6 +7,7 @@ const PR_NAMED = /\b(?:PR|pull request)\s*#?(\d+)\b|#(\d+)\b/gi;
 const FILE_EXT = /\.(?:tsx?|jsx?|mjs|cjs|json|md|ya?ml)$/;
 const NUMBER = /\d+(?:[.:]\d+)*/g;
 const WORD = /[a-z]+/g;
+const RECORD_WORD = /[\w./-]+/g;
 const TRAILING_PUNCTUATION = /[.,;:!?)"']+$/;
 const LINE_SUFFIX = /:\d+$/;
 const NUMBER_WORDS = new Map<string, number>([
@@ -22,6 +24,11 @@ const NUMBER_WORDS = new Map<string, number>([
     ["twelve", 12],
     ["twice", 2],
 ]);
+const REFUSED_WORDS = new Set([
+    "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+    "thirty", "forty", "fifty", "hundred", "thousand", "dozen", "both",
+]);
+const PLAIN_SLASH_WORDS = new Set(["and/or"]);
 const MERGE_PHRASES = ["safe to merge", "ready to merge", "merged"];
 
 /** The file a word names, without its trailing punctuation or `:line`, or undefined when it names no file. */
@@ -32,10 +39,35 @@ function fileWord(word: string): string | undefined {
     return undefined;
 }
 
-function isRecordFile(named: string, record: NoteRecord): boolean {
-    if (record.file === undefined) return false;
-    const fileName = record.file.split("/").pop();
-    return named === record.file || named === fileName;
+/** Every path the record holds, in full and by file name, read from all its text. */
+function recordFiles(record: NoteRecord): Set<string> {
+    const files = new Set<string>();
+    for (const word of JSON.stringify(record).match(RECORD_WORD) ?? []) {
+        const file = fileWord(word);
+        if (file === undefined) continue;
+        files.add(file);
+        files.add(basename(file));
+    }
+    return files;
+}
+
+function fileReason(words: string[], record: NoteRecord): string | undefined {
+    const files = recordFiles(record);
+    for (const word of words) {
+        const file = fileWord(word);
+        if (file !== undefined && !files.has(file)) return `${file} is not in the record`;
+    }
+    return undefined;
+}
+
+function slashReason(words: string[], record: NoteRecord): string | undefined {
+    const recordText = JSON.stringify(record).toLowerCase();
+    for (const word of words) {
+        const bare = word.replace(TRAILING_PUNCTUATION, "").toLowerCase();
+        if (!bare.includes("/") || bare.includes(".") || PLAIN_SLASH_WORDS.has(bare)) continue;
+        if (!recordText.includes(bare)) return `"${bare}" is not in the record`;
+    }
+    return undefined;
 }
 
 function shapeReason(note: Note): string | undefined {
@@ -58,16 +90,8 @@ function prReason(text: string, record: NoteRecord): string | undefined {
     return undefined;
 }
 
-function fileReason(words: string[], record: NoteRecord): string | undefined {
-    for (const word of words) {
-        const file = fileWord(word);
-        if (file !== undefined && !isRecordFile(file, record)) return `${file} is not in the record`;
-    }
-    return undefined;
-}
-
-function numberReason(prose: string, numbers: Set<string>): string | undefined {
-    for (const number of prose.match(NUMBER) ?? []) {
+function numberReason(text: string, numbers: Set<string>): string | undefined {
+    for (const number of text.match(NUMBER) ?? []) {
         if (!numbers.has(number)) return `the number ${number} is not in the record`;
     }
     return undefined;
@@ -75,6 +99,7 @@ function numberReason(prose: string, numbers: Set<string>): string | undefined {
 
 function numberWordReason(prose: string, numbers: Set<string>): string | undefined {
     for (const word of prose.toLowerCase().match(WORD) ?? []) {
+        if (REFUSED_WORDS.has(word)) return `"${word}" is not allowed in a note`;
         const digit = NUMBER_WORDS.get(word);
         if (digit !== undefined && !numbers.has(String(digit))) return `"${word}" needs ${digit} in the record`;
     }
@@ -83,6 +108,7 @@ function numberWordReason(prose: string, numbers: Set<string>): string | undefin
 
 function outcomeReason(text: string, record: NoteRecord): string | undefined {
     if (record.outcome !== "healed" && /\bhealed\b/i.test(text)) return `the note says healed, but the outcome is ${record.outcome}`;
+    if (record.outcome === "healed" && /\bparked\b/i.test(text)) return "the note says parked, but the outcome is healed";
     return undefined;
 }
 
@@ -104,7 +130,8 @@ export function checkNote(note: Note, record: NoteRecord): string | undefined {
         shapeReason(note) ??
         prReason(text, record) ??
         fileReason(words, record) ??
-        numberReason(prose, numbers) ??
+        slashReason(words, record) ??
+        numberReason(text, numbers) ??
         numberWordReason(prose, numbers) ??
         outcomeReason(text, record) ??
         mergeReason(text, record)

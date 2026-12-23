@@ -12,6 +12,8 @@ const DIFF = "+3 -1 in src/a.ts";
 const healed: NoteRecord = { patient: "AX-1", outcome: "healed", rule: "S1854", file: "src/a.ts", pullRequest: 76, diffStat: DIFF, log: [] };
 const noThree: NoteRecord = { patient: "AX-1", outcome: "healed", file: "src/a.ts", pullRequest: 76, diffStat: "+5 -1 in src/a.ts", log: [] };
 const parked: NoteRecord = { patient: "AX-2", outcome: "parked", file: "src/a.ts", parkedReason: "the issue is in a test file", log: [] };
+const pinned: NoteRecord = { ...healed, pinTest: "test/a.test.ts" };
+const lined: NoteRecord = { ...healed, diffStat: "+332 -1 in src/a.ts" };
 
 function note(happened: string, check: string): Note {
     return { happened, check };
@@ -60,6 +62,12 @@ describe("checkNote", () => {
         ["7 when only 76 is in the record", note("PR 76 passed in 7 seconds.", "Read PR 76, then merge or close it."), healed, false],
         ["three attempts with a 3 in the record", note("PR 76 passed after three attempts.", "Read PR 76, then merge or close it."), healed, true],
         ["three attempts without a 3", note("PR 76 passed after three attempts.", "Read PR 76, then merge or close it."), noThree, false],
+        ["a file with a wrong folder", note("PR 76 passed the crew's checks.", "Read src/wrong/a.ts, then merge or close it."), healed, false],
+        ["the pin test's file name", note("PR 76 passed the crew's checks.", "Read a.test.ts, then merge or close it."), pinned, true],
+        ["a line number the record holds", note("PR 76 passed the crew's checks.", "Read src/a.ts:332, then merge or close it."), lined, true],
+        ["a line number the record lacks", note("PR 76 passed the crew's checks.", "Read src/a.ts:332, then merge or close it."), healed, false],
+        ["both", note("PR 76 passed both checks.", "Read PR 76 in src/a.ts, then merge or close it."), healed, false],
+        ["dozen", note("PR 76 passed in a dozen tries.", "Read PR 76 in src/a.ts, then merge or close it."), healed, false],
         ["healed for a parked patient", note("Parked: healed in the crew's checks.", "Decide what to do with src/a.ts."), parked, false],
         ["a link", note("PR 76 passed, see https://example.com.", "Read PR 76, then merge or close it."), healed, false],
         ["a text too long", note("x".repeat(301), "Read PR 76, then merge or close it."), healed, false],

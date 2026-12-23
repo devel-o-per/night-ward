@@ -6,8 +6,33 @@ import dgram from "node:dgram";
 import net from "node:net";
 import type * as TS from "typescript";
 import { fragments, makeArgs, randomFrom, type Random } from "./behaviour-inputs.ts";
+import { findSlow, pumpsOf, type Timing } from "./speed-timing.ts";
 
-type Job = { before: string; after: string; typescript: string; samples: string[]; budgetMs: number; seed: number };
+type Job = {
+    before: string;
+    after: string;
+    typescript: string;
+    samples: string[];
+    budgetMs: number;
+    seed: number;
+    mode?: string;
+    oldLines?: [number, number];
+    newLines?: [number, number];
+};
+type Lines = [number, number];
+type Pattern = { source: string; flags: string };
+type Callable = (text: string, arg: number) => unknown;
+type Target = { call: Callable; arity: number };
+type SpeedReport = { way: "functions" | "patterns"; names: string[]; old: Timing | null; new: Timing | null };
+type Sources = {
+    ts: typeof TS;
+    job: Job;
+    before: TS.SourceFile;
+    after: TS.SourceFile;
+    beforeFns: Map<string, TS.FunctionDeclaration>;
+    afterFns: Map<string, TS.FunctionDeclaration>;
+    changed: Changed[];
+};
 type Fn = (...args: string[]) => unknown;
 type Exports = Record<string, unknown>;
 type Caller = (args: string[]) => string;
@@ -277,13 +302,108 @@ function planFor(job: Job, change: Changed, literals: Literals, count: number): 
     };
 }
 
+function patternOf(literal: string): Pattern {
+    const end = literal.lastIndexOf("/");
+    return { source: literal.slice(1, end), flags: literal.slice(end + 1) };
+}
+
+function startsIn(sf: TS.SourceFile, node: TS.Node, [first, last]: Lines): boolean {
+    const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+    return line >= first && line <= last;
+}
+
+function patternsIn(ts: typeof TS, sf: TS.SourceFile, lines: Lines): Pattern[] {
+    const out: Pattern[] = [];
+    const visit = (node: TS.Node): void => {
+        if (ts.isRegularExpressionLiteral(node) && startsIn(sf, node, lines)) out.push(patternOf(node.text));
+        ts.forEachChild(node, visit);
+    };
+    visit(sf);
+    return out;
+}
+
+function arityOf(fn: TS.FunctionDeclaration): number {
+    return fn.parameters.filter((p) => p.dotDotDotToken === undefined).length;
+}
+
+/** Gives the text to position arg and "/a" to every other parameter. */
+function functionCall(fn: Fn, arity: number): Callable {
+    return (text, arg) => fn(...Array.from({ length: arity }, (_, i) => (i === arg ? text : "/a")));
+}
+
+function targetsOf(
+    fns: Map<string, Fn>,
+    changed: Changed[],
+    pick: (change: Changed) => TS.FunctionDeclaration,
+): Target[] {
+    const out: Target[] = [];
+    for (const change of changed) {
+        const fn = fns.get(change.name);
+        if (fn === undefined) continue;
+        const arity = arityOf(pick(change));
+        out.push({ call: functionCall(fn, arity), arity });
+    }
+    return out;
+}
+
+function patternTargets(patterns: Pattern[]): Target[] {
+    return patterns.map((p) => {
+        const re = new RegExp(p.source, p.flags);
+        return { call: (text: string) => text.replace(re, "x"), arity: 1 };
+    });
+}
+
+function firstSlow(targets: readonly Target[], pumps: readonly string[], start: number): Timing | null {
+    for (const target of targets) {
+        const found = findSlow(target.call, target.arity, pumps, start);
+        if (found !== undefined) return found;
+    }
+    return null;
+}
+
+function functionsReport(src: Sources, pumps: string[]): SpeedReport {
+    installHooks(src.ts);
+    closeDoors();
+    const before = loadSide(src.job.before, src.job.seed, [...src.beforeFns.keys()]);
+    const after = loadSide(src.job.after, src.job.seed, [...src.afterFns.keys()]);
+    return {
+        way: "functions",
+        names: src.changed.map((c) => c.name),
+        old: firstSlow(targetsOf(before.fns, src.changed, (c) => c.before), pumps, 250),
+        new: firstSlow(targetsOf(after.fns, src.changed, (c) => c.after), pumps, 1000),
+    };
+}
+
+function patternsReport(oldRe: Pattern[], newRe: Pattern[], pumps: string[]): SpeedReport {
+    return {
+        way: "patterns",
+        names: newRe.map((p) => p.source),
+        old: firstSlow(patternTargets(oldRe), pumps, 250),
+        new: firstSlow(patternTargets(newRe), pumps, 1000),
+    };
+}
+
+function speedReport(src: Sources): SpeedReport {
+    const oldRe = patternsIn(src.ts, src.before, src.job.oldLines ?? [0, 0]);
+    const newRe = patternsIn(src.ts, src.after, src.job.newLines ?? [0, 0]);
+    const pumps = pumpsOf([...oldRe, ...newRe].map((p) => p.source));
+    return src.changed.length > 0 ? functionsReport(src, pumps) : patternsReport(oldRe, newRe, pumps);
+}
+
 function main(): void {
     const stdout = process.stdout;
     const job = JSON.parse(readFileSync(0, "utf8")) as Job;
     const ts = nodeRequire(join(job.typescript, "lib", "typescript.js")) as typeof TS;
-    const beforeFns = topFunctions(ts, parseFile(ts, job.before));
-    const afterFns = topFunctions(ts, parseFile(ts, job.after));
+    const beforeSf = parseFile(ts, job.before);
+    const afterSf = parseFile(ts, job.after);
+    const beforeFns = topFunctions(ts, beforeSf);
+    const afterFns = topFunctions(ts, afterSf);
     const changed = changedFunctions(ts, beforeFns, afterFns);
+    if (job.mode === "speed") {
+        const speed = speedReport({ ts, job, before: beforeSf, after: afterSf, beforeFns, afterFns, changed });
+        stdout.write(`${JSON.stringify({ speed })}\n`);
+        return;
+    }
     const reports: Report[] = [];
     if (changed.length > 0) {
         installHooks(ts);

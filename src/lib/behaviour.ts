@@ -12,7 +12,7 @@ export type BehaviourInput = { before: string; after: string; file: string; samp
 
 type Example = { args: string[]; before: string; after: string };
 type FunctionReport = { name: string; inputs: number; differences: number; example?: Example };
-type RunResult = { ok: true; stdout: string } | { ok: false; detail: string };
+export type RunResult = { ok: true; stdout: string } | { ok: false; detail: string };
 
 const DEFAULT_BUDGET_MS = 15_000;
 const GRACE_MS = 15_000;
@@ -35,7 +35,7 @@ export async function compareBehaviour(input: BehaviourInput): Promise<Behaviour
 async function compareInFolder(input: BehaviourInput): Promise<Behaviour> {
     const budgetMs = input.budgetMs ?? DEFAULT_BUDGET_MS;
     const flags = childFlags(input.before, input.after, join(input.before, "node_modules", "typescript"));
-    const run = await runChild(jobFor(input, budgetMs), budgetMs, flags);
+    const run = await runChild(jobFor(input, budgetMs), budgetMs + GRACE_MS, flags);
     if (!run.ok) return notCompared(run.detail);
     const functions = parseOutput(run.stdout);
     if (functions === undefined) return notCompared("the check produced unreadable output");
@@ -63,6 +63,7 @@ export function childFlags(before: string, after: string, typescript: string): s
         typescript,
         CHILD,
         join(dirname(CHILD), "behaviour-inputs.ts"),
+        join(dirname(CHILD), "speed-timing.ts"),
     ];
     const unique = new Set(paths.flatMap((path) => [path, realpathOrSelf(path)]));
     return ["--permission", ...[...unique].map((path) => `--allow-fs-read=${path}`)];
@@ -76,8 +77,7 @@ function realpathOrSelf(path: string): string {
     }
 }
 
-function runChild(job: object, budgetMs: number, flags: string[]): Promise<RunResult> {
-    const timeout = budgetMs + GRACE_MS;
+export function runChild(job: object, timeout: number, flags: string[]): Promise<RunResult> {
     return new Promise((resolve) => {
         const options = { encoding: "utf8" as const, timeout, maxBuffer: MAX_OUTPUT_BYTES, env: {} };
         const child = execFile(process.execPath, [...flags, CHILD], options, (error, stdout, stderr) => {

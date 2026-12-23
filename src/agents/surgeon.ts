@@ -252,9 +252,14 @@ function changedPin(worktree: string, before: ReadonlyMap<string, string | undef
     return undefined;
 }
 
+/** The reason when a file that was already changed before the fix changed again: the pin test, or any other file. */
+function pinChangedReason(file: string): string {
+    return file.startsWith("test/") ? `Surgeon changed the pin test: ${file}` : `${file} was already changed before the fix started, and Tirion changed it again`;
+}
+
 function problemOf(tirion: TirionReceipt, files: readonly string[], pinFile: string | undefined): string | undefined {
     if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
-    if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
+    if (pinFile !== undefined) return pinChangedReason(pinFile);
     if (files.length === 0) return "Tirion changed no file";
     const testFile = files.find((file) => file.startsWith("test/"));
     return testFile === undefined ? undefined : `Tirion changed a test file: ${testFile}`;
@@ -309,6 +314,18 @@ async function resetAttempt(worktree: string, base: string, before: ReadonlyMap<
     for (const [file, text] of before) restoreContent(join(worktree, file), text);
 }
 
+/** When the fix ran out of attempts with different reasons, the park reason names them all, numbered; undefined when they all agree. */
+function outOfAttemptsReason(history: readonly FailedAttempt[]): string | undefined {
+    const lines = history.map(({ reason }) => firstLine(reason));
+    if (new Set(lines).size < 2) return undefined;
+    return `no fix after ${lines.length} attempts: ${lines.map((line, i) => `${i + 1}: ${line}`).join("; ")}`;
+}
+
+function firstLine(text: string): string {
+    const [first = text] = text.split("\n");
+    return first;
+}
+
 /** Fixes one patient's issue in a fresh worktree on its own ward branch and reports what Tirion changed. */
 export async function operate(options: OperateOptions): Promise<SurgeryReceipt> {
     const { targetRepo, stateDir, patient, rule, runTirion, log } = options;
@@ -342,6 +359,7 @@ export async function operate(options: OperateOptions): Promise<SurgeryReceipt> 
         if (reason === undefined) break;
         attempts.fail({ stage: "fix", model: tirion.model ?? "none", reason });
         if (attempts.left()) await resetAttempt(worktree, base, before, run);
+        else reason = outOfAttemptsReason(attempts.history()) ?? reason;
     }
     const diffStat = await git(worktree, ["diff", "--stat", base], run);
     log.event("surgeon", `patient ${patient.issueKey} fix finish: ${reason ?? "changed " + files.join(", ")}`);
@@ -379,7 +397,7 @@ function pinHashesOf(before: ReadonlyMap<string, string | undefined>): Map<strin
 
 function reviseProblem(tirion: TirionReceipt, touched: readonly string[], pinFile: string | undefined, addedTest: string | undefined, deleted: string | undefined): string | undefined {
     if (!tirion.ok) return `Tirion stopped with exit ${tirion.exitCode}`;
-    if (pinFile !== undefined) return `Surgeon changed the pin test: ${pinFile}`;
+    if (pinFile !== undefined) return pinChangedReason(pinFile);
     if (deleted !== undefined) return `Tirion deleted a file: ${deleted}`;
     if (touched.length === 0) return "Tirion changed no file";
     return addedTest === undefined ? undefined : `Tirion changed a test file: ${addedTest}`;

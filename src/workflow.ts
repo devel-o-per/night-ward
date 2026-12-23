@@ -30,7 +30,7 @@ export interface StageResult {
 
 export type StageHandler = (
     patient: Patient,
-    context: { idempotencyKey: string; previous: Partial<Record<Stage, StageResult>> }
+    context: { idempotencyKey: string; previous: Partial<Record<Stage, StageResult>>; restarted: boolean }
 ) => Promise<StageResult>;
 
 export type Outcome = "discharged" | "parked" | "failed";
@@ -115,7 +115,8 @@ function buildHandler(
     patient: Patient,
     stage: Stage,
     handler: StageHandler,
-    log: NightLog
+    log: NightLog,
+    restarted: boolean
 ): (context: OmegaDurableTaskStepHandlerContext) => Promise<OmegaDurableTaskStepHandlerOutput> {
     return async (context) => {
         const previous = priorStageResults(context.priorResults);
@@ -125,7 +126,7 @@ function buildHandler(
         }
 
         log.event("ward", `patient ${patient.issueKey} ${stage} start`);
-        const stageResult = await handler(patient, { idempotencyKey: context.idempotencyKey, previous });
+        const stageResult = await handler(patient, { idempotencyKey: context.idempotencyKey, previous, restarted });
         log.event("ward", `patient ${patient.issueKey} ${stage} finish`);
 
         return { result: checkedStageJson(stage, stageResult), metadata: {} };
@@ -160,6 +161,11 @@ function isPatientComplete(state: JournalState, issueKey: string): boolean {
 
 function failureCount(state: JournalState, issueKey: string, stage: Stage): number {
     return state.failures.get(issueKey)?.get(stage) ?? 0;
+}
+
+// A step that was started or failed before this start runs again: its worktree may hold a half-written result.
+function startedBefore(state: JournalState, issueKey: string, stage: Stage): boolean {
+    return state.started.get(issueKey)?.has(stage) === true || failureCount(state, issueKey, stage) > 0;
 }
 
 // The one place an outcome is worked out. An unrecognised result throws.
@@ -239,7 +245,7 @@ function patientSteps(
         stepId: stage,
         stepKind: "activity" as const,
         idempotencyKey: attemptKey(patient.issueKey, stage, failureCount(state, patient.issueKey, stage)),
-        handler: buildHandler(patient, stage, handlers[stage], log),
+        handler: buildHandler(patient, stage, handlers[stage], log, startedBefore(state, patient.issueKey, stage)),
     }));
 }
 

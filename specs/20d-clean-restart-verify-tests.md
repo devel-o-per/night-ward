@@ -1,0 +1,16 @@
+# Task 20d: the missing restart tests
+
+Change only `test/clean-restart.test.ts` and `test/helpers/killed-step.ts` (and the code in `src/`, if a test shows a mistake there: say so). Do all five.
+
+Ground rules: TypeScript run directly by Node 22 type stripping, so no enums, namespaces or constructor parameter properties. Import local files with `.ts`. No `any`, no `as unknown as` casts to silence errors. Functions stay small, with cognitive complexity under 15. Comments only where the reason is not obvious. Do not create notes or todo files. Do not run `git commit`, `git add` or any install command. Use plain shell commands only: no command substitution, no `eval`, no `node -e` or other inline scripts; Tirion ends the session on those. Do not edit `package.json`, `tsconfig.json`, `specs/` or `runs/`. Do not delegate to sub-agents. Read only the functions named here, never a whole test file. If something does not match the code, choose the smallest change that meets the tests and say so at the end; do not stop to ask.
+
+
+First, in the helper: the fake Tirion writes what it **finds** when it starts, before it changes anything: append one JSON line `{ stage, x: <content of src/x.ts>, pin: <content of the pin test or null>, isNew: <src/new.ts exists> }` to `state/found.jsonl`. Tests read the last line of a stage.
+
+1. In the existing test "killed in the fix": also check that the second fix **found** `src/x.ts` as in the base, the pin test as pinned, and no `src/new.ts`; that `state/attempts.jsonl` does not exist or has no record; and that the runWard outcome is `discharged` (let `runKilledStep` return the summary).
+2. `fix-right-killed`, then normal: the second fix found the base content, and the outcome is `discharged`.
+3. **Killed in a revision.** New option of the helper: `realGit: true` uses `createRealGit()` from `src/agents/skeptic.ts` for the Skeptic's git, so commits and pushes go to the local bare `origin` (set `user.name` and `user.email` in the target's config in `makeTarget`), and a fake gate that is `ERROR` with a failing condition `new_bugs` for the first pushed commit and `OK` for a later one (decide by counting commits of the branch in `origin.git`). Scenario `revise-killed`: pin and fix are right (`x = 2`), the first gate is red, and in the stage `revise` the fake Tirion writes `x = 999` and a new file `src/new.ts`, then `SIGKILL`. After that the normal start: its stage `revise` writes `export const x = 4;`. Check: the log has `verify starts again after a stop`; the second revise **found** `x = 2`, the pin test and no `src/new.ts`; no commit in `origin.git` ever contains `999` or `src/new.ts` (`git log -p --all`); the first pushed commit is still an ancestor of the branch in `origin.git`; the outcome is `discharged`.
+4. `fix-killed`, then `revise-killed` on the same folder, then normal: the pin test is in the last commit of the branch.
+5. A fix that fails with an error and runs again: scenario `fix-throws` writes the half-finished fix and throws `new Error("network down")`, in the same process; `runKilledStep` returns `failed`; the next normal start finds the base content and ends `discharged`.
+
+Finish with `npm run typecheck` and `nice -n 10 node --test --test-concurrency=2 test/clean-restart.test.ts`. In your last message say done or not done for each number.

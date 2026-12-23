@@ -43,6 +43,8 @@ export interface PinReceipt extends LineFields {
     readonly ok: boolean;
     readonly testFile: string;
     readonly passedOnOldCode: boolean;
+    /** The commit the pin worktree forked from; a restarted fix puts its files back to this state. */
+    readonly base: string;
     readonly reason?: string;
     readonly tirion: TirionReceipt;
     readonly attempts: AttemptsSummary;
@@ -212,8 +214,8 @@ interface PinAttempt {
     readonly coverageOf: CoverageRunner;
 }
 
-function receiptOf(testFile: string, tirion: TirionReceipt, check: PinCheck, attempts: AttemptsSummary): PinReceipt {
-    return { ok: check.reason === undefined, testFile, passedOnOldCode: check.passedOnOldCode, reason: check.reason, tirion, attempts, ...(check.line ?? {}) };
+function receiptOf(testFile: string, base: string, tirion: TirionReceipt, check: PinCheck, attempts: AttemptsSummary): PinReceipt {
+    return { ok: check.reason === undefined, testFile, base, passedOnOldCode: check.passedOnOldCode, reason: check.reason, tirion, attempts, ...(check.line ?? {}) };
 }
 
 /** The failure as the next attempt's chart shows it: the reason, then the test or lint output when there is some. */
@@ -288,5 +290,5 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
         if (attempts.left()) await resetPin(attempt);
     }
     const summary = summarize(attempts.history(), tirion.model ?? "none");
-    return conclude(log, patient, receiptOf(testFile, tirion, check, summary));
+    return conclude(log, patient, receiptOf(testFile, base, tirion, check, summary));
 }

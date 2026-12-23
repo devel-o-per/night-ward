@@ -16,6 +16,7 @@ const WRONG_MAX = 5;
 const PRS_MAX = 8;
 const SAME_ANSWERS = "same answers";
 const NO_SAFE_FIX = /no safe fix/i;
+const NO_FIX_CAUSE = "no attempt gave a fix that could be checked";
 const NO_VERDICT = "no verdict recorded";
 
 const LOW_COVERAGE_CAUSE = "the tests do not run the changed lines well enough";
@@ -248,6 +249,7 @@ function parkedCause(p: PatientRecord): string {
     if (p.parkedGroup === "low coverage") return LOW_COVERAGE_CAUSE;
     const reason = p.parkedReason ?? "no reason recorded";
     if (reason.startsWith("tests failed:")) return TESTS_FAILED_CAUSE;
+    if (reason.startsWith("no fix after")) return NO_FIX_CAUSE;
     const known = PARKED_CAUSES.find(([needle]) => reason.includes(needle));
     return known === undefined ? plain(reason) : known[1];
 }

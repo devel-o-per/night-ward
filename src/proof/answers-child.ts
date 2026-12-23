@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { timingOf, type Search } from "./timing.ts";
 
 type Call = (input: unknown) => unknown;
 type Fn = (...args: unknown[]) => unknown;
@@ -38,14 +39,6 @@ interface Suite {
   families: Family[];
   bind: (mod: Module) => Call;
 }
-
-interface Timing {
-  size: number;
-  ms: number[];
-  slow: boolean;
-}
-
-type Triple = [number, number, number];
 
 const SEED = 12345;
 const EXHAUSTIVE_PIECES = 4;
@@ -303,46 +296,10 @@ function compareAll(inputs: Iterable<unknown>, before: Call, now: Call): Compare
   return result;
 }
 
-function quietly(call: Call, input: unknown): void {
-  try {
-    call(input);
-  } catch {
-    // a call that throws still takes time
-  }
-}
+const SEARCH: Search = { minN: MIN_N, maxN: MAX_N, overMs: OVER_MS };
 
-function bestOf3(call: Call, input: unknown): number {
-  let best = Infinity;
-  for (let run = 0; run < 3; run++) {
-    const start = performance.now();
-    quietly(call, input);
-    best = Math.min(best, performance.now() - start);
-  }
-  return best;
-}
-
-function measure(call: Call, make: (n: number) => unknown, n: number): Triple {
-  return [bestOf3(call, make(n)), bestOf3(call, make(2 * n)), bestOf3(call, make(4 * n))];
-}
-
-function grows(ms: Triple): boolean {
-  return ms[1] >= 3 * ms[0] && ms[2] >= 3 * ms[1];
-}
-
-function firstSizeOverLimit(call: Call, make: (n: number) => unknown): number | undefined {
-  for (let n = MIN_N; n <= MAX_N; n *= 2) {
-    if (bestOf3(call, make(n)) > OVER_MS) return n;
-  }
-  return undefined;
-}
-
-function timingOf(call: Call, make: (n: number) => unknown): Timing {
-  const size = firstSizeOverLimit(call, make);
-  if (size === undefined) return { size: MAX_N, ms: [], slow: false };
-  const first = measure(call, make, size);
-  if (!grows(first)) return { size, ms: first, slow: false };
-  const second = measure(call, make, size);
-  return { size, ms: second, slow: grows(second) };
+function clock(): number {
+  return performance.now();
 }
 
 function inputFor(kind: Suite["kind"], text: string): unknown {
@@ -362,8 +319,8 @@ function speedRow(suite: Suite, family: Family, row: Row, before: Call, now: Cal
     lineBreak: family.lineBreak,
     series: row.series,
     end: row.end,
-    before: timingOf(before, make),
-    now: timingOf(now, make),
+    before: timingOf(before, make, clock, SEARCH),
+    now: timingOf(now, make, clock, SEARCH),
   };
 }
 

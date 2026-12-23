@@ -81,11 +81,18 @@ async function nextEntry(second: SecondOpinion, fix: Fix, opts: RunOptions, spen
     return { id: o.id, verdict: o.verdict, reason: o.reason, inputTokens: o.inputTokens, outputTokens: o.outputTokens, usd: o.usd, at: opts.now() };
 }
 
+const FAILURE_LIMIT = 3;
+
 async function askAll(second: SecondOpinion, fixes: Fix[], opts: RunOptions, opinionsPath: string): Promise<Entry[]> {
     const entries: Entry[] = [];
     let spent = 0;
+    let failures = 0;
     for (const fix of fixes) {
-        const entry = await nextEntry(second, fix, opts, spent);
+        const skipped = failures >= FAILURE_LIMIT;
+        const entry: Entry = skipped
+            ? { id: fix.id, error: "not asked: three failures in a row", at: opts.now() }
+            : await nextEntry(second, fix, opts, spent);
+        if (!skipped) failures = entry.error === undefined ? 0 : failures + 1;
         spent += entry.usd ?? 0;
         appendFileSync(opinionsPath, `${JSON.stringify(entry)}\n`);
         entries.push(entry);
@@ -197,5 +204,5 @@ async function main(): Promise<void> {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    void main();
+    await main();
 }

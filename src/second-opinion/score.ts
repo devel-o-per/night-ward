@@ -48,8 +48,8 @@ export function score(answers: Answer[], rows: Scored[]): Score {
     const result: Score = { badCaught: 0, bad: 0, goodObjected: 0, good: 0, unanswered: 0 };
     for (const row of rows) {
         const answer = answers.find((a) => a.id === row.id);
-        if (answer === undefined) result.unanswered += 1;
-        else countOne(result, answer, row);
+        if (answer !== undefined) countOne(result, answer, row);
+        if (answer === undefined || row.verdict === undefined) result.unanswered += 1;
     }
     return result;
 }

@@ -169,6 +169,25 @@ describe("second opinion scored run", () => {
         }
     });
 
+    test("after three fixes in a row that both tries failed, the rest is not asked", async () => {
+        const dir = tempDir();
+        try {
+            let calls = 0;
+            const provider = functionModel({ respond: () => { calls += 1; throw new Error(`bad key ${KEY}`); } });
+            const opts = optionsFor(dir, { provider });
+            for (const name of ["a", "b", "c", "d", "e"]) writeFix(opts.fixesDir, `${name}.json`, fixFor(`pr-${name}`, `src/${name}.ts`));
+            writeFileSync(opts.answersPath, "[]");
+            await runSecondOpinion(opts);
+            assert.equal(calls, 6);
+            const rows = readFileSync(join(opts.outDir, "opinions.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+            assert.equal(rows.length, 5);
+            assert.ok(rows.slice(0, 3).every((row) => typeof row.error === "string" && !row.error.startsWith("not asked")));
+            assert.deepEqual(rows.slice(3).map((row) => row.error), ["not asked: three failures in a row", "not asked: three failures in a row"]);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
     test("an existing opinions.jsonl stops the run and is unchanged", async () => {
         const dir = tempDir();
         try {
@@ -210,6 +229,12 @@ describe("second opinion scoring and boundaries", () => {
         const answers = [{ id: "a", pr: 1, answer: "bad" as const, why: "x" }];
         const rows = [{ id: "a", verdict: "object" as const }, { id: "b", verdict: "object" as const }];
         assert.deepEqual(score(answers, rows), { badCaught: 1, bad: 1, goodObjected: 0, good: 0, unanswered: 1 });
+    });
+
+    test("score counts a row without a verdict as unanswered and still scores it", () => {
+        const answers = [{ id: "a", pr: 1, answer: "bad" as const, why: "x" }, { id: "b", pr: 2, answer: "good" as const, why: "y" }];
+        const rows = [{ id: "a" }, { id: "b" }];
+        assert.deepEqual(score(answers, rows), { badCaught: 0, bad: 1, goodObjected: 0, good: 1, unanswered: 2 });
     });
 
     test("readAnswers and readFix refuse a wrong shape", () => {

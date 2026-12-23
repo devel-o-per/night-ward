@@ -18,12 +18,32 @@ In our first run, 16 fixes passed every check: tests, lint and a green gate. Onl
 
 Night Ward is an unattended crew that treats each SonarQube issue as a patient. Tirion writes the fix. The fix counts only when the tests pass, the gate is green **and** a check shows that the problem itself is gone. The rest is left for a person, with the reason.
 
-## Try it in a minute, no keys
+## Don't trust us, check every fix: `npm run proof`
 
-You need Linux and Node 22.18 or newer.
+It runs the real old and new code of all 16 patients, and four bad fixes that it must catch. No keys, no network, about a minute.
 
 ```sh
 git clone https://github.com/devel-o-per/night-ward.git && cd night-ward && npm ci
+npm run proof
+```
+
+Some lines of a real run, on 23 December:
+
+```text
+PR 65  PROVEN      Before: the call returned true, then Node crashed on the lost error. Now: the caller catches the error and the program keeps running.
+PR 68  PROVEN      Before: the loop changes its own counter while it runs. Now: the loop leaves its counter alone. Same answers on 2,026,448 inputs.
+PR 61  NOT PROVEN  Different answer for "/shelves/:id/books:read" and "/shelves/1/books:delete": before false, now true.
+15 of 16 patients PROVEN. Not proven: PR 71.
+4 of 4 bad fixes caught.
+```
+
+Eight of the fixes are about a watcher, the part that tells other servers about a changed rule. One limit: when it fails, the caller now sees the error, but the rule is already saved to storage and not yet active in memory. [What the proof can and cannot show](docs/limits.md#what-npm-run-proof-can-and-cannot-show)
+
+## Try it in a minute, no keys
+
+You need Linux and Node 22.18 or newer. In the same folder:
+
+```sh
 npm run demo         # three patients of the full night, replayed from its recording
 npm run plug-drill   # kills the crew halfway, restarts it, checks that nothing is repeated
 ```
@@ -87,7 +107,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
 | Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
-| Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | [Morning report](runs/night-2/2026-12-22/handover.md) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
+| Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](runs/night-2/2026-12-22/handover.md) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
 
 [More evidence for each point](docs/for-judges.md)

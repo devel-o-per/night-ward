@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAnswers } from "./answers.ts";
-import { loopCounterChanged, sameReturnEverywhere } from "./cause.ts";
+import { loopCounterChanged, mapResultUnused, sameReturnEverywhere } from "./cause.ts";
 import {
   CASES,
   judgeAnswers,
@@ -43,6 +43,14 @@ export interface RunOptions {
 const HEADINGS = {
   patients: "The 16 patients of the rehearsal and the full night",
   bad: "Bad fixes this proof must catch",
+  evening: "The 3 fixes of the evening shift, counted apart",
+};
+
+const TITLES: Record<Group, keyof typeof HEADINGS> = {
+  healed: "patients",
+  unsolved: "patients",
+  bad: "bad",
+  evening: "evening",
 };
 
 function messageOf(error: unknown): string {
@@ -50,11 +58,11 @@ function messageOf(error: unknown): string {
 }
 
 function titleOf(group: Group): keyof typeof HEADINGS {
-  return group === "bad" ? "bad" : "patients";
+  return TITLES[group];
 }
 
 function expectedProven(c: Case): boolean {
-  return c.group === "healed";
+  return c.group === "healed" || c.group === "evening";
 }
 
 // Runs at most `limit` tasks at once; a finished task hands its place to the next waiting one.
@@ -110,6 +118,7 @@ async function checkWatcher(c: Case, ctx: Context): Promise<Outcome> {
 function causeIn(src: string, c: Case): boolean {
   const text = readFileSync(join(src, c.file ?? ""), "utf8");
   const fn = c.fn ?? "";
+  if (c.shape === "unused") return mapResultUnused(text, fn);
   return c.shape === "return" ? sameReturnEverywhere(text, fn) : loopCounterChanged(text, fn);
 }
 
@@ -186,17 +195,25 @@ async function collect(
   return rows;
 }
 
+function eveningLine(rows: Row[]): string {
+  const notProven = rows.filter((r) => !r.outcome.proven).map((r) => `PR ${r.c.pr}`);
+  const tail = notProven.length > 0 ? ` Not proven: ${notProven.join(", ")}.` : "";
+  return `Evening shift: ${rows.length - notProven.length} of ${rows.length} fixes PROVEN.${tail}`;
+}
+
 function summarize(rows: Row[], started: number, out: (line: string) => void): number {
   const unexpected = rows.filter((r) => r.outcome.proven !== expectedProven(r.c));
   for (const r of unexpected) {
     out(`Unexpected: PR ${r.c.pr} is ${r.outcome.proven ? "PROVEN" : "NOT PROVEN"}.`);
   }
-  const patients = rows.filter((r) => r.c.group !== "bad");
+  const patients = rows.filter((r) => r.c.group !== "bad" && r.c.group !== "evening");
   const bad = rows.filter((r) => r.c.group === "bad");
+  const evening = rows.filter((r) => r.c.group === "evening");
   const proven = patients.filter((r) => r.outcome.proven).length;
   const notProven = patients.filter((r) => !r.outcome.proven).map((r) => `PR ${r.c.pr}`);
   out(`${proven} of ${patients.length} patients PROVEN. Not proven: ${notProven.join(", ") || "none"}.`);
   out(`${bad.filter((r) => !r.outcome.proven).length} of ${bad.length} bad fixes caught.`);
+  if (evening.length > 0) out(eveningLine(evening));
   if (rows.some((r) => r.outcome.lostRule)) {
     out("Limit: after a watcher error the rule is saved to storage, but it is not active in memory.");
   }

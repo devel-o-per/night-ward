@@ -1,6 +1,6 @@
 import ts from "typescript";
 
-type Named = ts.FunctionDeclaration | ts.MethodDeclaration;
+type Named = ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression;
 
 function parse(source: string): ts.SourceFile {
   return ts.createSourceFile("changed.ts", source, ts.ScriptTarget.ES2022, true);
@@ -15,9 +15,22 @@ function isNamed(node: ts.Node, name: string): node is Named {
   );
 }
 
-function findNamed(node: ts.Node, name: string): Named | undefined {
+function findDeclared(node: ts.Node, name: string): Named | undefined {
   if (isNamed(node, name)) return node;
-  return ts.forEachChild(node, (child) => findNamed(child, name));
+  return ts.forEachChild(node, (child) => findDeclared(child, name));
+}
+
+// An object literal property such as `toBuffer: function (...) {...}`.
+function findProperty(node: ts.Node, name: string): ts.FunctionExpression | undefined {
+  if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === name && ts.isFunctionExpression(node.initializer)) {
+    return node.initializer;
+  }
+  return ts.forEachChild(node, (child) => findProperty(child, name));
+}
+
+// Declarations first, so every other name is found as before.
+function findNamed(node: ts.Node, name: string): Named | undefined {
+  return findDeclared(node, name) ?? findProperty(node, name);
 }
 
 function forLoops(node: ts.Node): ts.ForStatement[] {
@@ -94,4 +107,21 @@ export function sameReturnEverywhere(source: string, methodName: string): boolea
   const names = ownReturns(method.body).map(returnedName);
   const first = names[0];
   return names.length >= 2 && first !== undefined && names.every((name) => name === first);
+}
+
+function isMapStatement(node: ts.Node): boolean {
+  if (!ts.isExpressionStatement(node) || !ts.isCallExpression(node.expression)) return false;
+  const callee = node.expression.expression;
+  return ts.isPropertyAccessExpression(callee) && callee.name.text === "map";
+}
+
+function containsNode(node: ts.Node, test: (node: ts.Node) => boolean): boolean {
+  if (test(node)) return true;
+  return ts.forEachChild(node, (child) => (containsNode(child, test) ? true : undefined)) === true;
+}
+
+export function mapResultUnused(source: string, functionName: string): boolean {
+  const fn = findNamed(parse(source), functionName);
+  if (!fn?.body) return false;
+  return containsNode(fn.body, isMapStatement);
 }

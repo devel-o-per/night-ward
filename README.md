@@ -37,7 +37,7 @@ PR 61  NOT PROVEN  Different answer for "/shelves/:id/books:read" and "/shelves/
 4 of 4 bad fixes caught.
 ```
 
-It measures real time, so PR 72 can come out as `NOT PROVEN` on some machines ([1 of 9 runs on GitHub](docs/limits.md#what-npm-run-proof-can-and-cannot-show)).
+It measures real time. After a change to the measuring, [10 of 10 runs on GitHub](runs/proof-ten-times/README.md) gave the same answer.
 
 Eight of the fixes are about a watcher, the part that tells other servers about a changed rule. One limit: when it fails, the caller now sees the error, but the rule is already saved to storage and not yet active in memory. [What the proof can and cannot show](docs/limits.md#what-npm-run-proof-can-and-cannot-show)
 

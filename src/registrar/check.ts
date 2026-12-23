@@ -8,7 +8,7 @@ const FILE_EXT = /\.(?:tsx?|jsx?|mjs|cjs|json|md|ya?ml)$/;
 const NUMBER = /\d+(?:[.:]\d+)*/g;
 const WORD = /[a-z]+/g;
 const RECORD_WORD = /[\w./-]+/g;
-const TRAILING_PUNCTUATION = /[.,;:!?)"']+$/;
+const TRAILING_PUNCTUATION = /[.,;:!?)"']{1,9}$/;
 const LINE_SUFFIX = /:\d+$/;
 const NUMBER_WORDS = new Map<string, number>([
     ["two", 2],

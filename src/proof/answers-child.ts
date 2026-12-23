@@ -51,19 +51,26 @@ const SPEED_PATH = "/a/b";
 const NAMES = ["a", "b", "c", "d", "::"];
 const THIRD_NAMES = ["d1", "d2"];
 
+// The text of n characters: the start, then the piece repeated, cut to n.
+function sized(start: string, piece: string, n: number): string {
+  let text = start;
+  while (text.length < n) text += piece;
+  return text.slice(0, n);
+}
+
 const DEF_FAMILIES: Family[] = [
-  { label: "(", lineBreak: false, make: (n) => "(".repeat(n) },
-  { label: "(a", lineBreak: false, make: (n) => "(a".repeat(n) },
+  { label: "(", lineBreak: false, make: (n) => sized("", "(", n) },
+  { label: "(a", lineBreak: false, make: (n) => sized("", "(a", n) },
 ];
 
 const PATH_FAMILIES: Family[] = [
-  { label: "{", lineBreak: false, make: (n) => "{".repeat(n) },
-  { label: "/{a}", lineBreak: false, make: (n) => "/{a}".repeat(n) },
-  { label: "/:a", lineBreak: false, make: (n) => "/:a".repeat(n) },
-  { label: ":a/", lineBreak: false, make: (n) => ":a/".repeat(n) },
-  { label: "/{ then {}", lineBreak: false, make: (n) => "/{" + "{}".repeat(n) },
-  { label: "/{/ then }", lineBreak: false, make: (n) => "/{/" + "}".repeat(n) },
-  { label: "newline then /:a", lineBreak: true, make: (n) => "\n" + "/:a".repeat(n) },
+  { label: "{", lineBreak: false, make: (n) => sized("", "{", n) },
+  { label: "/{a}", lineBreak: false, make: (n) => sized("", "/{a}", n) },
+  { label: "/:a", lineBreak: false, make: (n) => sized("", "/:a", n) },
+  { label: ":a/", lineBreak: false, make: (n) => sized("", ":a/", n) },
+  { label: "/{ then {}", lineBreak: false, make: (n) => sized("/{", "{}", n) },
+  { label: "/{/ then }", lineBreak: false, make: (n) => sized("/{/", "}", n) },
+  { label: "newline then /:a", lineBreak: true, make: (n) => sized("\n", "/:a", n) },
 ];
 
 const PATH_PIECES_A = ["/", ":", "a", "*", "\n", "[", "."];
@@ -138,7 +145,7 @@ const SUITES: Record<number, Suite> = {
   68: { file: "matcherIndex.js", kind: "text", pieces: ["(", ")", '"', "'", "&&", "|", "\\", "a", "["], fixed: [], families: [], bind: textFn("splitTopLevelConjuncts") },
   69: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [], families: PATH_FAMILIES, bind: pathFn("keyMatch4Func") },
   70: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_A, fixed: PAIR_FIXED, families: PATH_FAMILIES, bind: pathFn("keyMatch2Func") },
-  71: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [{ path: "/x", text: "/{" }, { path: "/x", text: "\n" }, { path: "/x", text: "{{}" }], families: PATH_FAMILIES, bind: pathFn("keyMatch3Func") },
+  71: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [{ path: "/x", text: "/{\n{{}" }], families: PATH_FAMILIES, bind: pathFn("keyMatch3Func") },
   72: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [], families: PATH_FAMILIES, bind: pathFn("keyMatch4Func") },
 };
 

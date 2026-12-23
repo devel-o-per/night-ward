@@ -57,6 +57,16 @@ describe("proof answers", () => {
     assert.ok(answers.speed.some((row) => row.now.slow && !row.lineBreak));
   });
 
+  test("PR 71 has a different answer for path /x and text with a line break", async () => {
+    const answers = await answersFor(71);
+    const row = answers.different.find(
+      (item) => JSON.stringify(item.input) === JSON.stringify({ path: "/x", text: "/{\n{{}" }),
+    );
+    assert.ok(row);
+    assert.equal(row.before, "true");
+    assert.equal(row.now, "false");
+  });
+
   test("PR 63 has no different answer", async () => {
     const answers = await answersFor(63);
     assert.equal(answers.different.length, 0);

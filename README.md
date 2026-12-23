@@ -10,17 +10,27 @@
 
 **Video:** coming today · **[Live replay](https://devel-o-per.github.io/night-ward/)** · **[Morning report](https://devel-o-per.github.io/night-ward/morning.html)** ([the crew's original](runs/night-2/2026-12-22/handover.md)) · **[7-hour log](runs/night-2/2026-12-22/night.log)**
 
+## At a glance
+
+| | |
+|---|---|
+| Alone, nobody touched it | [7 h 0 min](runs/night-2/README.md) at night and [6 h 15 min](runs/2026-12-22/README.md) by day |
+| Really fixed | [15 of 16 patients](docs/results.md), rechecked by `npm run proof` |
+| Merged after review | [18 fixes](runs/owner-merges/README.md). Open SonarQube issues: 34 to 14, none left in source files |
+| The real crew, killed 8 times | [No finished step ran twice](docs/results.md#four-live-tests-with-a-kill-23-december). Three restart bugs found and fixed |
+| Omega | [Five roles](#the-crew) with saved progress, and the Registrar agent, which worked in [evening shift 2](runs/evening-shift-2/README.md#the-registrar) |
+| In the morning | [The morning report](https://devel-o-per.github.io/night-ward/morning.html) |
+
 ## The problem
 
-You have a SonarQube backlog that nobody has time for.
-An AI can turn that dashboard green overnight. But green does not mean fixed.
+An AI can turn a SonarQube dashboard green overnight. But green does not mean fixed.
 In our first run, 16 fixes passed every check: tests, lint and a green gate. Only 7 were real.
 
 Night Ward is an unattended crew that treats each SonarQube issue as a patient. Tirion writes the fix. The fix counts only when the tests pass, the gate is green **and** a check shows that the problem itself is gone. The rest is left for a person.
 
 ## Don't trust us, check every fix: `npm run proof`
 
-It runs the real old and new code of all 16 patients, of three later fixes, and of four bad fixes that it must catch. No keys, no network, about a minute.
+It runs the real old and new code of all 16 patients, three later fixes and four bad ones it must catch. No keys, no network, about a minute.
 
 ```sh
 git clone https://github.com/devel-o-per/night-ward.git && cd night-ward && npm ci
@@ -57,25 +67,17 @@ From `npm run demo`, shortened. The crew refuses its own fix:
           for ("License}/b", "{a}/{b}") the old code gives false, the new code gives true
 ```
 
-From `npm run plug-drill`:
-
-```text
-[ward] RESUMED at discharge of patient 1/3; skipped 4 finished steps
-PASS no step finished before the kill ran again: 4 finished steps each ran once
-PLUG DRILL PASSED
-```
-
-`npm run plug-drill -- --all` kills it once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
+`npm run plug-drill -- --all` kills the crew once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
 
 We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient: the crew tripped over a half-written fix. We fixed that, and the [second test](runs/live-plug-test-2/README.md) healed it.
 
-Then came two short evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. We fixed that, and in [shift 2](runs/evening-shift-2/README.md) the same kill did no harm. But another restart lost one patient, by another bug. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
+Then came two short evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. We fixed that, and in [shift 2](runs/evening-shift-2/README.md) the same kill did no harm. But another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
 
-[Pull the plug yourself: exact steps](docs/pull-the-plug.md)
+[Pull the plug yourself](docs/pull-the-plug.md)
 
 ## From 7 of 26 to 15 of 16 really healed
 
-The first run healed 7 of 26 patients. Then we made the crew prove that each problem was gone. Of the next 16 patients, 15 now have a real fix. We count this after reading each fix, not from what the crew says about itself:
+After the first run we made the crew prove that each problem was gone. We count after reading each fix ourselves:
 
 | | Really healed |
 |---|---|
@@ -83,15 +85,15 @@ The first run healed 7 of 26 patients. Then we made the crew prove that each pro
 | [The full night](runs/night-2/README.md), with that check | **6 of 8** (the crew counted 7) |
 | The night's 8 patients and the 8 of [the rehearsal](runs/rehearsal/README.md) before it, after [one follow-up run](runs/follow-up/README.md) | **15 of 16** |
 
-The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, 53 minutes of them work. It cost $0.38.
+The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, 53 minutes of them work.
 
-**15 of these fixes and 3 from the evening shifts are now on the fork's `master`, merged by the owner after review, not by the crew.** SonarQube's open issues there went from 34 to 14, all in test files. [The merges, and what was left out](runs/owner-merges/README.md)
+**15 of these fixes and 3 from the evening shifts are now merged, by the owner after review, not by the crew.** The 14 issues still open are all in test files. [The merges, and what was left out](runs/owner-merges/README.md)
 
-[The results in full](docs/results.md) · [what "healed" means, published before the run](runs/second-run-definition.md)
+[Results in full](docs/results.md) · [what "healed" means, published before the run](runs/second-run-definition.md)
 
 ## What waits for you in the morning
 
-From the crew's own report of the full night. It says 7; [our review](runs/night-2/README.md) says 6.
+The crew's own report of the full night. It says 7; [our review](runs/night-2/README.md) says 6.
 
 > Night Ward treated 8 patients in node-casbin. 7 passed every check, and their issues are gone.
 >
@@ -112,7 +114,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Point | Evidence | Check it |
 |---|---|---|
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
-| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
+| Omega (25) | Five roles that hand work on, saved progress, and two long runs | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](https://devel-o-per.github.io/night-ward/morning.html) ([the crew's original](runs/night-2/2026-12-22/handover.md)) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
@@ -134,9 +136,9 @@ flowchart LR
   CN --> H[Morning report]
 ```
 
-Five coded roles on Omega's durable tasks and supervisor. They are ordinary code, not LLM agents; the model work inside them is Tirion's.
+Five roles run on Omega's durable tasks and supervisor, hand work to each other and save each finished step. Tirion does the thinking inside them, and plain code makes every decision. The roles are code, not LLM agents.
 
-After the two long nights we added two real Omega agents. Neither worked in those nights.
+Two Omega agents were added after the long nights: the Registrar and the second opinion. Neither worked in those nights.
 
 - **The Registrar** reads each patient's saved record and writes a short note for the morning report. It can only read, and code checks every number, pull request and file it names. [Its first shift](runs/evening-shift-2/README.md#the-registrar)
 - **The [second opinion](runs/second-opinion/README.md)** can only object. It caught 17 of 18 bad fixes but also objected to 12 of 15 good ones, so it decides nothing.
@@ -170,17 +172,17 @@ One of the seven fixes from the first run that only hid the warning:
 + void this.watcher.update();   // SonarQube is satisfied; an error is still handled by nobody
 ```
 
-The tests passed three times and the gate was green. A gate judges what a pull request adds, not whether the old problem is gone. [More examples](docs/results.md#the-main-lesson-of-the-first-run-a-green-gate-is-not-a-fixed-problem)
+A gate judges what a pull request adds, not whether the old problem is gone. [More examples](docs/results.md#the-main-lesson-of-the-first-run-a-green-gate-is-not-a-fixed-problem)
 
 ## Safety and limits
 
 **Code decides, never the model.** The pin test must pass on the old code. A fix that touches the tests is refused. A merge needs a green gate on the exact commit that was pushed. Fixes that rewrite logic are never merged by the crew. [Each decision, its function and its test](docs/for-judges.md#safety-code-decides-never-the-model)
 
-The five main limits:
+Main limits:
 
-1. **The crew can still be fooled.** [PR 69](https://github.com/devel-o-per/node-casbin/pull/69) hid a slow pattern from the checker, and the crew counted it as healed. The follow-up run added a speed check, but that passed [PR 71](https://github.com/devel-o-per/node-casbin/pull/71), which is still slow on some texts and changes some answers. We count neither. [PR 70](https://github.com/devel-o-per/node-casbin/pull/70), which we do count, is still slow when a text starts with a line break. A person should read every fix.
-2. **The speed check is not on `main`.** It is on the branch `build/crew`.
-3. **Small and narrow.** Every run treated one repository. The crew needs TypeScript, jest and eslint, and it does not touch test files.
+1. **The crew can still be fooled.** [PR 69](https://github.com/devel-o-per/node-casbin/pull/69) hid a slow pattern from the checker, and the crew counted it as healed. A later speed check passed [PR 71](https://github.com/devel-o-per/node-casbin/pull/71), which is still slow on some texts and changes some answers. We count neither. [PR 70](https://github.com/devel-o-per/node-casbin/pull/70), which we do count, is still slow when a text starts with a line break. A person should read every fix.
+2. **The speed check is not on `main`,** but on the branch `build/crew`.
+3. **Small and narrow.** The crew needs TypeScript, jest and eslint, and it does not touch test files. Every run treated one repository.
 4. **It missed its cost goal.** The night cost $0.054 for each healed patient by the crew's count and $0.063 by ours. The goal was $0.05.
 5. **The first run merged fixes that were not real.** PRs 28, 30, 47, 49 and 50 only hid the warning, PRs 36, 45 and 46 left the issue listed, and PR 46 also changed behaviour. They are still merged, and we say so.
 

@@ -73,11 +73,26 @@ export function pinTestFile(patient: Patient): string {
     return `test/night-ward/${patientSlug(patient.issueKey)}.test.ts`;
 }
 
-export function importPath(testFile: string, modulePath: string): string {
-    return posix.relative(posix.dirname(testFile), modulePath.replace(/\.ts$/, ""));
+/** The ending the relative imports of a source text use: `.js` when they name `.js` files, else empty. */
+export function importEnding(sourceText: string): ".js" | "" {
+    const specifiers = [...sourceText.matchAll(SPECIFIER)].map((match) => match[1] ?? "");
+    return specifiers.some((specifier) => specifier.startsWith(".") && specifier.endsWith(".js")) ? ".js" : "";
 }
 
-function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[]): string {
+/** The import ending the patient's source file uses in the worktree; empty when the file cannot be read. */
+export function sourceEnding(worktree: string, sourcePath: string): ".js" | "" {
+    try {
+        return importEnding(readFileSync(join(worktree, sourcePath), "utf8"));
+    } catch {
+        return "";
+    }
+}
+
+export function importPath(testFile: string, modulePath: string, ending: ".js" | "" = ""): string {
+    return posix.relative(posix.dirname(testFile), modulePath.replace(/\.ts$/, "")) + ending;
+}
+
+function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, ending: ".js" | "", lessons: readonly string[]): string {
     return [
         `# Pin ${patient.issueKey}`,
         "",
@@ -94,7 +109,7 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
         "## Instructions",
         `- Write ONE new test file: ${testFile}.`,
         `- It pins the CURRENT behaviour of the code at ${patient.path}:${patient.line}: inputs and outputs as they are today, not as they should be.`,
-        `- Import the code under test directly from '${importPath(testFile, patient.path)}' (not from the package index), and use at least one expect().`,
+        `- Import the code under test directly from '${importPath(testFile, patient.path, ending)}' (not from the package index), and use at least one expect().`,
         "- Do not change any other file.",
         `- The test must run ${patient.path}:${patient.line} and check what that line does, through a result, a changed state, or a call with its arguments.`,
         "- Do not use only toBeDefined, toBeTruthy, toBeFalsy, not.toThrow or not.toBeNull. Do not use istanbul, c8 or v8 ignore comments.",
@@ -105,10 +120,10 @@ function pinChartText(patient: Patient, rule: RuleInfo, testFile: string, lesson
     ].join("\n");
 }
 
-function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, lessons: readonly string[], history: readonly FailedAttempt[]): string {
+function writeChart(stateDir: string, patient: Patient, rule: RuleInfo, testFile: string, ending: ".js" | "", lessons: readonly string[], history: readonly FailedAttempt[]): string {
     const chart = join(stateDir, "charts", `${patientSlug(patient.issueKey)}-pin.md`);
     mkdirSync(dirname(chart), { recursive: true });
-    writeFileSync(chart, pinChartText(patient, rule, testFile, lessons) + failureText(history));
+    writeFileSync(chart, pinChartText(patient, rule, testFile, ending, lessons) + failureText(history));
     return chart;
 }
 
@@ -163,7 +178,7 @@ function scopeProblem(tirion: TirionReceipt, files: readonly string[], testFile:
 function resolvesTo(specifier: string, testFile: string, target: string): boolean {
     if (!specifier.startsWith(".")) return false;
     const resolved = posix.normalize(posix.join(posix.dirname(testFile), specifier));
-    return resolved.replace(/\.ts$/, "") === target;
+    return resolved.replace(/\.(?:ts|js)$/, "") === target;
 }
 
 function importsModule(text: string, testFile: string, modulePath: string): boolean {
@@ -282,7 +297,7 @@ export async function pin(options: PinOptions): Promise<PinReceipt> {
     let tirion = NOT_RUN;
     let check: PinCheck = { reason: attempts.history().at(-1)?.reason ?? "no attempt left", passedOnOldCode: false };
     while (attempts.left()) {
-        const chart = writeChart(stateDir, patient, rule, testFile, lessons, attempts.history());
+        const chart = writeChart(stateDir, patient, rule, testFile, sourceEnding(worktree, patient.path), lessons, attempts.history());
         tirion = await runTirion({ cwd: worktree, promptFile: chart, task: patient.issueKey, stage: "pin", attempt: attempts.current(), beforeRepeat: () => resetPin(attempt) });
         check = await checkPin(attempt, tirion);
         if (check.reason === undefined) break;

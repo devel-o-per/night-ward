@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import type { Attempts } from "../lib/attempts.ts";
 import type { NightLog } from "../lib/log.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
-import { importPath, pinTestFile, textProblem, type LintRunner, type TestRunner } from "./pinner.ts";
+import { importPath, pinTestFile, sourceEnding, textProblem, type LintRunner, type TestRunner } from "./pinner.ts";
 import type { CommandRunner, GateRecord } from "./skeptic.ts";
 import { changedFiles, failureText, git, NOT_RUN, patientSlug, restoreFile, type TirionRunner } from "./surgeon.ts";
 import type { Patient } from "./triage.ts";
@@ -155,7 +155,7 @@ function coverageChartText(options: CoverageOptions, testFile: string, sources: 
         "- It must run the lines the fix added and check what they do, through a result, a changed state, or a call with its arguments.",
         "- It must pass both before and after the fix.",
         "- Do not use only toBeDefined, toBeTruthy, not.toThrow or not.toBeNull. Do not use expect(true).toBe(true). Do not use istanbul, c8 or v8 ignore comments.",
-        `- Import the code under test directly from '${importPath(testFile, patient.path)}' (not from the package index).`,
+        `- Import the code under test directly from '${importPath(testFile, patient.path, sourceEnding(options.worktree, patient.path))}' (not from the package index).`,
         "- Change no other file. The test must pass the target's eslint (run node_modules/.bin/eslint on it). Do not use non-null assertions (!).",
         "- Run the new test and report the result.",
         "",

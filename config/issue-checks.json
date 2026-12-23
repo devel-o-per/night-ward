@@ -5,5 +5,6 @@
   "typescript:S3516": { "judge": "eslint", "plugin": "eslint-plugin-sonarjs", "rule": "no-invariant-returns", "options": [] },
   "typescript:S2201": { "judge": "eslint", "plugin": "eslint-plugin-sonarjs", "rule": "no-ignored-return", "options": [] },
   "typescript:S7773": { "judge": "eslint", "plugin": "eslint-plugin-unicorn", "rule": "prefer-number-properties", "options": [{ "checkInfinity": false, "checkNaN": true }] },
-  "typescript:S9383": { "judge": "eslint", "plugin": "@typescript-eslint/eslint-plugin", "rule": "no-floating-promises", "options": [{ "checkThenables": false, "ignoreIIFE": false, "ignoreVoid": false }] }
+  "typescript:S9383": { "judge": "eslint", "plugin": "@typescript-eslint/eslint-plugin", "rule": "no-floating-promises", "options": [{ "checkThenables": false, "ignoreIIFE": false, "ignoreVoid": false }] },
+  "typescript:S7727": { "judge": "eslint", "plugin": "eslint-plugin-unicorn", "rule": "no-array-callback-reference", "options": [] }
 }

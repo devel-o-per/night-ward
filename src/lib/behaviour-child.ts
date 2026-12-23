@@ -43,8 +43,13 @@ function isFile(path: string): boolean {
     return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 }
 
+/** A `.js` path that is no file is looked up as `.ts`; a real `.js` file is found first. */
+function tsForJs(base: string): string[] {
+    return base.endsWith(".js") ? [`${base.slice(0, -3)}.ts`] : [];
+}
+
 function findFile(base: string): string | undefined {
-    return [`${base}.ts`, join(base, "index.ts"), base].find(isFile);
+    return [`${base}.ts`, join(base, "index.ts"), base, ...tsForJs(base)].find(isFile);
 }
 
 function blockedResolve(): Module.ResolveFnOutput {

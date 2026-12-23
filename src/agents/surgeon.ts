@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import type { Lessons } from "../lib/lessons.ts";
 import { lessonLines, lessonSection } from "../lib/lessons.ts";
 import type { NightLog } from "../lib/log.ts";
+import { copyGenerated } from "../lib/generated.ts";
 import { remoteLimit, withNetworkRetry, type RetryOptions } from "../lib/retry.ts";
 import type { RuleInfo } from "../lib/sonar.ts";
 import type { TirionReceipt } from "../lib/tirion.ts";
@@ -209,6 +210,7 @@ export async function startCommit(targetRepo: string, branch: string, run: Comma
 
 // Hard links, not a symlink: the worktree's dependencies are the target's files, so nothing is installed twice.
 export async function linkNodeModules(targetRepo: string, worktree: string, run: CommandRunner): Promise<void> {
+    await copyGenerated(targetRepo, worktree);
     const source = join(targetRepo, "node_modules");
     const destination = join(worktree, "node_modules");
     if (!existsSync(source) || existsSync(destination)) return;

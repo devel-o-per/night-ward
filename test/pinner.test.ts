@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { chartText, patientSlug, type TirionRunner } from "../src/agents/surgeon.ts";
-import { pin, pinTestFile, runLint, type LintRunner, type TestRunner } from "../src/agents/pinner.ts";
+import { importEnding, importPath, pin, pinTestFile, runLint, textProblem, type LintRunner, type TestRunner } from "../src/agents/pinner.ts";
 import type { Patient } from "../src/agents/triage.ts";
 import type { NightLog } from "../src/lib/log.ts";
 import type { RuleInfo } from "../src/lib/sonar.ts";
@@ -117,6 +117,25 @@ async function chartFor(path: string, rule: string = PATIENT.rule): Promise<stri
     });
     return chart;
 }
+
+describe("importEnding and importPath", () => {
+    test("importEnding is .js when a relative import ends with .js", () => {
+        assert.equal(importEnding("import { x } from \"./token.js\";\n"), ".js");
+    });
+
+    test("importEnding is empty when relative imports have no .js ending", () => {
+        assert.equal(importEnding("import { x } from \"./token.ts\";\nimport { y } from \"node:fs\";\n"), "");
+    });
+
+    test("importPath adds the ending", () => {
+        assert.equal(importPath(TEST_FILE, "src/x.ts", ".js"), "../../src/x.js");
+    });
+
+    test("textProblem accepts an import that ends with .js", () => {
+        const text = "import { x } from \"../../src/x.js\";\ntest(\"x\", () => { expect(x).toBe(1); });\n";
+        assert.equal(textProblem(text, TEST_FILE, "src/x.ts"), undefined);
+    });
+});
 
 describe("pin", () => {
     test("a coverage run with no entry for the patient's file is refused as not measurable", async () => {

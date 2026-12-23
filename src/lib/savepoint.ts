@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { copyGenerated } from "./generated.ts";
 
 const execFileAsync = promisify(execFile);
 const KEPT = ["node_modules", ".tirion"];
@@ -133,8 +134,21 @@ export const restoreWorktree: RestoreWorktree = async (worktree, savepoint, opti
         if (!(file in savepoint.files)) await restoreFromBase(worktree, savepoint.base, file);
     }
     writeSavepointFiles(worktree, savepoint.files);
+    await restoreGenerated(worktree);
     return restored;
 };
+
+async function mainWorktree(worktree: string): Promise<string | undefined> {
+    const listing = await git(worktree, ["worktree", "list", "--porcelain"]);
+    return listing.split("\n").find((line) => line.startsWith("worktree "))?.slice("worktree ".length);
+}
+
+/** `git clean -x` removes git-ignored generated sources; copy them back from the target. */
+async function restoreGenerated(worktree: string): Promise<void> {
+    const target = await mainWorktree(worktree);
+    if (target === undefined || resolve(target) === resolve(worktree)) return;
+    await copyGenerated(target, worktree);
+}
 
 function walkFiles(worktree: string): string[] {
     return readdirSync(worktree, { recursive: true })

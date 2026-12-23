@@ -82,6 +82,28 @@ describe("compareBehaviour: the compared code's environment", () => {
     });
 });
 
+describe("compareBehaviour: a .js import of a .ts file", () => {
+    test("8. a changed function in a file that imports ./other.js is compared when only other.ts exists", async () => {
+        const dir = await mkdtemp(join(tmpdir(), "behaviour-js-"));
+        try {
+            for (const [side, text] of [
+                ["before", "import { base } from \"./other.js\";\n\nexport function label(key: string): string {\n    return key + base;\n}\n"],
+                ["after", "import { base } from \"./other.js\";\n\nexport function label(key: string): string {\n    return base + key;\n}\n"],
+            ] as const) {
+                await mkdir(join(dir, side, "node_modules"), { recursive: true });
+                await symlink(TYPESCRIPT, join(dir, side, "node_modules", "typescript"), "dir");
+                await writeFile(join(dir, side, "other.ts"), "export const base = \"!\";\n");
+                await writeFile(join(dir, side, "target.ts"), text);
+            }
+            const verdict = await compareBehaviour({ before: join(dir, "before"), after: join(dir, "after"), file: "target.ts", samples: ["a", "b"], budgetMs: BUDGET_MS });
+            assert.equal(verdict.verdict, "changed");
+            assert.match(verdict.detail, /label/);
+        } finally {
+            await rm(dir, { recursive: true, force: true });
+        }
+    });
+});
+
 describe("compareBehaviour", () => {
     test("1. the PR 61 keyMatch2 rewrite is reported as changed, naming keyMatch2", async () => {
         const verdict = await compareTexts(KEY_MATCH2_OLD, KEY_MATCH2_NEW, KEY_MATCH2_SAMPLES);

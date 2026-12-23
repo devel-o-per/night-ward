@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Ward handover: 2026-12-22</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2328;background:#fbfbf8}h1{font-size:1.5rem}h2{font-size:1.15rem;border-bottom:1px solid #d0d7de;padding-bottom:.25rem;margin-top:2rem}h3{font-size:1rem;margin-bottom:.25rem}ul{padding-left:1.25rem}.headline{font-weight:600}</style>
+</head>
+<body>
+<h1>Night Ward handover: 2026-12-22</h1>
+<div class="morning">
+<p>Night Ward treated 8 patients in node-casbin. 7 passed every check, and their issues are gone.</p>
+<ul>
+<li>Confirmed healed: 7</li>
+<li>Passed the gate, not confirmed: 0</li>
+<li>Parked: 1</li>
+<li>Cost: $0.38</li>
+<li>Worked 0 h 53 min, kept watch 6 h 7 min</li>
+</ul>
+<h2>Needs you</h2>
+<ul>
+<li>A healed fix: old and new code were not compared. <a href="https://github.com/devel-o-per/node-casbin/pull/63">Open</a></li>
+<li>5 healed PRs wait for a person to merge: #64, #65, #66, #68, #69. <a href="https://github.com/devel-o-per/node-casbin/pull/64">Open</a></li>
+<li>1 parked: the fix changed what the code does. <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/night-2/2026-12-22/handover.md">Open</a></li>
+</ul>
+<h2>What went wrong</h2>
+<ul>
+<li>1 parked: the fix changed what the code does. A person has to look at it.</li>
+<li>The connection dropped 1 time; the crew waited and went on.</li>
+</ul>
+<p>Charge Nurse: *The network left the building 1 time. The patients did not.*</p>
+<p><a href="https://github.com/devel-o-per/night-ward/blob/main/runs/night-2/2026-12-22/handover.md">Full report</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/night-2/2026-12-22/night.log">Log</a> · <a href="https://github.com/devel-o-per/night-ward/blob/main/runs/night-2/2026-12-22/pool.json">Every issue of the night</a></p>
+<p>The links open once the night&#39;s files are pushed.</p>
+</div>
+<h2>Full report</h2>
+<p class="headline">Night 2026-12-22: 7 healed, 0 not confirmed, 1 parked, 0 failed. Everyone is accounted for.</p>
+<p class="time">Worked for 0 h 53 min, then kept watch with nothing to treat for 6 h 7 min.</p>
+<p>Healed 7 of 8 treatable patients (87%), and 7 of 35 open issues (20%).</p>
+<p>Treatable means every open issue that is not in a test file and has no open PR with a green gate and a confirmed fix. 14 issues in test files were referred to a human.</p>
+<p>1 parked for a human.</p>
+<p>Already treated, PR open: 16</p>
+<p>  PR #61: https://github.com/devel-o-per/node-casbin/pull/61</p>
+<p>  PR #60: https://github.com/devel-o-per/node-casbin/pull/60</p>
+<p>  PR #59: https://github.com/devel-o-per/node-casbin/pull/59</p>
+<p>  PR #58: https://github.com/devel-o-per/node-casbin/pull/58</p>
+<p>  PR #56: https://github.com/devel-o-per/node-casbin/pull/56</p>
+<p>  PR #55: https://github.com/devel-o-per/node-casbin/pull/55</p>
+<p>  PR #54: https://github.com/devel-o-per/node-casbin/pull/54</p>
+<p>  PR #42: https://github.com/devel-o-per/node-casbin/pull/42</p>
+<p>  PR #40: https://github.com/devel-o-per/node-casbin/pull/40</p>
+<p>  PR #35: https://github.com/devel-o-per/node-casbin/pull/35</p>
+<p>  PR #19: https://github.com/devel-o-per/node-casbin/pull/19</p>
+<p>  PR #12: https://github.com/devel-o-per/node-casbin/pull/12</p>
+<p>  PR #10: https://github.com/devel-o-per/node-casbin/pull/10</p>
+<p>  PR #8: https://github.com/devel-o-per/node-casbin/pull/8</p>
+<p>  PR #4: https://github.com/devel-o-per/node-casbin/pull/4</p>
+<p>  PR #3: https://github.com/devel-o-per/node-casbin/pull/3</p>
+<p>Closed for a retry: 6</p>
+<p>  PR #38: https://github.com/devel-o-per/node-casbin/pull/38</p>
+<p>  PR #34: https://github.com/devel-o-per/node-casbin/pull/34</p>
+<p>  PR #26: https://github.com/devel-o-per/node-casbin/pull/26</p>
+<p>  PR #22: https://github.com/devel-o-per/node-casbin/pull/22</p>
+<p>  PR #6: https://github.com/devel-o-per/node-casbin/pull/6</p>
+<p>  PR #2: https://github.com/devel-o-per/node-casbin/pull/2</p>
+<p>Cost per healed patient: $0.054. Worked time per healed patient: 8 min.</p>
+<p>Healed on attempt 1: 6, attempt 2: 1.</p>
+<section>
+<h2>What I broke</h2>
+<p>Nothing that my checks can see.</p>
+</section>
+<section>
+<h2>Healed</h2>
+<h3>AaKYuxeo-VPDTCjKO5y5</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 5</li>
+<li>Pin test file: test/night-ward/AaKYuxeo-6d2995.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 4 deletions(-)</li>
+<li>Tirion sessions: pin sess_9a9d479e889c7aaf (claude-haiku-5-5); fix sess_314e720777909c40 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=63</li>
+<li>PR: #63 https://github.com/devel-o-per/node-casbin/pull/63</li>
+<li>Issue gone: checked by eslint</li>
+<li>Behaviour: no function qualifies for comparison</li>
+<li>Review time: about 3 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxb--VPDTCjKO5y2</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 2</li>
+<li>Pin test file: test/night-ward/AaKYuxb--0a6563.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_05c37f8ffbf1a576 (claude-sonnet-5-5); fix sess_69bc3b99dde02353 (claude-sonnet-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=64</li>
+<li>PR: #64 https://github.com/devel-o-per/node-casbin/pull/64</li>
+<li>Issue gone: checked by eslint</li>
+<li>Review time: about 2 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxb--VPDTCjKO5y3</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 2</li>
+<li>Pin test file: test/night-ward/AaKYuxb--9fae9c.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_fac86e47e2331eb4 (claude-haiku-5-5); fix sess_3f610d9f76f52254 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=65</li>
+<li>PR: #65 https://github.com/devel-o-per/node-casbin/pull/65</li>
+<li>Issue gone: checked by eslint</li>
+<li>Review time: about 2 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxb--VPDTCjKO5yt</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 2</li>
+<li>Pin test file: test/night-ward/AaKYuxb--863478.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_2a4be5d4e2288217 (claude-haiku-5-5); fix sess_eed77e0c8197cc08 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=66</li>
+<li>PR: #66 https://github.com/devel-o-per/node-casbin/pull/66</li>
+<li>Issue gone: checked by eslint</li>
+<li>Review time: about 2 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxb--VPDTCjKO5yu</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 2</li>
+<li>Pin test file: test/night-ward/AaKYuxb--8cad47.test.ts</li>
+<li>Diff stat: 1 file changed, 1 insertion(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_1def1c25b884c298 (claude-haiku-5-5); fix sess_c40a847178ebf08f (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=67</li>
+<li>PR: #67 https://github.com/devel-o-per/node-casbin/pull/67</li>
+<li>Issue gone: checked by eslint</li>
+<li>Review time: about 2 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxfK-VPDTCjKO5y6</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 4</li>
+<li>Pin test file: test/night-ward/AaKYuxfK-7e5fb0.test.ts</li>
+<li>Diff stat: 1 file changed, 3 insertions(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_15e50455d3bdc464 (claude-haiku-5-5); fix sess_5d42bda22c3a2070 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=68</li>
+<li>PR: #68 https://github.com/devel-o-per/node-casbin/pull/68</li>
+<li>Issue gone: checked by eslint</li>
+<li>Behaviour: same answers on 4372941 inputs: splitTopLevelConjuncts</li>
+<li>Review time: about 3 min to review, saves about 11 min (estimate)</li>
+</ul>
+<h3>AaKYuxfS-VPDTCjKO5zK</h3>
+<ul>
+<li>Pin test passed on old code: true</li>
+<li>Gate: green: true</li>
+<li>Changed lines: 46</li>
+<li>Pin test file: test/night-ward/AaKYuxfS-89b018.test.ts</li>
+<li>Diff stat: 2 files changed, 45 insertions(+), 1 deletion(-)</li>
+<li>Tirion sessions: pin sess_d1401dab3a80d539 (claude-haiku-5-5); fix sess_a42f97340cfd9587 (claude-haiku-5-5)</li>
+<li>SonarQube: https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&amp;pullRequest=69</li>
+<li>PR: #69 https://github.com/devel-o-per/node-casbin/pull/69</li>
+<li>Issue gone: checked by eslint</li>
+<li>Behaviour: same answers on 738027 inputs: keyMatch4</li>
+<li>Review time: about 11 min to review, saves about 11 min (estimate)</li>
+</ul>
+</section>
+<section>
+<h2>Passed the gate, not confirmed</h2>
+<ul>
+<li>No patient passed the gate without confirmation.</li>
+</ul>
+</section>
+<section>
+<h2>Parked</h2>
+<p>Low coverage: 0. Issue in a test file: 0. Other: 1.</p>
+<p>Other, by reason:</p>
+<ul>
+<li>1 × The issue is gone, but your fix changes what the code does: behaviour changed in keyMatch3: for (&quot;License}/b&quot;, &quot;{a}/{b}&quot;) the old code gives false, the new code gives true. Keep the old answer for this input and for all others. (after 3 attempts)</li>
+</ul>
+<p>other:</p>
+<ul>
+<li>AaKYuxfS-VPDTCjKO5zI: The issue is gone, but your fix changes what the code does: behaviour changed in keyMatch3: for (&quot;License}/b&quot;, &quot;{a}/{b}&quot;) the old code gives false, the new code gives true. Keep the old answer for this input and for all others. (after 3 attempts)</li>
+</ul>
+</section>
+<section>
+<h2>Not sure about</h2>
+<ul>
+<li>Nothing I am unsure about.</li>
+</ul>
+</section>
+<section>
+<h2>Lessons learned tonight</h2>
+<ul>
+<li>typescript:S3516 in src/model/model.ts: PR 63 left open for review</li>
+<li>typescript:S9383 in src/internalEnforcer.ts: PR 64 left open for review</li>
+<li>typescript:S9383 in src/internalEnforcer.ts: PR 65 left open for review</li>
+<li>typescript:S9383 in src/internalEnforcer.ts: PR 66 left open for review</li>
+<li>typescript:S9383 in src/internalEnforcer.ts: merged PR 67</li>
+<li>typescript:S2310 in src/matcherIndex.ts: PR 68 left open for review</li>
+<li>verify parked: The issue is gone, but your fix changes what the code does: behaviour changed in keyMatch3: for (&quot;License}/b&quot;, &quot;{a}/{b}&quot;) the old code gives false, the new code gives true. Keep the old answer for this input and for all others. (after 3 attempts)</li>
+<li>typescript:S8786 in src/util/builtinOperators.ts: PR 69 left open for review</li>
+</ul>
+</section>
+<section>
+<h2>Incidents</h2>
+<ul>
+<li>1 incident(s): network 1.</li>
+<li>2026-12-22T21:40:59+05:30 network [network]: back after 32 s</li>
+<li>0 DRILL line(s) set aside, not counted.</li>
+</ul>
+</section>
+<section>
+<h2>Trust ledger promotions and demotions</h2>
+<ul>
+<li>Promoted: typescript:S9383</li>
+<li>Demoted: none</li>
+<li>current ledger state; history is not split by night</li>
+</ul>
+</section>
+<section>
+<h2>Review time saved</h2>
+<ul>
+<li>Review time (estimate): 27 min across 7 PR(s).</li>
+<li>Time saved (estimate): 77 min.</li>
+</ul>
+<p>Assumptions (estimate only):</p>
+<ul>
+<li>Reading speed: 300 changed lines per hour, from SmartBear&#39;s guidance based on its Cisco code review study.</li>
+<li>2 min to check the receipts; 10 min saved by a pin test that passed on old and new code; 3 min saved by a green SonarQube gate.</li>
+<li>The minutes are Night Ward&#39;s own assumptions, not measured values.</li>
+<li>Reading the diff is never counted as saved; a person still reads it.</li>
+</ul>
+</section>
+<section>
+<h2>Cost and time</h2>
+<ul>
+<li>Anthropic total: 19 call(s), $0.38002 of the $1.5 night budget.</li>
+<li>claude-haiku-5-5: 15 call(s), $0.075067; 1861446 input, 1618891 cached, 57391 output tokens.</li>
+<li>claude-sonnet-5-5: 4 call(s), $0.304953; 500512 input, 428646 cached, 8248 output tokens.</li>
+<li>Gemini: unknown (runs/gemini-usage.jsonl not found)</li>
+<li>Groq: unknown (no Groq usage is recorded in night.json)</li>
+<li>Gemini share of the daily quota: unknown (the daily quota is not recorded in night.json)</li>
+<li>Tirion sessions: 19 (sess_9a9d479e889c7aaf, sess_314e720777909c40, sess_05c37f8ffbf1a576, sess_69bc3b99dde02353, sess_fac86e47e2331eb4, sess_3f610d9f76f52254, sess_2a4be5d4e2288217, sess_eed77e0c8197cc08, sess_1def1c25b884c298, sess_c40a847178ebf08f, sess_15e50455d3bdc464, sess_5d42bda22c3a2070, sess_b4d4d1ae20df2adf, sess_6e765569873879d8, sess_d1401dab3a80d539, sess_a42f97340cfd9587, sess_c5b87d5bce474b5f, sess_1ee0bbe4be212845, sess_08b4ef988434f4ba).</li>
+</ul>
+</section>
+</body>
+</html>

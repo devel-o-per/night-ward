@@ -1,0 +1,564 @@
+{
+  "date": "2026-12-22",
+  "summary": {
+    "start": "2026-12-22T15:59:20.085Z",
+    "end": "2026-12-22T22:59:33.248Z",
+    "rounds": 38,
+    "patients": {
+      "discharged": 7,
+      "unconfirmed": 0,
+      "parked": 1,
+      "failed": 0
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/1-AaKYuxeo-6d2995",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/2-AaKYuxb--0a6563",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/3-AaKYuxb--9fae9c",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/4-AaKYuxb--863478",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/5-AaKYuxb--8cad47",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/6-AaKYuxfK-7e5fb0",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/7-AaKYuxfS-72797c",
+      "/home/suraj/night-ward/runs/night-2/2026-12-22/state/worktrees/8-AaKYuxfS-89b018"
+    ],
+    "quietRounds": 37,
+    "quietMinutes": 367.02163333333334,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/node-casbin",
+        "patients": {
+          "discharged": 7,
+          "unconfirmed": 0,
+          "parked": 1,
+          "failed": 0
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "path": "src/model/model.ts",
+      "rule": "typescript:S3516",
+      "key": "AaKYuxeo-VPDTCjKO5y5",
+      "outcome": "healed",
+      "changedLines": 5,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxeo-6d2995.test.ts",
+      "diffStat": "src/model/model.ts | 5 +----\n 1 file changed, 1 insertion(+), 4 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_9a9d479e889c7aaf",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_314e720777909c40",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 63,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/63",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=63",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "0 finding(s) after the fix, 1 before",
+        "behaviour": "no function qualifies for comparison"
+      }
+    },
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "key": "AaKYuxb--VPDTCjKO5y2",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--0a6563.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_05c37f8ffbf1a576",
+          "model": "claude-sonnet-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_69bc3b99dde02353",
+          "model": "claude-sonnet-5-5"
+        }
+      ],
+      "prNumber": 64,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/64",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=64",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "9 finding(s) after the fix, 10 before"
+      }
+    },
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--9fae9c.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_fac86e47e2331eb4",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_3f610d9f76f52254",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 65,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/65",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=65",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "9 finding(s) after the fix, 10 before"
+      }
+    },
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "key": "AaKYuxb--VPDTCjKO5yt",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--863478.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_2a4be5d4e2288217",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_eed77e0c8197cc08",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 66,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/66",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=66",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 2 → 3, promoted",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "9 finding(s) after the fix, 10 before"
+      }
+    },
+    {
+      "path": "src/internalEnforcer.ts",
+      "rule": "typescript:S9383",
+      "key": "AaKYuxb--VPDTCjKO5yu",
+      "outcome": "healed",
+      "changedLines": 2,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxb--8cad47.test.ts",
+      "diffStat": "src/internalEnforcer.ts | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_1def1c25b884c298",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_c40a847178ebf08f",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 67,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/67",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=67",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "merged",
+      "ledgerChange": "streak 3 → 4",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "9 finding(s) after the fix, 10 before"
+      }
+    },
+    {
+      "path": "src/matcherIndex.ts",
+      "rule": "typescript:S2310",
+      "key": "AaKYuxfK-VPDTCjKO5y6",
+      "outcome": "healed",
+      "changedLines": 4,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfK-7e5fb0.test.ts",
+      "diffStat": "src/matcherIndex.ts | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_15e50455d3bdc464",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_5d42bda22c3a2070",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 68,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/68",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=68",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "1 finding(s) after the fix, 2 before",
+        "behaviour": "same answers on 4372941 inputs: splitTopLevelConjuncts"
+      }
+    },
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S8786",
+      "parkedGroup": "other",
+      "causeRecorded": true,
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "outcome": "parked",
+      "changedLines": 4,
+      "pinPassedOnOld": true,
+      "gateGreen": false,
+      "redGateRetry": false,
+      "parkedReason": "The issue is gone, but your fix changes what the code does: behaviour changed in keyMatch3: for (\"License}/b\", \"{a}/{b}\") the old code gives false, the new code gives true. Keep the old answer for this input and for all others. (after 3 attempts)",
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-72797c.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_b4d4d1ae20df2adf",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_6e765569873879d8",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "gates": [],
+      "confirmation": {
+        "verdict": "still there",
+        "judge": "eslint",
+        "detail": "behaviour changed in keyMatch3: for (\"License}/b\", \"{a}/{b}\") the old code gives false, the new code gives true",
+        "behaviour": "behaviour changed in keyMatch3: for (\"License}/b\", \"{a}/{b}\") the old code gives false, the new code gives true"
+      }
+    },
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S8786",
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "outcome": "healed",
+      "changedLines": 46,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-89b018.test.ts",
+      "diffStat": "src/util/builtinOperators.ts            |  2 +-\n test/night-ward/AaKYuxfS-89b018.test.ts | 44 +++++++++++++++++++++++++++++++++\n 2 files changed, 45 insertions(+), 1 deletion(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_d1401dab3a80d539",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_a42f97340cfd9587",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 69,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/69",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=69",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "4 finding(s) after the fix, 5 before",
+        "behaviour": "same answers on 738027 inputs: keyMatch4"
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "network",
+      "at": "2026-12-22T21:40:59+05:30",
+      "actor": "network",
+      "text": "back after 32 s"
+    }
+  ],
+  "drills": [],
+  "logLines": 940,
+  "sessions": [
+    "sess_9a9d479e889c7aaf",
+    "sess_314e720777909c40",
+    "sess_05c37f8ffbf1a576",
+    "sess_69bc3b99dde02353",
+    "sess_fac86e47e2331eb4",
+    "sess_3f610d9f76f52254",
+    "sess_2a4be5d4e2288217",
+    "sess_eed77e0c8197cc08",
+    "sess_1def1c25b884c298",
+    "sess_c40a847178ebf08f",
+    "sess_15e50455d3bdc464",
+    "sess_5d42bda22c3a2070",
+    "sess_b4d4d1ae20df2adf",
+    "sess_6e765569873879d8",
+    "sess_d1401dab3a80d539",
+    "sess_a42f97340cfd9587",
+    "sess_c5b87d5bce474b5f",
+    "sess_1ee0bbe4be212845",
+    "sess_08b4ef988434f4ba"
+  ],
+  "ledger": {
+    "promoted": [
+      "typescript:S9383"
+    ],
+    "demoted": [],
+    "reverted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S3516 in src/model/model.ts: PR 63 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 64 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 65 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: PR 66 left open for review",
+    "typescript:S9383 in src/internalEnforcer.ts: merged PR 67",
+    "typescript:S2310 in src/matcherIndex.ts: PR 68 left open for review",
+    "verify parked: The issue is gone, but your fix changes what the code does: behaviour changed in keyMatch3: for (\"License}/b\", \"{a}/{b}\") the old code gives false, the new code gives true. Keep the old answer for this input and for all others. (after 3 attempts)",
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 69 left open for review"
+  ],
+  "spend": {
+    "calls": 19,
+    "usd": 0.38002,
+    "inputTokens": 2361958,
+    "cachedTokens": 2047537,
+    "outputTokens": 65639,
+    "budgetUsd": 1.5,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 15,
+        "usd": 0.075067,
+        "inputTokens": 1861446,
+        "cachedTokens": 1618891,
+        "outputTokens": 57391
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "calls": 4,
+        "usd": 0.304953,
+        "inputTokens": 500512,
+        "cachedTokens": 428646,
+        "outputTokens": 8248
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 26.6,
+    "savedMinutes": 77,
+    "countedPrs": 7
+  },
+  "watchedBetween": false,
+  "rates": {
+    "healed": 7,
+    "notConfirmed": 0,
+    "parked": 1,
+    "lostLastStep": 0,
+    "failed": 0,
+    "notReached": 0,
+    "rehearsal": false,
+    "treatable": 8,
+    "open": 35,
+    "treatablePercent": 87,
+    "openPercent": 20,
+    "inTestFiles": 14,
+    "alreadyTreated": [
+      {
+        "pr": 61,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/61"
+      },
+      {
+        "pr": 60,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/60"
+      },
+      {
+        "pr": 59,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/59"
+      },
+      {
+        "pr": 58,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/58"
+      },
+      {
+        "pr": 56,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/56"
+      },
+      {
+        "pr": 55,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/55"
+      },
+      {
+        "pr": 54,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/54"
+      },
+      {
+        "pr": 42,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/42"
+      },
+      {
+        "pr": 40,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/40"
+      },
+      {
+        "pr": 35,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/35"
+      },
+      {
+        "pr": 19,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/19"
+      },
+      {
+        "pr": 12,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/12"
+      },
+      {
+        "pr": 10,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/10"
+      },
+      {
+        "pr": 8,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/8"
+      },
+      {
+        "pr": 4,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/4"
+      },
+      {
+        "pr": 3,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/3"
+      }
+    ],
+    "closedForRetry": [
+      {
+        "pr": 38,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/38"
+      },
+      {
+        "pr": 34,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/34"
+      },
+      {
+        "pr": 26,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/26"
+      },
+      {
+        "pr": 22,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/22"
+      },
+      {
+        "pr": 6,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/6"
+      },
+      {
+        "pr": 2,
+        "url": "https://github.com/devel-o-per/node-casbin/pull/2"
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "key": "AaKYuxeo-VPDTCjKO5y5",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y2",
+      "attempt": 2
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5y3",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yt",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxb--VPDTCjKO5yu",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxfK-VPDTCjKO5y6",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "attempt": 1
+    }
+  ]
+}

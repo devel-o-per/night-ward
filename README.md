@@ -199,9 +199,12 @@ It opens pull requests and costs money. [What to set first](docs/pull-the-plug.m
 
 ## Who wrote what
 
-- **Tirion** wrote the source code. Each of those commits names its session, model and spec.
-- **Claude Code** was the foreman: specs, reviews, checks, documents and small configuration edits.
-- **Claude**, the owner's planning assistant, reviewed results and found the behaviour change in PR 61. The replay page was made with Claude.
+I entered this hackathon alone, and this is my project. AI tools worked for me, and the decisions were mine.
+
+- **I** led the project from start to finish: what to build, its direction and look, what to test, how much to spend, and when it was done. I decided to publish the failed runs too, and I approved the fixes that were merged.
+- **Tirion** wrote the source code, as the hackathon asks. Each of those commits names its session, model and spec.
+- **Claude Code** was my coding partner. It turned my decisions into specs, ran the tests and checks, reviewed the code, and wrote documents and small configuration edits.
+- **Claude** helped me plan and review. It found the behaviour change in PR 61, and I made the replay page and the video with its help.
 - **The video** uses an AI voice (Gemini 3.8 Flash Lite TTS, voice Sulafat) and AI artwork.
 
 All code was written during the hackathon. [Details, the one exception in the commits, and why this project exists](docs/about.md) · stories from the build: [the first run in full](docs/first-night.md), [15 patients planned twice](docs/repeated-patients.md), [when "completed" did not mean finished](docs/completed-is-not-finished.md)

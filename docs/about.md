@@ -34,6 +34,7 @@ None of these needs a key. A real night (`npm run night`) needs a SonarQube Clou
 
 Tirion is the main tool: it writes the source code, and at night the pin tests and the fixes. The [FAQ](https://www.wemakedevs.org/hackathons/nightshift#faq) allows other AI tools if Tirion is the main one and the others are listed, so here they are:
 
+- **The owner** led the project: what to build, its direction, what to test, how much to spend, and what was merged or published.
 - **Claude Code** is the foreman: it writes the specs, reviews the code, runs the tests and checks, writes the documents, and makes small configuration edits.
 - **Claude**, the AI assistant the owner plans with, reviews the results and the pull requests. It found the behaviour change in PR 61.
 - **The video** uses an AI voice (Gemini 3.8 Flash Lite TTS, voice Sulafat) and AI artwork.

@@ -9,6 +9,7 @@ Then answer with two short texts in simple English, for a person who has just wo
 
 Rules:
 - Use only what is in the record. Do not guess, and do not add a reason that is not there.
+- Log lines that say `skipped: open Night Ward PR waiting for review` after `discharge finish` only mean that the crew does not treat the same patient again. Leave them out.
 - `outcome` is the crew's verdict. Do not change it and do not doubt it. "healed" means that the crew's own checks passed. It does not mean that a person has read the fix, so never write that a fix is safe, correct or ready to merge.
 - Write every number in digits, exactly as in the record. If you do not need a number, leave it out. Do not count things yourself.
 - Write a pull request as `PR 12`. Write file names exactly as in the record.

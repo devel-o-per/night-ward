@@ -55,8 +55,8 @@ function check(text: string, problems: string[]): RandomCheck {
 function worktreeProblem(worktree: WorktreeEvidence): string | undefined {
     if (worktree.source !== RIGHT_FIX) return `${worktree.key}: src/x.ts is not the right fix`;
     if (worktree.testFiles.length !== 1 || worktree.testText !== PIN_TEST) return `${worktree.key}: test/night-ward is not one pinned test`;
-    const expected = ["src/x.ts", ...worktree.testFiles.map((file) => `test/night-ward/${file}`)].sort();
-    const actual = [...worktree.statusPaths].sort();
+    const expected = ["src/x.ts", ...worktree.testFiles.map((file) => `test/night-ward/${file}`)].sort((a, b) => a.localeCompare(b));
+    const actual = [...worktree.statusPaths].sort((a, b) => a.localeCompare(b));
     if (expected.join("\n") !== actual.join("\n")) return `${worktree.key}: git status lists ${actual.join(", ")}`;
     return undefined;
 }

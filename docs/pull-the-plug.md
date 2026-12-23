@@ -11,6 +11,7 @@ git clone https://github.com/devel-o-per/night-ward.git
 cd night-ward
 npm ci
 npm run plug-drill
+npm run plug-drill -- --random 5   # five rounds, killed at random moments
 ```
 
 The first part touches no repository: three made-up patients go through fake stages that only log their work. The command starts the drill, kills it with `SIGKILL` in the middle of a patient, starts it again, and checks the result. You should see:

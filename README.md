@@ -59,7 +59,7 @@ npm run demo         # three patients of the full night, replayed from its recor
 npm run plug-drill   # kills the crew halfway, twice; checks that nothing is lost or repeated
 ```
 
-From `npm run demo`, shortened. The crew refuses its own fix:
+From `npm run demo`: the crew refuses its own fix.
 
 ```text
 [confirm] patient AaKYuxfS-VPDTCjKO5zI issue check: gone, eslint: 3 finding(s) after the fix, 5 before
@@ -67,11 +67,11 @@ From `npm run demo`, shortened. The crew refuses its own fix:
           for ("License}/b", "{a}/{b}") the old code gives false, the new code gives true
 ```
 
-`npm run plug-drill -- --all` kills the crew once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md).
+`npm run plug-drill -- --all` kills the crew once in each of the five stages: [5 of 5 passed](runs/plug-every-stage/README.md). `-- --random 5` kills practice patients at random moments. [In 100 rounds](runs/random-kills/README.md) it lost one patient, by a fourth restart bug. After the fix, 100 of 100 rounds passed.
 
-We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient: the crew tripped over a half-written fix. We fixed that, and the [second test](runs/live-plug-test-2/README.md) healed it.
+We also killed the real crew at work. The [first test](runs/live-plug-test/README.md) lost the patient to a half-written fix. After a fix, the [second test](runs/live-plug-test-2/README.md) healed it.
 
-Then came two short evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. We fixed that, and in [shift 2](runs/evening-shift-2/README.md) the same kill did no harm. But another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
+Then came two evening shifts, with three patients and three kills each. **Both failed.** Nothing ran twice, but [shift 1](runs/evening-shift/README.md) lost two patients that were killed right after their pull request was opened. In [shift 2](runs/evening-shift-2/README.md) that was fixed, but another bug lost one patient. It was fixed after shift 2 and tested, but [not shown in a live run](docs/limits.md).
 
 [Pull the plug yourself](docs/pull-the-plug.md)
 
@@ -85,15 +85,15 @@ After the first run we made the crew prove that each problem was gone. We count 
 | [The full night](runs/night-2/README.md), with that check | **6 of 8** (the crew counted 7) |
 | The night's 8 patients and the 8 of [the rehearsal](runs/rehearsal/README.md) before it, after [one follow-up run](runs/follow-up/README.md) | **15 of 16** |
 
-The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35: **7 hours without anyone touching the agents**, 53 minutes of them work.
+The 26 and the 16 are different patients, and 16 is a small number. All of them are issues in [a fork of node-casbin](https://github.com/devel-o-per/node-casbin). The full night ran from 22 December 2026, 21:29:20 IST, to 23 December, 04:29:35. 53 minutes of it were work.
 
-**15 of these fixes and 3 from the evening shifts are now merged, by the owner after review, not by the crew.** The 14 issues still open are all in test files. [The merges, and what was left out](runs/owner-merges/README.md)
+**15 of these fixes and 3 from the evening shifts are now merged, by the owner after review, not by the crew.** [What was left out](runs/owner-merges/README.md)
 
 [Results in full](docs/results.md) · [what "healed" means, published before the run](runs/second-run-definition.md)
 
 ## What waits for you in the morning
 
-The crew's own report of the full night. It says 7; [our review](runs/night-2/README.md) says 6.
+The crew's own report of the full night. [Our review](runs/night-2/README.md) says 6, not 7.
 
 > Night Ward treated 8 patients in node-casbin. 7 passed every check, and their issues are gone.
 >
@@ -114,7 +114,7 @@ The crew's own report of the full night. It says 7; [our review](runs/night-2/RE
 | Point | Evidence | Check it |
 |---|---|---|
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
-| Omega (25) | Five roles that hand work on, saved progress, and two long runs | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
+| Omega (25) | Five roles, saved progress, two long runs | `npm run plug-drill -- --all` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [the Registrar, an Omega agent added after the nights](runs/evening-shift-2/README.md#the-registrar) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](https://devel-o-per.github.io/night-ward/morning.html) ([the crew's original](runs/night-2/2026-12-22/handover.md)) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |

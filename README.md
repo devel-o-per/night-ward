@@ -37,6 +37,8 @@ PR 61  NOT PROVEN  Different answer for "/shelves/:id/books:read" and "/shelves/
 4 of 4 bad fixes caught.
 ```
 
+It measures real time, so PR 72 can come out as `NOT PROVEN` on some machines ([1 of 9 runs on GitHub](docs/limits.md#what-npm-run-proof-can-and-cannot-show)).
+
 Eight of the fixes are about a watcher, the part that tells other servers about a changed rule. One limit: when it fails, the caller now sees the error, but the rule is already saved to storage and not yet active in memory. [What the proof can and cannot show](docs/limits.md#what-npm-run-proof-can-and-cannot-show)
 
 ## Try it in a minute, no keys
@@ -109,7 +111,7 @@ From the crew's own report of the full night. It says 7; [our review](runs/night
 | Point | Evidence | Check it |
 |---|---|---|
 | Tirion and SonarQube (25) | Tirion wrote the source code here, and every pin test and fix at night. SonarQube names the patients and judges each pull request. | `git log --format='%h %s%n%(trailers)'` shows the Tirion session, model and spec of each code commit |
-| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) |
+| Omega (25) | Five roles that hand work on, saved progress, and runs of 7 h 0 min and 6 h 15 min | `npm run plug-drill` · [night log](runs/night-2/2026-12-22/night.log) · [first run's log](runs/2026-12-22/night.log) · [an Omega agent added after the nights](runs/second-opinion/README.md) |
 | Tools together (20) | Omega runs the crew, Tirion writes, and nothing is merged until SonarQube passes that exact commit | [One real pull request, step by step](docs/for-judges.md#every-code-change-goes-to-tirion-and-nothing-is-merged-until-sonarqube-passes-it) |
 | Would a real team leave it running? (20) | It parks what it cannot prove, and says no to itself | `npm run proof` · [Morning report](runs/night-2/2026-12-22/handover.md) · [a red gate that stopped a fix](docs/results.md#when-the-gate-said-no) · [all limits](docs/limits.md) |
 | Demo (10) | A replay of the real night and a real kill, both without keys | `npm run demo` · [live replay](https://devel-o-per.github.io/night-ward/) · video coming today |
@@ -132,6 +134,8 @@ flowchart LR
 ```
 
 Five coded roles on Omega's durable tasks and supervisor. They are ordinary code, not LLM agents; the model work inside them is Tirion's.
+
+After the nights we added one real Omega agent, a [second opinion](runs/second-opinion/README.md) that can only object. No night used it. It caught 17 of 18 bad fixes but also objected to 12 of 15 good ones, so it decides nothing.
 
 | Role | Does | Hands on |
 |---|---|---|

@@ -69,7 +69,7 @@ async function askWithRetry(second: SecondOpinion, fix: Fix, secrets: string[]):
 function listFixes(dir: string): Fix[] {
     return readdirSync(dir)
         .filter((name) => name.endsWith(".json"))
-        .sort()
+        .sort((a, b) => a.localeCompare(b, "en"))
         .map((name) => readFix(join(dir, name)));
 }
 

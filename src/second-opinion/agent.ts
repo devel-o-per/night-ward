@@ -49,9 +49,7 @@ export const SCHEMA = {
 function isFix(value: unknown): value is Fix {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
     const record = value as Record<string, unknown>;
-    const keys = Object.keys(record).sort();
-    const expected = [...FIX_KEYS].sort();
-    return keys.length === expected.length && keys.every((key, i) => key === expected[i]) && expected.every((key) => typeof record[key] === "string");
+    return Object.keys(record).length === FIX_KEYS.length && FIX_KEYS.every((key) => typeof record[key] === "string");
 }
 
 export function readFix(path: string): Fix {

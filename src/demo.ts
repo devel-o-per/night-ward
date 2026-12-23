@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { nightFolder, runNight, type NightArgs, type NightDeps } from "./night.ts";
+import { nightFolder, runNight, type NightArgs, type NightDeps, type NightSummary } from "./night.ts";
 import { realOpenWardPrs } from "./ward.ts";
+import { endLines, isOpenPrLine, parkReasons, type EndInput } from "./demo-lines.ts";
 import { openPrsFromPool, POOL, replayBehaviour, seedPool } from "./lib/demo-night.ts";
 import { createReplay, loadRecording, markCheckpoint, RecordingError, type Recording } from "./lib/replay.ts";
 
@@ -17,6 +18,7 @@ const FIX_START = /\] patient (\S+) fix start/;
 const FINISH = /patient \S+ \S+ finish/;
 const CHILD_FLAG = "--child";
 const LOG = "night.log";
+const END_PREFIX = "DEMO-END ";
 const ANSWERS = "behaviour-answers.txt";
 
 interface DemoMeta {
@@ -41,6 +43,18 @@ function errorText(error: unknown): string {
 
 function say(text: string): void {
     console.log(`${LABEL} ${text}`);
+}
+
+function endPayload(summary: NightSummary, dir: string): EndInput {
+    const log = join(dir, LOG);
+    return {
+        healed: summary.patients.discharged,
+        parked: summary.patients.parked,
+        unconfirmed: summary.patients.unconfirmed,
+        failed: summary.patients.failed,
+        reasons: parkReasons(existsSync(log) ? readFileSync(log, "utf8") : ""),
+        report: join(dir, "handover.md"),
+    };
 }
 
 function demoDir(): string {
@@ -136,14 +150,15 @@ async function runChild(tmp: string, dir: string): Promise<number> {
     } finally {
         stopCheckpoints();
     }
-    console.log(`night summary: ${JSON.stringify(summary)}`);
-    console.log(`handover: ${join(nightFolder(args), "handover.md")}`);
+    console.log(`${END_PREFIX}${JSON.stringify(endPayload(summary, nightFolder(args)))}`);
     return 0;
 }
 
 interface ChildResult {
     readonly code: number | null;
     readonly killed: boolean;
+    readonly hidden: number;
+    readonly end: string | undefined;
 }
 
 /** Runs one child; with killAt set, SIGKILLs it at the first fix start of the killAt-th distinct patient. */
@@ -152,8 +167,12 @@ function runChildOnce(tmp: string, dir: string, killAt: number | undefined): Pro
         const child: ChildProcess = spawn(process.execPath, [SCRIPT, CHILD_FLAG, tmp, dir], { stdio: ["ignore", "pipe", "pipe"], env: {} });
         const patients = new Set<string>();
         let killed = false;
+        let hidden = 0;
+        let end: string | undefined;
         const onLine = (line: string): void => {
-            say(line);
+            if (line.startsWith(END_PREFIX)) end = line.slice(END_PREFIX.length);
+            else if (isOpenPrLine(line)) hidden++;
+            else say(line);
             const match = FIX_START.exec(line);
             if (match === null || killAt === undefined || killed) return;
             const key = match[1] ?? "";
@@ -167,7 +186,7 @@ function runChildOnce(tmp: string, dir: string, killAt: number | undefined): Pro
         createInterface({ input: child.stdout! }).on("line", onLine);
         createInterface({ input: child.stderr! }).on("line", (line) => say(`stderr: ${line}`));
         child.on("error", reject);
-        child.on("close", (code) => resolve({ code, killed }));
+        child.on("close", (code) => resolve({ code, killed, hidden, end }));
     });
 }
 
@@ -192,7 +211,11 @@ async function runParent(): Promise<number> {
     }
     say("starting the night again on the same folder to resume it");
     const second = await runChildOnce(tmp, dir, undefined);
-    return second.code === 0 ? 0 : 1;
+    const hidden = first.hidden + second.hidden;
+    if (second.code !== 0 || second.end === undefined) return 1;
+    if (hidden > 0) say(`not shown: ${hidden} lines about issues that already had an open pull request`);
+    for (const line of endLines(JSON.parse(second.end))) console.log(line);
+    return 0;
 }
 
 async function main(argv: string[]): Promise<number> {

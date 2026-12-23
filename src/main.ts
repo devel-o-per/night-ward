@@ -386,7 +386,10 @@ async function main(argv: string[]): Promise<number> {
             return (await runEveryStage({ startDrill, exitOf, waitUntil, succeededKeys, collectEvidence, evaluateResume })) ? 0 : 1;
         }
         const result = await runPlugDrill();
-        return result.passed ? 0 : 1;
+        if (!result.passed) return 1;
+        const { runRoundDrill } = await import("./drill/round.ts");
+        console.log();
+        return (await runRoundDrill()) ? 0 : 1;
     }
     try {
         if (options.mode === "one-patient") return await runOnePatientCommand(options.targetRepo, options.stateDir);

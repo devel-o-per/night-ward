@@ -219,7 +219,7 @@ export async function linkNodeModules(targetRepo: string, worktree: string, run:
         rmSync(destination, { recursive: true, force: true });
     }
     await run("cp", ["-al", source, destination], targetRepo);
-    writeFileSync(join(destination, COMPLETE_MARK), "");
+    if (existsSync(destination)) writeFileSync(join(destination, COMPLETE_MARK), "");
 }
 
 const COMPLETE_MARK = ".night-ward-complete";

@@ -1,0 +1,6 @@
+PASS killed during triage: resumed there, skipped 5 finished steps, no finished step ran twice
+PASS killed during pin: resumed there, skipped 6 finished steps, no finished step ran twice
+PASS killed during fix: resumed there, skipped 7 finished steps, no finished step ran twice
+PASS killed during verify: resumed there, skipped 8 finished steps, no finished step ran twice
+PASS killed during discharge: resumed there, skipped 9 finished steps, no finished step ran twice
+5 of 5 stages passed

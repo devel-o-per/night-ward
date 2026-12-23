@@ -17,7 +17,7 @@ export interface DrillOptions {
 }
 
 export type CliOptions =
-    | { mode: "plug-drill" }
+    | { mode: "plug-drill"; all?: true }
     | ({ mode: "drill" } & DrillOptions)
     | { mode: "one-patient"; targetRepo: string; stateDir: string }
     | ({ mode: "night" } & NightArgs)
@@ -25,7 +25,7 @@ export type CliOptions =
 
 export type ParseResult = { ok: true; options: CliOptions } | { ok: false; error: string };
 
-const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill | --one-patient --target <repo> --state <dir>)";
+const USAGE = "Usage: node src/main.ts (--drill [--state <dir>] [--step-ms <n>] | --plug-drill [--all] | --one-patient --target <repo> --state <dir>)";
 const DEFAULT_STATE_DIR = "state/drill";
 const DEFAULT_STEP_MS = 1500;
 const WHOLE_NUMBER = /^\d+$/;
@@ -89,8 +89,9 @@ export function parseArgs(args: string[]): ParseResult {
     if (mode === "--night") return parseNightCli(rest);
     if (mode === "--handover") return parseHandoverCli(rest);
     if (mode === "--plug-drill") {
-        if (rest.length > 0) return { ok: false, error: "--plug-drill takes no other arguments" };
-        return { ok: true, options: { mode: "plug-drill" } };
+        if (rest.length === 0) return { ok: true, options: { mode: "plug-drill" } };
+        if (rest.length === 1 && rest[0] === "--all") return { ok: true, options: { mode: "plug-drill", all: true } };
+        return { ok: false, error: "--plug-drill takes no other arguments" };
     }
     if (mode !== "--drill") {
         return { ok: false, error: "Expected --drill or --plug-drill" };
@@ -380,6 +381,10 @@ async function main(argv: string[]): Promise<number> {
     }
     const { options } = parsed;
     if (options.mode === "plug-drill") {
+        if (options.all === true) {
+            const { runEveryStage } = await import("./drill/every-stage.ts");
+            return (await runEveryStage({ startDrill, exitOf, waitUntil, succeededKeys, collectEvidence, evaluateResume })) ? 0 : 1;
+        }
         const result = await runPlugDrill();
         return result.passed ? 0 : 1;
     }

@@ -578,6 +578,7 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
     const review = isUnknown(patients) ? unknown("no patients: journal missing") : totalsFor(patients);
     const spendText = readText(join(state, "anthropic-spend.jsonl"));
     const poolText = poolTextOf(nightDir);
+    const unfinished = unfinishedOf(journalText);
     return {
         date: basename(nightDir),
         summary: summaryOf(readText(join(state, "night-summary.json"))),
@@ -594,7 +595,20 @@ export async function buildNightJson(nightDir: string): Promise<Json> {
         watchedBetween: watchedBetweenOf(real),
         rates: ratesOf(poolText, patients),
         attempts: healedAttemptsOf(patients, failedAttemptsOf(readText(join(state, "attempts.jsonl")), poolText !== undefined)),
+        ...(unfinished.length === 0 ? {} : { unfinished }),
     };
+}
+
+/** Patients the journal started but never ended: no outcome, so patientsOf leaves them out. */
+export function unfinishedOf(journalText: string | undefined): { key: string; path?: string }[] {
+    if (journalText === undefined) return [];
+    const records = journalRecords(journalText);
+    return taskIds(records)
+        .filter((taskId) => outcomeFor(records, taskId) === undefined)
+        .map((taskId) => {
+            const path = stringField(receiptOf(succeededStep(records, taskId, "triage")), "path");
+            return path === undefined ? { key: taskId } : { key: taskId, path };
+        });
 }
 
 /** The night's patients, read the same way buildNightJson reads them. */

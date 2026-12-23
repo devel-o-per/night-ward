@@ -1,0 +1,118 @@
+2026-12-23T10:51:01+05:30 [night] recording to /home/suraj/night-ward/runs/follow-up/2026-12-23/recording
+2026-12-23T10:51:20+05:30 [triage] REHEARSAL pool on node-casbin: 3 open, 3 treatable, 0 in test files, 0 already treated, 0 PRs to close for a retry
+2026-12-23T10:51:34+05:30 [triage] patient AaKYuxfS-VPDTCjKO5zK: old branch ward/typescript-S8786-AaKYuxfS-89b018 moved to parked/2026-12-23/ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T10:51:44+05:30 [triage] patient AaKYuxfS-VPDTCjKO5zH: old branch ward/typescript-S8786-AaKYuxfS-8483a3 moved to parked/2026-12-23/ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T10:51:51+05:30 [triage] patient AaKYuxfS-VPDTCjKO5zI: old branch ward/typescript-S8786-AaKYuxfS-72797c moved to parked/2026-12-23/ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo-6d2995
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-23T10:51:57+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-23T10:51:57+05:30 [triage] round 1 on node-casbin: 3 patients planned
+2026-12-23T10:51:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage start
+2026-12-23T10:51:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH triage finish
+2026-12-23T10:51:58+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH pin start
+2026-12-23T10:52:01+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH pin start
+2026-12-23T10:52:43+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zH attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T10:52:46+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH pin finish: test/night-ward/AaKYuxfS-8483a3.test.ts passes on unchanged code
+2026-12-23T10:52:46+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH pin finish
+2026-12-23T10:52:46+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH fix start
+2026-12-23T10:52:47+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH fix start on ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T10:54:25+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zH attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T10:54:25+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH fix finish: changed src/util/builtinOperators.ts
+2026-12-23T10:54:25+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH fix finish
+2026-12-23T10:54:25+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH verify start
+2026-12-23T10:55:07+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH issue check: gone, eslint: 3 finding(s) after the fix, 5 before
+2026-12-23T10:55:22+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH behaviour: same: same answers on 976820 inputs: keyMatch2
+2026-12-23T10:55:28+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH speed: still slow: still slow: with ":a/" repeated, 4000 characters take 15.3 ms, 8000 take 60.3 ms and 16000 take 241.5 ms (the old code: 4000, 8000, 16000 characters: 12.4, 51.9, 202.7 ms)
+2026-12-23T10:55:28+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH attempt 1/3 failed at confirm (claude-haiku-5-5): The warning is gone, but the code is as slow as before: still slow: with ":a/" repeated, 4000 characters take 15.3 ms, 8000 take 60.3 ms and 16000 take 241.5 ms (the old code: 4000, 8000, 16000 characters: 12.4, 51.9, 202.7 ms). Twice the text must not take four times as long.
+2026-12-23T10:55:28+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH revise start on ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T10:59:17+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zH attempt 2/3 revise: claude-sonnet-5-5
+2026-12-23T10:59:17+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zH revise finish: changed src/util/builtinOperators.ts
+2026-12-23T10:59:57+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH issue check: gone, eslint: 3 finding(s) after the fix, 5 before
+2026-12-23T11:00:13+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH behaviour: same: same answers on 1204542 inputs: keyMatch2
+2026-12-23T11:00:17+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH speed: fast: twice the text no longer takes four times as long: keyMatch2
+2026-12-23T11:02:06+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH attempt 2/3 failed at gate (claude-sonnet-5-5): gate ERROR: new_coverage ERROR (actual 54.6)
+2026-12-23T11:02:06+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH coverage test start
+2026-12-23T11:02:20+05:30 [tirion] {"at":"2026-12-23T11:02:20+05:30","source":"crew","event":"switch","task":"AaKYuxfS-VPDTCjKO5zH","model":"claude-sonnet-5-5","reason":"exit 1","to":"claude-haiku-5-5"}
+2026-12-23T11:03:23+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zH attempt 3/3 coverage: claude-haiku-5-5
+2026-12-23T11:03:29+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zH coverage test finish: not proven by removal
+2026-12-23T11:04:05+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH issue check: gone, eslint: 3 finding(s) after the fix, 5 before
+2026-12-23T11:04:21+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH behaviour: same: same answers on 1227687 inputs: keyMatch2
+2026-12-23T11:04:27+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zH speed: fast: twice the text no longer takes four times as long: keyMatch2
+2026-12-23T11:06:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH verify finish
+2026-12-23T11:06:08+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH discharge start
+2026-12-23T11:06:11+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH discharge finish
+2026-12-23T11:06:12+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage start
+2026-12-23T11:06:12+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI triage finish
+2026-12-23T11:06:12+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI pin start
+2026-12-23T11:06:14+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zI pin start
+2026-12-23T11:07:00+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zI attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T11:07:03+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zI pin finish: test/night-ward/AaKYuxfS-72797c.test.ts passes on unchanged code
+2026-12-23T11:07:03+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI pin finish
+2026-12-23T11:07:03+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI fix start
+2026-12-23T11:07:04+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zI fix start on ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T11:08:40+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zI attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T11:08:40+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zI fix finish: changed src/util/builtinOperators.ts
+2026-12-23T11:08:40+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI fix finish
+2026-12-23T11:08:40+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI verify start
+2026-12-23T11:09:18+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zI issue check: gone, eslint: 3 finding(s) after the fix, 5 before
+2026-12-23T11:09:34+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zI behaviour: same: same answers on 1098820 inputs: keyMatch3
+2026-12-23T11:09:37+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zI speed: fast: twice the text no longer takes four times as long: keyMatch3
+2026-12-23T11:11:27+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI verify finish
+2026-12-23T11:11:27+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI discharge start
+2026-12-23T11:11:30+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI discharge finish
+2026-12-23T11:11:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage start
+2026-12-23T11:11:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK triage finish
+2026-12-23T11:11:31+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK pin start
+2026-12-23T11:11:33+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zK pin start
+2026-12-23T11:12:00+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zK attempt 1/3 pin: claude-haiku-5-5
+2026-12-23T11:12:03+05:30 [pinner] patient AaKYuxfS-VPDTCjKO5zK pin finish: test/night-ward/AaKYuxfS-89b018.test.ts passes on unchanged code
+2026-12-23T11:12:03+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK pin finish
+2026-12-23T11:12:03+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK fix start
+2026-12-23T11:12:04+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zK fix start on ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T11:12:52+05:30 [tirion] patient AaKYuxfS-VPDTCjKO5zK attempt 1/3 fix: claude-haiku-5-5
+2026-12-23T11:12:52+05:30 [surgeon] patient AaKYuxfS-VPDTCjKO5zK fix finish: changed src/util/builtinOperators.ts
+2026-12-23T11:12:52+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK fix finish
+2026-12-23T11:12:52+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK verify start
+2026-12-23T11:13:31+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zK issue check: gone, eslint: 4 finding(s) after the fix, 5 before
+2026-12-23T11:13:46+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zK behaviour: same: same answers on 952259 inputs: keyMatch4
+2026-12-23T11:13:49+05:30 [confirm] patient AaKYuxfS-VPDTCjKO5zK speed: fast: twice the text no longer takes four times as long: keyMatch4
+2026-12-23T11:15:35+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK verify finish
+2026-12-23T11:15:35+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK discharge start
+2026-12-23T11:15:39+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK discharge finish
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y6 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-7e5fb0
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfK-VPDTCjKO5y7 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfK-44ace4
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y- skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO-afa788
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y_ skipped: open Night Ward PR waiting for review: ward/typescript-S2871-AaKYuxfO
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zK skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-89b018
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfO-VPDTCjKO5y9 skipped: open Night Ward PR waiting for review: ward/typescript-S2310-AaKYuxfO-6484a5
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y4 skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxeo-b56bc1
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxeo-VPDTCjKO5y5 skipped: open Night Ward PR waiting for review: ward/typescript-S3516-AaKYuxeo-6d2995
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yr skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--d9bb2f
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5ys skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--1048bd
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5yt skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--863478
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5y0 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb-
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5y1 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--36d20b
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5y2 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--0a6563
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxb--VPDTCjKO5y3 skipped: open Night Ward PR waiting for review: ward/typescript-S9383-AaKYuxb--9fae9c
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfQ-VPDTCjKO5zA skipped: open Night Ward PR waiting for review: ward/typescript-S2201-AaKYuxfQ
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zG skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zH skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-8483a3
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zI skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-72797c
+2026-12-23T11:15:41+05:30 [ward] patient AaKYuxfS-VPDTCjKO5zJ skipped: open Night Ward PR waiting for review: ward/typescript-S8786-AaKYuxfS-da1917
+2026-12-23T11:15:41+05:30 [triage] round 2 on node-casbin: 0 patients planned
+2026-12-23T11:15:41+05:30 [night] night end: 3 patients, 3 healed, 0 passed the gate but not confirmed, 0 parked, 0 failed, quiet rounds: 0
+2026-12-23T11:15:44+05:30 [handover] handover issue created for 2026-12-23

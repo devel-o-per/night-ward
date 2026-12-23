@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-23",
+  "summary": {
+    "start": "2026-12-23T05:21:01.941Z",
+    "end": "2026-12-23T05:45:41.783Z",
+    "rounds": 2,
+    "patients": {
+      "discharged": 3,
+      "unconfirmed": 0,
+      "parked": 0,
+      "failed": 0
+    },
+    "receipts": [
+      "/home/suraj/night-ward/runs/follow-up/2026-12-23/state/worktrees/1-AaKYuxfS-8483a3",
+      "/home/suraj/night-ward/runs/follow-up/2026-12-23/state/worktrees/2-AaKYuxfS-72797c",
+      "/home/suraj/night-ward/runs/follow-up/2026-12-23/state/worktrees/3-AaKYuxfS-89b018"
+    ],
+    "quietRounds": 0,
+    "quietMinutes": 0,
+    "targets": [
+      {
+        "repo": "/home/suraj/ward/node-casbin",
+        "patients": {
+          "discharged": 3,
+          "unconfirmed": 0,
+          "parked": 0,
+          "failed": 0
+        }
+      }
+    ]
+  },
+  "patients": [
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S8786",
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "outcome": "healed",
+      "changedLines": 41,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-8483a3.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 41 +++++++++++++++++++++++++++++++++++++++--\n 1 file changed, 39 insertions(+), 2 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_8671bacce52dd47c",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_a7b1b8c919fc6893",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 70,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/70",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=70",
+      "gates": [
+        "ERROR",
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 0 → 1",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "3 finding(s) after the fix, 5 before",
+        "behaviour": "same answers on 1227687 inputs: keyMatch2"
+      }
+    },
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S8786",
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "outcome": "healed",
+      "changedLines": 46,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-72797c.test.ts",
+      "diffStat": "src/util/builtinOperators.ts | 46 +++++++++++++++++++++++++++++++++-----------\n 1 file changed, 35 insertions(+), 11 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_432e7930b67a82ab",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_70df446c5e41df62",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 71,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/71",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=71",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 1 → 2",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "3 finding(s) after the fix, 5 before",
+        "behaviour": "same answers on 1098820 inputs: keyMatch3"
+      }
+    },
+    {
+      "path": "src/util/builtinOperators.ts",
+      "rule": "typescript:S8786",
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "outcome": "healed",
+      "changedLines": 73,
+      "pinPassedOnOld": true,
+      "gateGreen": true,
+      "redGateRetry": false,
+      "project": "devel-o-per_node-casbin",
+      "pinTest": "test/night-ward/AaKYuxfS-89b018.test.ts",
+      "diffStat": "src/util/builtinOperators.ts            | 42 +++++++++++++++++++++++++++++----\n test/night-ward/AaKYuxfS-89b018.test.ts | 31 ++++++++++++++++++++++++\n 2 files changed, 69 insertions(+), 4 deletions(-)",
+      "tirionSessions": [
+        {
+          "stage": "pin",
+          "sessionId": "sess_bfc18292f381a9b0",
+          "model": "claude-haiku-5-5"
+        },
+        {
+          "stage": "fix",
+          "sessionId": "sess_56945f475be13dc0",
+          "model": "claude-haiku-5-5"
+        }
+      ],
+      "prNumber": 72,
+      "prUrl": "https://github.com/devel-o-per/node-casbin/pull/72",
+      "sonarUrl": "https://sonarcloud.io/summary/new_code?id=devel-o-per_node-casbin&pullRequest=72",
+      "gates": [
+        "OK"
+      ],
+      "dischargeAction": "left open",
+      "ledgerChange": "streak 2 → 3",
+      "confirmation": {
+        "verdict": "gone",
+        "judge": "eslint",
+        "detail": "4 finding(s) after the fix, 5 before",
+        "behaviour": "same answers on 952259 inputs: keyMatch4"
+      }
+    }
+  ],
+  "incidents": [
+    {
+      "kind": "model-switch",
+      "at": "2026-12-23T11:02:20+05:30",
+      "actor": "tirion",
+      "text": "{\"at\":\"2026-12-23T11:02:20+05:30\",\"source\":\"crew\",\"event\":\"switch\",\"task\":\"AaKYuxfS-VPDTCjKO5zH\",\"model\":\"claude-sonnet-5-5\",\"reason\":\"exit 1\",\"to\":\"claude-haiku-5-5\"}"
+    }
+  ],
+  "drills": [],
+  "logLines": 117,
+  "sessions": [
+    "sess_8671bacce52dd47c",
+    "sess_a7b1b8c919fc6893",
+    "sess_432e7930b67a82ab",
+    "sess_70df446c5e41df62",
+    "sess_bfc18292f381a9b0",
+    "sess_56945f475be13dc0",
+    "sess_0892aefc1ea782fc",
+    "sess_f6067c42071a3242",
+    "sess_7d76a848cf0aa100",
+    "sess_44c3dd64b2a363ed",
+    "sess_1da7d104b6e261b5",
+    "sess_a2a1687665e64aaa"
+  ],
+  "ledger": {
+    "promoted": [],
+    "demoted": [],
+    "reverted": [],
+    "note": "current ledger state; history is not split by night"
+  },
+  "lessonsSaved": [
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 70 left open for review",
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 71 left open for review",
+    "typescript:S8786 in src/util/builtinOperators.ts: PR 72 left open for review"
+  ],
+  "spend": {
+    "calls": 12,
+    "usd": 0.453451,
+    "inputTokens": 1502479,
+    "cachedTokens": 1281775,
+    "outputTokens": 72871,
+    "budgetUsd": 0.48,
+    "models": [
+      {
+        "model": "claude-haiku-5-5",
+        "calls": 8,
+        "usd": 0.067051,
+        "inputTokens": 1088292,
+        "cachedTokens": 932344,
+        "outputTokens": 53910
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "calls": 4,
+        "usd": 0.3864,
+        "inputTokens": 414187,
+        "cachedTokens": 349431,
+        "outputTokens": 18961
+      }
+    ]
+  },
+  "gemini": {
+    "value": "unknown",
+    "why": "runs/gemini-usage.jsonl not found"
+  },
+  "reviewTime": {
+    "reviewMinutes": 38,
+    "savedMinutes": 33,
+    "countedPrs": 3
+  },
+  "watchedBetween": false,
+  "rates": {
+    "healed": 3,
+    "notConfirmed": 0,
+    "parked": 0,
+    "lostLastStep": 0,
+    "failed": 0,
+    "notReached": 0,
+    "rehearsal": true,
+    "treatable": 3,
+    "open": 3,
+    "treatablePercent": 100,
+    "openPercent": 100,
+    "inTestFiles": 0,
+    "alreadyTreated": [],
+    "closedForRetry": []
+  },
+  "attempts": [
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zH",
+      "attempt": 3
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zI",
+      "attempt": 1
+    },
+    {
+      "key": "AaKYuxfS-VPDTCjKO5zK",
+      "attempt": 1
+    }
+  ]
+}

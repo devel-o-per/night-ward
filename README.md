@@ -22,6 +22,8 @@ These are different patients, and 16 is a small number. One of the 14, [PR 61](h
 
 The eighth patient was parked. The crew refused its fix three times: two versions changed what the code accepts, and one did not remove the issue.
 
+**Follow-up run, 23 December:** one more run, 25 minutes, on the three patients that still needed a real fix, with [a plan published first](runs/follow-up-plan.md) and a new check that times slow patterns. The crew counted 3 of 3; [our review](runs/follow-up/README.md) counts 2 of 3. After it, 15 of the 16 have a real fix. The night stays 6 of 8.
+
 **See for yourself:** [every patient and every measurement](runs/night-2/README.md) · [the morning report](runs/night-2/2026-12-22/handover.md) · [the log](runs/night-2/2026-12-22/night.log) · [what "healed" means, published before the run](runs/second-run-definition.md) · [the rehearsal](runs/rehearsal/README.md) · `npm run demo` replays three of the night's patients, without keys
 
 ## Run 1: 6 h 15 min, untouched
@@ -153,6 +155,7 @@ What this does not cover: a green gate alone did not prove that a problem was so
 ## Honest limits
 
 - **The check that a problem is gone can be fooled.** PR 69 rewrote a slow pattern so that neither SonarQube nor its ESLint plugin recognises it, and the crew counted it as healed. We found it by reading the fix and measuring it. A person should still read every fix.
+- The follow-up run timed such fixes, and that check has gaps too. It refused one fix that was as slow as before, but it passed PR 71, which is still slow on some texts and changes some answers. This check is on the branch `build/crew`, not on `main`.
 - In the full night the crew treated 8 patients in 53 minutes and then had nothing left to do. 14 open issues were in test files, and 13 already had a pull request. By the crew's own count it cost $0.054 for each healed patient, above the goal of $0.05; by the reviewed count $0.063.
 - In run 1 "healed" meant: tests passed and the PR's gate was green. The crew did not check that the original issue was gone. PRs 36, 45 and 46 were merged with a green gate, and SonarQube still lists their issues. None of the three is in the 16.
 - In run 1 the check for reverted fixes failed every time with a 404: it asked for the branch `main`, and node-casbin uses `master`. A revert would not have been noticed. It is fixed since the full night's version.

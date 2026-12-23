@@ -41,3 +41,6 @@ Nothing in this section proves a safety rule. Tests that do are never put here.
 - `test/ward.test.ts`, "the planned commit is the new one": it looks for `" diff "` in the calls, but the call starts with `diff`; compare with `startsWith("diff")`. Also a night-level test that the handlers get the moved line.
 - Run 2's opening log line says "6 PRs to close"; it closed 5. PR 38's issue was already solved, so it was left open, but `pool.json` still calls it "closed and retried".
 - Run 2's frozen code (`feda888`) starts the old-and-new comparison with the crew's environment, keys included. Fixed on `build/crew` in 15f, after the run started.
+- The speed check (16a, on `build/crew`) only repeats short pieces of the pattern. It should also try a special beginning, such as `/{` or a line break, before the repeated part. PR 71 of the follow-up run passed it and is still slow on such texts.
+- The comparison of old and new code should try line breaks. PR 71 changes an answer only there.
+- With 16b the demo recording no longer fits: the Surgeon's text for S8786 changed. `build/crew` must not be merged before the demo replays 2 healed and 1 parked again. The demo also ends with exit code 0 when patients fail that did not fail in the recording; it should not.

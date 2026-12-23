@@ -80,6 +80,8 @@ const PATH_FAMILIES: Family[] = [
 const PATH_PIECES_A = ["/", ":", "a", "*", "\n", "[", "."];
 const PATH_PIECES_B = ["/", "{", "}", "a", "*", "\n", ":"];
 const PAIR_FIXED = [{ path: "/shelves/1/books:delete", text: "/shelves/:id/books:read" }];
+const IP_PIECES = ["0", "1", "25", "255", "256", ".", ":", "::", "a", "f", "g"];
+const IP_FIXED = ["127.0.0.1", "255.255.255.255", "::1", "::ffff:127.0.0.1", "2001:db8::1", "not an address"];
 
 function exported(mod: Module, name: string): Fn {
   const value = mod[name];
@@ -140,6 +142,19 @@ function bindHierarchy(mod: Module): Call {
   return (input) => [...new Ctor().getSubjectHierarchyMap(input)];
 }
 
+function hexOf(value: unknown): string {
+  if (!(value instanceof Uint8Array)) throw new Error("toBuffer did not return a buffer");
+  return Buffer.from(value).toString("hex");
+}
+
+function bindToBuffer(mod: Module): Call {
+  const ip: unknown = mod.ip;
+  if (typeof ip !== "object" || ip === null) throw new Error("ip exports nothing");
+  const method: unknown = Reflect.get(ip, "toBuffer");
+  if (typeof method !== "function") throw new Error("toBuffer is not a function");
+  return (input) => hexOf(Reflect.apply(method, ip, [textOf(input)]));
+}
+
 const SUITES: Record<number, Suite> = {
   58: { file: "model/model.js", kind: "text", pieces: ["(", ")", ",", "_", " ", "a", "\n"], fixed: [], families: DEF_FAMILIES, bind: bindDef },
   59: { file: "matcherIndex.js", kind: "text", pieces: ["(", ")", '"', "'", "`", "\\", "a", " "], fixed: [], families: [], bind: textFn("trimOuterParentheses") },
@@ -151,6 +166,8 @@ const SUITES: Record<number, Suite> = {
   70: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_A, fixed: PAIR_FIXED, families: PATH_FAMILIES, bind: pathFn("keyMatch2Func") },
   71: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [{ path: "/x", text: "/{\n{{}" }], families: PATH_FAMILIES, bind: pathFn("keyMatch3Func") },
   72: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [], families: PATH_FAMILIES, bind: pathFn("keyMatch4Func") },
+  76: { file: "util/builtinOperators.js", kind: "path", pieces: PATH_PIECES_B, fixed: [], families: [], bind: pathFn("keyMatch4Func") },
+  78: { file: "util/ip.js", kind: "text", pieces: IP_PIECES, fixed: IP_FIXED, families: [], bind: bindToBuffer },
 };
 
 function loadModule(src: string, file: string): Module {

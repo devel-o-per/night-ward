@@ -13,7 +13,7 @@ function collector(): { lines: string[]; out: (line: string) => void } {
 
 function fakeCheck(failing: number): (c: Case) => Promise<Outcome> {
   return async (c) => ({
-    proven: c.group === "healed" && c.pr !== failing,
+    proven: (c.group === "healed" || c.group === "evening") && c.pr !== failing,
     text: "hand made",
     limits: [],
     lostRule: false,
@@ -46,6 +46,33 @@ test("when all are as expected: exit 0, 15 of 16 and 4 of 4", async () => {
   assert.equal(code, 0);
   assert.ok(lines.some((line) => line.startsWith("15 of 16 patients PROVEN")));
   assert.ok(lines.includes("4 of 4 bad fixes caught."));
+});
+
+test("evening shift all PROVEN: exit 0, 15 of 16 and 3 of 3 fixes PROVEN", async () => {
+  const { lines, out } = collector();
+  const code = await runProof({ out, check: fakeCheck(-1) });
+  assert.equal(code, 0);
+  assert.ok(lines.some((line) => line.startsWith("15 of 16 patients PROVEN")));
+  assert.ok(lines.includes("Evening shift: 3 of 3 fixes PROVEN."));
+});
+
+test("one failing evening case gives exit 1, its name in the evening line, and 15 of 16 stays", async () => {
+  const { lines, out } = collector();
+  const code = await runProof({ out, check: fakeCheck(76) });
+  assert.equal(code, 1);
+  assert.ok(lines.some((line) => line.startsWith("15 of 16 patients PROVEN")));
+  assert.ok(lines.includes("Evening shift: 2 of 3 fixes PROVEN. Not proven: PR 76."));
+});
+
+test("a real run of 76, 77 and 78 with 200 ms is PROVEN for all three", async () => {
+  const picked = CASES.filter((c) => [76, 77, 78].includes(c.pr));
+  const { lines, out } = collector();
+  const code = await runProof({ cases: picked, out, ms: 200 });
+  assert.equal(code, 0);
+  for (const pr of [76, 77, 78]) {
+    assert.ok(lines.some((line) => line.startsWith(`PR ${pr} `) && !line.includes("NOT PROVEN")));
+  }
+  assert.ok(lines.includes("Evening shift: 3 of 3 fixes PROVEN."));
 });
 
 test("a slow text with a line break only is PROVEN and prints the limit", async () => {

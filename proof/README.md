@@ -4,7 +4,7 @@
 
 | Folder | What it is |
 |---|---|
-| `common/` | the files that are the same in all four starting points |
+| `common/` | the files that were the same in the first four starting points; a file in `bases/` wins over one here |
 | `bases/<commit>/` | the files that differ, as they were before a fix |
 | `fixes/<pull request>/` | the files a fix changed, as they are after it |
 | `manifest.json` | the full commit of each, and git's own id (blob hash) for every file |

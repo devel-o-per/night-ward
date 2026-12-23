@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAnswers, type Answers } from "../src/proof/answers.ts";
-import { loopCounterChanged, sameReturnEverywhere } from "../src/proof/cause.ts";
+import { loopCounterChanged, mapResultUnused, sameReturnEverywhere } from "../src/proof/cause.ts";
 import { buildTree } from "../src/proof/tree.ts";
 
 const SNAPSHOT = fileURLToPath(new URL("../proof/node-casbin/", import.meta.url));
@@ -118,6 +118,21 @@ describe("proof cause", () => {
   test("PR 63 getSubjectHierarchyMap: same return everywhere before, not after", () => {
     assert.equal(sameReturnEverywhere(readBase("83fbcb63", "src/model/model.ts"), "getSubjectHierarchyMap"), true);
     assert.equal(sameReturnEverywhere(readFix(63, "src/model/model.ts"), "getSubjectHierarchyMap"), false);
+  });
+
+  test("PR 76 replaceBraceTokens: a loop changes its counter before, not after", () => {
+    assert.equal(loopCounterChanged(readBase("0ca9735a", "src/util/builtinOperators.ts"), "replaceBraceTokens"), true);
+    assert.equal(loopCounterChanged(readFix(76, "src/util/builtinOperators.ts"), "replaceBraceTokens"), false);
+  });
+
+  test("PR 78 toBuffer: a map result is thrown away before, not after", () => {
+    assert.equal(mapResultUnused(readBase("0ca9735a", "src/util/ip.ts"), "toBuffer"), true);
+    assert.equal(mapResultUnused(readFix(78, "src/util/ip.ts"), "toBuffer"), false);
+  });
+
+  test("a .map whose result is used is not unused", () => {
+    assert.equal(mapResultUnused("function f(a: number[]) { const b = a.map((x) => x + 1); return b; }", "f"), false);
+    assert.equal(mapResultUnused("function f(a: number[]) { a.map((x) => x + 1); }", "f"), true);
   });
 
   test("a for loop that only reads its counter is not a change", () => {

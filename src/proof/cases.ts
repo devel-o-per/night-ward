@@ -1,9 +1,9 @@
 import type { Answers, Different, Speed, Timing } from "./answers.ts";
 import { judgeWatcher, type WatcherResult } from "./watcher.ts";
 
-export type Group = "healed" | "unsolved" | "bad";
+export type Group = "healed" | "unsolved" | "bad" | "evening";
 export type Kind = "watcher" | "slow" | "rewrite" | "answers";
-export type Shape = "loop" | "return";
+export type Shape = "loop" | "return" | "unused";
 
 export interface Case {
   pr: number;
@@ -38,8 +38,8 @@ function slowCase(pr: number, group: Group): Case {
   return { pr, group, kind: "slow" };
 }
 
-function rewriteCase(pr: number, file: string, fn: string, shape: Shape): Case {
-  return { pr, group: "healed", kind: "rewrite", file, fn, shape };
+function rewriteCase(pr: number, file: string, fn: string, shape: Shape, group: Group = "healed"): Case {
+  return { pr, group, kind: "rewrite", file, fn, shape };
 }
 
 function answersCase(pr: number, group: Group): Case {
@@ -67,6 +67,9 @@ export const CASES: Case[] = [
   answersCase(61, "bad"),
   watcherCase(22, "bad", "removeFilteredPolicy", "watcher"),
   watcherCase(28, "bad", "updatePolicy", "watcher"),
+  watcherCase(77, "evening", "removePolicies", "watcherEx"),
+  rewriteCase(76, "util/builtinOperators.js", "replaceBraceTokens", "loop", "evening"),
+  rewriteCase(78, "util/ip.js", "toBuffer", "unused", "evening"),
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -174,6 +177,7 @@ export function judgeSlow(answers: Answers): Outcome {
 
 function causeText(shape: Shape, present: boolean): string {
   if (shape === "loop") return present ? "the loop changes its own counter while it runs" : "the loop leaves its counter alone";
+  if (shape === "unused") return present ? "the result of map is thrown away" : "no map result is thrown away";
   return present ? "every return gives back the same thing" : "the returns differ";
 }
 
